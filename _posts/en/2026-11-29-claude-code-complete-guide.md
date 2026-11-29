@@ -206,18 +206,21 @@ Project settings rank above user settings, so a repo's `.claude/settings.json` c
 
 ## Pick a Post by Where You're Stuck
 
-| Your situation | Read first |
-| --- | --- |
-| Claude ignores your project rules, or you also use Codex | [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/) |
-| You keep reminding it to format and run tests | [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/) |
-| You worry it can read SSH keys or tokens | [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/) |
-| You want to install someone else's plugin | [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/) |
-| You want two AIs working separately in one repo | [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/) |
-| You run several AIs in a terminal and want to see which one is waiting | [herdr Tutorial: Run Multiple AI Agents in One Terminal](/posts/herdr-run-multiple-ai-agents/) |
-| You want a desktop app to manage AIs across repos | [Herdr Desktop App: Manage AI Agents With Spaces and Tabs](/posts/herdr-app-desktop-manage-ai-agents/) |
-| You want AI to open a browser and check its own web changes | [agent-browser Tutorial: Let AI Test Its Own Web Pages](/posts/agent-browser-ai-test-web-pages/) |
-| You want AI review on your PRs | [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/) |
-| You want the whole AI development flow before choosing what to set up | [Anthropic's AI-Native SDLC Playbook, With a Worked Example](/posts/ai-native-sdlc-playbook/) |
+Each of the five features has its own post with the full setup:
+
+- [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/): Claude ignores your project rules, or you also use Codex.
+- [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/): you keep reminding it to format and run tests.
+- [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/): you worry it can read SSH keys or tokens.
+- [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): you want to install someone else's plugin.
+- [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/): you want two AIs working separately in one repo.
+
+To run several AIs at once, or connect AI to the rest of your workflow, read these five:
+
+- [herdr Tutorial: Run Multiple AI Agents in One Terminal](/posts/herdr-run-multiple-ai-agents/): you run several AIs in a terminal and want to see which one is waiting.
+- [Herdr Desktop App: Manage AI Agents With Spaces and Tabs](/posts/herdr-app-desktop-manage-ai-agents/): you want a desktop app to manage AIs across repos.
+- [agent-browser Tutorial: Let AI Test Its Own Web Pages](/posts/agent-browser-ai-test-web-pages/): you want AI to open a browser and check its own web changes.
+- [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/): you want AI review on your PRs.
+- [Anthropic's AI-Native SDLC Playbook, With a Worked Example](/posts/ai-native-sdlc-playbook/): you want the whole AI development flow before choosing what to set up.
 
 ## Conclusion
 
