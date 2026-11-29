@@ -263,9 +263,105 @@ In character order, `0` comes right after `/`. The range from `https://justmao.c
 
 The Simplified Chinese and English pages use `/zh-CN/posts/` and `/en/posts/`. I cover those paths in [Jekyll in three languages](/posts/jekyll-blog-three-languages/).
 
-I pinned version 0.0.43 in npm and copied the package's UMD JavaScript bundle into my site. The page loads it the first time a reader clicks the search button or presses Ctrl/⌘+K.
+The filter isn't hard-coded. A Liquid template in the top bar builds the prefix for the current language. It puts the endpoint, UI strings, and filter on the search button as data attributes.
 
-Before opening the dialog, I read `data-bs-theme` from `<html>` so the dialog follows the site's current colors. In 0.0.43, the dark-mode variables only take effect when the system uses dark mode. I added CSS variables for `[theme='dark']` to cover the site's own toggle. The full integration is in [PR #168](https://github.com/justmaocom/justmaocom.github.io/pull/168).
+This excerpt is from my `_includes/topbar.html`, with the button's SVG icon left out.
+
+{% raw %}
+```liquid
+{%- assign ai_search_posts = site.url | append: site.baseurl -%}
+{%- unless site.active_lang == site.default_lang -%}
+  {%- assign ai_search_posts = ai_search_posts | append: '/' | append: site.active_lang -%}
+{%- endunless -%}
+{%- assign ai_search_posts = ai_search_posts | append: '/posts' -%}
+{%- capture ai_search_request -%}
+  {"body":{"ai_search_options":{"retrieval":{"filters":{"folder":{"$gte":"{{ ai_search_posts }}/","$lt":"{{ ai_search_posts }}0"}}}}}}
+{%- endcapture -%}
+
+<button
+  type="button"
+  id="ai-search-trigger"
+  class="btn btn-link"
+  aria-label="{{ site.data.locales[include.lang].ai_search.button }}"
+  data-widget="{{ site.baseurl }}/assets/lib/ai-search-snippet/search-snippet.umd.js"
+  data-api-url="{{ site.ai_search_endpoint }}"
+  data-translations="{{ site.data.locales[include.lang].ai_search.modal | jsonify | escape }}"
+  data-request-options="{{ ai_search_request | escape }}"
+>
+</button>
+```
+{% endraw %}
+
+`site.active_lang` is the current language from jekyll-polyglot, and `site.default_lang` is the default language set in `_config.yml`. `ai_search_endpoint` lives in `_config.yml`, where I set it to `https://search.justmao.com`.
+
+The UI strings live in each language's `_data/locales/<lang>.yml`, and `jsonify` turns them into the JSON that `translations` expects.
+
+I pinned version 0.0.43 in npm and copied the package's UMD JavaScript bundle into my site. Each page only loads the `assets/js/ai-search.js` below. It loads the widget the first time a reader clicks the search button or presses Ctrl/⌘+K.
+
+```js
+(() => {
+  'use strict';
+
+  const button = document.getElementById('ai-search-trigger');
+  let modal;
+
+  function load() {
+    const el = document.createElement('search-modal-snippet');
+    el.setAttribute('api-url', button.dataset.apiUrl);
+    el.setAttribute('translations', button.dataset.translations);
+    el.setAttribute('request-options', button.dataset.requestOptions);
+    el.setAttribute('disable-analytics', '');
+    el.setAttribute('show-url', '');
+    document.body.append(el);
+
+    const script = document.createElement('script');
+    script.src = button.dataset.widget;
+    document.head.append(script);
+    return customElements.whenDefined('search-modal-snippet').then(() => el);
+  }
+
+  async function openSearch() {
+    modal ??= load();
+    const el = await modal;
+    el.setAttribute('theme', document.documentElement.dataset.bsTheme || 'auto');
+    el.open();
+  }
+
+  button.addEventListener('click', openSearch);
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+})();
+```
+
+`load()` adds the widget to the page with all its attributes, then loads the widget's script. The element upgrades once the script defines it, so it reads every setting when it starts. If the script fails to load, `whenDefined` never resolves, and the reader has to reload the page to search again.
+
+`disable-analytics` keeps search terms and clicks away from `/stats`, as I explained above. The widget also listens for Ctrl/⌘+K, but it doesn't block the browser's default action while the dialog is open. Pressing it again then sends Firefox to its search bar, so my page always blocks the shortcut.
+
+Before opening the dialog, `openSearch()` reads `data-bs-theme` from `<html>` so the dialog follows the site's current colors. In 0.0.43, the dark-mode variables only take effect when the system uses dark mode. I copied the widget's own dark values into my `assets/css/jekyll-theme-chirpy.scss`.
+
+Page rules on the widget's tag override the values it sets with `:host` inside its shadow DOM, the widget's isolated style scope. That's why the block below works even when the system uses light mode.
+
+```css
+search-modal-snippet[theme='dark'] {
+  --search-snippet-background: #1a1b1e;
+  --search-snippet-surface: #25262b;
+  --search-snippet-text-color: #c1c2c5;
+  --search-snippet-text-secondary: #909296;
+  --search-snippet-text-description: #adb5bd;
+  --search-snippet-border-color: #373a40;
+  --search-snippet-hover-background: #2c2e33;
+  --search-snippet-focus-ring: #4dabf740;
+  --search-snippet-error-color: #ff6b6b;
+  --search-snippet-error-background: #3d1f1f;
+  color-scheme: dark;
+}
+```
+
+The full integration is in [PR #168](https://github.com/justmaocom/justmaocom.github.io/pull/168).
 
 What I wanted to know before going live was whether someone could find a post by asking in their own words. If the post shows up in the Playground but disappears on my site, I start by checking which filters the widget sent.
 

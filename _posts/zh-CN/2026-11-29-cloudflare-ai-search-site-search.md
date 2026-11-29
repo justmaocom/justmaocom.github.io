@@ -261,9 +261,103 @@ DNS 里要加一条 CNAME，指向原来的 `<ID>.search.ai.cloudflare.com`，�
 
 简体中文和英文页面分别改用 `/zh-CN/posts/` 和 `/en/posts/`。各语言的网址结构见[我的 Jekyll 三语博客设置](/posts/jekyll-blog-three-languages/)。
 
-我用 npm 锁定 0.0.43，再把软件包的 UMD 版 JavaScript 放在站内。读者第一次点击顶部导航的搜索按钮或按 Ctrl/⌘+K 时，页面才加载这个脚本。
+这段条件不是写死的。顶部导航的 Liquid 模板按当前语言拼出路径前缀，再把端点、界面文字和筛选条件放进搜索按钮的 data 属性。下面摘自本站的 `_includes/topbar.html`，省略了按钮里的 SVG 图标。
 
-每次打开搜索弹窗前，我也会读取 `<html>` 上的 `data-bs-theme`，让组件跟随当前的网站配色。0.0.43 的深色变量只在系统设置为深色时生效，所以我另外在 CSS 里补了 `[theme='dark']` 的变量。完整改动可以看 [PR #168](https://github.com/justmaocom/justmaocom.github.io/pull/168)。
+{% raw %}
+```liquid
+{%- assign ai_search_posts = site.url | append: site.baseurl -%}
+{%- unless site.active_lang == site.default_lang -%}
+  {%- assign ai_search_posts = ai_search_posts | append: '/' | append: site.active_lang -%}
+{%- endunless -%}
+{%- assign ai_search_posts = ai_search_posts | append: '/posts' -%}
+{%- capture ai_search_request -%}
+  {"body":{"ai_search_options":{"retrieval":{"filters":{"folder":{"$gte":"{{ ai_search_posts }}/","$lt":"{{ ai_search_posts }}0"}}}}}}
+{%- endcapture -%}
+
+<button
+  type="button"
+  id="ai-search-trigger"
+  class="btn btn-link"
+  aria-label="{{ site.data.locales[include.lang].ai_search.button }}"
+  data-widget="{{ site.baseurl }}/assets/lib/ai-search-snippet/search-snippet.umd.js"
+  data-api-url="{{ site.ai_search_endpoint }}"
+  data-translations="{{ site.data.locales[include.lang].ai_search.modal | jsonify | escape }}"
+  data-request-options="{{ ai_search_request | escape }}"
+>
+</button>
+```
+{% endraw %}
+
+`site.active_lang` 是 jekyll-polyglot 提供的当前语言。`site.default_lang` 是 `_config.yml` 设置的默认语言。`ai_search_endpoint` 写在 `_config.yml`，本站填的是 `https://search.justmao.com`。
+
+界面文字放在各语言的 `_data/locales/<lang>.yml`。`jsonify` 会把它转成 `translations` 需要的 JSON。
+
+我用 npm 锁定 0.0.43，再把软件包的 UMD 版 JavaScript 放在站内。每个页面只加载下面这个 `assets/js/ai-search.js`。读者第一次点击顶部导航的搜索按钮或按 Ctrl/⌘+K 时，它才加载组件。
+
+```js
+(() => {
+  'use strict';
+
+  const button = document.getElementById('ai-search-trigger');
+  let modal;
+
+  function load() {
+    const el = document.createElement('search-modal-snippet');
+    el.setAttribute('api-url', button.dataset.apiUrl);
+    el.setAttribute('translations', button.dataset.translations);
+    el.setAttribute('request-options', button.dataset.requestOptions);
+    el.setAttribute('disable-analytics', '');
+    el.setAttribute('show-url', '');
+    document.body.append(el);
+
+    const script = document.createElement('script');
+    script.src = button.dataset.widget;
+    document.head.append(script);
+    return customElements.whenDefined('search-modal-snippet').then(() => el);
+  }
+
+  async function openSearch() {
+    modal ??= load();
+    const el = await modal;
+    el.setAttribute('theme', document.documentElement.dataset.bsTheme || 'auto');
+    el.open();
+  }
+
+  button.addEventListener('click', openSearch);
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+})();
+```
+
+`load()` 先把带齐属性的组件放进页面，再加载组件的脚本。脚本定义好组件后，页面上的元素才升级，初始化时就能读到全部设置。脚本加载失败时，`whenDefined` 不会完成，读者要刷新页面才能再搜索。
+
+`disable-analytics` 拦下发往 `/stats` 的搜索词和点击，原因前面说过。组件自己也监听 Ctrl/⌘+K，但弹窗打开时不拦截浏览器的默认操作。这时再按一次，Firefox 会跳到浏览器的搜索栏，所以我在页面上一律拦截。
+
+`openSearch()` 每次打开弹窗前，都会读取 `<html>` 上的 `data-bs-theme`，让组件跟随当前的网站配色。0.0.43 的深色变量只在系统设置为深色时生效。所以我把组件自己的深色值，抄进本站的 `assets/css/jekyll-theme-chirpy.scss`。
+
+页面给组件标签写的规则，会覆盖组件在 shadow DOM（组件内部隔离的样式范围）里用 `:host` 设的值。所以下面这段在系统是浅色时也有效。
+
+```css
+search-modal-snippet[theme='dark'] {
+  --search-snippet-background: #1a1b1e;
+  --search-snippet-surface: #25262b;
+  --search-snippet-text-color: #c1c2c5;
+  --search-snippet-text-secondary: #909296;
+  --search-snippet-text-description: #adb5bd;
+  --search-snippet-border-color: #373a40;
+  --search-snippet-hover-background: #2c2e33;
+  --search-snippet-focus-ring: #4dabf740;
+  --search-snippet-error-color: #ff6b6b;
+  --search-snippet-error-background: #3d1f1f;
+  color-scheme: dark;
+}
+```
+
+完整改动可以看 [PR #168](https://github.com/justmaocom/justmaocom.github.io/pull/168)。
 
 上线时，我最想确认的是，读者说一句平常会说的话，真的能找到文章。如果在 Playground 找得到，网页上却没有，我会先查搜索组件发了哪些筛选条件。
 

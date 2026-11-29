@@ -261,9 +261,103 @@ DNS 要加一筆 CNAME，指向原本的 `<ID>.search.ai.cloudflare.com`，Proxy
 
 簡中和英文頁面各自改用 `/zh-CN/posts/` 和 `/en/posts/`。語系的網址結構見[我的 Jekyll 三語部落格設定](/posts/jekyll-blog-three-languages/)。
 
-我用 npm 鎖定 0.0.43，再把套件的 UMD 版 JavaScript 放在站內。讀者第一次點頂欄的搜尋按鈕或按 Ctrl/⌘+K 時，頁面才載入這支程式。
+這段條件不是寫死的。頂欄的 Liquid 樣板依當前語系組出路徑前綴，再把端點、介面文字和篩選條件放進搜尋按鈕的 data 屬性。下面節錄自本站的 `_includes/topbar.html`，省略了按鈕裡的 SVG 圖示。
 
-每次開搜尋視窗前，我也會讀取 `<html>` 上的 `data-bs-theme`，讓元件跟著目前的網站配色。0.0.43 的深色變數只在系統設成深色時生效，所以我另外在 CSS 補了 `[theme='dark']` 的變數。完整改動可以看 [PR #168](https://github.com/justmaocom/justmaocom.github.io/pull/168)。
+{% raw %}
+```liquid
+{%- assign ai_search_posts = site.url | append: site.baseurl -%}
+{%- unless site.active_lang == site.default_lang -%}
+  {%- assign ai_search_posts = ai_search_posts | append: '/' | append: site.active_lang -%}
+{%- endunless -%}
+{%- assign ai_search_posts = ai_search_posts | append: '/posts' -%}
+{%- capture ai_search_request -%}
+  {"body":{"ai_search_options":{"retrieval":{"filters":{"folder":{"$gte":"{{ ai_search_posts }}/","$lt":"{{ ai_search_posts }}0"}}}}}}
+{%- endcapture -%}
+
+<button
+  type="button"
+  id="ai-search-trigger"
+  class="btn btn-link"
+  aria-label="{{ site.data.locales[include.lang].ai_search.button }}"
+  data-widget="{{ site.baseurl }}/assets/lib/ai-search-snippet/search-snippet.umd.js"
+  data-api-url="{{ site.ai_search_endpoint }}"
+  data-translations="{{ site.data.locales[include.lang].ai_search.modal | jsonify | escape }}"
+  data-request-options="{{ ai_search_request | escape }}"
+>
+</button>
+```
+{% endraw %}
+
+`site.active_lang` 是 jekyll-polyglot 提供的當前語系。`site.default_lang` 是 `_config.yml` 設定的預設語系。`ai_search_endpoint` 寫在 `_config.yml`，本站填的是 `https://search.justmao.com`。
+
+介面文字放在各語系的 `_data/locales/<lang>.yml`。`jsonify` 會把它轉成 `translations` 要的 JSON。
+
+我用 npm 鎖定 0.0.43，再把套件的 UMD 版 JavaScript 放在站內。每一頁只載入下面這支 `assets/js/ai-search.js`。讀者第一次點頂欄的搜尋按鈕或按 Ctrl/⌘+K 時，它才載入元件。
+
+```js
+(() => {
+  'use strict';
+
+  const button = document.getElementById('ai-search-trigger');
+  let modal;
+
+  function load() {
+    const el = document.createElement('search-modal-snippet');
+    el.setAttribute('api-url', button.dataset.apiUrl);
+    el.setAttribute('translations', button.dataset.translations);
+    el.setAttribute('request-options', button.dataset.requestOptions);
+    el.setAttribute('disable-analytics', '');
+    el.setAttribute('show-url', '');
+    document.body.append(el);
+
+    const script = document.createElement('script');
+    script.src = button.dataset.widget;
+    document.head.append(script);
+    return customElements.whenDefined('search-modal-snippet').then(() => el);
+  }
+
+  async function openSearch() {
+    modal ??= load();
+    const el = await modal;
+    el.setAttribute('theme', document.documentElement.dataset.bsTheme || 'auto');
+    el.open();
+  }
+
+  button.addEventListener('click', openSearch);
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+})();
+```
+
+`load()` 先把帶齊屬性的元件放進頁面，再載入元件的腳本。腳本定義好元件後，頁面上的元素才升級，初始化時就讀得到全部設定。腳本載入失敗時，`whenDefined` 不會完成，讀者要重新整理頁面才能再搜尋。
+
+`disable-analytics` 擋下送往 `/stats` 的搜尋字詞和點擊，原因前面說過。元件自己也監聽 Ctrl/⌘+K，但視窗開著時不擋瀏覽器的預設動作。這時再按一次，Firefox 會跳到瀏覽器的搜尋列，所以我在頁面上一律擋下。
+
+`openSearch()` 每次開視窗前，都會讀取 `<html>` 上的 `data-bs-theme`，讓元件跟著目前的網站配色。0.0.43 的深色變數只在系統設成深色時生效。所以我把元件自己的深色值，抄進本站的 `assets/css/jekyll-theme-chirpy.scss`。
+
+頁面替元件標籤寫的規則，會蓋過元件在 shadow DOM（元件內部隔離的樣式範圍）用 `:host` 設的值。所以下面這段在系統是淺色時也有效。
+
+```css
+search-modal-snippet[theme='dark'] {
+  --search-snippet-background: #1a1b1e;
+  --search-snippet-surface: #25262b;
+  --search-snippet-text-color: #c1c2c5;
+  --search-snippet-text-secondary: #909296;
+  --search-snippet-text-description: #adb5bd;
+  --search-snippet-border-color: #373a40;
+  --search-snippet-hover-background: #2c2e33;
+  --search-snippet-focus-ring: #4dabf740;
+  --search-snippet-error-color: #ff6b6b;
+  --search-snippet-error-background: #3d1f1f;
+  color-scheme: dark;
+}
+```
+
+完整改動可以看 [PR #168](https://github.com/justmaocom/justmaocom.github.io/pull/168)。
 
 上線前，我最想確定的是，讀者用一句平常會說的話就能找到文章。如果 Playground 找得到，網頁上卻沒有，我會先查搜尋元件送了哪些條件。
 
