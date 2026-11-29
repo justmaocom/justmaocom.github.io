@@ -15,7 +15,7 @@ AGENTS.md、hooks、沙箱、plugin 和 worktree，我都各写过一篇教程�
 
 这篇写给已经装好 Claude Code、用过几次的人。安装与第一次启动，请看官方的 [Quickstart](https://code.claude.com/docs/en/quickstart)。
 
-> 依据 2026-11-29（台北时间）当天的官方文档：[Worktrees](https://code.claude.com/docs/en/worktrees)、[Settings](https://code.claude.com/docs/en/settings)、[Sandboxing](https://code.claude.com/docs/en/sandboxing)、[Memory](https://code.claude.com/docs/en/memory) 与 [CLI reference](https://code.claude.com/docs/en/cli-reference)。实测环境是 macOS 上的 Claude Code 2.1.332，各分篇的查证版本以分篇标示为准。
+> 依据 2026-11-29（台北时间）当天的官方文档：[Worktrees](https://code.claude.com/docs/en/worktrees)、[Settings](https://code.claude.com/docs/en/settings)、[Sandboxing](https://code.claude.com/docs/en/sandboxing)、[Memory](https://code.claude.com/docs/en/memory)、[Plugin components](https://code.claude.com/docs/en/plugins/components) 与 [CLI reference](https://code.claude.com/docs/en/cli-reference)。实测环境是 macOS 上的 Claude Code 2.1.332，各分篇的查证版本以分篇标示为准。
 {: .prompt-info }
 
 ## 五个功能各管一层
@@ -137,7 +137,7 @@ CLAUDE.md 有提交时，两份内容一样，不会有差别。像本站这样�
 
 CLAUDE.local.md 的结果和官方文档不太一样。文档说被 gitignore 的 CLAUDE.local.md 只存在于创建它的那个 worktree。我测到的是 `.claude/worktrees/` 里读得到，repo 外读不到。
 
-要每个 worktree 都稳定读到，我会照官方建议改用 import。在 CLAUDE.md 里引用主目录下的文件，例如 `@~/.claude/my-project-instructions.md`。前提是 CLAUDE.md 本身进得了 worktree，也就是有提交，或列进了 `.worktreeinclude`。
+要每个 worktree 都稳定读到，我会照官方建议改用 import。在 CLAUDE.md 里引用用户主目录下的文件，例如 `@~/.claude/my-project-instructions.md`。前提是 CLAUDE.md 本身进得了 worktree，也就是有提交，或列进了 `.worktreeinclude`。
 
 依官方说明，worktree 里的 session 一律用主工作目录的 `settings.local.json`。所以你在主工作目录用 `/sandbox` 面板开的沙箱、点过“不再询问”的命令批准，都会跟到每个 worktree。我测了沙箱的部分：
 
@@ -182,7 +182,7 @@ hook 也要注意路径。依官方说明，Claude 在对话中途进入 worktre
 | --- | --- | --- | --- |
 | `AGENTS.md` | 跨工具共用的规则 | 是 | 用 worktree 分支上的那份 |
 | `CLAUDE.md` | 第一行 `@AGENTS.md`，下面写 Claude 专属规则 | 是 | 用 worktree 分支上的那份 |
-| `CLAUDE.local.md` | 只给自己的补充 | 否 | 不一定读得到，改用 import 主目录下的文件 |
+| `CLAUDE.local.md` | 只给自己的补充 | 否 | 不一定读得到，改用 import 用户主目录下的文件 |
 | `.claude/settings.json` | 团队共用的 hook 与权限规则 | 是 | 用 worktree 分支上的那份 |
 | `.claude/settings.local.json` | 个人的命令批准、`/sandbox` 面板的设置 | 否 | 一律用主工作目录那份 |
 | `.worktreeinclude` | 要复制进 worktree 的 gitignore 文件 | 是 | Claude Code 创建 worktree 时使用 |

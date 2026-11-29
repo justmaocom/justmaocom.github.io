@@ -15,7 +15,7 @@ I have written a tutorial each for AGENTS.md, hooks, the sandbox, plugins, and w
 
 It is for people who already have Claude Code installed and have used it a few times. For installing and first launch, see the official [Quickstart](https://code.claude.com/docs/en/quickstart).
 
-> Based on the official [Worktrees](https://code.claude.com/docs/en/worktrees), [Settings](https://code.claude.com/docs/en/settings), [Sandboxing](https://code.claude.com/docs/en/sandboxing), [Memory](https://code.claude.com/docs/en/memory), and [CLI reference](https://code.claude.com/docs/en/cli-reference) docs as of 2026-11-29 (Taipei time). I tested with Claude Code 2.1.332 on macOS. Each linked post states the version it was checked against.
+> Based on the official [Worktrees](https://code.claude.com/docs/en/worktrees), [Settings](https://code.claude.com/docs/en/settings), [Sandboxing](https://code.claude.com/docs/en/sandboxing), [Memory](https://code.claude.com/docs/en/memory), [Plugin components](https://code.claude.com/docs/en/plugins/components), and [CLI reference](https://code.claude.com/docs/en/cli-reference) docs as of 2026-11-29 (Taipei time). I tested with Claude Code 2.1.332 on macOS. Each linked post states the version it was checked against.
 {: .prompt-info }
 
 ## Five features, five layers
@@ -52,7 +52,7 @@ Plugins add hooks and MCP servers to this picture. Worktrees decide which folder
 
 AGENTS.md is guidance Claude reads. A hook is a command that runs when its moment comes. So I split them like this: things Claude can occasionally forget, like naming and style, go in AGENTS.md; things that must happen every time, like formatting and tests, become hooks.
 
-Say AGENTS.md says "run the tests before you finish." Claude can still skip it. As a Stop hook, the tests run every time Claude ends a reply, and failures go back to Claude to keep fixing. See [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/).
+Even if AGENTS.md says "run the tests before you finish," Claude can still skip it. As a Stop hook, the tests run every time Claude ends a reply, and failures go back to Claude to keep fixing. See [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/).
 
 There is one trap when wiring up AGENTS.md: by default, Claude Code skips AGENTS.md if any CLAUDE file exists. I put `@AGENTS.md` on the first line of CLAUDE.md to pull it in. Details are in [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/).
 
@@ -158,7 +158,7 @@ Per the docs, a session is isolated to its worktree in two cases: it started wit
 - Pointing git at the main worktree with `git -C`, `GIT_DIR`, and similar
 - Commands where it can't tell which repo git will act on
 
-These checks look at paths and command text only. They don't track which files a command actually writes. The docs give `cp` and shell redirection (using `>` to write output to a file) as examples. They can write straight into the main worktree without being blocked, so permission rules and the sandbox have to stop them.
+These checks look only at paths and command text, not at which files a command actually writes. The docs give `cp` and shell redirection (using `>` to write output to a file) as examples. They can write straight into the main worktree without being blocked, so permission rules and the sandbox have to stop them.
 
 The test in the previous section shows this. A `claude -w` worktree lives in `.claude/worktrees/<name>/`, so `../../../probe-wt.txt` is the main worktree. The isolation check let that `touch` run, and the sandbox is what blocked it.
 

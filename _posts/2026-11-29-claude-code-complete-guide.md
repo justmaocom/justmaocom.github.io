@@ -15,7 +15,7 @@ AGENTS.md、hooks、沙箱、plugin 和 worktree，我都各寫過一篇教學�
 
 這篇寫給已經裝好 Claude Code、用過幾次的人。安裝與第一次啟動，請看官方的 [Quickstart](https://code.claude.com/docs/en/quickstart)。
 
-> 依據 2026-11-29（台北時間）當天的官方文件：[Worktrees](https://code.claude.com/docs/en/worktrees)、[Settings](https://code.claude.com/docs/en/settings)、[Sandboxing](https://code.claude.com/docs/en/sandboxing)、[Memory](https://code.claude.com/docs/en/memory) 與 [CLI reference](https://code.claude.com/docs/en/cli-reference)。實測環境是 macOS 上的 Claude Code 2.1.332，各分篇的查證版本以分篇標示為準。
+> 依據 2026-11-29（台北時間）當天的官方文件：[Worktrees](https://code.claude.com/docs/en/worktrees)、[Settings](https://code.claude.com/docs/en/settings)、[Sandboxing](https://code.claude.com/docs/en/sandboxing)、[Memory](https://code.claude.com/docs/en/memory)、[Plugin components](https://code.claude.com/docs/en/plugins/components) 與 [CLI reference](https://code.claude.com/docs/en/cli-reference)。實測環境是 macOS 上的 Claude Code 2.1.332，各分篇的查證版本以分篇標示為準。
 {: .prompt-info }
 
 ## 五個功能各管一層
