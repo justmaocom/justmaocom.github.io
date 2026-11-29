@@ -308,6 +308,9 @@ DNS 要加一筆 CNAME，指向原本的 `<ID>.search.ai.cloudflare.com`，Proxy
     el.setAttribute('request-options', button.dataset.requestOptions);
     el.setAttribute('disable-analytics', '');
     el.setAttribute('show-url', '');
+    el.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.keyCode === 229) event.stopPropagation();
+    }, true);
     document.body.append(el);
 
     const script = document.createElement('script');
@@ -336,6 +339,12 @@ DNS 要加一筆 CNAME，指向原本的 `<ID>.search.ai.cloudflare.com`，Proxy
 `load()` 先把帶齊屬性的元件放進頁面，再載入元件的腳本。腳本定義好元件後，頁面上的元素才升級，初始化時就讀得到全部設定。腳本載入失敗時，`whenDefined` 不會完成，讀者要重新整理頁面才能再搜尋。
 
 `disable-analytics` 擋下送往 `/stats` 的搜尋字詞和點擊，原因前面說過。元件自己也監聽 Ctrl/⌘+K，但視窗開著時不擋瀏覽器的預設動作。這時再按一次，Firefox 會跳到瀏覽器的搜尋列，所以我在頁面上一律擋下。
+
+中文讀者用注音或拼音打字時，元件在組字途中就會送出查詢，並自動選取第一筆結果。組字是輸入法還在等讀者選字、文字還沒確定的狀態。0.0.43 處理按鍵時不檢查這個狀態，所以按 Enter 確認選字會直接打開那篇文章，按 Esc 取消組字也會關掉視窗。
+
+我在 `load()` 替元件標籤加了 keydown 監聽。第三個參數 `true` 讓它在 capture 階段執行，按鍵事件會先經過元件標籤，才傳到元件內部的輸入框。讀者還在組字時，`stopPropagation()` 讓事件停在這裡，但不取消預設動作，輸入法照常選字。
+
+Safari 先結束組字，才送出那次 Enter 的按鍵事件，這時 `isComposing` 已經是 false。所以我也檢查 `keyCode` 是否為 229，瀏覽器用這個值標示交給輸入法處理的按鍵。
 
 `openSearch()` 每次開視窗前，都會讀取 `<html>` 上的 `data-bs-theme`，讓元件跟著目前的網站配色。0.0.43 的深色變數只在系統設成深色時生效。所以我把元件自己的深色值，抄進本站的 `assets/css/jekyll-theme-chirpy.scss`。
 
