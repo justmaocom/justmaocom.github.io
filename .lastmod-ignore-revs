@@ -31,3 +31,5 @@ dccbb6110d4ac4eece1713f96d68722e3d7babaa # fix(seo): 英文連結文字改用 AG
 4c508c6aa9f4eed35bc1186033e1b511809bb81a # docs(posts): 縮短五篇過長的描述
 8586b97723d789224cfca994e5e757da116dd679 # fix(seo): 英文 npm 發布流程標題改成 Lock Down npm Releases Beyond Trusted Publishing
 fa491b8b8eba87893479bf5402d4e2a11d3dca8f # docs(posts): 英文文章引用 npm 發布流程新標題的連結文字
+74b864c125fc97dbe334a0f28c70868cb8062698 # docs(posts): 十篇 Claude Code 與多 agent 文章加上連回完整教學的連結
+19fb12a5c37e6b421f29ec8770a09ac00321c384 # PR #173 三語文句潤飾：修正不通順、邏輯與銜接
