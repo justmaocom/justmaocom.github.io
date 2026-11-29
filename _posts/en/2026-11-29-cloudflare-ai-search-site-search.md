@@ -363,7 +363,7 @@ search-modal-snippet[theme='dark'] {
 
 The full integration is in [PR #168](https://github.com/justmaocom/justmaocom.github.io/pull/168).
 
-What I wanted to know before going live was whether someone could find a post by asking in their own words. If the post shows up in the Playground but disappears on my site, I start by checking which filters the widget sent.
+With this filter in place, I ran the same three-languages query again. My Jekyll post now comes first with its 0.633 score, and neither the category page nor the Simplified Chinese version shows up. Before you open search on your own site, try a few questions your readers would ask and check that the top result is the page you want them to read.
 
 ## Further reading
 
