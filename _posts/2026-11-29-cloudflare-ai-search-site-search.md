@@ -11,18 +11,16 @@ image:
 mermaid: true
 ---
 
-一般的站內搜尋只比對關鍵字，讀者換個說法問就找不到。Cloudflare AI Search 會爬取你的網站、建立索引，再提供一個可以直接貼進網頁的搜尋元件。
+我想讓讀者在部落格的搜尋框輸入「部落格怎麼做三個語系」，就能找到我寫的 Jekyll 文章。為了做到這件事，我用 Cloudflare AI Search 爬取網站，再把它的搜尋元件裝到網頁上。我在 Playground 試查時，排在文章前面的卻是分類頁。
 
-這篇從建立實例做到把搜尋框放上網頁，每一步都附上 Cloudflare 後台的截圖。網站用什麼架構都可以照做，最後一節再補充本站的實作取捨。
-
-> 步驟依 Cloudflare 的 [AI Search 官方文件](https://developers.cloudflare.com/ai-search/)與後台實際畫面整理，查證日期是 2026-11-29（台北時間）。截圖是繁中介面，搜尋元件以 `@cloudflare/ai-search-snippet` 0.0.43 為準。
+> 我在 2026-11-29（台北時間）對照了 [Cloudflare AI Search 官方文件](https://developers.cloudflare.com/ai-search/)和繁中後台。文中的元件設定以 `@cloudflare/ai-search-snippet` 0.0.43 為準。
 {: .prompt-info }
 
-## AI Search 爬取你的網站，讀者的查詢直接送到 Cloudflare
+## 靜態網站也能用 AI Search 嗎？
 
-AI Search 是 Cloudflare 代管的搜尋服務，前身叫 AutoRAG。你建立一個「實例」（一份獨立的索引與設定），接上資料來源，它就會把內容切塊、建成索引。依官方說明，預設開啟混合搜尋（hybrid search），同時比對語意與關鍵字。
+我的部落格用 Jekyll 產生靜態頁面，搜尋照樣能做。讀者輸入的字會從瀏覽器直接送到 Cloudflare 的公開端點，網站本身只需要提供頁面和前端程式。
 
-整個流程裡，你的伺服器只負責提供網頁：
+AI Search 原本叫 AutoRAG。Cloudflare 把各自有索引和設定的搜尋單位叫做「實例」。我把網站接上實例後，爬蟲會把頁面內容切成小段來建索引。依官方說明，預設的混合搜尋會同時比對語意和關鍵字。
 
 ```mermaid
 flowchart LR
@@ -33,152 +31,127 @@ flowchart LR
   endpoint --> index
 ```
 
-讀者打的字會從瀏覽器直接送到 Cloudflare 的公開端點，不經過你的伺服器。所以靜態網站也能用，但隱私權政策要寫清楚，這點在後面「費用與隱私」一節說明。
+## 爬取網站需要同一個帳號，嵌入搜尋框只要授權
 
-## 開始前確認三件事
+依官方說明，Cloudflare 所有方案都能建立 AI Search 實例。要用網站爬蟲，得先把來源網域加到建立實例的同一個帳號。這項條件寫在官方文件裡，文件未要求替來源網域開啟 Proxy（橙色雲）。
 
-1. **Cloudflare 帳號**：建立實例一定要有帳號。官方首頁寫明 AI Search 所有方案都能用。
-2. **網域加入同一個帳號**：用網站爬蟲當資料來源時，官方文件寫明只能爬取已加入同一個 Cloudflare 帳號的網域。文件沒有要求開啟 Proxy（橙色雲）。
-3. **網站有 sitemap**：爬蟲預設讀 sitemap。沒有 sitemap 的網站，要改用「探索」模式從起始網址追連結。
+放搜尋框的網站可以是另一個網域，在公開端點的「授權主機」加上它即可。我的資料來源是網站，如果內容放在其他地方，也可以用同一套搜尋元件查詢。
 
-嵌入搜尋元件的那一端沒有這些限制。依官方說明，元件可以用在任何網站上，只要把網站的網址加進「授權主機」。
-
-網站不在 Cloudflare 上，也可以改用其他資料來源：
-
-| 資料來源 | 適合的情況 | 要求 |
+| 資料來源 | 什麼時候用 | 需要的設定 |
 | --- | --- | --- |
-| 網站爬蟲（Web Crawl） | 網站已經上線，有 sitemap | 網域在同一個 Cloudflare 帳號 |
-| 內建儲存 | 自己上傳 Markdown、PDF 等檔案 | 無，每個實例都有 |
-| R2 Bucket | 檔案已經放在 R2 | 帳號啟用 R2；走 API 連接時要有 service API token |
-| D1 資料庫（測試版） | 內容在 D1 資料表裡 | 用唯讀 SQL 挑出要索引的列；走 API 連接時要有 service API token |
+| 網站爬蟲（Web Crawl） | 內容已經發布在網頁上 | 網域已加入同一個 Cloudflare 帳號 |
+| 內建儲存 | 手動上傳 Markdown、PDF 等檔案 | 每個實例都有，可直接上傳 |
+| R2 Bucket | 檔案放在 R2 | 帳號須啟用 R2。用 REST API 或 Workers binding 連接時需要 service API token |
+| D1 資料庫（測試版） | 內容存在 D1 資料表 | 用唯讀 SQL 挑出要索引的列。用 REST API 或 Workers binding 連接時需要 service API token |
 
-依官方文件，在後台或用 Wrangler 連接 R2 時，會自動建立並註冊 service API token。這篇以網站爬蟲為主。建好之後的試查、公開端點與嵌入元件，不論哪種來源都一樣。
+依官方說明，從後台或用 Wrangler 命令列工具連接 R2 時，Cloudflare 會自動建立並註冊 service API token，讓 AI Search 讀取資料。
 
-## 步驟 1：建立實例，資料來源選 Web Crawl
+## 步驟 1：建立實例，選 Web Crawl
 
-到 Cloudflare 後台左側選單的「AI」>「AI Search」。右上角的藍色按鈕預設是「建立命名空間」，點旁邊的箭頭，選「建立實例」。
+我從 Cloudflare 後台的「AI」→「AI Search」進去。右上角的藍色按鈕顯示「建立命名空間」，要點旁邊的箭頭才看得到「建立實例」。
 
-![AI Search 首頁：右上角「建立命名空間」按鈕的下拉選單裡有「建立實例」，下方列出 justmao 與 default 兩個命名空間，右側的用量面板顯示語意查詢 16 / 1k](create-menu.webp){: w="1246" h="560" }
+![AI Search 首頁右上角的下拉選單，已展開「建立實例」選項](create-menu.webp){: w="1246" h="560" }
 
-命名空間是一組實例的分類。每個帳號都有一個 `default` 命名空間，只有一個網站的話用它就好。
+命名空間是拿來分組實例的。只有一個網站時，可以直接用帳號裡的 `default`。實例名稱可沿用後台產生的名稱，也可以自己取。上限是 64 個字元，可用小寫字母、數字、底線和單一連字號。
 
-精靈的第一步要填三樣東西：
+「內建儲存」會保留在每個實例裡。我在它下方選 **Web Crawl**，再按「下一步」。
 
-- **實例名稱**：後台會先帶入一個隨機名稱。規則是最多 64 個字元，只能用小寫字母、數字、底線與單一連字號。
-- **命名空間**：保留 `default`。
-- **資料來源**：「內建儲存」一定會有，下面再選 **Web Crawl**。
+![建立實例的第一步。命名空間是 default，已選取 Web Crawl，R2 尚未啟用](wizard-source.webp){: w="720" h="590" }
 
-![建立實例精靈的第一步「為您的實例命名」：實例名稱欄帶入隨機名稱，命名空間是 default，資料來源已選內建儲存，下方的 Web Crawl 卡片被選取，R2 Bucket 因為帳號沒有啟用 R2 而無法選](wizard-source.webp){: w="720" h="590" }
+## 步驟 2：用 sitemap 或站內連結找頁面
 
-按「下一步」。
+在「爬取目標」填要索引的網站網址。我填 `https://justmao.com` 時，欄位旁出現綠色勾勾，後台也顯示這個網域已在我的 Cloudflare 帳號啟用。
 
-## 步驟 2：填爬取目標，選 sitemap 或探索模式
+![爬取目標 https://justmao.com 通過驗證，解析類型選了「站點圖」](wizard-crawl.webp){: w="720" h="630" }
 
-「爬取目標」填網站網址，例如 `https://example.com`。後台會立刻檢查網域，通過時欄位右邊出現綠色勾勾，並顯示「此網域已在您的 Cloudflare 帳號中啟用」。
+我也拿 `https://example.com` 試填，當時後台顯示「找不到 Sitemap。請檢查您的 robots.txt」。設定自己的網站時，先確認網域已加入帳號。網站沒有可用的 sitemap，就選「探索」。
 
-![設定網路爬取：爬取目標填 https://justmao.com，右側有綠色勾勾與「此網域已在您的 Cloudflare 帳號中啟用」，解析類型選了站點圖，下方有解析選項、內容擷取與路徑過濾條件三個可展開的區塊](wizard-crawl.webp){: w="720" h="630" }
-
-我把 `https://example.com` 填進去測試，後台回的是「找不到 Sitemap。請檢查您的 robots.txt」。後台會先找 sitemap，找不到就不能用預設的 sitemap 模式。
-
-「解析類型」二選一：
-
-| | 站點圖（sitemap） | 探索（discover） |
+| 解析類型 | 怎麼找頁面 | 什麼時候重抓 |
 | --- | --- | --- |
-| 怎麼找頁面 | 讀 sitemap 列出的網址 | 從起始網址追連結 |
-| 適合 | sitemap 完整且會更新的網站 | 沒有 sitemap 的網站 |
-| 重新爬取 | 依 `<lastmod>` 判斷哪些頁面變了 | 依快取時間重抓，預設 1 天 |
+| 站點圖（sitemap，預設） | 讀取 sitemap 裡列出的網址 | 同步時看 `<lastmod>` 是否更新 |
+| 探索（discover） | 從起始網址追連結，預設也會讀取可用的 sitemap | 依頁面快取時間判斷，預設 1 天 |
 
-依官方說明，sitemap 模式會依序找三個地方：你指定的 sitemap 網址、robots.txt 裡的 `Sitemap:`、`/sitemap.xml`。有完整 sitemap 的網站，官方建議用 sitemap 模式。
+依官方說明，在「特定網站地圖」填了網址，爬蟲就只讀那幾份 sitemap。沒填時，它會看 `robots.txt` 的 `Sitemap:`，找不到 `robots.txt` 才會試 `/sitemap.xml`。有完整、會更新的 sitemap 時，我會用「站點圖」。
 
-展開「解析選項」的「顯示更多」，可以設定解析模式、額外標頭、特定網站地圖與是否包含圖片。「包含圖片」預設關閉。解析模式也是二選一：
+選完解析類型，再到「解析選項」按「顯示更多」。這裡可以指定 sitemap、加上請求標頭，也可以決定要不要擷取圖片。圖片預設關閉。
 
-![解析模式的兩個選項：靜態網站「快速且具成本效益。最適合純 HTML 頁面。」，已渲染網站標示「預設」，說明是「使用無頭瀏覽器。最適合 JavaScript 渲染的內容。」](wizard-parse-mode.webp){: w="720" h="630" }
+![解析模式可選「靜態網站」或「已渲染網站」，預設是後者](wizard-parse-mode.webp){: w="720" h="630" }
 
-- **靜態網站**：直接下載 HTML。Jekyll、Hugo 這類產生靜態頁面的網站選這個就夠了。
-- **已渲染網站**：用無頭瀏覽器（沒有畫面的瀏覽器）執行 JavaScript 後再讀內容。內容靠前端程式畫出來的網站要選這個。
+- **靜態網站**直接讀取伺服器傳回的 HTML。像本站這種由 Jekyll 產生頁面的網站，用這個選項就能讀到文章。
+- **已渲染網站**會用無頭瀏覽器（沒有視窗的瀏覽器）執行 JavaScript。頁面內容要等前端程式執行才出現時，選這個。
 
-「路徑過濾條件」可以只索引部分網址。依官方說明，規則比對的是完整網址，所以要寫成 `**/blog/**`，只寫 `/blog/**` 對不到任何頁面。
+如果只想索引某些頁面，可以在這一步設「路徑過濾條件」。依官方說明，規則比對整個網址，所以要用 `**/blog/**` 才能匹配網域底下的 `/blog/` 頁面。
 
-網站有開 WAF、Bot 防護或 Turnstile 的話，這些規則也會擋到 AI Search 的爬蟲。官方文件給的做法是新增一條自訂規則：欄位選「Bot Detection ID」，等於 `122933950`，動作選「Skip」，放在第一條。
+爬蟲會用 `Cloudflare-AI-Search` 這個 User-Agent 讀取網站。如果 `robots.txt` 擋下某個頁面，索引紀錄會顯示 `blocked_by_robots_txt`。如果自己的網站是由 WAF、Bot 防護或 Turnstile 擋下爬蟲，可以參考官方的 [WAF 放行步驟](https://developers.cloudflare.com/ai-search/configuration/data-source/website/#allow-ai-search-through-waf)。
 
-爬蟲的 User-Agent 是 `Cloudflare-AI-Search`，也會遵守 robots.txt。被 robots.txt 擋下的頁面會出現 `blocked_by_robots_txt` 錯誤。
+## 步驟 3：檢查預設值，建立實例
 
-## 步驟 3：檢閱預設值，按下建立
+精靈的「檢視您的設定」列出了索引和檢索的預設值。我會先用這組值建立實例，等 Playground 有結果再調。
 
-第三步「檢視您的設定」列出索引與檢索的預設值。後台寫明「以下所有設定皆使用智慧預設值」，第一次建立不用改。
+![預設使用混合搜尋、1024 tokens、10% 重疊、10 筆結果與 0.4 門檻。相似度快取已開啟](wizard-review.webp){: w="720" h="460" }
 
-![檢視您的設定：AI Gateway 是 default；索引是 Hybrid search、1024 tokens、10% 重疊；檢索是重寫關、重新排序關、10 筆結果、分數 0.4；Cache 是相似度快取開、強](wizard-review.webp){: w="720" h="460" }
+- **區塊大小 1024 tokens，重疊 10%**。Token 是模型切分文字的單位。相鄰區塊會保留一小段重複的內容。
+- **最多 10 筆結果，最低相似度 0.4**。門檻比的是向量相似度，也就是語意比對的分數。混合搜尋顯示的分數還會合併關鍵字比對結果。
+- **相似度快取**。兩次查詢夠相近時，AI Search 可以沿用前一次的結果。
 
-這幾個值之後都能在實例的「設定」分頁修改：
+最後確認名稱、命名空間、資料來源和爬取目標，再按「建立」。
 
-- **區塊大小 1024 tokens、重疊 10%**：每篇文章會切成這種大小的區塊來建索引。
-- **10 筆結果、比對臨界值 0.4**：一次最多回 10 個區塊，相似度低於 0.4 的不回。
-- **相似度快取**：相近的查詢直接回傳快取的結果。
+![建立前的確認畫面。資料來源是 Web Crawl，目標是 justmao.com](wizard-create.webp){: w="720" h="360" }
 
-最後一步確認名稱、命名空間、資料來源與目標，按「建立」。
-
-![建立您的實例：列出實例名稱、命名空間 default、資料來源 Web Crawl、目標 justmao.com，右下角是藍色的「建立」按鈕](wizard-create.webp){: w="720" h="360" }
-
-習慣用命令列的話，官方文件也提供 Wrangler 的寫法。`--type web-crawler` 對應 Web Crawl，`--source` 填網域：
+習慣用命令列的話，官方也有 Wrangler 範例。`--type web-crawler` 對應 Web Crawl，`--source` 要換成自己帳號裡的網域。
 
 ```bash
 npx wrangler ai-search create my-search --type web-crawler --source example.com
 ```
 
-## 步驟 4：等索引跑完，在 Playground 試查
+## 步驟 4：先在 Playground 試查，再決定要不要縮小索引
 
-建立後，實例的「概觀」分頁會顯示索引進度。本站的 198 個頁面都已編入索引，錯誤是 0，最近一次排程同步花了約 6 分鐘。
+建立後可以到「概觀」看進度。我截圖時，本站已有 198 個頁面編入索引，錯誤是 0，最近一次排程同步花了快 6 分鐘。
 
-![實例概觀：索引結果總計顯示已佇列 0、處理中 0、已編製索引 198、錯誤 0；工作區塊顯示最近一次排程同步已完成、期間約 5 分 53 秒，下方是處理記錄；右側的 Source 是 Web Crawler、justmao.com](instance-overview.webp){: w="1160" h="480" }
+![概觀頁顯示已索引 198 個頁面、錯誤 0 個，最近一次同步花了 5 分 53 秒](instance-overview.webp){: w="1160" h="480" }
 
-之後 AI Search 會定期重新同步。依官方說明，新實例的同步間隔預設是 24 小時，也可以按「同步」手動觸發。官方 Limits 頁也寫明，Workers 免費方案每天最多爬 500 頁。
+依官方說明，網站來源預設每 24 小時同步一次，也可以在後台按「同步」手動觸發。Workers 免費方案每日最多爬取 500 頁。
 
-索引完成後到「Playground」分頁，在「搜尋」輸入一句話試試看：
+我在 Playground 的「搜尋」輸入「部落格怎麼做三個語系」。第一筆是「多語系網站」分類頁，第二筆才是我寫的 Jekyll 文章。每筆結果都能看到分數、來源網址和命中的段落。右側可以調結果數量和相似度門檻。
 
-![Playground 的搜尋分頁：輸入「部落格怎麼做三個語系」，結果第一筆是「多語系網站」分類頁，分數 0.662，第二筆是 Jekyll 多語系部落格的文章，分數 0.633；右側可以調整改寫查詢、重新排序、比對臨界值與結果數量上限](playground.webp){: w="1246" h="720" }
+![Playground 試查多語系部落格。分類頁以 0.662 排第一，Jekyll 文章以 0.633 排第二](playground.webp){: w="1246" h="720" }
 
-每筆結果會列出分數、標題、來源網址與命中的那段內容。右側可以調整結果數量與比對臨界值，先在這裡試出合適的值。
+分類頁也在索引裡，所以搜尋時會跟文章一起排。如果實例只需要收文章，可以回「設定」加一條包含規則。儲存後會重新索引整個實例。
 
-第一筆是分類頁，因為爬蟲把 sitemap 裡的所有頁面都收進來了。只想讓讀者搜到文章的話，可以回到「設定」分頁，在「路徑過濾」加上包含規則。
+![路徑過濾面板有「包含規則」與「排除規則」，畫面也提示儲存後會重新索引](path-filter.webp){: w="1076" h="816" }
 
-![設定分頁的路徑過濾面板：分成包含規則與排除規則，各有一個輸入框和新增按鈕，底部提醒更新路徑過濾設定會在儲存後觸發完整重新索引](path-filter.webp){: w="1076" h="816" }
+我希望三個語系共用一份索引，各自的搜尋框又只顯示同語系文章，最後選擇在查詢時才篩選。
 
-改路徑過濾會觸發整個實例重新索引，最好在建立時就想好。
+## 步驟 5：開啟搜尋端點，設定授權主機與限速
 
-## 步驟 5：打開公開端點，設定授權主機與限速
+為了讓搜尋框直接從瀏覽器查詢，我到實例的「公共端點」分頁打開總開關。我只需要搜尋結果，所以只開「搜尋端點」。
 
-網頁要呼叫 AI Search，得先打開公開端點。到實例的「公共端點」分頁，打開最上面的「公共端點」開關，再打開「搜尋端點」。
+![我開啟的搜尋端點是 https://search.justmao.com/search，聊天和 MCP 的開關都關閉](public-endpoint.webp){: w="1080" h="800" }
 
-![公共端點分頁：公共端點開關已開；網域區塊有自訂網域 search.justmao.com；搜尋端點已開，網址是 https://search.justmao.com/search；聊天完成端點與 MCP 伺服器關閉；安全性區塊列出限速 60 requests per 60s (fixed) 與授權主機 justmao.com](public-endpoint.webp){: w="1080" h="800" }
+依官方說明，Cloudflare 會產生 `https://<ID>.search.ai.cloudflare.com/` 這個網址，`<ID>` 是公開端點的識別碼。截圖用的是我的自訂網域，設定方式在下方。
 
-依官方說明，公開端點的網址格式是 `https://<ID>.search.ai.cloudflare.com/`。截圖裡是本站換成的自訂網域，做法見後面的選用步驟。這一頁有三個端點可以各自開關：
-
-| 端點 | 路徑 | 用途 |
+| 開關 | 路徑 | 回傳什麼 |
 | --- | --- | --- |
-| 搜尋端點 | `/search` | 回傳相關的內容區塊，搜尋框用這個 |
-| 聊天完成端點 | `/chat/completions` | OpenAI 相容的聊天，會用模型生成回答 |
-| MCP 伺服器 | `/mcp` | 讓 AI 工具以 MCP 協定查詢這個索引 |
+| 搜尋端點 | `/search` | 符合查詢的內容區塊 |
+| 聊天完成端點 | `/chat/completions` | 由模型生成的回答，格式相容於 OpenAI API |
+| MCP 伺服器 | `/mcp` | 提供 AI 工具透過 MCP 協定查詢索引的介面 |
 
-只放搜尋框的話，開搜尋端點就夠了。
+往下捲到「安全性」，在「授權主機」一行填一個允許的來源。依官方說明，網站爬蟲會預設放行來源網域，其他資料來源則預設放行所有來源（`*`）。我只留 `justmao.com`。
 
-往下捲到「安全性」，先改「授權主機」。這裡決定哪些網站的網頁可以從瀏覽器呼叫這個端點，一行一個：
+如果要在本機預覽，也把實際使用的網址加進去，例如 `http://localhost:3000`。
 
-![授權主機對話框：說明是「授權存取此 AI Search 的主機清單（每行一個）」，輸入框裡只有 justmao.com，下方有取消與儲存按鈕](authorized-hosts.webp){: w="800" h="420" }
+![授權主機的清單裡只有 justmao.com](authorized-hosts.webp){: w="800" h="420" }
 
-依官方說明，資料來源是網站爬蟲時，預設會允許被爬的網域；其他資料來源預設允許所有來源（`*`），上線前要改成自己的網域。本機預覽時要另外加上本機網址，官方文件的例子是 `http://localhost:3000`。
+我用 curl 帶上 `Origin: https://justmao.com` 檢查，回應有 `access-control-allow-origin` 標頭。換成別的來源後，回應就沒有這個標頭。瀏覽器靠這個 CORS 標頭判斷網頁能不能讀取跨網域的回應。
 
-我用 curl 確認過。請求帶 `Origin: https://justmao.com` 時，回應有 `access-control-allow-origin` 標頭。換成別的來源，回應就沒有這個標頭。
+同一區的「限速」預設每分鐘 120 次，同一個實例開啟的公開端點共用這個額度。我把本站設為每分鐘 60 次，使用固定時間窗口，也就是每隔一分鐘重算。
 
-接著看「限速」：
+![我在限速面板設定每 1 分鐘 60 次請求，使用固定時間窗口](rate-limit.webp){: w="500" h="440" }
 
-![限速對話框：啟用限速已開，請求 60，期間 1 分鐘，限速技術是固定窗口，說明寫固定窗口在固定間隔重置計數，滑動窗口較精確](rate-limit.webp){: w="500" h="440" }
-
-官方文件寫的預設值是每分鐘 120 次，套用在同一個實例所有開啟的端點上。本站改成每分鐘 60 次。
-
-> 授權主機只管瀏覽器，不是存取控制。公開端點不需要驗證，知道網址的人都能用 curl 或程式直接查詢，用量也算在你的帳上。限速一定要開，並依網站流量調整。
+> 公開端點無須登入。知道網址的人仍可用 curl 或程式直接查詢，用量會算在我的帳號上。公開使用時，我會開啟限速，並依網站流量調整。
 {: .prompt-warning }
 
-在終端機打一次 `/search`，確認端點正常。請求格式和元件送出的一樣，把網址換成你的端點：
+要單獨確認端點是否有回應，可以先用下面的請求測試。執行前把網址換成自己的公開搜尋端點，保留 `/search` 路徑。
 
 ```bash
 curl -X POST https://<ID>.search.ai.cloudflare.com/search \
@@ -186,20 +159,20 @@ curl -X POST https://<ID>.search.ai.cloudflare.com/search \
   -d '{"messages":[{"role":"user","content":"怎麼限制 coding agent 的權限"}]}'
 ```
 
-回應是 JSON，`result.chunks` 是命中的區塊。每個區塊有 `score`（分數）、`text`（內容），以及 `item.key`（頁面網址）和 `item.metadata` 裡的標題、描述與預覽圖。
+回應會是 JSON。打開 `result.chunks` 就能看到命中的區塊。每筆的 `score` 是分數，`text` 是內容，`item.key` 是頁面網址。標題、描述和預覽圖等資料則在 `item.metadata`。
 
-## 步驟 6：把搜尋元件貼進網頁
+## 步驟 6：把搜尋元件放進網頁
 
-官方提供四個搜尋元件，都是 Web Components（瀏覽器原生的自訂 HTML 標籤），不需要 React 或其他框架：
+Cloudflare 的元件用 Web Components，也就是瀏覽器能直接使用的自訂 HTML 標籤。我先試頁面內的搜尋框，本站頂欄後來用的是彈出視窗。
 
-| 元件 | 樣子 |
+| 元件 | 介面 |
 | --- | --- |
-| `search-bar-snippet` | 頁面上的搜尋框，結果顯示在下拉清單 |
-| `search-modal-snippet` | 搜尋視窗，按 Cmd/Ctrl+K 打開 |
+| `search-bar-snippet` | 頁面內的搜尋框，結果顯示在下拉清單 |
+| `search-modal-snippet` | 按 Cmd/Ctrl+K 開啟的搜尋視窗 |
 | `chat-bubble-snippet` | 頁面角落的浮動聊天按鈕 |
 | `chat-page-snippet` | 整頁的聊天介面 |
 
-這篇只示範搜尋元件。最簡單的做法是從公開端點載入元件，再把標籤放進網頁。這段是官方文件的範例，`<ID>` 換成你的端點：
+純 HTML 頁面可以直接貼官方範例。先把兩處 `<ID>` 換成自己的公開端點識別碼。`api-url` 用端點的根網址，元件會自己加上 `/search`。
 
 ```html
 <script type="module" src="https://<ID>.search.ai.cloudflare.com/assets/v0.0.25/search-snippet.es.js"></script>
@@ -211,109 +184,95 @@ curl -X POST https://<ID>.search.ai.cloudflare.com/search \
 </search-bar-snippet>
 ```
 
-我把 `<ID>` 換成本站的端點，插進本站的一個頁面測試，搜尋框可以正常查詢：
+我把範例貼到本站的一個頁面，輸入「Claude Code sandbox」，下拉清單顯示了 10 筆結果。預設沒有加篩選，所以分類頁和其他語系的文章也出現在清單裡。
 
-![官方範例的搜尋框：輸入 Claude Code sandbox，下拉清單顯示 Found 10 results，結果混著英文文章、英文與繁中的分類頁，以及繁中、簡中兩篇文章](snippet-test.webp){: w="520" h="540" }
+![搜尋框查 Claude Code sandbox 時顯示 10 筆結果，混有分類頁和不同語系的文章](snippet-test.webp){: w="520" h="540" }
 
-結果混進了其他語系和分類頁，因為官方範例沒有加任何篩選。只想搜特定路徑時，可以在建立時設定路徑過濾，或像本站在查詢時篩選（見最後一節）。
-
-官方範例的網址寫 `v0.0.25`。我查證時，同一個端點也提供 `v0.0.43`，和 npm 上的最新版相同。
-
-用打包工具的專案，也可以改用 npm 套件：
+官方範例的腳本網址是 `v0.0.25`。我查證時，公開端點也提供 `v0.0.43`，和當時 npm 上的最新版相同。專案有打包流程的話，可以從 npm 安裝。
 
 ```bash
 npm install @cloudflare/ai-search-snippet
 ```
 
-在前端程式的入口 `import "@cloudflare/ai-search-snippet";`，標籤寫法相同。
-
-常用屬性如下：
+在前端入口匯入 `import "@cloudflare/ai-search-snippet"`，接著就能用同一個 HTML 標籤。
 
 | 屬性 | 作用 |
 | --- | --- |
-| `api-url` | 必填，公開端點的網址 |
+| `api-url` | 必填。填公開端點的根網址 |
 | `placeholder` | 搜尋框的提示文字 |
-| `theme` | `light`、`dark` 或 `auto`（預設，跟著系統） |
-| `max-results` | 一次向端點要幾筆結果 |
-| `translations` | 介面文字的翻譯，JSON 格式 |
+| `theme` | `light`、`dark` 或 `auto`。預設是 `auto`，跟著系統 |
+| `max-results` | 一次向端點要求的結果數量上限 |
+| `translations` | 用 JSON 覆寫元件的介面文字 |
 | `show-url`、`show-date` | 在結果裡顯示網址與日期 |
-| `request-options` | 附加在每次查詢的請求內容，例如篩選條件 |
-| `disable-analytics` | 停止把搜尋字詞與點擊送到端點的 `/stats` |
+| `request-options` | 替每次查詢附上篩選等設定 |
+| `disable-analytics` | 停止把搜尋字詞與點擊另外送到端點的 `/stats` |
 
-其中 `show-url`、`show-date` 只出現在官方的 React 範例。`request-options` 與 `disable-analytics` 文件沒寫，是我從 0.0.43 原始碼的屬性清單查到的。其餘都列在官方文件的屬性表。
+`show-url`、`show-date`、`request-options` 和 `disable-analytics` 沒列在官方文件的常用屬性表。我在 0.0.43 的原始碼確認了這幾個屬性。
 
-顏色與圓角可以用 `--search-snippet-` 開頭的 CSS 變數調整，例如 `--search-snippet-primary-color`。
+顏色和圓角則可用 `--search-snippet-` 開頭的 CSS 變數調整，例如 `--search-snippet-primary-color`。
 
-## 上線前確認費用與隱私
+## 我怎麼看用量和處理搜尋資料
 
-依官方 Limits & pricing 頁，AI Search 自 2026-12-01 起開始計費。每月的免費額度與超量價格如下：
+依 Cloudflare 的 Limits & pricing 頁，AI Search 從 2026-12-01 開始計費。帳號每月包含以下額度。
 
-| 項目 | 每月免費額度 | 超量價格 |
+| 項目 | 每月內含用量 | 超量價格 |
 | --- | --- | --- |
 | 擷取（ingestion） | 500 萬 tokens | 每百萬 tokens 0.75 美元 |
 | 儲存 | 10 GB-month | 每 GB-month 2.00 美元 |
-| 語意、向量、混合查詢 | 1,000 次 | 每 1,000 次 0.75 美元 |
+| 語意、向量、混合查詢 | 共 1,000 次 | 每 1,000 次 0.75 美元 |
 | 全文查詢 | 1,000 次 | 每 1,000 次 0.10 美元 |
 
-處理圖片另計每百萬 tokens 0.50 美元。AI Search 首頁右側的「用量」面板會顯示當月用量，步驟 1 的截圖右側就是它。
+依同一頁文件，圖片處理也算進 500 萬擷取 tokens 的額度。超量時，圖片處理每百萬 tokens 另加 0.50 美元。
 
-元件會邊打字邊查詢。0.0.43 的原始碼在讀者停止輸入約 300 毫秒後送出請求，可以用 `debounce-ms` 調整，所以打一句話可能送出不只一次請求。
+11 月截圖時，我在 AI Search 首頁右側看到本站用了 16 次語意查詢和 134 萬擷取 tokens。兩項都低於表裡的月額度。
 
-本站 11 月到截圖時用了 16 次語意查詢與 1.34M 擷取 tokens，都還在免費額度內。
+搜尋框會在打字途中查詢。依 0.0.43 原始碼，讀者停下輸入約 300 毫秒，元件就會送出請求。打一整句中間如果停了幾次，就可能算好幾筆。
 
-隱私方面，要在網站的隱私權政策寫清楚三件事：
+要拉長等待時間，可以設 `debounce-ms`。
 
-- 讀者輸入的搜尋字詞會送到 Cloudflare。
-- 元件預設會把搜尋字詞與點擊另外送到端點的 `/stats`。不想要的話加上 `disable-analytics`。
-- 元件會在 localStorage 保存最近的結果與收藏。鍵名是 `search-snippet:recent-results` 與 `search-snippet:favorite-results`。
+搜尋字詞會送到 Cloudflare。我加了 `disable-analytics`，關掉預設送往 `/stats` 的搜尋字詞和點擊紀錄，避免元件繞過本站的同意流程。
 
-## 選用：把公開端點換成自己的網域
+元件仍會在瀏覽器的 localStorage（本機儲存空間）保留最近的搜尋結果和收藏。我在三個語系的隱私權政策列出這兩個鍵。
 
-想讓端點網址變成 `search.example.com` 這種形式，可以在「公共端點」分頁的「自訂網域」設定。依官方文件，條件是：
+- 最近結果 `search-snippet:recent-results`
+- 收藏 `search-snippet:favorite-results`
 
-- 公開端點要先打開。
-- 主機名稱要屬於同一個 Cloudflare 帳號裡、已啟用的 zone（網域）。
-- 每個實例只能設一個自訂網域，不能用萬用字元。
-- DNS 要新增一筆 CNAME 指向 `<ID>.search.ai.cloudflare.com`，而且要設成 **Proxied**，不能是 DNS only。
+## 我把公開端點換成自己的網域
 
-設好之後，可以關掉「啟用公共網域」，讓請求只能走自訂網域。官方文件也建議，想限制誰能查詢時，在自訂網域前面再加 Cloudflare Access。
+前面的截圖用的是 `search.justmao.com`。要換成自己的網域，可以到「公共端點」分頁的「自訂網域」。依官方說明，先打開公開端點，再加上同一個 Cloudflare 帳號裡已啟用的網域名稱。每個實例可加一個完整主機名稱，不能用萬用字元。
 
-## 本站的做法（選讀）
+DNS 要加一筆 CNAME，指向原本的 `<ID>.search.ai.cloudflare.com`，Proxy 狀態設成 **Proxied**。
 
-前面的步驟不需要 Jekyll，也不需要多語系。這一節記錄本站整合時另外做的幾個取捨，[PR #168](https://github.com/justmaocom/justmaocom.github.io/pull/168) 有完整的程式碼。
+關掉預設網域前，先把元件的 `api-url` 換成自訂網域，確認搜尋正常。本站已關掉「啟用公共網域」，目前只用自訂網域。如果要限制誰能查詢，官方建議在自訂網域加 Cloudflare Access，再關掉預設網域，讓登入要求能套用到所有查詢。
 
-**三個語系各有一份 sitemap**。本站的繁中、簡中、英文各自輸出 sitemap，所以在「特定網站地圖」填了三個網址。
+## 我怎麼讓三個語系共用一份索引
 
-![特定網站地圖面板：列出 https://justmao.com/zh-CN/sitemap.xml、https://justmao.com/en/sitemap.xml、https://justmao.com/sitemap.xml 三個網址，底部提醒更新後會觸發完整重新索引](sitemaps.webp){: w="1076" h="816" }
+我的繁中、簡中和英文各自產生一份 sitemap，我就把三個網址都填進「特定網站地圖」。三個語系的文章因此進了同一個實例。
 
-**用查詢時的篩選取代路徑過濾**。三個語系共用一個索引，所以不能在建立時只留一種語系。我改用元件的 `request-options`，每次查詢都帶上 `folder` 範圍篩選，繁中頁面送出的條件長這樣：
+![我填的三份 sitemap 分別是 https://justmao.com/zh-CN/sitemap.xml、https://justmao.com/en/sitemap.xml 和 https://justmao.com/sitemap.xml](sitemaps.webp){: w="1076" h="816" }
+
+搜尋時，我用 `request-options` 把當前語系的路徑範圍帶進請求，篩選的是索引裡的 `folder` 欄位。這是繁中頁面送出的條件。
 
 ```json
 {"body":{"ai_search_options":{"retrieval":{"filters":{"folder":{"$gte":"https://justmao.com/posts/","$lt":"https://justmao.com/posts0"}}}}}}
 ```
 
-`0` 在字元順序上緊接在 `/` 後面，所以這個範圍剛好涵蓋所有以 `https://justmao.com/posts/` 開頭的網址。分類頁和其他語系的文章都不會出現。
+在字元排序裡，`0` 緊接在 `/` 後面。從 `https://justmao.com/posts/`（含）到 `https://justmao.com/posts0`（不含），正好涵蓋繁中站的文章網址。
 
-簡中與英文頁面把前綴換成 `/zh-CN/posts/` 與 `/en/posts/`。語系路徑怎麼分，見[這篇三語部落格的設定](/posts/jekyll-blog-three-languages/)。
+簡中和英文頁面各自改用 `/zh-CN/posts/` 和 `/en/posts/`。語系的網址結構見[我的 Jekyll 三語部落格設定](/posts/jekyll-blog-three-languages/)。
 
-**元件自己放在站內**。本站用 npm 鎖定 0.0.43，把 UMD 檔複製到站內，不從 Cloudflare 載入腳本。讀者第一次點頂欄的搜尋按鈕或按 Ctrl/⌘+K 時，才載入元件，沒用到搜尋的讀者不必多下載。
+我用 npm 鎖定 0.0.43，再把套件的 UMD 版 JavaScript 放在站內。讀者第一次點頂欄的搜尋按鈕或按 Ctrl/⌘+K 時，頁面才載入這支程式。
 
-**深淺色跟著網站切換**。元件的 `theme` 不會跟著網站的深淺色切換，所以每次打開前，我依 `<html>` 的 `data-bs-theme` 設定一次。0.0.43 的深色變數只在系統是深色時才生效，本站另外在 CSS 補了 `[theme='dark']` 的變數。
+每次開搜尋視窗前，我也會讀取 `<html>` 上的 `data-bs-theme`，讓元件跟著目前的網站配色。0.0.43 的深色變數只在系統設成深色時生效，所以我另外在 CSS 補了 `[theme='dark']` 的變數。完整改動可以看 [PR #168](https://github.com/justmaocom/justmaocom.github.io/pull/168)。
 
-**關掉元件的統計，並寫進隱私權政策**。本站加上 `disable-analytics`，避免搜尋字詞繞過網站的同意流程送出，並在三個語系的隱私權政策列出 localStorage 的兩個鍵。
-
-另外，本站用自訂網域 `search.justmao.com`，關掉了預設網域，限速設成每分鐘 60 次。
-
-## 結論
-
-先在 Playground 確認結果合理，再打開公開端點、設好授權主機與限速，最後才把元件放上網頁。上線前記得更新隱私權政策，並在用量面板留意 12 月起的查詢次數。
+上線前，我最想確定的是，讀者用一句平常會說的話就能找到文章。如果 Playground 找得到，網頁上卻沒有，我會先查搜尋元件送了哪些條件。
 
 ## 延伸閱讀
 
-- [AI Search 官方文件](https://developers.cloudflare.com/ai-search/)：功能總覽與所有設定。
-- [Add search to your website](https://developers.cloudflare.com/ai-search/how-to/add-search-to-your-website/)：官方的網站搜尋教學。
-- [Public endpoint](https://developers.cloudflare.com/ai-search/configuration/retrieval/public-endpoint/)：公開端點、授權主機與限速。
-- [Embed search snippets](https://developers.cloudflare.com/ai-search/configuration/retrieval/public-endpoint/embed-search-snippets/)：搜尋元件的屬性與樣式。
-- [Website data source](https://developers.cloudflare.com/ai-search/configuration/data-source/website/)：爬蟲的條件、路徑過濾與 WAF 設定。
-- [Limits & pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/)：用量上限與計費。
-- [Custom domains](https://developers.cloudflare.com/ai-search/configuration/retrieval/public-endpoint/custom-domains/)：公開端點改用自己網域的條件。
+- [AI Search 官方文件](https://developers.cloudflare.com/ai-search/)
+- [Add search to your website](https://developers.cloudflare.com/ai-search/how-to/add-search-to-your-website/)
+- [Public endpoint](https://developers.cloudflare.com/ai-search/configuration/retrieval/public-endpoint/)
+- [Embed search snippets](https://developers.cloudflare.com/ai-search/configuration/retrieval/public-endpoint/embed-search-snippets/)
+- [Website data source](https://developers.cloudflare.com/ai-search/configuration/data-source/website/)
+- [Limits & pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/)
+- [Custom domains](https://developers.cloudflare.com/ai-search/configuration/retrieval/public-endpoint/custom-domains/)
