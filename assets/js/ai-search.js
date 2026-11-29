@@ -8,6 +8,8 @@
  * 元件自己也監聽 Ctrl/⌘+K，但視窗開著時不擋瀏覽器的預設動作（Firefox 會跳到搜尋列），所以這裡一直擋；
  * 元件的 open() 在視窗開著時什麼都不做，兩邊都處理也只開一次。
  * 元件的 theme 不跟著主題的深淺色切換，每次打開前照 <html> 的 data-bs-theme 設定。
+ * 元件的 keydown 不看 IME 組字：按 Enter 選字會直接打開第一筆結果、Esc 取消組字會關掉視窗，
+ * 所以組字中的按鍵在 host 的 capture 階段就攔下，上游檢查 isComposing 後刪掉。
  */
 (() => {
   'use strict';
@@ -23,6 +25,10 @@
     el.setAttribute('request-options', button.dataset.requestOptions);
     el.setAttribute('disable-analytics', '');
     el.setAttribute('show-url', '');
+    // Safari 在 compositionend 之後才送出選字的 Enter，isComposing 已是 false，只能看 keyCode 229
+    el.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.keyCode === 229) event.stopPropagation();
+    }, true);
     document.body.append(el);
 
     const script = document.createElement('script');
