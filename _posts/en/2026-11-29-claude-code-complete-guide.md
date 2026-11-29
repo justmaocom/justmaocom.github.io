@@ -52,6 +52,8 @@ PreToolUse and PostToolUse are the two hook trigger points, just before and just
 
 AGENTS.md is guidance Claude reads. A hook is a command that runs at a set point, every time. So I split them like this: things Claude can occasionally forget, like naming and style, go in AGENTS.md; things that must happen every time, like formatting and tests, become hooks.
 
+![Claude may skip an AGENTS.md rule, while hooks run at set points such as PreToolUse, PostToolUse, and Stop, and failed tests go back to Claude](hook-timing.en.webp){: w="800" h="450" }
+
 Even if AGENTS.md says "run the tests before you finish," Claude can still skip it. Make it a Stop hook (a hook that fires when Claude finishes a reply), and the tests run every time Claude ends a reply. Failures go back to Claude so it keeps fixing them. See [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/).
 
 There is one trap when wiring up AGENTS.md: Claude Code skips AGENTS.md by default if there is a CLAUDE.md or CLAUDE.local.md in your working directory or above it. I put `@AGENTS.md` on the first line of CLAUDE.md to pull it in. Details are in [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/).
@@ -79,6 +81,8 @@ A plugin is a packaged extension. Per the docs on plugin components, one plugin 
 - Running their own programs: hooks, MCP servers, LSP servers, monitors
 
 Everything in the second group runs outside the sandbox.
+
+![A plugin brings two kinds of components: skills and subagents for Claude to read, and hooks, MCP servers, LSP servers, and monitors that run outside the sandbox with your full permissions](plugin-parts.en.webp){: w="800" h="450" }
 
 So installing a plugin adds code you haven't read to the second row of the table in the previous section. Before I install one, I always open `hooks/hooks.json` and `.mcp.json`. For a full checklist, see [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/).
 
@@ -164,6 +168,8 @@ These checks look only at paths and command text, not at which files a command a
 
 The test in the previous section shows this. A `claude -w` worktree lives in `.claude/worktrees/<name>/`, so `../../../probe-wt.txt` lands in the main worktree. The isolation check let that `touch` run, and the sandbox is what blocked it.
 
+![Running touch ../../../probe-wt.txt in a claude -w worktree: the isolation check only looks at paths and lets it through, the sandbox returns Operation not permitted, and the main worktree is not written](isolation-vs-sandbox.en.webp){: w="800" h="450" }
+
 It works the other way too: the sandbox affects worktrees. As the sandbox post notes, `git worktree add` and `remove` fail inside the sandbox, so asking Claude to create a worktree with git doesn't work. In my tests, `claude -w` still created a worktree with the sandbox on in the main worktree.
 
 So with the sandbox on, I start with `claude -w` or create worktrees myself in a terminal. Per the docs, `blockWritesOutsideWorkingDirectories` from the sandbox post also removes Claude's tools for entering and leaving worktrees, which leaves only those two ways.
@@ -195,6 +201,8 @@ These settings files have a precedence order. Per the docs, from highest to lowe
 5. `~/.claude/settings.json`
 
 Project settings rank above user settings, so a repo's `.claude/settings.json` can override and loosen the sandbox you turned on at the user level. The sandbox post's fix is to save the sandbox settings to a separate file and pass it with `--settings`.
+
+![Settings precedence from highest to lowest: managed settings, files passed with --settings, .claude/settings.local.json, .claude/settings.json, ~/.claude/settings.json; a repo's settings can loosen your user-level sandbox](settings-precedence.en.webp){: w="800" h="450" }
 
 ## Pick a Post by Where You're Stuck
 

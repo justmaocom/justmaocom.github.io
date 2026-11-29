@@ -52,6 +52,8 @@ PreToolUse 和 PostToolUse 是 hook 的兩個觸發時機，分別在工具執�
 
 AGENTS.md 是給 Claude 參考的規則，hook 是時機一到就執行的指令。所以我的分法是：Claude 偶爾忘記也沒關係的，例如命名和寫法偏好，寫進 AGENTS.md；每次都要發生的，例如排版和跑測試，改寫成 hook。
 
+![AGENTS.md 的規則 Claude 可能漏掉；hook 在 PreToolUse、PostToolUse、Stop 等固定時機自動執行，測試失敗時錯誤會交回 Claude](hook-timing.webp){: w="800" h="450" }
+
 例如 AGENTS.md 寫了「送出前跑測試」，Claude 還是可能漏掉。改成 Stop hook（Claude 結束回覆時觸發的 hook）之後，每次 Claude 結束回覆，hook 都會跑測試；失敗就把錯誤交回給 Claude，讓它繼續修。做法見〈[Claude Code hooks 教學：自動排版、跑測試與敏感檔提醒](/posts/claude-code-hooks-automate-checks/)〉。
 
 接 AGENTS.md 時有一個陷阱：只要工作目錄或上層有 CLAUDE.md 或 CLAUDE.local.md，Claude Code 預設就不讀 AGENTS.md。我會在 CLAUDE.md 第一行寫 `@AGENTS.md` 把它引進來，細節見〈[AGENTS.md 怎麼寫：讓 Coding Agent 讀懂你的專案規則](/posts/agents-md-project-rules-for-coding-agents/)〉。
@@ -79,6 +81,8 @@ plugin 是打包好的擴充套件。依官方的元件說明，一個 plugin �
 - 自己執行程式的：hook、MCP server、LSP server、monitor
 
 第二類全都在沙箱外。
+
+![plugin 帶進兩類元件：skill、subagent 給 Claude 讀；hook、MCP server、LSP server、monitor 自己執行程式，在沙箱外以你的完整權限執行](plugin-parts.webp){: w="800" h="450" }
 
 所以裝一個 plugin，等於在上一節表格的第二列多加幾段你沒讀過的程式。我裝之前一定先打開 `hooks/hooks.json` 和 `.mcp.json`，逐項檢查的方法見〈[Claude Code plugin 安全安裝：裝之前先看哪些檔案](/posts/claude-code-plugin-safe-install/)〉。
 
@@ -166,6 +170,8 @@ created
 
 上一節的測試就是例子。`claude -w` 開的 worktree 在 `.claude/worktrees/<名稱>/`，往上三層的 `../../../probe-wt.txt` 正好落在主工作目錄裡。隔離檢查讓這條 `touch` 跑了，擋下它的是沙箱。
 
+![在 claude -w 的 worktree 執行 touch ../../../probe-wt.txt：worktree 隔離檢查只看路徑所以放行，沙箱回報 Operation not permitted，主工作目錄沒有被寫入](isolation-vs-sandbox.webp){: w="800" h="450" }
+
 反過來，沙箱也會影響 worktree。沙箱那篇提過，在沙箱裡跑 `git worktree add`、`remove` 會失敗，所以請 Claude 用 git 指令開 worktree 行不通。我的測試裡，主工作目錄開了沙箱時，`claude -w` 照樣建好了 worktree。
 
 所以開了沙箱，我就用 `claude -w` 啟動，或自己在終端機建 worktree。依官方說明，沙箱那篇的 `blockWritesOutsideWorkingDirectories` 還會拿掉 Claude 進出 worktree 的工具。開了它，就只剩這兩種方式。
@@ -197,6 +203,8 @@ hook 也要注意路徑。依官方說明，Claude 在對話中途進入 worktre
 5. `~/.claude/settings.json`
 
 專案設定排在使用者設定前面，所以 repo 裡的 `.claude/settings.json` 可以覆寫、放寬你在使用者層級開的沙箱。沙箱那篇的對策，是把沙箱設定另存一份，用 `--settings` 帶入。
+
+![設定檔優先順序由高到低：組織代管設定、--settings 帶入的檔案、.claude/settings.local.json、.claude/settings.json、~/.claude/settings.json；repo 的設定可以放寬使用者層級的沙箱](settings-precedence.webp){: w="800" h="450" }
 
 ## 依你卡住的地方選一篇
 
