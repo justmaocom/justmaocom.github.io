@@ -358,3 +358,4 @@ _我希望每次交接都留下「已決定什麼、如何確認、誰接手」�
 - Louis Claxton，Anthropic：[The AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook)：六階段的詳細做法與治理建議。本文為我的閱讀心得與延伸示例，未重製原文圖表。
 - [用 GitHub Actions 加 AI Agent 自動化審查：以本站 PR 為例](/posts/github-actions-ai-agent-pr-review/)：第五步的 PR 審閱，在本站怎麼分給自動檢查、AI 審查與人工核准。
 - [AGENTS.md 怎麼寫：讓 Coding Agent 讀懂你的專案規則](/posts/agents-md-project-rules-for-coding-agents/)：把專案規則寫成 coding agent 讀得到的檔案。
+- [Claude Code 完整教學：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：在 Claude Code 裡把規則、hooks、沙箱、plugin 與 worktree 串起來。

@@ -432,5 +432,6 @@ my-project/              ← 根目錄
 
 - 為什麼「寫給助理看的每一行都有成本」：見 [mattpocock/skills 系列（6）：查資料、做交接、學新東西，都有固定做法](/posts/mattpocock-skills-research-handoff/)。
 - 把規則變成固定時機會執行的檢查：見[hooks 篇](/posts/claude-code-hooks-automate-checks/)。
+- AGENTS.md 怎麼和 hooks、沙箱、plugin、worktree 分工：見 [Claude Code 完整教學：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)。
 - 完整的架構說明這類長篇內容，我認為不適合放進 AGENTS.md。把它整理成 repo 內的 wiki、再由 AGENTS.md 指過去的做法，我在 [OpenWiki 追得到程式碼變更，卻證明不了文件正確](/posts/openwiki-agent-docs-maintenance/)裡談過。
 - 官方說明：[Codex 的 AGENTS.md 文件](https://learn.chatgpt.com/docs/agent-configuration/agents-md)、[Claude Code 的記憶說明](https://code.claude.com/docs/en/memory#agents-md)，以及 [AGENTS.md 格式官網](https://agents.md/)。

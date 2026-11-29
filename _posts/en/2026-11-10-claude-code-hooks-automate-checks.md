@@ -284,3 +284,4 @@ Start with one hook in the project's `.claude/settings.json`, confirm it in `/ho
 - [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/): rule checks, AI review, and human approval after a PR opens.
 - [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/): rules the AI only needs to know, not enforce.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): a plugin can bring in hooks someone else wrote.
+- [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/): how hooks fit with the sandbox, plugins, and worktrees.

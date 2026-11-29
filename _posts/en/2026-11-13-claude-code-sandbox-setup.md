@@ -579,3 +579,4 @@ I ran through this post in order once, and everything I tested matched the offic
 - [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/): the risks of MCP servers and plugins, which run outside the sandbox.
 - [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/): hooks run with your full permissions and aren't limited by the sandbox.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): a plugin can add hooks and MCP servers that run outside the sandbox; which files to open before you install one.
+- [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/): how the sandbox splits work with hooks, plugins, and worktrees, and which file each setting goes in.
