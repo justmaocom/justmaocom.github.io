@@ -312,6 +312,9 @@ I pinned version 0.0.43 in npm and copied the package's UMD JavaScript bundle in
     el.setAttribute('request-options', button.dataset.requestOptions);
     el.setAttribute('disable-analytics', '');
     el.setAttribute('show-url', '');
+    el.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.keyCode === 229) event.stopPropagation();
+    }, true);
     document.body.append(el);
 
     const script = document.createElement('script');
@@ -340,6 +343,12 @@ I pinned version 0.0.43 in npm and copied the package's UMD JavaScript bundle in
 `load()` adds the widget to the page with all its attributes, then loads the widget's script. The element upgrades once the script defines it, so it reads every setting when it starts. If the script fails to load, `whenDefined` never resolves, and the reader has to reload the page to search again.
 
 `disable-analytics` keeps search terms and clicks away from `/stats`, as I explained above. The widget also listens for Ctrl/⌘+K, but it doesn't block the browser's default action while the dialog is open. Pressing it again then sends Firefox to its search bar, so my page always blocks the shortcut.
+
+When a reader types Chinese with an input method (IME), the widget searches while the text is still being composed and highlights the first result. Composition is the state where the IME is still waiting for the reader to pick characters. Version 0.0.43 handles keys without checking for it, so pressing Enter to confirm the text opens that article, and pressing Esc to cancel the composition closes the dialog.
+
+In `load()`, I added a keydown listener to the widget's tag. The third argument, `true`, runs it in the capture phase, so key events pass through the tag before they reach the input inside the widget. While the reader is composing, `stopPropagation()` stops the event there without cancelling the default action, so the IME still commits the text.
+
+Safari ends the composition before it fires the keydown for that Enter, so `isComposing` is already false. That's why I also check whether `keyCode` is 229, the value browsers use for keys handled by the IME.
 
 Before opening the dialog, `openSearch()` reads `data-bs-theme` from `<html>` so the dialog follows the site's current colors. In 0.0.43, the dark-mode variables only take effect when the system uses dark mode. I copied the widget's own dark values into my `assets/css/jekyll-theme-chirpy.scss`.
 

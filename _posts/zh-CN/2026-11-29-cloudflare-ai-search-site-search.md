@@ -308,6 +308,9 @@ DNS 里要加一条 CNAME，指向原来的 `<ID>.search.ai.cloudflare.com`，�
     el.setAttribute('request-options', button.dataset.requestOptions);
     el.setAttribute('disable-analytics', '');
     el.setAttribute('show-url', '');
+    el.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.keyCode === 229) event.stopPropagation();
+    }, true);
     document.body.append(el);
 
     const script = document.createElement('script');
@@ -336,6 +339,12 @@ DNS 里要加一条 CNAME，指向原来的 `<ID>.search.ai.cloudflare.com`，�
 `load()` 先把带齐属性的组件放进页面，再加载组件的脚本。脚本定义好组件后，页面上的元素才升级，初始化时就能读到全部设置。脚本加载失败时，`whenDefined` 不会完成，读者要刷新页面才能再搜索。
 
 `disable-analytics` 拦下发往 `/stats` 的搜索词和点击，原因前面说过。组件自己也监听 Ctrl/⌘+K，但弹窗打开时不拦截浏览器的默认操作。这时再按一次，Firefox 会跳到浏览器的搜索栏，所以我在页面上一律拦截。
+
+中文读者用拼音等输入法打字时，组件在文字上屏前就会发出查询，并自动选中第一条结果。上屏前是输入法还在等读者选字、文字还没确定的状态。0.0.43 处理按键时不检查这个状态，所以按 Enter 上屏会直接打开那篇文章，按 Esc 取消输入也会关掉弹窗。
+
+我在 `load()` 给组件标签加了 keydown 监听。第三个参数 `true` 让它在 capture 阶段执行，按键事件会先经过组件标签，才传到组件内部的输入框。读者还没上屏时，`stopPropagation()` 让事件停在这里，但不取消默认操作，输入法照常上屏。
+
+Safari 先结束输入法的组字，才发出那次 Enter 的按键事件，这时 `isComposing` 已经是 false。所以我也检查 `keyCode` 是否为 229，浏览器用这个值标记交给输入法处理的按键。
 
 `openSearch()` 每次打开弹窗前，都会读取 `<html>` 上的 `data-bs-theme`，让组件跟随当前的网站配色。0.0.43 的深色变量只在系统设置为深色时生效。所以我把组件自己的深色值，抄进本站的 `assets/css/jekyll-theme-chirpy.scss`。
 
