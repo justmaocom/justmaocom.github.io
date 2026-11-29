@@ -622,3 +622,4 @@ If you want to keep reading, here are a few of my posts:
 - [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/): what the hooks a plugin brings in actually do.
 - [How to Write an Agent Skill: SKILL.md, Triggers, Tests](/posts/agent-skill-authoring-guide/): how the skills inside a plugin are written.
 - [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/): check supply chain risks across your whole AI workflow with the same approach.
+- [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/): how the hooks and MCP servers a plugin brings fit with the sandbox and worktrees.

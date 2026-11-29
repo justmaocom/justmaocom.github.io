@@ -286,3 +286,4 @@ Hooks 不是安全邊界。要由作業系統限制指令能讀寫的範圍，�
 - [用 GitHub Actions 加 AI Agent 自動化審查：以本站 PR 為例](/posts/github-actions-ai-agent-pr-review/)：PR 送出後的規則檢查、AI 審查與人工核准。
 - [AGENTS.md 怎麼寫：讓 Coding Agent 讀懂你的專案規則](/posts/agents-md-project-rules-for-coding-agents/)：只需要讓 AI 知道、不必強制執行的規則。
 - [Claude Code plugin 安全安裝：裝之前先看哪些檔案](/posts/claude-code-plugin-safe-install/)：plugin 可能帶進別人寫的 hook。
+- [Claude Code 完整教學：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：hooks 和沙箱、plugin、worktree 怎麼搭配。

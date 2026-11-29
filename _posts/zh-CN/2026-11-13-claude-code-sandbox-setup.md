@@ -579,3 +579,4 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 - [装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)：MCP server 和插件在沙箱外执行带来的风险。
 - [Claude Code hooks 教程：自动排版、跑测试与敏感文件提醒](/posts/claude-code-hooks-automate-checks/)：hooks 以你的完整权限执行，不受沙箱限制。
 - [Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)：plugin 可能带进在沙箱外执行的 hook 和 MCP server，安装前要看哪些文件。
+- [Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：沙箱和 hooks、plugin、worktree 的分工，以及设置该放哪个文件。
