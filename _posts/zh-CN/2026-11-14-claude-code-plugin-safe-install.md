@@ -622,4 +622,4 @@ claude plugin install <名称>@<市场> --scope project
 - [Claude Code hooks 教程：自动排版、跑测试与敏感文件提醒](/posts/claude-code-hooks-automate-checks/)：看懂 plugin 带来的 hook 在做什么。
 - [自己写 Agent Skill：从 SKILL.md 结构到触发测试与维护](/posts/agent-skill-authoring-guide/)：plugin 里的 skill 是怎么写成的。
 - [OWASP Agentic Top 10 检查表：AI 工作流十项风险与修复方法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：用同一套思路检查整个 AI 工作流的供应链风险。
-- [Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：plugin 带进来的 hook 和 MCP server，和沙箱、worktree 怎么搭配。
+- [Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：plugin 带进来的 hook 与 MCP server，怎么和沙箱、worktree 搭配。

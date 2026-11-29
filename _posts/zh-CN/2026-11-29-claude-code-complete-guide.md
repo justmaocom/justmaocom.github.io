@@ -20,12 +20,12 @@ AGENTS.md、hooks、沙箱、plugin 和 worktree，我都各写过一篇教程�
 
 ## 五个功能各管一层
 
-先用一张表看分工。我建议照表的顺序设置：每天都用得到的放前面，需要时才加的放后面。
+先用一张表看分工。表格从上到下，从每天都用得到的排到需要时才加的，我建议按这个顺序设置。
 
 | 功能 | 负责什么 | 管不到什么 | 分篇 |
 | --- | --- | --- | --- |
 | AGENTS.md | 把项目规则写给 Claude 读 | Claude 读了不一定照做 | [AGENTS.md 怎么写](/posts/agents-md-project-rules-for-coding-agents/) |
-| hooks | 在固定时机自动运行命令，例如排版、跑测试 | 只匹配工具名称，Claude 改用 Bash 改文件就不会触发 | [Claude Code hooks 教程](/posts/claude-code-hooks-automate-checks/) |
+| hooks | 在固定时机自动运行命令，例如排版、跑测试 | 只匹配工具名称：挂在 Edit、Write 上的 hook，Claude 改用 Bash 改文件就不会触发 | [Claude Code hooks 教程](/posts/claude-code-hooks-automate-checks/) |
 | 沙箱 | 由操作系统限制 Claude 运行的命令能读写哪里、连到哪里 | Read 等内置工具、hook、MCP server | [Claude Code 沙箱设置教程](/posts/claude-code-sandbox-setup/) |
 | plugin | 一次装进 skill、hook、MCP server 等组件 | 带进来的 hook 和 MCP server 不受沙箱限制 | [Claude Code plugin 安全安装](/posts/claude-code-plugin-safe-install/) |
 | worktree | 让每个 session（一次对话）有自己的工作目录 | 被 gitignore 的文件不会跟过去 | [git worktree 教程](/posts/git-worktree-parallel-ai-agents/) |
@@ -46,24 +46,24 @@ flowchart TD
   F --> G
 ```
 
-plugin 会往这张图里加 hook 和 MCP server，worktree 则决定这一切发生在哪个文件夹。下面几节逐一说明功能之间的接缝。
+PreToolUse 和 PostToolUse 是 hook 的两个触发时机，分别在工具执行前和执行后。plugin 会往这张图里加 hook 和 MCP server，worktree 则决定这一切发生在哪个文件夹。下面几节逐一说明功能之间容易出问题的衔接处。
 
 ## 规则写进 AGENTS.md，每次都要做的事交给 hook
 
 AGENTS.md 是给 Claude 参考的规则，hook 是时机一到就执行的命令。所以我的分法是：Claude 偶尔忘记也没关系的，例如命名和写法偏好，写进 AGENTS.md；每次都要发生的，例如排版和跑测试，改写成 hook。
 
-例如 AGENTS.md 写了“提交前跑测试”，Claude 还是可能漏掉。改成 Stop hook 之后，Claude 每次结束回复都会跑测试，失败就把错误交回去让它继续修。做法见《[Claude Code hooks 教程：自动排版、跑测试与敏感文件提醒](/posts/claude-code-hooks-automate-checks/)》。
+例如 AGENTS.md 写了“提交前跑测试”，Claude 还是可能漏掉。改成 Stop hook（Claude 结束回复时触发的 hook）之后，每次 Claude 结束回复，hook 都会跑测试；失败就把错误交回给 Claude，让它继续修。做法见《[Claude Code hooks 教程：自动排版、跑测试与敏感文件提醒](/posts/claude-code-hooks-automate-checks/)》。
 
-接 AGENTS.md 时有一个陷阱：Claude Code 默认只要有 CLAUDE 系列文件，就不读 AGENTS.md。我会在 CLAUDE.md 第一行写 `@AGENTS.md` 把它引进来，细节见《[AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)》。
+接入 AGENTS.md 时有一个陷阱：只要工作目录或上层有 CLAUDE.md 或 CLAUDE.local.md，Claude Code 默认就不读 AGENTS.md。我会在 CLAUDE.md 第一行写 `@AGENTS.md` 把它引进来，细节见《[AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)》。
 
 ## 沙箱只包命令，hook 和 MCP server 在沙箱外
 
-依官方说明，沙箱只管 Bash、PowerShell 和 Monitor 工具运行的命令，以及这些命令再启动的程序。其他东西分两类，各有各的补法：
+依官方说明，沙箱只管 Bash、PowerShell 和 Monitor 工具运行的命令，以及这些命令再启动的程序。沙箱外的东西分两类，各有各的补法：
 
 | 在沙箱外的 | 谁管 | 补法 |
 | --- | --- | --- |
 | Read、Edit、Write、WebFetch 等内置工具 | 权限规则 | 加 `Read(~/.ssh/**)` 这类拒绝规则 |
-| hook、本地 MCP server、plugin 的 monitor 与 LSP server | 没有人管，以你的完整权限运行 | 加进设置前，先读过它要运行的命令 |
+| hook、本地 MCP server、plugin 的 monitor 与 LSP server | 没有任何机制限制，以你的完整权限运行 | 加进设置前，先读过它要运行的命令 |
 
 monitor 是在后台持续运行的命令，LSP server 是提供代码跳转与错误提示的后台程序。
 
@@ -80,9 +80,9 @@ plugin 是打包好的扩展。依官方的组件说明，一个 plugin 可以�
 
 第二类全都在沙箱外。
 
-所以装一个 plugin，等于在上一节表格的第二行，多加几段你没读过的程序。我装之前一定先打开 `hooks/hooks.json` 和 `.mcp.json`，逐项检查的方法见《[Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)》。
+所以装一个 plugin，等于在上一节表格的第二行多加几段你没读过的程序。我装之前一定先打开 `hooks/hooks.json` 和 `.mcp.json`，逐项检查的方法见《[Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)》。
 
-装了几个 plugin、加了几条 hook 之后，Claude 的行为变得奇怪时，我会先用安全模式启动：
+装了几个 plugin、加了几条 hook，Claude 的行为开始变得奇怪时，我会先用安全模式启动：
 
 ```bash
 claude --safe-mode
@@ -90,11 +90,11 @@ claude --safe-mode
 
 依官方说明，这个模式不加载 CLAUDE.md、skill、plugin、hook、MCP server 等自定义内容，组织托管的设置则照常有效。
 
-我在同一个文件夹各跑一次：普通模式加载了 `~/.claude/rules/` 的规则文件和自动记忆，安全模式两者都没有。问题在安全模式下消失，就说明出在自定义内容里，再逐一打开找出是哪一个。
+我在同一个文件夹用两种模式各跑一次：普通模式加载了 `~/.claude/rules/` 的规则文件和自动记忆，安全模式两者都没有。如果问题在安全模式下消失，就说明出在自定义内容里；接着回到普通模式，逐一停用 plugin、hook 等项目，找出是哪一个。
 
 ## worktree 分开了文件，个人设置不一定跟着走
 
-worktree 是同一个 repo 的另一个工作目录，里面只有已提交的文件；原本 clone 下来的那个文件夹叫主工作目录。本站把 CLAUDE.md 列在 `.gitignore`，所以我手动开的 worktree 里没有它：
+worktree 是同一个 repo 的另一个工作目录，里面只有已提交的文件；原本 clone 下来的那个文件夹叫主工作目录。本站的 repo 把 CLAUDE.md 列在 `.gitignore`，所以我手动开的 worktree 里没有它：
 
 ```text
 $ ls CLAUDE.md
@@ -118,11 +118,11 @@ claude -w login-page
 .env.local
 ```
 
-官方列出的适用范围，是 Claude Code 自己创建的 worktree，例如 `claude -w` 和 subagent 的 worktree。
+依官方说明，这个文件只对 Claude Code 自己创建的 worktree 有效，例如 `claude -w` 和 subagent 的 worktree。
 
-我做了几个测试 repo，在 `.gitignore` 列了 CLAUDE.md、CLAUDE.local.md、`.env` 和 `.claude/settings.local.json`。沙箱开在 `settings.local.json` 里。
+我建了几个测试用的 repo，在 `.gitignore` 列了 CLAUDE.md、CLAUDE.local.md、`.env` 和 `.claude/settings.local.json`。沙箱则在 `settings.local.json` 里开启。
 
-两个说明文件各放一句不同的暗号。我开了两种 worktree，用 `claude -p` 在里面问暗号是什么，答得出来就算读得到：
+CLAUDE.md 和 CLAUDE.local.md 各放一句不同的暗号。我开了两种 worktree，用 `claude -p` 在里面问暗号是什么，答得出来就算读得到：
 
 | 主工作目录被 gitignore 的文件 | `.claude/worktrees/` 里的 worktree | repo 外手动开的 worktree |
 | --- | --- | --- |
@@ -137,9 +137,9 @@ CLAUDE.md 有提交时，两份内容一样，不会有差别。像本站这样�
 
 CLAUDE.local.md 的结果和官方文档不太一样。文档说被 gitignore 的 CLAUDE.local.md 只存在于创建它的那个 worktree。我测到的是 `.claude/worktrees/` 里读得到，repo 外读不到。
 
-要每个 worktree 都稳定读到，我会照官方建议改用 import。在 CLAUDE.md 里引用用户主目录下的文件，例如 `@~/.claude/my-project-instructions.md`。前提是 CLAUDE.md 本身进得了 worktree，也就是有提交，或列进了 `.worktreeinclude`。
+要让每个 worktree 都稳定读到个人补充，我会按官方建议改用 import。在 CLAUDE.md 里引用用户主目录下的文件，例如 `@~/.claude/my-project-instructions.md`。前提是 CLAUDE.md 本身进得了 worktree，也就是有提交，或列进了 `.worktreeinclude`。
 
-依官方说明，worktree 里的 session 一律用主工作目录的 `settings.local.json`。所以你在主工作目录用 `/sandbox` 面板开的沙箱、点过“不再询问”的命令批准，都会跟到每个 worktree。我测了沙箱的部分：
+依官方说明，worktree 里的 session 一律用主工作目录的 `settings.local.json`。所以你在主工作目录用 `/sandbox` 面板开启的沙箱、选过“不再询问”的命令授权，都会跟到每个 worktree。我测了沙箱的部分：
 
 ```text
 # 请 Claude 执行 touch <工作目录外的文件> && echo created
@@ -164,19 +164,19 @@ created
 
 这些检查只看路径和命令文字，不追踪命令实际写了哪些文件。官方举的例子是 `cp` 和 shell 重定向（用 `>` 把输出写进文件），它们直接写进主工作目录不会被挡，要靠权限规则和沙箱。
 
-上一节的测试就是例子。`claude -w` 开的 worktree 在 `.claude/worktrees/<名称>/`，往上三层的 `../../../probe-wt.txt` 正是主工作目录。隔离检查让这条 `touch` 跑了，挡下它的是沙箱。
+上一节的测试就是例子。`claude -w` 开的 worktree 在 `.claude/worktrees/<名称>/`，往上三层的 `../../../probe-wt.txt` 正好落在主工作目录里。隔离检查让这条 `touch` 跑了，挡下它的是沙箱。
 
-反过来，沙箱也会影响 worktree。沙箱那篇提过，沙箱里的 `git worktree add`、`remove` 会失败。我的测试里，主工作目录开了沙箱时，`claude -w` 照样建好了 worktree。
+反过来，沙箱也会影响 worktree。沙箱那篇提过，在沙箱里运行 `git worktree add`、`remove` 会失败，所以让 Claude 用 git 命令开 worktree 行不通。我的测试里，主工作目录开了沙箱时，`claude -w` 照样建好了 worktree。
 
-所以开了沙箱，我就用 `claude -w` 启动，或自己在终端建 worktree。依官方说明，沙箱那篇的 `blockWritesOutsideWorkingDirectories` 还会拿掉 Claude 进出 worktree 的工具。开了它，就只剩这两种方式。
+所以开了沙箱，我就用 `claude -w` 启动，或自己在终端建 worktree。依官方说明，沙箱那篇的 `blockWritesOutsideWorkingDirectories` 还会移除 Claude 进出 worktree 的工具。开了它，就只剩这两种方式。
 
-hook 也要注意路径。依官方说明，Claude 在对话中途进入 worktree 后，hook 里的 `${CLAUDE_PROJECT_DIR}` 仍指向原本的主工作目录。要拿 worktree 的路径，得读 hook 输入 JSON 的 `cwd` 字段。
+hook 也要注意路径。依官方说明，Claude 在对话中途进入 worktree 后，hook 里的 `${CLAUDE_PROJECT_DIR}` 仍指向原本的主工作目录。要获取 worktree 的路径，得读 hook 输入 JSON 的 `cwd` 字段。
 
-照这个说法，hooks 那篇的 Stop hook 用 `CLAUDE_PROJECT_DIR` 进项目跑测试，在这种情况下测到的会是主工作目录的代码。
+按官方的说法，hooks 那篇的 Stop hook 用 `CLAUDE_PROJECT_DIR` 进项目跑测试，在这种情况下测到的会是主工作目录的代码。
 
 ## 每个设置放在哪个文件
 
-把前面几节合起来，我建议这样放。有提交的文件，worktree 里就是分支上的那一份；没提交的，结果来自前两节的实测与官方说明：
+把前面几节合起来，我建议这样放。已提交的文件，worktree 里用的就是分支上的那一份；没提交的文件，最后一列整理自前两节的实测与官方说明：
 
 | 文件 | 放什么 | 提交进 repo | 在 worktree 里 |
 | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ hook 也要注意路径。依官方说明，Claude 在对话中途进入 worktre
 | `CLAUDE.md` | 第一行 `@AGENTS.md`，下面写 Claude 专属规则 | 是 | 用 worktree 分支上的那份 |
 | `CLAUDE.local.md` | 只给自己的补充 | 否 | 不一定读得到，改用 import 用户主目录下的文件 |
 | `.claude/settings.json` | 团队共用的 hook 与权限规则 | 是 | 用 worktree 分支上的那份 |
-| `.claude/settings.local.json` | 个人的命令批准、`/sandbox` 面板的设置 | 否 | 一律用主工作目录那份 |
+| `.claude/settings.local.json` | 个人的命令授权、`/sandbox` 面板的设置 | 否 | 一律用主工作目录那份 |
 | `.worktreeinclude` | 要复制进 worktree 的 gitignore 文件 | 是 | Claude Code 创建 worktree 时使用 |
 | `~/.claude/settings.json` | 所有项目的默认值，例如沙箱 | 不在 repo 里 | 一样适用 |
 
@@ -196,7 +196,7 @@ hook 也要注意路径。依官方说明，Claude 在对话中途进入 worktre
 4. `.claude/settings.json`
 5. `~/.claude/settings.json`
 
-所以 repo 里的设置可以放宽你在用户级开的沙箱；沙箱那篇的对策，是把沙箱设置另存一份，用 `--settings` 带入。
+项目设置排在用户设置前面，所以 repo 里的 `.claude/settings.json` 可以覆盖、放宽你在用户级开启的沙箱。沙箱那篇的对策，是把沙箱设置另存一份，用 `--settings` 带入。
 
 ## 按你卡住的地方选一篇
 
