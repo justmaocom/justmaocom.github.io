@@ -25,6 +25,8 @@
     el.setAttribute('request-options', button.dataset.requestOptions);
     el.setAttribute('disable-analytics', '');
     el.setAttribute('show-url', '');
+    // 元件預設停打 300ms 就送一次搜尋，打字稍一停頓就多一次請求，拉長到 600ms
+    el.setAttribute('debounce-ms', '600');
     // Safari 在 compositionend 之後才送出選字的 Enter，isComposing 已是 false，只能看 keyCode 229
     el.addEventListener('keydown', (event) => {
       if (event.isComposing || event.keyCode === 229) event.stopPropagation();
