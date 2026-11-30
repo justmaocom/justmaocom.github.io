@@ -105,7 +105,17 @@ skillevaluator --version
 uv tool update-shell
 ```
 
-這是基本安裝，Tier 1 夠用了。Tier 2、Tier 3 要另外加裝 extra（選配的套件組），後面再說。
+這是基本安裝，後面的 `harness-check` 和 `quality-check` 都夠用。主線的 `tier1` 不一樣：依官方 CLI 說明，它預設還會跑 dependency（相依套件漏洞稽核），要用到 pip-audit，而 pip-audit 不在基本安裝裡。所以我建議再加裝 security 這個 extra（選配的套件組）：
+
+```bash
+# 方法 A：重新安裝，加上 security extra
+uv tool install --python 3.13 --reinstall "skillevaluator[security]"
+
+# 方法 B：先 source .venv/bin/activate，再執行
+python -m pip install --upgrade "skillevaluator[security]"
+```
+
+沒加裝的話，skill 附有 `requirements.txt` 這類相依套件清單時，dependency 這項會因為 pip-audit 跑不了而變成 Incomplete，`tier1` 就不能當作通過。Tier 2、Tier 3 要加裝的 extra，後面再說。
 
 ## 第一步：用 harness-check 看各家 agent 載不載得進去
 
@@ -153,7 +163,9 @@ exit code 是指令結束時回傳的數字，CI 就是看它決定過不過。`
 - 安全掃描：用 SkillSpector 和 Bandit 找危險的寫法。
 - 密鑰掃描：用 Gitleaks 找不小心寫進檔案的密碼、金鑰。
 - PII：個人資料和本機識別資訊，例如 email、你電腦上的使用者路徑。
+- dependency：用 pip-audit 檢查 skill 附帶的相依套件有沒有已知漏洞，需要前面加裝的 `[security]`。
 - 腳本 lint：附帶腳本的寫法問題。
+- 其他：版本號格式、授權，以及藏在文字裡的特殊 Unicode 字元。
 - 前一步的 harness 檢查。
 
 ```bash
@@ -195,7 +207,7 @@ exit code 也對應這些結果：0 是 Tier 1 的關卡通過，1 是有檢查�
 skillevaluator doctor --tier 1 --checks security,code-integrity,dependency
 ```
 
-依官方說明，沒裝 Semgrep 時這個指令會回報失敗，但正式跑 `tier1` 時，缺 Semgrep 預設只會標成略過。另外，`dependency`（相依套件漏洞稽核）用的 pip-audit 不在基本安裝裡，要加裝 `skillevaluator[security]` 或 `skillevaluator[all]` 才有。
+依官方說明，沒裝 Semgrep 時這個指令會回報失敗，但正式跑 `tier1` 時，缺 Semgrep 預設只會標成略過。另外要記得，`tier1` 預設就包含 dependency，它用的 pip-audit 要加裝 `skillevaluator[security]` 或 `skillevaluator[all]` 才有。後面表格裡的 `validate --tiers 1` 則預設不跑 dependency。
 
 ## 只想先看格式和品質分數：quality-check
 
@@ -390,7 +402,7 @@ skillevaluator ci init                            # 互動式設定 GitHub 的 T
 | --- | --- | --- |
 | 只想知道 Codex、Copilot 等載不載得進去 | `harness-check ./my-skill` | 不用 |
 | 準備公開，要完整的靜態與安全檢查 | `tier1 ./my-skill --no-llm -o reports/tier1` | 不用 |
-| 想用同一個指令，之後再加上 Tier 2、Tier 3 | `validate ./my-skill --tiers 1 -o reports/v1`（同樣只跑 Tier 1，報告檔名帶時間戳） | 不用 |
+| 想用同一個指令，之後再加上 Tier 2、Tier 3 | `validate ./my-skill --tiers 1 -o reports/v1`（同樣只跑 Tier 1，但預設不含 dependency，要稽核相依套件請用上一列的 `tier1`；報告檔名帶時間戳） | 不用 |
 | 先看品質分數和寫法建議 | `quality-check ./my-skill -r cli` | 不用 |
 | 不想記指令 | 裝 SkillEvaluator skill，直接問 agent | 不用（Tier 1） |
 | 想要模型給寫法建議 | `rubric-eval` 或 `tier1 --llm` | 要，可能產生費用 |

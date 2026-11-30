@@ -105,7 +105,17 @@ skillevaluator --version
 uv tool update-shell
 ```
 
-这是基础安装，跑 Tier 1 已经够用。Tier 2、Tier 3 要另外安装 extra（可选的依赖组），后面再讲。
+这是基础安装，后面的 `harness-check` 和 `quality-check` 都够用。主线的 `tier1` 不一样：根据官方 CLI 说明，它默认还会跑 dependency（依赖包漏洞审计），要用到 pip-audit，而 pip-audit 不在基础安装里。所以我建议再安装 security 这个 extra（可选的依赖组）：
+
+```bash
+# 方法 A：重新安装，加上 security extra
+uv tool install --python 3.13 --reinstall "skillevaluator[security]"
+
+# 方法 B：先 source .venv/bin/activate，再运行
+python -m pip install --upgrade "skillevaluator[security]"
+```
+
+没装的话，skill 带有 `requirements.txt` 这类依赖清单时，dependency 这一项会因为 pip-audit 跑不了而变成 Incomplete，`tier1` 就不能算通过。Tier 2、Tier 3 要安装的 extra，后面再讲。
 
 ## 第一步：用 harness-check 看各家 agent 能不能加载
 
@@ -153,7 +163,9 @@ exit code 是命令结束时返回的数字，CI 就是靠它判断是否通过�
 - 安全扫描：用 SkillSpector 和 Bandit 查找危险写法。
 - 密钥扫描：用 Gitleaks 查找不小心写进文件的密码、密钥。
 - PII：个人信息和本机标识信息，比如邮箱、你电脑上的用户路径。
+- dependency：用 pip-audit 检查 skill 附带的依赖包有没有已知漏洞，需要前面安装的 `[security]`。
 - 脚本 lint：附带脚本的写法问题。
+- 其他：版本号格式、许可证，以及藏在文字里的特殊 Unicode 字符。
 - 上一步的 harness 检查。
 
 ```bash
@@ -195,7 +207,7 @@ exit code 也对应这些结果：0 表示 Tier 1 的关卡通过，1 表示有�
 skillevaluator doctor --tier 1 --checks security,code-integrity,dependency
 ```
 
-根据官方说明，没装 Semgrep 时这条命令会报告失败，但正式跑 `tier1` 时，缺少 Semgrep 默认只会标记为跳过。另外，`dependency`（依赖包漏洞审计）用到的 pip-audit 不在基础安装里，要另外安装 `skillevaluator[security]` 或 `skillevaluator[all]` 才有。
+根据官方说明，没装 Semgrep 时这条命令会报告失败，但正式跑 `tier1` 时，缺少 Semgrep 默认只会标记为跳过。另外要记住，`tier1` 默认就包含 dependency，它用到的 pip-audit 要安装 `skillevaluator[security]` 或 `skillevaluator[all]` 才有。后面表格里的 `validate --tiers 1` 则默认不跑 dependency。
 
 ## 只想先看格式和质量分数：quality-check
 
@@ -390,7 +402,7 @@ skillevaluator ci init                            # 交互式配置 GitHub 的 T
 | --- | --- | --- |
 | 只想知道 Codex、Copilot 等能不能加载 | `harness-check ./my-skill` | 不需要 |
 | 准备公开，要完整的静态和安全检查 | `tier1 ./my-skill --no-llm -o reports/tier1` | 不需要 |
-| 想用同一条命令，以后再加上 Tier 2、Tier 3 | `validate ./my-skill --tiers 1 -o reports/v1`（同样只跑 Tier 1，报告文件名带时间戳） | 不需要 |
+| 想用同一条命令，以后再加上 Tier 2、Tier 3 | `validate ./my-skill --tiers 1 -o reports/v1`（同样只跑 Tier 1，但默认不含 dependency，要审计依赖包请用上一行的 `tier1`；报告文件名带时间戳） | 不需要 |
 | 先看质量分数和写法建议 | `quality-check ./my-skill -r cli` | 不需要 |
 | 不想记命令 | 安装 SkillEvaluator skill，直接问 agent | 不需要（Tier 1） |
 | 想让模型给写法建议 | `rubric-eval` 或 `tier1 --llm` | 需要，可能产生费用 |

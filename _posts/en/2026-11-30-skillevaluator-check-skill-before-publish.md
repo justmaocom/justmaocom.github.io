@@ -105,7 +105,17 @@ If option A finishes but your shell can't find `skillevaluator`, run this line a
 uv tool update-shell
 ```
 
-This basic install is all Tier 1 needs. Tier 2 and Tier 3 need extras (optional dependency groups), covered later.
+This basic install covers `harness-check` and `quality-check`. The main-path `tier1` is different: per the CLI docs, it also runs the dependency audit by default, which uses pip-audit, and the basic install doesn't include pip-audit. So I suggest adding the security extra (an optional dependency group):
+
+```bash
+# Option A: reinstall with the security extra
+uv tool install --python 3.13 --reinstall "skillevaluator[security]"
+
+# Option B: run source .venv/bin/activate first, then
+python -m pip install --upgrade "skillevaluator[security]"
+```
+
+Without it, if your skill ships a dependency list such as `requirements.txt`, the dependency check can't run pip-audit and ends up Incomplete, so `tier1` doesn't count as a pass. The extras for Tier 2 and Tier 3 come later.
 
 ## Step 1: See Which Agents Load Your Skill with harness-check
 
@@ -153,7 +163,9 @@ Fix every ✗ first, then every !. The agents marked ✗ never see your skill, s
 - Security scan: SkillSpector and Bandit look for risky code.
 - Secret scan: Gitleaks looks for passwords and keys left in files.
 - PII: personal data and local identifiers, such as email addresses and user paths on your computer.
+- Dependency: pip-audit checks the skill's bundled dependencies for known vulnerabilities. It needs the `[security]` extra from the install step.
 - Script lint: problems in bundled scripts.
+- Others: version format, license, and hidden special Unicode characters in the text.
 - The harness check from Step 1.
 
 ```bash
@@ -195,7 +207,7 @@ An Incomplete result usually means a scanner wasn't ready, for example because t
 skillevaluator doctor --tier 1 --checks security,code-integrity,dependency
 ```
 
-Per the docs, this command reports a failure when Semgrep is missing, but a real `tier1` run skips Semgrep by default. Also, the `dependency` check (a vulnerability audit of dependencies) uses pip-audit, which the basic install doesn't include. You get it with `skillevaluator[security]` or `skillevaluator[all]`.
+Per the docs, this command reports a failure when Semgrep is missing, but a real `tier1` run skips Semgrep by default. Also keep in mind that `tier1` includes the dependency check by default, and its pip-audit comes only with `skillevaluator[security]` or `skillevaluator[all]`. By contrast, `validate --tiers 1` in the table below skips the dependency check by default.
 
 ## Only Want Format and Quality? Use quality-check
 
@@ -390,7 +402,7 @@ The commands in this table leave out the leading `skillevaluator`:
 | --- | --- | --- |
 | You only want to know whether Codex, Copilot and others load it | `harness-check ./my-skill` | No |
 | You're about to publish and want the full static and security check | `tier1 ./my-skill --no-llm -o reports/tier1` | No |
-| You want one command that can add Tier 2 and Tier 3 later | `validate ./my-skill --tiers 1 -o reports/v1` (also runs Tier 1 only; report names carry a timestamp) | No |
+| You want one command that can add Tier 2 and Tier 3 later | `validate ./my-skill --tiers 1 -o reports/v1` (also runs Tier 1 only, but skips the dependency audit by default, so use `tier1` above if you need it; report names carry a timestamp) | No |
 | You want the quality score and writing tips first | `quality-check ./my-skill -r cli` | No |
 | You don't want to remember commands | Install the SkillEvaluator skill and ask your agent | No (Tier 1) |
 | You want a model's feedback on the writing | `rubric-eval` or `tier1 --llm` | Yes, may cost money |
