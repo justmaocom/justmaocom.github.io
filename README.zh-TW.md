@@ -66,14 +66,14 @@ assets/img/      網站與文章圖片
 assets/js/       自訂前端腳本
 assets/js/dist/  覆寫主題的 service worker，每次建置內容都不同，瀏覽器才偵測得到新版
 assets/lib/      Chirpy、ALTCHA 元件與 AI 搜尋元件的前端資源，由 tools/sync-lib.mjs 從 npm 套件複製
-docs/            開發、文章撰寫、寫作風格、系列文、翻譯與文章圖片的文件
+docs/            開發、文章撰寫、寫作風格、系列文與翻譯的文件，以及文章圖片的範本
 tools/           本機啟動、驗證、輸出文章圖片與 IndexNow 腳本
-.claude/skills/  Claude Code 的 skill，依視覺風格指南畫文章封面與插圖
+.claude/skills/  Claude Code 的 skill，含文章封面與插圖的視覺風格規則
 _config.yml      網站與主題設定
 index.html       首頁入口
 ```
 
-文章檔名使用 `YYYY-MM-DD-title.md`，放在 `_posts/`。簡體中文與英文譯文使用相同檔名，分別放在 `_posts/zh-CN/` 與 `_posts/en/`。Chirpy front matter、圖片、程式碼區塊與草稿規則請見[文章撰寫指南](docs/chirpy-post-authoring.md)。撰寫或修改文章內文前，先讀[文章寫法](docs/post-writing-style.md)。系列文請見[系列教學規則](docs/series-playbook.md)。譯文的用詞與分類對照請見[三語翻譯規則](docs/translation-guide.md)。畫封面或插圖前，先讀[視覺風格指南](docs/visual-style-guide.md)。多語系與 SEO 的實作說明寫在 `_plugins/` 各檔案開頭的註解。
+文章檔名使用 `YYYY-MM-DD-title.md`，放在 `_posts/`。簡體中文與英文譯文使用相同檔名，分別放在 `_posts/zh-CN/` 與 `_posts/en/`。Chirpy front matter、圖片、程式碼區塊與草稿規則請見[文章撰寫指南](docs/chirpy-post-authoring.md)。撰寫或修改文章內文前，先讀[文章寫法](docs/post-writing-style.md)。系列文請見[系列教學規則](docs/series-playbook.md)。譯文的用詞與分類對照請見[三語翻譯規則](docs/translation-guide.md)。畫封面或插圖的規則與流程寫在 [`post-images` skill](.claude/skills/post-images/SKILL.md)。多語系與 SEO 的實作說明寫在 `_plugins/` 各檔案開頭的註解。
 
 ## 部署
 

@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  封面範本，規則見 docs/visual-style-guide.md。
+  封面範本，規則見 .claude/skills/post-images/SKILL.md。
   複製到暫存目錄後改三個地方：L 表、ACCENT、drawArt()。圖上所有文字都放在 L 表，字型才會先載入。
   再用 tools/render-image.sh 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
 -->
@@ -68,7 +68,7 @@ const L = {
              sub: 'What each layer stops, and what it misses', ssize: 42, chips: ['Tested on 2.1.332', 'Where settings go', '10 posts mapped'], csize: 26,
              tags: ['rules', 'auto-run', 'contain', 'bundle', 'isolate'] },
 };
-// 強調色依文章的第一層分類決定，對照表在 docs/visual-style-guide.md。
+// 強調色依文章的第一層分類決定，對照表在 .claude/skills/post-images/SKILL.md。
 const ACCENT = 'sage';
 
 const lang = decodeURIComponent(location.hash.slice(1)) || 'zh-TW', c = L[lang];
@@ -103,7 +103,7 @@ const el = (name, attrs, parent = art) => {
 // 立體塊的側面：淺色混入同色系的深色，不混灰
 const shade = (token, pct) => `color-mix(in srgb, var(--${token}-tint), var(--${token}) ${pct}%)`;
 
-// 右側主圖：換成這篇文章的機制圖，畫在 #art 裡，範圍 x 1160–1900、y 80–970。只用 docs/visual-style-guide.md 列出的元件。
+// 右側主圖：換成這篇文章的機制圖，畫在 #art 裡，範圍 x 1160–1900、y 80–970。只用 .claude/skills/post-images/SKILL.md 列出的元件。
 function drawArt() {
   const layers = ['AGENTS.md', 'hooks', 'sandbox', 'plugins', 'worktree'];
   const cx = 1410, hw = 250, hh = 100, t = 24, gap = 160, y0 = 190;
