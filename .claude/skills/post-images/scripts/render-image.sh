@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Render a cover or figure page built from docs/visual-style/ to WebP in three languages.
+# Render a cover or figure page built from .claude/skills/post-images/templates/ to WebP in three languages.
 #
-# Usage: bash tools/render-image.sh <page.html> <out-prefix> [width height]
+# Usage: bash .claude/skills/post-images/scripts/render-image.sh <page.html> <out-prefix> [width height]
 #
 #   <out-prefix>.webp        zh-TW (page.html#zh-TW)
 #   <out-prefix>.zh-CN.webp  zh-CN (page.html#zh-CN)

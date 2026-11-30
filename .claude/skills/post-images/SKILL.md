@@ -14,11 +14,11 @@ description: 本站文章封面與文內插圖的視覺風格規則與製作流�
 
 範例圖比這份規則早做，主圖稍微超出範圍，事實膠囊的色點順序也不同。兩者不同時，以這份 skill 和範本為準。
 
-需要下列檔案。任何一個不存在，就停下來告訴使用者，不要自己決定風格：
+範本與腳本和這份 skill 放在同一個資料夾，下面的路徑都從 repository 根目錄算起：
 
-- `docs/visual-style/cover.html`：封面範本
-- `docs/visual-style/figure.html`：插圖範本
-- `tools/render-image.sh`：輸出三語 WebP 的腳本
+- `.claude/skills/post-images/templates/cover.html`：封面範本
+- `.claude/skills/post-images/templates/figure.html`：插圖範本
+- `.claude/skills/post-images/scripts/render-image.sh`：輸出三語 WebP 的腳本
 
 圖片格式、`image` 欄位與 `alt` 的寫法見 `docs/chirpy-post-authoring.md` 的「圖片與媒體」。圖上文字的簡中與英文用詞見 `docs/translation-guide.md`。
 
@@ -199,7 +199,7 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 
 ### 元件
 
-範本 `docs/visual-style/figure.html` 定義了這些元件，畫新插圖時從裡面挑：
+範本 `.claude/skills/post-images/templates/figure.html` 定義了這些元件，畫新插圖時從裡面挑：
 
 | 元件 | 樣子 | 用途 |
 | --- | --- | --- |
@@ -261,10 +261,10 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 
    ```bash
    mkdir -p <暫存目錄>/<slug>/out
-   cp docs/visual-style/cover.html <暫存目錄>/<slug>/cover.html
+   cp .claude/skills/post-images/templates/cover.html <暫存目錄>/<slug>/cover.html
    ```
 
-   插圖改複製 `docs/visual-style/figure.html`，檔名用插圖的名稱，例如 `hook-timing.html`。
+   插圖改複製 `.claude/skills/post-images/templates/figure.html`，檔名用插圖的名稱，例如 `hook-timing.html`。
 
 4. 改 HTML：
 
@@ -274,13 +274,13 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 5. 輸出三語 WebP 到暫存目錄。封面：
 
    ```bash
-   bash tools/render-image.sh <暫存目錄>/<slug>/cover.html <暫存目錄>/<slug>/out/cover
+   bash .claude/skills/post-images/scripts/render-image.sh <暫存目錄>/<slug>/cover.html <暫存目錄>/<slug>/out/cover
    ```
 
    插圖要加上尺寸：
 
    ```bash
-   bash tools/render-image.sh <暫存目錄>/<slug>/hook-timing.html <暫存目錄>/<slug>/out/hook-timing 1600 900
+   bash .claude/skills/post-images/scripts/render-image.sh <暫存目錄>/<slug>/hook-timing.html <暫存目錄>/<slug>/out/hook-timing 1600 900
    ```
 
    範本一打開就蓋著紅色警告，所有檢查通過才移除。下列情況腳本會報錯結束，三個檔案都不寫出：

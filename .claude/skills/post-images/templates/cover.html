@@ -2,7 +2,7 @@
 <!--
   封面範本，規則見 .claude/skills/post-images/SKILL.md。
   複製到暫存目錄後改三個地方：L 表、ACCENT、drawArt()。圖上所有文字都放在 L 表，字型才會先載入。
-  再用 tools/render-image.sh 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
+  再用 .claude/skills/post-images/scripts/render-image.sh 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
 -->
 <html lang="zh-TW">
 <head>
@@ -39,7 +39,7 @@
           border: 2px solid var(--line); border-radius: 36px; font-weight: 700; }
   .chip i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
   #art { position: absolute; left: 0; top: 0; }
-  /* 檢查全部通過才移除。左上角的洋紅色條是給 tools/render-image.sh 偵測用的，別改顏色 */
+  /* 檢查全部通過才移除。左上角的洋紅色條是給 .claude/skills/post-images/scripts/render-image.sh 偵測用的，別改顏色 */
   .alert { position: absolute; inset: 0; display: grid; place-items: center; padding: 80px; text-align: center;
            background: rgba(160, 87, 79, .92); border-top: 12px solid #FF00FF; color: #fff; font: 900 72px sans-serif; z-index: 9; }
 </style>

@@ -3,7 +3,7 @@
   文內插圖範本，規則見 .claude/skills/post-images/SKILL.md。
   複製到暫存目錄後改標著「這張範例專用」的四個地方：版面 CSS、L 表、COLORS 與 #body 的 HTML、drawExtras()。
   主體外沒有線條時，把 drawExtras() 清空。圖上所有文字都放在 L 表，字型才會先載入。
-  再用 tools/render-image.sh <檔案> <輸出前綴> 1600 900 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
+  再用 .claude/skills/post-images/scripts/render-image.sh <檔案> <輸出前綴> 1600 900 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
 -->
 <html lang="zh-TW">
 <head>
@@ -50,7 +50,7 @@
            border-left: 20px solid var(--mute); }
   .note { font-size: 26px; font-weight: 700; color: var(--clay); text-align: center; }
   svg.overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
-  /* 檢查全部通過才移除。左上角的洋紅色條是給 tools/render-image.sh 偵測用的，別改顏色 */
+  /* 檢查全部通過才移除。左上角的洋紅色條是給 .claude/skills/post-images/scripts/render-image.sh 偵測用的，別改顏色 */
   .alert { position: absolute; inset: 0; display: grid; place-items: center; padding: 64px; text-align: center;
            background: rgba(160, 87, 79, .92); border-top: 12px solid #FF00FF; color: #fff; font: 900 60px sans-serif; z-index: 9; }
 
