@@ -244,6 +244,8 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 
 需要：macOS 的 Google Chrome、ImageMagick（`magick`）、`cwebp`，以及能連上 Google Fonts 的網路。
 
+用 Claude Code 時，`post-images` skill（`.claude/skills/post-images/`）會照下面的流程畫圖，並在三個語系填好 front matter 與圖片引用。
+
 下面的 `<暫存目錄>` 是 repository 以外的任何資料夾。HTML 原始檔不提交，只提交 WebP。agent 用自己的 scratchpad。
 
 1. 把範本複製到暫存目錄：

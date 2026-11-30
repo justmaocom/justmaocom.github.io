@@ -28,4 +28,7 @@ Thumbs.db
 # Code Agents
 CLAUDE.md
 AGENTS.md
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/post-images/
