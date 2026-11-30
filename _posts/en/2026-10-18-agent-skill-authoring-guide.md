@@ -559,7 +559,7 @@ A few spots map to the rules:
 ![Three layers of testing: format checks validate the fields with skills-ref, trigger tests use about 20 queries to see whether the skill gets picked, and output checks compare results with and without the skill](three-layer-tests.en.webp){: width="800" height="450" }
 _Each layer tests one thing: is the format right, does it get picked, and does it do the job once picked._
 
-To hand format checks, security scans and "will each agent load it?" to a single tool, see [SkillEvaluator Tutorial: Check a Skill Before You Ship It](/posts/skillevaluator-check-skill-before-publish/).
+Before testing triggers, you can use SkillEvaluator to check the format, scan for common security issues, and predict which agents will load the skill. See [SkillEvaluator Tutorial: Check a Skill Before You Ship It](/posts/skillevaluator-check-skill-before-publish/).
 
 ### Format checks
 

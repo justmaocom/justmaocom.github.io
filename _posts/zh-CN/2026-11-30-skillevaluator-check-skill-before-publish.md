@@ -11,51 +11,43 @@ image:
 mermaid: true
 ---
 
-我写好了一个 Agent Skill，在 Claude Code 里用得好好的，想分享给同事。Agent Skill 是一个文件夹，里面的 `SKILL.md` 告诉 AI 什么时候用、怎么做，写法见我的上一篇《[自己写 Agent Skill：从 SKILL.md 结构到触发测试与维护](/posts/agent-skill-authoring-guide/)》。
+我写的 Agent Skill 在 Claude Code 里能正常加载，换到 Codex 却可能被跳过，连报错都没有。分享给同事前，可以用 NVIDIA 的 SkillEvaluator 跑一遍 Tier 1，检查加载兼容性、格式、质量和常见安全问题。
 
-问题是我只在自己的环境里测过。同一份 `SKILL.md` 换到 Codex，可能直接被丢掉，而且不会有任何报错。
+Agent Skill 是一个文件夹，里面的 `SKILL.md` 说明何时使用以及该怎么做。具体写法见上一篇《[自己写 Agent Skill：从 SKILL.md 结构到触发测试与维护](/posts/agent-skill-authoring-guide/)》。
 
-这篇演示发布前怎么用 NVIDIA 的 SkillEvaluator 先检查一遍。你只要会打开终端、复制命令就行。
-
-电脑上要有 Python 3.12–3.14，或者装了 uv 这个 Python 安装工具。主线用到的检查都不需要 API key（调用云端模型用的密钥），也不需要 GPU，或用来隔离运行环境的 Docker。
-
-> 本文基于 skillevaluator 1.2.1（2026 年 11 月发布）撰写，工具仍在快速迭代，命令和界面可能和你看到的不一样。官方标注它是实验性质（experimental），由社区尽力支持，没有 SLA（服务等级承诺）。
+> 本文以 2026 年 11 月发布的 skillevaluator 1.2.1 为准，其他版本的命令和输出可能不同。官方将其标为实验性工具（experimental），由社区尽力提供支持，没有 SLA（服务等级承诺）。
 {: .prompt-info }
 
 ## SkillEvaluator 是什么，什么时候该用
 
-SkillEvaluator 是 NVIDIA 开源的 skill 检查工具，许可证是 Apache-2.0。根据[官方文档首页](https://docs.nvidia.com/skills/skillevaluator/)，它是 NVIDIA Verified Skills 的一部分，也属于 [NVIDIA/skills](https://github.com/NVIDIA/skills) 这个 skill 目录。
+SkillEvaluator 是 NVIDIA 按 Apache-2.0 许可证发布的 skill 检查工具。[官方文档](https://docs.nvidia.com/skills/skillevaluator/)将它列为 NVIDIA Verified Skills 的评估工具，通过验证的 skill 收录在 [NVIDIA/skills](https://github.com/NVIDIA/skills)。
 
-我会在这些时候跑它：
+我一般在这几种情况下用它：
 
 - 准备公开或分享 skill 之前。
-- 改了 description 或 frontmatter 之后。frontmatter 是 `SKILL.md` 最上面两条 `---` 之间的配置，比如 `name`、`description`。
-- 从别人那里拿到 skill，想先看看它安不安全。
+- 修改 frontmatter 后。frontmatter 是 `SKILL.md` 开头两行 `---` 之间的配置块，包含 `name`、`description` 等字段。
+- 拿到别人写的 skill，想先扫描常见安全问题。
 - 想在 CI（每次推送到仓库就自动运行的检查）里拦下有问题的 skill。
 
-拿到别人的 skill 时，SkillEvaluator 只是其中一道检查。安装前还要亲自看哪些文件，见《[Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)》。
+如果 skill 来自别人，跑完扫描还要在安装前检查附带的指令和脚本。具体看哪些文件，可以参考《[Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)》。
 
-反过来说，只给自己用、也只在 Claude Code 里用的小 skill，不必跑全套。跑一次后面的 `harness-check` 就够了。
+如果是自己写的 skill，而且只在 Claude Code 里用，可以先用 `harness-check` 排查加载问题。
 
 ## 三层检查，各回答一个问题
 
-SkillEvaluator 把检查分成 Tier 1、Tier 2、Tier 3 三层，每一层回答一个问题，可以单独运行。表里的 harness，指的是加载并运行 skill 的那个 agent 程序，比如 Claude Code、Codex、Copilot CLI。每家读取 skill 的规则都不一样。
+Tier 1 做静态检查，Tier 2 查重，Tier 3 对比实际效果，三层可以分别运行。下表中的 harness 指负责加载 skill 的 agent 程序，比如 Claude Code、Codex 或 Copilot CLI。
 
-下表前两列取自[官方文档首页](https://docs.nvidia.com/skills/skillevaluator/)，后两列是各层需要准备的东西：
+下表根据[官方文档](https://docs.nvidia.com/skills/skillevaluator/)整理，也列出了哪些检查需要 API key（调用模型服务的密钥）或 Docker（隔离运行环境）。
 
 | 你想知道的事 | 检查 | 需要 API key？ | 需要 Docker？ |
 | --- | --- | --- | --- |
-| skill 格式对不对、安不安全 | Tier 1：Validation（`tier1`） | 不需要（`--no-llm`） | 不需要 |
-| 各家 agent 能不能加载 | Tier 1：Harness Check（`harness-check`） | 不需要 | 不需要 |
-| 有没有和别的 skill 重复，或者自身内部重复 | Tier 2：Deduplication（`tier2`、`similarity-check`） | 需要（embedding 模型） | 不需要 |
+| 格式是否规范、有没有扫出安全问题 | Tier 1：Validation（`tier1`） | 不需要（`--no-llm`） | 不需要 |
+| 目标 agent 能否加载这个 skill | Tier 1：Harness Check（`harness-check`） | 不需要 | 不需要 |
+| 同一个 skill 里有没有重复指令，或与其他 skill 重叠 | Tier 2：Deduplication（`tier2`、`similarity-check`） | 需要（模型服务） | 不需要 |
 | 装了之后 agent 真的做得更好吗 | Tier 3：Live Agent Evaluation（`tier3 evaluate`） | 需要 | 需要（默认），还要一份审核过的 `evals/evals.json` |
 
-Tier 1 是静态检查：只读文件，不调用模型，也不运行 skill。Tier 2 用的 embedding 模型，会把文本转成数字向量来比对相似度。Tier 3 的 `evals/evals.json`，则是你写好、审核过的测试用例。
-
 ![SkillEvaluator 的三层检查：Tier 1 的验证和 Harness Check 不需要密钥也不需要 Docker，Tier 2 重复检查需要 embedding 密钥，Tier 3 有无 skill 的对照需要模型密钥、Docker 和 evals.json](three-tiers.zh-CN.webp){: w="800" h="450" }
-_只有 Tier 1 完全不需要密钥和 Docker，这篇的主线就停在这一层。_
-
-发布前的流程是这样的：
+_下面先跑 Tier 1 的静态检查。这一步不需要 API key、GPU 或 Docker。_
 
 ```mermaid
 flowchart TD
@@ -72,7 +64,9 @@ flowchart TD
 
 ## 安装：uv 和 pip 二选一
 
-用 uv 最省事，它会自动准备好 Python 3.13。还没有 uv 的话，先用下面任意一行装好，再打开一个新的终端：
+SkillEvaluator 支持 Python 3.12 到 3.14，下面以 3.13 为例。可以让 uv 自动安装 Python 3.13，也可以用已经装好的 Python 3.13 配合 pip。
+
+如果还没安装 uv，可以通过安装脚本或 Homebrew 安装，完成后重新打开终端。
 
 ```bash
 # macOS／Linux
@@ -82,7 +76,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 brew install uv
 ```
 
-接着安装 SkillEvaluator。方法 B 用 pip 装在虚拟环境里，也就是一个只给这个项目用的 Python 环境：
+接下来从 A、B 两种方式中选一种安装 SkillEvaluator，并查看版本号。方法 B 会创建独立的 Python 虚拟环境。
 
 ```bash
 # 方法 A：uv（会自动准备 Python 3.13）
@@ -105,7 +99,7 @@ skillevaluator --version
 uv tool update-shell
 ```
 
-这是基础安装，后面的 `harness-check` 和 `quality-check` 都够用。主线的 `tier1` 不一样：根据官方 CLI 说明，它默认还会跑 dependency（依赖包漏洞审计），要用到 pip-audit，而 pip-audit 不在基础安装里。所以我建议再安装 security 这个 extra（可选的依赖组）：
+完成基础安装后，就能运行 `harness-check` 和 `quality-check`。根据官方 CLI 说明，`tier1` 默认还会调用 pip-audit 审计依赖包中的已知漏洞。我建议加装 `[security]` 这组可选依赖，把 pip-audit 一起装好。
 
 ```bash
 # 方法 A：重新安装，加上 security extra
@@ -115,11 +109,13 @@ uv tool install --python 3.13 --reinstall "skillevaluator[security]"
 python -m pip install --upgrade "skillevaluator[security]"
 ```
 
-没装的话，skill 带有 `requirements.txt` 这类依赖清单时，dependency 这一项会因为 pip-audit 跑不了而变成 Incomplete，`tier1` 就不能算通过。Tier 2、Tier 3 要安装的 extra，后面再讲。
+如果 skill 带有 `requirements.txt` 等依赖清单，缺少 pip-audit 会让 dependency 检查显示 Incomplete。补装后重新运行，才能确认这一项是否通过。
 
-## 第一步：用 harness-check 看各家 agent 能不能加载
+## 第一步用 `harness-check` 检查加载兼容性
 
-`harness-check` 只读文件，不调用模型，也不运行 agent。它按照各家 agent 特定版本的规则，判断你的 skill 在每一家会被正常加载、降级，还是被丢掉，并给出修复方法。根据[官方文档](https://docs.nvidia.com/skills/skillevaluator/harness-check)，大约一秒就能跑完。
+`harness-check` 按各个 agent 特定版本的加载规则检查文件，给出预测结果和修复建议。根据[官方文档](https://docs.nvidia.com/skills/skillevaluator/harness-check)，这项静态检查约一秒就能完成，不会调用模型或启动 agent。
+
+把命令中的 `./my-skill` 换成包含 `SKILL.md` 的目录。后面的命令也用这个路径举例。
 
 ```bash
 skillevaluator harness-check ./my-skill
@@ -127,17 +123,15 @@ skillevaluator harness-check ./my-skill -v                           # 查看每
 skillevaluator harness-check ./my-skill --harness claude-code,codex  # 只看你要支持的 agent
 ```
 
-根据官方文档，你会看到一个面板，每家 agent 一行，各标一个符号：
+根据官方文档，结果面板用下面的符号标注每个 agent 的预测结果。
 
 | 符号 | 结果 | 含义 |
 | --- | --- | --- |
 | ✓ | loads | 正常加载 |
 | ! | degraded | 能加载，但有内容被截断、隐藏或忽略 |
-| ✗ | not loaded | 整个被丢掉，模型根本看不到这个 skill |
+| ✗ | not loaded | agent 会跳过整个 skill |
 
-面板角落会统计有几家没加载。这个结果只是参考，不影响是否通过。
-
-exit code 是命令结束时返回的数字，CI 就是靠它判断是否通过。`harness-check` 只要产出了结果，exit code 就是 0。
+面板会汇总有多少个 agent 无法加载。单独运行 `harness-check` 时，只要生成了结果，即便有 ✗，退出码（exit code）也会是 0。要判断是否兼容，请查看面板里的逐项结果。
 
 官方文档的示例用的是 GitHub 源码版的规则，比 1.2.1 多了 pi 这一家。1.2.1 检查的是 claude-code、codex、copilot-cli、hermes、openclaw、opencode，所以你看到的数量可能和文档不一样。
 
@@ -146,38 +140,34 @@ exit code 是命令结束时返回的数字，CI 就是靠它判断是否通过�
 | 问题 | 原因 | 修复方法 |
 | --- | --- | --- |
 | frontmatter 里有重复的 key | Codex、Copilot CLI、OpenClaw、OpenCode 解析得很严格，会丢掉整个 skill | 每个 key 只写一次 |
-| `$ARGUMENTS` 没被替换 | Claude Code 会把 `$ARGUMENTS` 换成用户输入的内容，其他家大多不会；OpenCode 只有通过 /command 运行时才会替换 | 改用文字说明输入是什么 |
-| description 被截断 | Codex 在 1,024 个字符处截断，Claude Code 在 1,536；Copilot CLI 超过 1,024 个 UTF-16 单位，会直接丢掉 skill | 触发条件写在最前面，整段控制在 1,024 个字符以内 |
-| 通过符号链接指向的 `SKILL.md` 被跳过 | Codex、Hermes、OpenClaw 不读取符号链接（symlink）指向的 `SKILL.md` | 把 `SKILL.md` 直接复制进文件夹 |
+| `$ARGUMENTS` 没有被替换 | Claude Code 会代入用户输入，其他 agent 大多不会。OpenCode 只在通过 `/command` 运行时替换 | 直接说明需要用户提供什么 |
+| `description` 超出长度限制 | Codex 会在 1,024 个字符处截断，Claude Code 会在 1,536 个字符处截断。超过 1,024 个 UTF-16 代码单元时，Copilot CLI 会跳过整个 skill | 把触发条件写在开头，并按目标 agent 的规则控制长度 |
+| `SKILL.md` 是符号链接（symlink） | Codex、Hermes、OpenClaw 会跳过这类文件 | 把 `SKILL.md` 直接放进文件夹 |
 | `disable-model-invocation` 不起作用 | Codex、Hermes、OpenCode 不识别这个配置 | Codex 改用 `agents/openai.yaml` 配置 |
 | 找不到 skill | 放在了这家不读取的目录 | Claude Code 放 `.claude/skills`，Codex 放 `.agents/skills` |
 
-修复顺序是先 ✗、再 !。标 ✗ 的那几家根本看不到你的 skill，其他问题都要等它能加载了才有意义。
+先处理 ✗，让目标 agent 能加载 skill。再处理 !，避免加载时截断或忽略重要内容。
 
 ## 第二步：用 `tier1 --no-llm` 跑完整的 Tier 1
 
-`harness-check` 只管加载。完整的 Tier 1 还会做这些检查：
+完整的 Tier 1 会检查加载兼容性和以下项目。
 
 - schema：frontmatter 的字段和格式。
-- quality：0–100 的质量分数。
+- quality：给出 0 到 100 分的质量评分。
 - 安全扫描：用 SkillSpector 和 Bandit 查找危险写法。
 - 密钥扫描：用 Gitleaks 查找不小心写进文件的密码、密钥。
-- PII：个人信息和本机标识信息，比如邮箱、你电脑上的用户路径。
-- dependency：用 pip-audit 检查 skill 附带的依赖包有没有已知漏洞，需要前面安装的 `[security]`。
-- 脚本 lint：附带脚本的写法问题。
+- PII：查找邮箱地址等个人信息，以及本机用户目录等标识信息。
+- dependency：用 pip-audit 检查依赖包中的已知漏洞。
+- 脚本 lint：检查随附脚本的写法。
 - 其他：版本号格式、许可证，以及藏在文字里的特殊 Unicode 字符。
-- 上一步的 harness 检查。
 
 ```bash
 skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 ```
 
-`--no-llm` 让它完全不调用模型。根据官方的 CLI 说明，不加这个选项时，只要环境里配置了模型密钥，`tier1` 就会顺带跑模型检查。模型检查可能产生费用。
+根据官方 CLI 文档，只要配置了模型服务，`tier1` 默认就会调用模型，可能产生费用。`--no-llm` 会关闭模型检查。将 `-o` 指定的报告目录放在 skill 目录之外，避免下次把报告也扫进去。
 
-运行之前有两件事要知道：
-
-- 第一次运行会自动下载 SkillSpector 和 Gitleaks 两个扫描器，需要联网，之后就用已下载的版本。根据官方文档，Gitleaks 的自动下载支持 Linux 和 macOS。第三个扫描器 Semgrep 是可选的，要自己安装。
-- `-o` 指定的报告目录要放在 skill 文件夹外面。官方文档特别提醒，否则下一次扫描会把报告也一起扫进去。
+首次运行可能需要联网下载 SkillSpector 和 Gitleaks，后续会复用已下载的版本。根据官方文档，Linux 和 macOS 支持自动下载 Gitleaks。Semgrep 是可选扫描器，需要时可以手动安装。
 
 跑完之后，终端会列出 findings（发现的问题）和修复建议。报告也会自动保存成两份：
 
@@ -190,45 +180,45 @@ skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 
 | 结果 | 含义 | 接下来 |
 | --- | --- | --- |
-| Passed | 选定的静态检查都通过了 | 可以分享。但这不代表 agent 用了会做得更好 |
+| Passed | 选定的静态检查达到通过标准 | 查看目标 agent 的加载结果，再做触发测试 |
 | Failed | 有检查没通过 | 按 Fix 改完，再运行同一条命令 |
-| Incomplete | 有扫描器没跑成，证据不完整 | 不能当作通过，把扫描器补齐再跑 |
+| Incomplete | 缺少必要的扫描结果 | 排查报告中列出的问题，然后重跑 |
 
 ![看懂 Tier 1 报告：Passed 表示选定的静态检查都通过，Failed 按 Fix 修改后重跑，Incomplete 要先补齐扫描器；exit code 0 表示通过，1 表示失败或证据不完整，2 表示命令或配置错误](read-tier1-report.zh-CN.webp){: w="800" h="450" }
-_Incomplete 不等于通过，它和 Failed 一样返回 exit code 1。_
+_CI 会根据退出码判断 Tier 1 是否通过。_
 
-exit code 也对应这些结果：0 表示 Tier 1 的关卡通过，1 表示有检查失败或证据不完整，2 表示命令写错或配置有误。质量分数的门槛默认是 70／100。即使分数达标，严重的 finding 仍然会让结果失败。
+退出码 0 表示通过，1 表示有检查未通过或缺少必要的扫描结果。命令用法有误时会返回 2。
 
-如果结果框里另有一行“Publication eligibility: Incomplete”，不用紧张。根据官方文档的示例，只跑 Tier 1 时，Tier 2、Tier 3 没有运行，就会显示这个状态。它和 Tier 1 本身是否通过是两回事。
+默认质量分数门槛是 70 分。即使分数达标，严重的问题仍会导致 Tier 1 失败。根据官方文档，加载兼容性问题默认只作提示，因此即便显示 Passed，也要单独确认目标 agent 有没有 ✗ 或 !。
 
-看到 Incomplete，多半是扫描器没准备好，比如第一次运行时没有联网。想先确认扫描器的状态，可以运行：
+根据官方文档中的示例，Tier 2 和 Tier 3 还没运行时，整体发布资格可能仍显示 `Publication eligibility: Incomplete`。判断静态检查是否通过，要看 Tier 1 的结果。
+
+如果 Tier 1 本身显示 Incomplete，先看报告列出了哪些缺失的结果，也可以用 `doctor` 检查扫描器是否就绪。
 
 ```bash
 skillevaluator doctor --tier 1 --checks security,code-integrity,dependency
 ```
 
-根据官方说明，没装 Semgrep 时这条命令会报告失败，但正式跑 `tier1` 时，缺少 Semgrep 默认只会标记为跳过。另外要记住，`tier1` 默认就包含 dependency，它用到的 pip-audit 要安装 `skillevaluator[security]` 或 `skillevaluator[all]` 才有。后面表格里的 `validate --tiers 1` 则默认不跑 dependency。
+根据官方说明，未安装 Semgrep 时，`doctor` 会报告失败。实际运行 `tier1` 时，默认会跳过 Semgrep。
 
-## 只想先看格式和质量分数：quality-check
+## 怎么只检查格式和质量？
 
-不想等扫描器下载，或者只想先改写法，可以只跑格式和质量检查。下面两行任选其一，都不需要外部扫描器：
+只想看质量评分，用第一条命令。如果还想核对 frontmatter 的格式和字段，用第二条。两条命令都不需要外部扫描器。
 
 ```bash
 skillevaluator quality-check ./my-skill -r cli -r json -o reports/my-skill-quality
 skillevaluator tier1 ./my-skill --no-llm --checks schema,quality -o reports/tier1-focused
 ```
 
-根据[官方 Quickstart](https://docs.nvidia.com/skills/skillevaluator/quickstart)，`quality-check` 会给出 0–100 的分数、A 到 F 的等级，以及需要改进的地方。JSON 报告保存在 `reports/my-skill-quality/skillevaluator-quality.json`。第二行则是只跑 Tier 1 里的 schema 和 quality 两项。
+根据[官方快速入门](https://docs.nvidia.com/skills/skillevaluator/quickstart)，`quality-check` 会给出分数、A 到 F 的等级和改进建议。JSON 报告保存在 `reports/my-skill-quality/skillevaluator-quality.json`。准备发布时，再用上一节的命令运行完整的 Tier 1。
 
-这两种都只是部分检查，通过了也不代表整个 Tier 1 都通过。
+根据官方文档，Discoverability 反映 skill 是否容易被发现。评分只看 `description`、文件夹名称和 `SKILL.md` 里的 `## Purpose` 标题。要看 agent 实际会不会调用 skill，可以做上一篇里的[触发测试](/posts/agent-skill-authoring-guide/)。
 
-质量分数里的 Discoverability（容易被找到的程度）需要特别说明。根据官方文档，它只看 description、`SKILL.md` 里有没有 `## Purpose` 标题，以及文件夹名称。它**不能预测** agent 会不会真的调用这个 skill，这要靠上一篇的[触发测试](/posts/agent-skill-authoring-guide/)。
+## 让 Claude Code 或 Codex 运行检查
 
-## 不想记命令：让 Claude Code 或 Codex 帮你跑
+安装 SkillEvaluator 提供的 skill 后，可以直接请 agent 运行检查。它会调用命令行工具（CLI），根据生成的分数和报告给出修改建议。
 
-SkillEvaluator 也提供了一个给 agent 用的 skill。装好之后，你用日常的话问 agent，它会选对检查、调用 CLI、读报告，再告诉你要改什么。根据官方说明，分数来自 CLI，而不是 agent 自己的看法。
-
-这个 skill 要调用 CLI，所以要先按前面的“安装”一节装好 CLI。根据[官方文档](https://docs.nvidia.com/skills/skillevaluator/agent-skill)，用 Node.js 自带的 npx 安装：
+先按前面的步骤装好 CLI，再根据[官方文档](https://docs.nvidia.com/skills/skillevaluator/agent-skill)，用 Node.js 自带的 npx 把 skill 安装到项目中。
 
 ```bash
 npx skills add NVIDIA/SkillEvaluator                    # 交互式选择要装给哪些 agent
@@ -246,39 +236,39 @@ mkdir -p .claude/skills && cp -r SkillEvaluator/skills/skillevaluator .claude/sk
 
 装好之后，要**新开一个 agent 会话**，skill 才会加载。
 
-问整体质量，而且只跑免密钥的检查：
+想了解整体质量，可以请 agent 只运行不需要密钥的检查。
 
 ```text
 我的 skill 写得好吗？它在 ./my-skill。只跑不需要 API key 的检查，不要修改文件，告诉我运行了哪些命令、需要改什么。
 ```
 
-装了很多 skill 时，直接点名更稳妥。在 Claude Code 里，也可以输入 `/skillevaluator`：
+装了多个 skill 时，可以直接点名要用哪个。在 Claude Code 里也可以输入 `/skillevaluator`。
 
 ```text
 用 skillevaluator 这个 skill 检查 ./my-skill
 ```
 
-只看加载问题：
+如果只关心加载结果，可以指定要检查的 agent。
 
 ```text
 这个 skill 在 Codex 和 Copilot CLI 里能加载吗？用 harness-check 看一下，并告诉我怎么修。
 ```
 
-让它直接修改。这会改动文件，我建议先 commit 一次，改坏了还能回退：
+如果要让 agent 直接修改文件，我建议先提交当前版本，方便回退。
 
 ```text
 帮我修改 ./my-skill 的 frontmatter，直到 harness-check 里每一家都显示 loads，改完再跑一次确认。
 ```
 
-根据官方说明，这个 skill 会这样工作：
+根据官方说明，这个 skill 会按以下方式处理授权和评测。
 
-- 不需要密钥的检查，在工具已经装好时会直接运行。
-- 安装 CLI、extra 或扫描器之前会先问你。使用凭据、消耗模型 token，或在你的电脑上运行 agent 之前也会先问。
-- 问到“装了有没有帮助”时，它会转去跑真正的 Tier 3，不让同一个 agent 自己出题、自己打分。
+- 工具已经装好时，直接运行不需要密钥的检查。缺少 CLI、可选依赖或扫描器时，如果你还没授权，它会先确认能否安装。
+- 使用凭据、消耗模型 token 或在本地启动 agent 前，会先征得你的同意。
+- 要评测实际效果时，会先请你指定值得测试的任务和评价标准，再按 Tier 3 流程评测。
 
-下载扫描器也算安装。如果你在提问里要求“不要安装任何东西”，需要扫描器的安全检查就跑不了。想要完整的 Tier 1，就允许它下载，或者先自己运行一次前面的 `tier1` 命令。
+如果禁止安装，检查就无法使用尚未下载的扫描器。要运行完整的 Tier 1，可以允许 agent 下载，或先自己运行前面的 Tier 1 命令。
 
-## 示例：修好一个只有 Claude Code 能加载的 skill
+## 示例：解决 skill 在不同 agent 中的加载问题
 
 我拿上一篇的示例 B `meeting-notes-to-todos` 做了一个简化版，故意放进两个常见错误：
 
@@ -300,15 +290,13 @@ license: Apache-2.0
 Read the notes in $ARGUMENTS and output a Markdown table with columns Task, Owner, Due.
 ```
 
-在 Claude Code 里，这个 skill 看起来完全正常。加上 `-v` 跑一次 harness-check，查看每一家的细节：
+把这份文件保存为 `meeting-notes-to-todos/SKILL.md`。根据官方文档，目录名要和 `name` 一致。运行下面的命令时，把 `./my-skill` 换成实际目录。
 
 ```bash
 skillevaluator harness-check ./my-skill -v
 ```
 
-`./my-skill` 代表这个 skill 的文件夹。根据官方文档，文件夹名称必须和 `name` 一致，所以实际的文件夹要叫 `meeting-notes-to-todos`。
-
-官方文档的示例恰好是同样的两个问题。根据那份说明，你会看到：
+官方文档用这两个问题演示了兼容性检查。对照 1.2.1 支持的 agent，可以看到以下结果。
 
 - Claude Code 标 ✓，正常加载。
 - Codex、Copilot CLI、OpenClaw、OpenCode 标 ✗。重复的 key 让它们解析 YAML 失败，整个 skill 被丢掉。
@@ -318,11 +306,11 @@ skillevaluator harness-check ./my-skill -v
 我改了四处。前两处让各家都能加载，后两处是为了 Tier 1 的质量分数：
 
 1. 删掉一行 `license`，只保留 `MIT`。
-2. 把 `$ARGUMENTS` 改成文字，写明输入是“用户粘贴的会议纪要”。
+2. 删掉 `$ARGUMENTS`，直接要求读取用户粘贴的会议纪要。
 3. description 补上用户实际会怎么问（要做哪些事、谁负责什么），以及什么时候不该用。
-4. 补上 `## Purpose`、`## Steps`、`## Limitations`、`## Troubleshooting` 四个标题。根据官方文档，Discoverability 会找 `## Purpose`，Reliability（可靠性）会找 Limitations、Troubleshooting 这类标题。
+4. 补上 `## Purpose`、`## Steps`、`## Limitations`、`## Troubleshooting` 四个标题。根据官方文档，`## Purpose` 会影响 Discoverability 评分。`## Limitations` 和 `## Troubleshooting` 则会影响 Reliability（可靠性）评分。
 
-根据官方文档，默认的质量配置还会找 `## Prerequisites`（或 `## Requirements`）。这个 skill 没有前置条件，我没有硬加；`quality-check` 如果提醒你，可以自己决定要不要补。
+根据官方文档，默认的质量配置还会检查 `## Prerequisites` 或 `## Requirements`。这个示例没有前置条件，我只保留了用得上的章节。
 
 修改后的 `SKILL.md`：
 
@@ -354,8 +342,8 @@ Does not schedule meetings or edit existing to-do lists.
 - Error: no tasks found. Cause: the notes are only a summary. Solution: tell the user no action items were found.
 ```
 
-![修改前后对照：删掉重复的 license、把 $ARGUMENTS 改成文字说明、补上 Purpose、Limitations、Troubleshooting 三个段落后，各家 agent 从 ✗ 或 ! 变成 ✓](harness-fix.zh-CN.webp){: w="800" h="450" }
-_示意图，不是实际输出：先修会让 skill 被丢掉的问题，再补和质量相关的标题。_
+![对比修改前后的 frontmatter 和正文，示例展示如何处理重复的 license 和 $ARGUMENTS](harness-fix.zh-CN.webp){: w="800" h="450" }
+_示意图展示了修改顺序，先解决加载问题，再补齐说明。_
 
 改完后再跑一次这两项检查：
 
@@ -364,35 +352,35 @@ skillevaluator harness-check ./my-skill
 skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 ```
 
-目标是 `harness-check` 里每一家都标 ✓，`tier1` 的 exit code 为 0。还有没通过的，就按报告里的 Fix 再改一轮。
+确认目标 agent 都标为 ✓，并且 `tier1` 返回 0。还有问题时，按报告中的 Fix 修改后再跑一次。
 
-## Tier 2 和 Tier 3：可能要花钱，需要证据时再跑
+## 需要查重或评估效果时，再运行 Tier 2 和 Tier 3
 
-Tier 2（重复检查）回答的是：这个 skill 内部有没有重复的指示，或者和一整批 skill 互相重叠。它要另外安装 `skillevaluator[tier2]`，并配置一个 embedding 服务，比如 NVIDIA Build 或 OpenAI。检查 skill 内部的重复时，还会用到对话模型。
+Tier 2 可以找出同一个 skill 里的重复指令，也能比较多个 skill 是否有重叠。先安装 `skillevaluator[tier2]`，再配置 NVIDIA Build 或 OpenAI 等服务。向量模型（embedding 模型）将文本转换成向量以比较相似度，检查单个 skill 的重复指令时还会用到对话模型。
 
-根据[官方文档](https://docs.nvidia.com/skills/skillevaluator/tier2-deduplication)，在 1.2.1 上用 NVIDIA Build 时，要自己指定 `SKILL_EVAL_EMBEDDING_MODEL` 这个环境变量。原因是 1.2.1 默认的 embedding 模型，服务端已经下线了。
+根据[官方文档](https://docs.nvidia.com/skills/skillevaluator/tier2-deduplication)，1.2.1 默认使用的 NVIDIA Build 向量模型端点已经下线。用这个版本时，需要通过 `SKILL_EVAL_EMBEDDING_MODEL` 指定可用的模型。
 
-Tier 3（实际评测）回答的是：装了 skill 之后，agent 真的做得更好吗？它需要准备这些：
+Tier 3 通过真实任务评估 skill 对 agent 表现的影响。运行前需要准备以下几项。
 
 - 另外安装 `skillevaluator[all]`。
-- 模型的 API key。
+- 评分模型和待测 agent 所需的凭据。
 - Docker。只有你信任的 skill，才改用 `--env-mode local` 直接在本地运行。
 - 一份审核过的测试用例 `evals/evals.json`。
 
-根据[官方文档](https://docs.nvidia.com/skills/skillevaluator/tier3-live-evaluation)，它会让同一批任务在有 skill 时跑一次、没有 skill 时跑一次，再由独立的评审模型打分，两者的差距叫 Skill Lift。根据官方说明，只要有任何一次尝试出错或超时，结果就是 INCOMPLETE，不会给出分数。
+根据[官方文档](https://docs.nvidia.com/skills/skillevaluator/tier3-live-evaluation)，agent 会在启用和停用 skill 的条件下分别完成同一批任务，由独立的评分模型给两组结果打分。分数差称为 Skill Lift。根据官方说明，如果试跑出错或超时，要先确认报告是否完整，再解读分数。
 
-这两层都会把 skill 的内容发送到模型服务，可能产生费用；用 NVIDIA Build 还要先注册账号。我的建议是等 Tier 1 全部通过、而且确实需要证据时再跑。
+使用云端服务运行这两层时，skill 内容会发送给服务商，可能产生费用。使用 NVIDIA Build 还需要账号。我建议先通过 Tier 1，再按需要查重或评测。
 
 ## 接入 CI（选读）
 
-想让每次修改 skill 都自动检查，可以在 GitHub 仓库的目录里运行 `ci init`。我建议先用第一行预览，它不需要登录，也不会写入任何文件：
+要在每次修改 skill 时自动检查，可以在 GitHub 仓库目录里运行 `ci init`。我建议先用第一条命令预览配置，这一步不需要登录，也不会写入文件。
 
 ```bash
 skillevaluator ci init --mode preview --no-input  # 只预览，不写入文件
 skillevaluator ci init                            # 交互式配置 GitHub 的 Tier 1 检查
 ```
 
-根据官方说明，要让它直接开 PR 把检查流程加进仓库，需要已登录的 GitHub CLI。用 GitLab 或者想手动配置，见官方的 [Bring Skill Evaluation to Your Repository](https://docs.nvidia.com/skills/skillevaluator/repository-integration)，里面有 GitHub 和 GitLab 的模板。
+根据官方说明，如果选择通过 PR 添加检查流程，需要先登录 GitHub CLI。使用 GitLab 或手动配置时，可以参考 [Bring Skill Evaluation to Your Repository](https://docs.nvidia.com/skills/skillevaluator/repository-integration) 中的模板。
 
 ## 什么情况用什么命令
 
@@ -402,17 +390,17 @@ skillevaluator ci init                            # 交互式配置 GitHub 的 T
 | --- | --- | --- |
 | 只想知道 Codex、Copilot 等能不能加载 | `harness-check ./my-skill` | 不需要 |
 | 准备公开，要完整的静态和安全检查 | `tier1 ./my-skill --no-llm -o reports/tier1` | 不需要 |
-| 想用同一条命令，以后再加上 Tier 2、Tier 3 | `validate ./my-skill --tiers 1 -o reports/v1`（同样只跑 Tier 1，但默认不含 dependency，要审计依赖包请用上一行的 `tier1`；报告文件名带时间戳） | 不需要 |
+| 先跑 Tier 1，之后再加其他层级 | `validate ./my-skill --tiers 1 -o reports/v1`（默认跳过依赖审计，报告文件名带时间戳） | 不需要 |
 | 先看质量分数和写法建议 | `quality-check ./my-skill -r cli` | 不需要 |
 | 不想记命令 | 安装 SkillEvaluator skill，直接问 agent | 不需要（Tier 1） |
 | 想让模型给写法建议 | `rubric-eval` 或 `tier1 --llm` | 需要，可能产生费用 |
 | 怀疑和别的 skill 重复 | `tier2`／`similarity-check` | 需要 |
-| 想证明装了 skill 真的有帮助 | `tier3 evaluate`（有 skill 和没有 skill 各跑一次） | 需要，还要 Docker 和测试用例 |
+| 对比启用 skill 前后的表现 | `tier3 evaluate` | 需要，还要运行环境（默认 Docker）和测试用例 |
 | 每次修改 skill 都自动检查 | `ci init`，或官方的 GitHub／GitLab 模板 | 取决于具体检查 |
 
-## 接下来：Tier 1 通过后，再测它会不会被调用
+## 静态检查通过后，在目标 agent 中做触发测试
 
-Tier 1 通过，说明 skill 能加载、格式规范，也没扫出明显的安全问题。它会不会在对的时候被调用，SkillEvaluator 的静态检查回答不了。下一步是按上一篇的[触发测试](/posts/agent-skill-authoring-guide/)，在真实的 agent 里跑一轮。
+Tier 1 通过后，先确认目标 agent 的加载结果都是 ✓。接着在你准备支持的 agent 里做上一篇的[触发测试](/posts/agent-skill-authoring-guide/)，确认它会在什么情况下调用 skill。
 
 ## 延伸阅读
 

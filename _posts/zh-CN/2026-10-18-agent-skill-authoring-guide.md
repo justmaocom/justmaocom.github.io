@@ -551,7 +551,7 @@ metadata:
 ![三层测试：格式检查用 skills-ref 验证字段，触发测试用约 20 条查询看会不会被调出来，输出检查对比有无 skill 的结果](three-layer-tests.zh-CN.webp){: width="800" height="450" }
 _三层各测一件事：格式对不对、会不会被调出来、调出来之后做得对不对。_
 
-想把格式、安全检查和“各家 agent 能不能加载”交给工具一次跑完，可以看《[SkillEvaluator 教程：发布 skill 前先验证它会不会帮倒忙](/posts/skillevaluator-check-skill-before-publish/)》。
+做触发测试之前，可以先用 SkillEvaluator 检查格式、扫描常见安全问题，并预测目标 agent 能否加载 skill。具体步骤见《[SkillEvaluator 教程：发布 skill 前先验证它会不会帮倒忙](/posts/skillevaluator-check-skill-before-publish/)》。
 
 ### 格式检查
 

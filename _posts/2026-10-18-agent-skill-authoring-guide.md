@@ -551,7 +551,7 @@ metadata:
 ![三層測試：格式檢查用 skills-ref 驗證欄位，觸發測試用約 20 條查詢看會不會被叫出來，輸出檢查比較有沒有 skill 的結果](three-layer-tests.webp){: width="800" height="450" }
 _三層各測一件事：格式對不對、會不會被叫出來、叫出來之後做得對不對。_
 
-想把格式、安全檢查和「各家 agent 載不載得進去」交給工具一次跑完，可以看〈[SkillEvaluator 教學：發佈 skill 前先驗證它會不會幫倒忙](/posts/skillevaluator-check-skill-before-publish/)〉。
+做觸發測試前，可以先用 SkillEvaluator 檢查格式、掃描常見的資安問題，並預測各家 agent 能否載入 skill。步驟見〈[SkillEvaluator 教學：發佈 skill 前先驗證它會不會幫倒忙](/posts/skillevaluator-check-skill-before-publish/)〉。
 
 ### 格式檢查
 
