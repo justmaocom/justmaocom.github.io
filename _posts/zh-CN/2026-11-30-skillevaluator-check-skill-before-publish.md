@@ -48,7 +48,7 @@ SkillEvaluator 是 NVIDIA 按 Apache-2.0 许可证发布的 skill 检查工具�
 | 同一个 skill 里有没有重复指令，或与其他 skill 重叠 | Tier 2：Deduplication（`tier2`、`similarity-check`） | 需要（模型服务） | 不需要 |
 | 装了之后 agent 真的做得更好吗 | Tier 3：Live Agent Evaluation（`tier3 evaluate`） | 需要 | 需要（默认），还要一份审核过的 `evals/evals.json` |
 
-![SkillEvaluator 的三层检查：Tier 1 的验证和 Harness Check 不需要密钥也不需要 Docker，Tier 2 重复检查需要 embedding 密钥，Tier 3 有无 skill 的对照需要模型密钥、Docker 和 evals.json](three-tiers.zh-CN.webp){: w="800" h="450" }
+![SkillEvaluator 的三层检查：Tier 1 检查格式、安全和各家 agent 能否加载，不需要 API key 和 Docker；Tier 2 查找重复指令，需要模型服务的 API key；Tier 3 比较有无 skill 的分数差 Skill Lift，需要 API key、Docker 和 evals.json](three-tiers.zh-CN.webp){: w="800" h="450" }
 _下面先跑 Tier 1 的静态检查。这一步不需要 API key、GPU 或 Docker。_
 
 ```mermaid
@@ -194,7 +194,7 @@ skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 | Failed | 有检查结果未达标，例如扫到了严重的安全问题 | 找到报告里失败的项目，按 Fix 修改后重跑 |
 | Incomplete | 工具缺少必要的扫描结果 | 先恢复扫描环境，再检查 skill 本身是否通过 |
 
-![看懂 Tier 1 报告：Passed 表示选定的静态检查都通过，Failed 按 Fix 修改后重跑，Incomplete 要先补齐扫描器；exit code 0 表示通过，1 表示失败或证据不完整，2 表示命令或配置错误](read-tier1-report.zh-CN.webp){: w="800" h="450" }
+![Tier 1 的三种结果：Passed（exit 0）另看各家加载结果再做触发测试，Failed（exit 1）按 Fix 修改后重跑，Incomplete（exit 1）用 doctor 补齐扫描器；exit 2 表示命令用法有误](read-tier1-report.zh-CN.webp){: w="800" h="450" }
 _CI 会根据退出码判断 Tier 1 是否通过。_
 
 退出码 0 表示通过，1 表示有检查未通过或缺少必要的扫描结果。命令用法有误时会返回 2。
@@ -354,7 +354,7 @@ Does not schedule meetings or edit existing to-do lists.
 - Error: no tasks found. Cause: the notes are only a summary. Solution: tell the user no action items were found.
 ```
 
-![对比修改前后的 frontmatter 和正文，示例展示如何处理重复的 license 和 $ARGUMENTS](harness-fix.zh-CN.webp){: w="800" h="450" }
+![修改前只有 claude-code 能加载、hermes 降级，其他四个不加载；删掉重复的 license、改写 $ARGUMENTS 并补充说明后，六个都显示 loads](harness-fix.zh-CN.webp){: w="800" h="450" }
 _示意图展示了修改顺序，先解决加载问题，再补齐说明。_
 
 改完后再跑一次这两项检查：

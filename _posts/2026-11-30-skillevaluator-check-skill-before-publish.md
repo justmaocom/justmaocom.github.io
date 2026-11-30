@@ -48,7 +48,7 @@ SkillEvaluator 是 NVIDIA 以 Apache-2.0 授權釋出的 skill 檢查工具。�
 | 同一份 skill 裡有沒有重複指示，或和其他 skill 重疊 | Tier 2：Deduplication（`tier2`、`similarity-check`） | 要（模型服務） | 不用 |
 | 裝了之後 agent 真的做得比較好嗎 | Tier 3：Live Agent Evaluation（`tier3 evaluate`） | 要 | 要（預設），還要一份審過的 `evals/evals.json` |
 
-![SkillEvaluator 的三層檢查：Tier 1 的驗證與 Harness Check 不用金鑰也不用 Docker，Tier 2 重複檢查要 embedding 金鑰，Tier 3 有無 skill 的對照要模型金鑰、Docker 和 evals.json](three-tiers.webp){: w="800" h="450" }
+![SkillEvaluator 的三層檢查：Tier 1 查格式、安全與各家 agent 能否載入，不用 API key 也不用 Docker；Tier 2 找重複指示，要模型服務的 API key；Tier 3 比較有無 skill 的分數差 Skill Lift，要 API key、Docker 和 evals.json](three-tiers.webp){: w="800" h="450" }
 _下面先跑 Tier 1 的靜態檢查，不需要 API key、GPU 或 Docker。_
 
 ```mermaid
@@ -194,7 +194,7 @@ skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 | Failed | 有檢查結果未達標，例如掃到嚴重的資安問題 | 找出報告裡失敗的項目，照 Fix 修正再重跑 |
 | Incomplete | 工具缺少必要的掃描結果 | 先修復掃描環境，再確認 skill 本身是否通過 |
 
-![讀 Tier 1 報告：Passed 代表選定的靜態檢查都過，Failed 照 Fix 修改後重跑，Incomplete 要先補齊掃描器；exit code 0 是通過，1 是失敗或證據不完整，2 是指令或設定錯誤](read-tier1-report.webp){: w="800" h="450" }
+![Tier 1 的三種結果：Passed（exit 0）另看各家載入結果再做觸發測試，Failed（exit 1）照 Fix 修改後重跑，Incomplete（exit 1）用 doctor 補齊掃描器；exit 2 是指令用法錯誤](read-tier1-report.webp){: w="800" h="450" }
 _CI 會用 exit code 判斷 Tier 1 是否通過。_
 
 回傳 0 表示通過，1 表示檢查失敗或缺少必要的掃描結果。命令用法錯誤時會回傳 2。
@@ -354,7 +354,7 @@ Does not schedule meetings or edit existing to-do lists.
 - Error: no tasks found. Cause: the notes are only a summary. Solution: tell the user no action items were found.
 ```
 
-![修正前後的 frontmatter 與內文對照，示範如何處理重複的 license 和 $ARGUMENTS](harness-fix.webp){: w="800" h="450" }
+![修正前只有 claude-code 載入、hermes 降級，其他四家不載入；刪掉重複的 license、改寫 $ARGUMENTS 並補上說明後，六家都顯示 loads](harness-fix.webp){: w="800" h="450" }
 _示意圖標出兩類修改，先修載入問題，再補說明。_
 
 改完後，重跑載入檢查和完整的 Tier 1。

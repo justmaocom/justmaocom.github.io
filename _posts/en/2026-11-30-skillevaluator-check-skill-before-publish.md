@@ -48,7 +48,7 @@ The checks below follow the [official documentation](https://docs.nvidia.com/ski
 | Does the skill repeat instructions or overlap with other skills? | Tier 2: Deduplication (`tier2`, `similarity-check`) | Yes (model provider) | No |
 | Does the agent actually do better with it? | Tier 3: Live Agent Evaluation (`tier3 evaluate`) | Yes | Yes (default), plus a reviewed `evals/evals.json` |
 
-![SkillEvaluator's three tiers: Tier 1 Validation and Harness Check need no key and no Docker, Tier 2 Deduplication needs an embedding key, and Tier 3 compares runs with and without the skill using a model key, Docker and evals.json](three-tiers.en.webp){: w="800" h="450" }
+![SkillEvaluator's three tiers: Tier 1 checks format, safety, and agent loading with no API key or Docker; Tier 2 finds repeated or overlapping instructions and needs a model API key; Tier 3 measures Skill Lift with and without the skill and needs an API key, Docker, and evals.json](three-tiers.en.webp){: w="800" h="450" }
 _Start with static Tier 1 checks, which require no API key, GPU, or Docker._
 
 ```mermaid
@@ -194,7 +194,7 @@ NVIDIA's [Tier 1 documentation](https://docs.nvidia.com/skills/skillevaluator/ti
 | Failed | A check ran and found an issue that blocks a pass | Find the failing check in the report, apply its fix, and rerun |
 | Incomplete | The run is missing required scan results | Restore the scanner setup, then rerun to see whether the skill passes |
 
-![Reading a Tier 1 report: Passed means the selected static checks passed, Failed means apply the fixes and rerun, Incomplete means restore the missing scanners first; exit code 0 is a pass, 1 is a failure or missing evidence, and 2 is a command or configuration error](read-tier1-report.en.webp){: w="800" h="450" }
+![The three Tier 1 results: Passed (exit 0) means check agent loading and then test triggers, Failed (exit 1) means apply each Fix and rerun, and Incomplete (exit 1) means restore the scanners with doctor; exit 2 is a usage error](read-tier1-report.en.webp){: w="800" h="450" }
 _CI reads the exit code to determine whether Tier 1 passed._
 
 Exit code 0 means Tier 1 passed. Code 1 means a check failed or the run is missing required scan results. Usage errors return 2.
@@ -354,7 +354,7 @@ Does not schedule meetings or edit existing to-do lists.
 - Error: no tasks found. Cause: the notes are only a summary. Solution: tell the user no action items were found.
 ```
 
-![Before and after views of the frontmatter and skill instructions showing how to fix the duplicate license and $ARGUMENTS](harness-fix.en.webp){: w="800" h="450" }
+![Before the fix only claude-code loads the skill, hermes degrades it, and the other four drop it; after removing the duplicate license, rewriting $ARGUMENTS, and expanding the instructions, all six show loads](harness-fix.en.webp){: w="800" h="450" }
 _The illustration shows the loading fixes and the additions to the skill's instructions._
 
 After the edits, rerun the loading check and full Tier 1.
