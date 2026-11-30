@@ -551,6 +551,8 @@ metadata:
 ![三层测试：格式检查用 skills-ref 验证字段，触发测试用约 20 条查询看会不会被调出来，输出检查对比有无 skill 的结果](three-layer-tests.zh-CN.webp){: width="800" height="450" }
 _三层各测一件事：格式对不对、会不会被调出来、调出来之后做得对不对。_
 
+想把格式、安全检查和“各家 agent 能不能加载”交给工具一次跑完，可以看《[SkillEvaluator 教程：发布 skill 前先验证它会不会帮倒忙](/posts/skillevaluator-check-skill-before-publish/)》。
+
 ### 格式检查
 
 规范推荐用 [skills-ref](https://github.com/agentskills/agentskills/tree/69ef37e9424c0a7ea9dd2293b559e43ec8176379/skills-ref) 验证 frontmatter。要先说清楚，它只是演示用的参考实现，不是正式的产品，README 写明：
