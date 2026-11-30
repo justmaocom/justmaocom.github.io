@@ -66,13 +66,13 @@ assets/img/      Site and post images
 assets/js/       Custom front-end scripts
 assets/js/dist/  Theme service worker override that changes on every build, so browsers detect updates
 assets/lib/      Front-end assets for Chirpy, the ALTCHA widget, and the AI search widget, copied from npm packages by tools/sync-lib.mjs
-docs/            Guides for local development, post authoring, writing style, series, and translation
-tools/           Scripts that run the site locally, check it, and list URLs for IndexNow
+docs/            Guides for local development, post authoring, writing style, series, translation, and post images
+tools/           Scripts that run the site locally, check it, render post images, and list URLs for IndexNow
 _config.yml      Site and theme settings
 index.html       Home page entry
 ```
 
-Post file names use the `YYYY-MM-DD-title.md` format and go in `_posts/`. The Simplified Chinese and English translations use the same file name and go in `_posts/zh-CN/` and `_posts/en/`. For Chirpy front matter, images, code blocks, and drafts, see the [post authoring guide](docs/chirpy-post-authoring.md). Before you write or edit post text, read the [writing style guide](docs/post-writing-style.md). For posts in a series, see the [series guide](docs/series-playbook.md). For translation wording and category mappings, see the [translation guide](docs/translation-guide.md). The comments at the top of each file in `_plugins/` explain how the multilingual output and the SEO fixes work.
+Post file names use the `YYYY-MM-DD-title.md` format and go in `_posts/`. The Simplified Chinese and English translations use the same file name and go in `_posts/zh-CN/` and `_posts/en/`. For Chirpy front matter, images, code blocks, and drafts, see the [post authoring guide](docs/chirpy-post-authoring.md). Before you write or edit post text, read the [writing style guide](docs/post-writing-style.md). For posts in a series, see the [series guide](docs/series-playbook.md). For translation wording and category mappings, see the [translation guide](docs/translation-guide.md). Before you draw a cover or an illustration, read the [visual style guide](docs/visual-style-guide.md). The comments at the top of each file in `_plugins/` explain how the multilingual output and the SEO fixes work.
 
 ## Deployment
 

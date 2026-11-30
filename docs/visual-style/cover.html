@@ -1,0 +1,175 @@
+<!doctype html>
+<!--
+  封面範本，規則見 docs/visual-style-guide.md。
+  複製到暫存目錄後改三個地方：L 表、ACCENT、drawArt()。圖上所有文字都放在 L 表，字型才會先載入。
+  再用 tools/render-image.sh 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
+-->
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans:wght@500;700;900&display=block" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5F2EA; --paper-2: #EDE6D6; --card: #FFFFFF; --line: #E2DDD3;
+    --ink: #24313B; --ink-2: #5E6971; --mute: #9AA1A6;
+    --sage: #3A7569;  --sage-tint: #C1D6CA;
+    --ochre: #876830; --ochre-tint: #EDDDB5;
+    --clay: #A0574F;  --clay-tint: #E8BFB2;
+    --plum: #655D8E;  --plum-tint: #D0C9E3;
+    --blue: #456C8C;  --blue-tint: #BCD2E3;
+    --mono: 'JetBrains Mono', var(--sans), monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2000px; height: 1050px; overflow: hidden; }
+  body { position: relative; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+  .deco { position: absolute; border-radius: 50%; }
+  .copy { position: absolute; left: 120px; top: 0; bottom: 100px; display: flex; flex-direction: column;
+          justify-content: center; align-items: flex-start; white-space: nowrap; }
+  .eyebrow { display: flex; align-items: center; gap: 22px; font: 800 32px/1 var(--mono); letter-spacing: 6px;
+             text-transform: uppercase; color: var(--accent); }
+  .eyebrow::before { content: ''; width: 64px; height: 5px; border-radius: 3px; background: var(--accent); }
+  .title { margin: 40px 0 0 -6px; font-weight: 900; line-height: 1.15; }
+  .title > div { width: max-content; }
+  .title .pay { color: var(--accent); }
+  .sub { margin-top: 48px; font-weight: 700; color: var(--ink-2); }
+  .chips { margin-top: 60px; display: flex; gap: 18px; }
+  .chip { height: 72px; padding: 0 28px; display: flex; align-items: center; gap: 14px; background: var(--card);
+          border: 2px solid var(--line); border-radius: 36px; font-weight: 700; }
+  .chip i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  #art { position: absolute; left: 0; top: 0; }
+  /* 檢查全部通過才移除。左上角的洋紅色條是給 tools/render-image.sh 偵測用的，別改顏色 */
+  .alert { position: absolute; inset: 0; display: grid; place-items: center; padding: 80px; text-align: center;
+           background: rgba(160, 87, 79, .92); border-top: 12px solid #FF00FF; color: #fff; font: 900 72px sans-serif; z-index: 9; }
+</style>
+</head>
+<body>
+<div class="deco" style="left:1190px; top:-230px; width:520px; height:520px; background:var(--paper-2)"></div>
+<div class="deco" id="circle" style="left:-260px; top:780px; width:640px; height:640px; background:var(--accent-tint); opacity:.35"></div>
+<div class="copy">
+  <div class="eyebrow" id="eyebrow"></div>
+  <div class="title"><div id="t1"></div><div class="pay" id="t2"></div></div>
+  <div class="sub" id="sub"></div>
+  <div class="chips" id="chips"></div>
+</div>
+<svg id="art" width="2000" height="1050" viewBox="0 0 2000 1050"></svg>
+<div class="alert" id="check">CHECKS DID NOT RUN</div>
+<script>
+// 每個語系一列。大標只有兩行，t2 是結論那一行，以強調色顯示。
+const L = {
+  'zh-TW': { sans: "'Noto Sans TC'", eyebrow: 'CLAUDE CODE · 完整教學', t1: '五個功能，', t2: '各管一層', tsize: 150,
+             sub: '每一層擋得住什麼、管不到什麼', ssize: 50, chips: ['實測 2.1.332', '設定放哪個檔案', '10 篇分篇導覽'], csize: 30,
+             tags: ['寫規則', '自動跑', '擋指令', '裝元件', '分目錄'] },
+  'zh-CN': { sans: "'Noto Sans SC'", eyebrow: 'CLAUDE CODE · 完整教程', t1: '五个功能，', t2: '各管一层', tsize: 150,
+             sub: '每一层挡得住什么、管不到什么', ssize: 50, chips: ['实测 2.1.332', '设置放哪个文件', '10 篇分篇导读'], csize: 30,
+             tags: ['写规则', '自动跑', '挡命令', '装组件', '分目录'] },
+  'en':    { sans: "'Noto Sans'", eyebrow: 'CLAUDE CODE · TUTORIAL', t1: 'Five features,', t2: 'five layers', tsize: 118,
+             sub: 'What each layer stops, and what it misses', ssize: 42, chips: ['Tested on 2.1.332', 'Where settings go', '10 posts mapped'], csize: 26,
+             tags: ['rules', 'auto-run', 'contain', 'bundle', 'isolate'] },
+};
+// 強調色依文章的第一層分類決定，對照表在 docs/visual-style-guide.md。
+const ACCENT = 'sage';
+
+const lang = decodeURIComponent(location.hash.slice(1)) || 'zh-TW', c = L[lang];
+const root = document.documentElement;
+root.lang = lang;
+root.style.setProperty('--sans', `${c.sans}, sans-serif`);
+root.style.setProperty('--accent', `var(--${ACCENT})`);
+root.style.setProperty('--accent-tint', `var(--${ACCENT}-tint)`);
+eyebrow.textContent = c.eyebrow;
+t1.textContent = c.t1;
+t2.textContent = c.t2;
+document.querySelector('.title').style.fontSize = `${c.tsize}px`;
+sub.textContent = c.sub;
+sub.style.fontSize = `${c.ssize}px`;
+const ORDER = ['sage', 'ochre', 'clay', 'plum', 'blue'];
+c.chips.forEach((text, i) => {
+  const e = document.createElement('span');
+  e.className = 'chip';
+  e.style.fontSize = `${c.csize}px`;
+  e.innerHTML = `<i style="background:var(--${ORDER[i]})"></i>`;
+  e.append(text);
+  chips.append(e);
+});
+
+const NS = 'http://www.w3.org/2000/svg', art = document.getElementById('art');
+const el = (name, attrs, parent = art) => {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.append(e);
+  return e;
+};
+// 立體塊的側面：淺色混入同色系的深色，不混灰
+const shade = (token, pct) => `color-mix(in srgb, var(--${token}-tint), var(--${token}) ${pct}%)`;
+
+// 右側主圖：換成這篇文章的機制圖，畫在 #art 裡，範圍 x 1160–1900、y 80–970。只用 docs/visual-style-guide.md 列出的元件。
+function drawArt() {
+  const layers = ['AGENTS.md', 'hooks', 'sandbox', 'plugins', 'worktree'];
+  const cx = 1410, hw = 250, hh = 100, t = 24, gap = 160, y0 = 190;
+  const pts = a => a.map(p => p.join(',')).join(' ');
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const name = layers[i], tok = ORDER[i], cy = y0 + i * gap;
+    el('polygon', { points: pts([[cx - hw, cy], [cx, cy + hh], [cx, cy + hh + t], [cx - hw, cy + t]]), style: `fill:${shade(tok, 30)}` });
+    el('polygon', { points: pts([[cx, cy + hh], [cx + hw, cy], [cx + hw, cy + t], [cx, cy + hh + t]]), style: `fill:${shade(tok, 55)}` });
+    el('polygon', { points: pts([[cx, cy - hh], [cx + hw, cy], [cx, cy + hh], [cx - hw, cy]]), style: `fill:var(--${tok}-tint)`,
+                    stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round' });
+    el('text', { x: cx, y: cy + 56, 'text-anchor': 'middle', style: 'fill:var(--ink); font:800 32px var(--mono)' }).textContent = name;
+    const ly = cy + t / 2, px = cx + hw + 50;
+    el('path', { d: `M${cx + hw + 10},${ly} H${px - 8}`, style: `stroke:var(--${tok})`, 'stroke-width': 3, 'stroke-dasharray': '3 8', 'stroke-linecap': 'round' });
+    const g = el('g', {});
+    const label = el('text', { style: `fill:var(--${tok}); font:900 30px var(--sans)` }, g);
+    label.textContent = c.tags[i];
+    const w = label.getComputedTextLength();
+    el('rect', { x: px, y: ly - 30, width: w + 44, height: 60, rx: 30, style: `fill:var(--card); stroke:var(--${tok})`, 'stroke-width': 3 }, g);
+    label.setAttribute('x', px + 22);
+    label.setAttribute('y', ly + 11);
+    g.append(label);
+  }
+}
+
+// 檢查：回傳空字串代表通過，否則回傳原因
+const loaded = family => [...document.fonts].some(f => f.family.replace(/["']/g, '') === family && f.status === 'loaded');
+const texts = () => [...document.querySelectorAll('body *:not(script):not(style)')]
+  .filter(e => !e.closest('.alert') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+function check() {
+  const missing = [c.sans.replace(/'/g, ''), 'JetBrains Mono'].filter(f => !loaded(f));
+  if (missing.length) return `FONT MISSING: ${missing.join(', ')}`;
+  const names = { eyebrow: 'eyebrow', t1: 'title line 1', t2: 'title line 2', sub: 'subtitle', chips: 'chips' };
+  for (const id in names) {
+    const right = document.getElementById(id).getBoundingClientRect().right;
+    if (right > 1100) return `TEXT TOO WIDE: ${names[id]} ends at x=${Math.round(right)}, max 1100`;
+  }
+  const b = art.getBBox();
+  if (b.x < 1160 || b.y < 80 || b.x + b.width > 1900 || b.y + b.height > 970)
+    return `ART OUTSIDE BOX: x ${Math.round(b.x)}–${Math.round(b.x + b.width)}, y ${Math.round(b.y)}–${Math.round(b.y + b.height)}; allowed x 1160–1900, y 80–970`;
+  // 裝飾圓上的字對比度會低於 4.5，事實膠囊有白底所以不算
+  const o = circle.getBoundingClientRect(), r = o.width / 2, ox = o.left + r, oy = o.top + r;
+  for (const id of ['eyebrow', 't1', 't2', 'sub']) {
+    const e = document.getElementById(id).getBoundingClientRect();
+    const dx = Math.max(e.left - ox, 0, ox - e.right), dy = Math.max(e.top - oy, 0, oy - e.bottom);
+    if (dx * dx + dy * dy < r * r) return `TEXT OVER CIRCLE: ${names[id]}`;
+  }
+  const small = texts().find(e => parseFloat(getComputedStyle(e).fontSize) < 26);
+  if (small) return `TEXT TOO SMALL (min 26px): "${small.textContent.trim().slice(0, 24)}"`;
+  return '';
+}
+
+// 先載入 L 表用到的所有字，SVG 量字寬才準。任何一步出錯，警告都會留在圖上。
+(async () => {
+  const box = document.getElementById('check');
+  try {
+    const text = JSON.stringify(c);
+    await Promise.all([500, 700, 900].map(w => document.fonts.load(`${w} 10px ${c.sans}`, text))
+      .concat([700, 800].map(w => document.fonts.load(`${w} 10px 'JetBrains Mono'`, text))));
+    drawArt();
+    const problem = check();
+    if (problem) box.textContent = problem;
+    else box.remove();
+  } catch (e) {
+    box.textContent = `SCRIPT ERROR: ${e.message}`;
+  }
+})();
+</script>
+</body>
+</html>

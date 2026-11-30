@@ -1,0 +1,180 @@
+<!doctype html>
+<!--
+  文內插圖範本，規則見 docs/visual-style-guide.md。
+  複製到暫存目錄後改標著「這張範例專用」的四個地方：版面 CSS、L 表、COLORS 與 #body 的 HTML、drawExtras()。
+  主體外沒有線條時，把 drawExtras() 清空。圖上所有文字都放在 L 表，字型才會先載入。
+  再用 tools/render-image.sh <檔案> <輸出前綴> 1600 900 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
+-->
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans:wght@500;700;900&display=block" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5F2EA; --paper-2: #EDE6D6; --card: #FFFFFF; --line: #E2DDD3;
+    --ink: #24313B; --ink-2: #5E6971; --mute: #9AA1A6;
+    --sage: #3A7569;  --sage-tint: #C1D6CA;
+    --ochre: #876830; --ochre-tint: #EDDDB5;
+    --clay: #A0574F;  --clay-tint: #E8BFB2;
+    --plum: #655D8E;  --plum-tint: #D0C9E3;
+    --blue: #456C8C;  --blue-tint: #BCD2E3;
+    --mono: 'JetBrains Mono', var(--sans), monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; }
+  body { position: relative; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+
+  /* 固定的三段：頂部的 eyebrow 與標題、中間的 #body、底部的結論膠囊 */
+  .eyebrow { position: absolute; top: 58px; width: 100%; text-align: center; font: 800 24px/1 var(--mono);
+             letter-spacing: 6px; text-transform: uppercase; color: var(--ink-2); }
+  .title { position: absolute; top: 100px; width: 100%; text-align: center; font-size: 52px; font-weight: 900; line-height: 1.3; white-space: nowrap; }
+  #body { position: absolute; left: 64px; right: 64px; top: 220px; height: 500px; }
+  .caption { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); height: 72px; padding: 0 44px;
+             display: flex; align-items: center; border-radius: 36px; background: var(--ink); color: #fff;
+             font-size: 30px; font-weight: 700; white-space: nowrap; }
+
+  /* 元件 */
+  .card { background: var(--card); border: 2px solid var(--line); border-top: 8px solid var(--c, var(--mute));
+          border-radius: 16px; padding: 22px 24px; }
+  .card h3 { font-size: 30px; font-weight: 700; line-height: 1.3; }
+  .card p { margin-top: 10px; font-size: 25px; font-weight: 500; line-height: 1.45; color: var(--ink-2); }
+  .card .code { font: 800 34px var(--mono); color: var(--c); margin-bottom: 14px; }
+  .tag { display: inline-block; margin-bottom: 14px; padding: 6px 12px; border-radius: 8px; background: var(--c);
+         color: #fff; font: 700 23px/1.2 var(--mono); }
+  .warn { margin-top: 20px; padding: 14px 18px; border: 2px dashed var(--clay); border-radius: 12px; color: var(--clay);
+          font-size: 24px; font-weight: 700; text-align: center; }
+  .label { font-size: 30px; font-weight: 700; margin-bottom: 18px; }
+  .arrow { flex: none; width: 0; height: 0; border-top: 13px solid transparent; border-bottom: 13px solid transparent;
+           border-left: 20px solid var(--mute); }
+  .note { font-size: 26px; font-weight: 700; color: var(--clay); text-align: center; }
+  svg.overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
+  /* 檢查全部通過才移除。左上角的洋紅色條是給 tools/render-image.sh 偵測用的，別改顏色 */
+  .alert { position: absolute; inset: 0; display: grid; place-items: center; padding: 64px; text-align: center;
+           background: rgba(160, 87, 79, .92); border-top: 12px solid #FF00FF; color: #fff; font: 900 60px sans-serif; z-index: 9; }
+
+  /* ── 這張範例專用：左邊一張卡、右邊一排四步。換成你的版面 ── */
+  .layout { display: flex; gap: 28px; height: 100%; }
+  .side { width: 320px; display: flex; flex-direction: column; justify-content: space-between; }
+  .main { flex: 1; }
+  .steps { display: flex; align-items: center; gap: 12px; }
+  .steps .card { flex: 1; height: 236px; }
+  .loop-note { margin-top: 112px; }
+</style>
+</head>
+<body>
+<div class="eyebrow" id="eyebrow"></div>
+<div class="title"><span id="title"></span></div>
+<div id="body"></div>
+<div class="caption" id="caption"></div>
+<svg class="overlay" id="overlay" width="1600" height="900" viewBox="0 0 1600 900"></svg>
+<div class="alert" id="check">CHECKS DID NOT RUN</div>
+<script>
+// ── 這張範例專用：每個語系一列，圖上所有文字都放這裡 ──
+const L = {
+  'zh-TW': { sans: "'Noto Sans TC'", eyebrow: 'CLAUDE CODE · 規則與 hook', title: '規則靠 Claude 記得，hook 時間到就跑',
+             rule: ['給 Claude<br>參考的規則', '例：命名、寫法偏好', 'Claude 可能漏掉'], label: 'hook：在固定時機自動執行',
+             steps: [['工具執行前', '可以擋下'], ['工具執行', 'Edit、Bash…'], ['工具執行後', '例：自動排版'], ['Claude<br>結束回覆', '例：跑測試']],
+             loop: '測試失敗 → 錯誤交回 Claude 繼續修', caption: '偶爾忘記也沒關係的，寫進 AGENTS.md；每次都要發生的，改成 hook',
+             tags: ['PreToolUse', '', 'PostToolUse', 'Stop'] },
+  'zh-CN': { sans: "'Noto Sans SC'", eyebrow: 'CLAUDE CODE · 规则与 hook', title: '规则靠 Claude 记得，hook 时间到就跑',
+             rule: ['给 Claude<br>参考的规则', '例：命名、写法偏好', 'Claude 可能漏掉'], label: 'hook：在固定时机自动执行',
+             steps: [['工具执行前', '可以拦下'], ['工具执行', 'Edit、Bash…'], ['工具执行后', '例：自动排版'], ['Claude<br>结束回复', '例：跑测试']],
+             loop: '测试失败 → 错误交回 Claude 继续修', caption: '偶尔忘记也没关系的，写进 AGENTS.md；每次都要发生的，改成 hook',
+             tags: ['PreToolUse', '', 'PostToolUse', 'Stop'] },
+  'en':    { sans: "'Noto Sans'", eyebrow: 'CLAUDE CODE · RULES AND HOOKS', title: 'Claude remembers rules. Hooks run on schedule.',
+             rule: ['Rules Claude<br>reads', 'e.g. naming, style', 'Claude may skip it'], label: 'hook: runs at fixed points',
+             steps: [['Before a tool', 'Can block it'], ['Tool runs', 'Edit, Bash…'], ['After a tool', 'e.g. format'], ['Claude<br>finishes', 'e.g. run tests']],
+             loop: 'Tests fail → the error goes back to Claude', caption: 'Fine to forget now and then? AGENTS.md. Must happen every time? A hook.',
+             tags: ['PreToolUse', '', 'PostToolUse', 'Stop'] },
+};
+
+const lang = decodeURIComponent(location.hash.slice(1)) || 'zh-TW', c = L[lang];
+document.documentElement.lang = lang;
+document.documentElement.style.setProperty('--sans', `${c.sans}, sans-serif`);
+eyebrow.textContent = c.eyebrow;
+title.textContent = c.title;
+caption.textContent = c.caption;
+
+// ── 這張範例專用：卡片顏色與 #body 的 HTML。mute 卡不加 tag，白字在 mute 上對比不足 ──
+const COLORS = ['ochre', 'mute', 'ochre', 'clay'];
+document.getElementById('body').innerHTML = `
+  <div class="layout">
+    <div class="side card" style="--c:var(--sage)">
+      <div><div class="code">AGENTS.md</div><h3>${c.rule[0]}</h3><p>${c.rule[1]}</p></div>
+      <div class="warn">${c.rule[2]}</div>
+    </div>
+    <div class="main">
+      <div class="label">${c.label}</div>
+      <div class="steps">
+        ${c.steps.map(([h, p], i) => `
+          ${i ? '<div class="arrow"></div>' : ''}
+          <div class="card" style="--c:var(--${COLORS[i]})">
+            ${c.tags[i] ? `<span class="tag">${c.tags[i]}</span>` : '<span class="tag" style="visibility:hidden">-</span>'}
+            <h3>${h}</h3><p>${p}</p>
+          </div>`).join('')}
+      </div>
+      <div class="note loop-note">${c.loop}</div>
+    </div>
+  </div>`;
+
+// ── 這張範例專用：#overlay 上的線條，這裡是從最後一張卡拉回第一張的虛線 ──
+function drawExtras() {
+  const cards = document.querySelectorAll('.steps .card'), first = cards[0].getBoundingClientRect(), last = cards[cards.length - 1].getBoundingClientRect();
+  const x1 = last.left + last.width / 2, x0 = first.left + first.width / 2, y = first.bottom + 64;
+  overlay.innerHTML = `
+    <path d="M${x1},${last.bottom + 12} V${y} H${x0} V${first.bottom + 30}" fill="none" stroke="var(--clay)" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round"/>
+    <path d="M${x0 - 12},${first.bottom + 32} L${x0},${first.bottom + 12} L${x0 + 12},${first.bottom + 32} Z" fill="var(--clay)"/>`;
+}
+
+// 檢查：回傳空字串代表通過，否則回傳原因
+const loaded = family => [...document.fonts].some(f => f.family.replace(/["']/g, '') === family && f.status === 'loaded');
+const short = e => `"${e.textContent.trim().slice(0, 24)}"`;
+const lines = e => {
+  const r = document.createRange();
+  r.selectNodeContents(e);
+  return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size;
+};
+function check() {
+  const missing = [c.sans.replace(/'/g, ''), 'JetBrains Mono'].filter(f => !loaded(f));
+  if (missing.length) return `FONT MISSING: ${missing.join(', ')}`;
+  for (const e of [title, caption]) {
+    const w = e.getBoundingClientRect().width;
+    if (w > 1472) return `TEXT TOO WIDE: ${e.id} is ${Math.round(w)}px, max 1472`;
+  }
+  // #body 的子元素和 #overlay 的線條都要在 x 64–1536、y 220–720 之內
+  for (const e of document.querySelectorAll('#body *, #overlay > *')) {
+    const b = e.getBoundingClientRect();
+    if (!b.width && !b.height) continue;
+    if (b.left < 63.5 || b.right > 1536.5 || b.top < 219.5 || b.bottom > 720.5)
+      return `OUTSIDE BODY: ${[e.tagName.toLowerCase(), ...e.classList].join('.')} ${short(e)} at x ${Math.round(b.left)}–${Math.round(b.right)}, y ${Math.round(b.top)}–${Math.round(b.bottom)}`;
+  }
+  for (const e of document.querySelectorAll('.card p, .warn')) {
+    if (lines(e) > 2) return `TOO MANY LINES (max 2): ${short(e)}`;
+  }
+  const texts = [...document.querySelectorAll('body *:not(script):not(style)')]
+    .filter(e => !e.closest('.alert') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+  const small = texts.find(e => parseFloat(getComputedStyle(e).fontSize) < 23);
+  if (small) return `TEXT TOO SMALL (min 23px): ${short(small)}`;
+  return '';
+}
+
+// 先載入 L 表用到的所有字再量位置。任何一步出錯，警告都會留在圖上。
+(async () => {
+  const box = document.getElementById('check');
+  try {
+    const text = JSON.stringify(c);
+    await Promise.all([500, 700, 900].map(w => document.fonts.load(`${w} 10px ${c.sans}`, text))
+      .concat([700, 800].map(w => document.fonts.load(`${w} 10px 'JetBrains Mono'`, text))));
+    drawExtras();
+    const problem = check();
+    if (problem) box.textContent = problem;
+    else box.remove();
+  } catch (e) {
+    box.textContent = `SCRIPT ERROR: ${e.message}`;
+  }
+})();
+</script>
+</body>
+</html>
