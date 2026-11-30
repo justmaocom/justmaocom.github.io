@@ -76,7 +76,7 @@ mermaid: true
 
 ## 圖片與媒體
 
-本站文章媒體放在 `/assets/img/posts/<slug>/`。文章內有多個相同媒體路徑前綴時，可設定：
+本站文章媒體放在 `/assets/img/posts/<slug>/`。封面與插圖的配色、版面與製作流程見 [`post-images` skill](../.claude/skills/post-images/SKILL.md)。文章內有多個相同媒體路徑前綴時，可設定：
 
 ```yaml
 ---
