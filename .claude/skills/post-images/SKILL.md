@@ -1,47 +1,66 @@
 ---
 name: post-images
-description: 本站文章封面與文內插圖的視覺風格規則與製作流程。用 HTML 範本畫三語 WebP、放進 assets，並在三個語系填好 front matter 與圖片引用。文章寫完要配圖、要畫或重畫封面（cover、og:image）或插圖（figure、illustration），或要查封面與插圖的配色、字型、版面規則時使用。
+description: 本站文章封面與文內插圖的風格規則與製作流程。先讀懂文章，用繪圖模型畫無字插畫，再用 HTML 範本排三語文字、輸出 WebP，最後填好三個語系的 front matter。文章寫完要配圖、要畫或重畫封面（cover、og:image）或插圖（figure、illustration），或要查封面與插圖的風格、配色、版面規則時使用。
 ---
 
 # 文章封面與插圖
 
 這份 skill 規定文章封面與文內插圖怎麼畫。先讀完規則，再照最後的「製作流程」做。
 
-風格以 Claude Code 完整教學（`_posts/2026-11-29-claude-code-complete-guide.md`）為準。米白底、低飽和配色，和網站的社群預覽圖 `assets/img/social-preview.svg` 同一個調性。PR #173 把那篇的封面從深藍底改成這個風格。動手前用 Read 看一次範例：
+一張圖由兩層組成：
+
+- **插畫**：繪圖模型畫的無字插畫，用在封面右側、概念圖與情境圖。三個語系共用同一張。
+- **文字**：HTML 範本排的標題、說明與膠囊，三個語系各一張。範本負責字型與版面檢查。
+
+繪圖模型常把字畫錯，三個語系也對不齊，所以插畫裡一個字都不放。繪圖模型用 Codex CLI 的圖片產生工具，提示詞會經 Codex 送到 OpenAI。
+
+文字欄、配色與字型以 Claude Code 完整教學（`_posts/2026-11-29-claude-code-complete-guide.md`）為準。米白底、低飽和配色，和網站的社群預覽圖 `assets/img/social-preview.svg` 同一個調性。動手前用 Read 看一次範例：
 
 - 封面：`assets/img/posts/claude-code-complete-guide/cover.webp`
 - 插圖：`assets/img/posts/claude-code-complete-guide/hook-timing.webp`
 
-範例圖比這份規則早做，主圖稍微超出範圍，事實膠囊的色點順序也不同。兩者不同時，以這份 skill 和範本為準。
+範例比這份規則早做。封面右側是 SVG 方塊，不是插畫，事實膠囊的色點順序也不同。兩者不同時，以這份 skill 和範本為準。
 
 範本與腳本和這份 skill 放在同一個資料夾，下面的路徑都從 repository 根目錄算起：
 
-- `.claude/skills/post-images/templates/cover.html`：封面範本
+- `.claude/skills/post-images/templates/cover.html`：封面範本。同資料夾的 `art.png` 是範例插畫
 - `.claude/skills/post-images/templates/figure.html`：插圖範本
-- `.claude/skills/post-images/scripts/render-image.sh`：輸出三語 WebP 的腳本
+- `.claude/skills/post-images/scripts/generate-art.sh`：用繪圖模型畫插畫並去背
+- `.claude/skills/post-images/scripts/render-image.sh`：輸出三語 WebP
 
 圖片格式、`image` 欄位與 `alt` 的寫法見 `docs/chirpy-post-authoring.md` 的「圖片與媒體」。圖上文字的簡中與英文用詞見 `docs/translation-guide.md`。
 
+## 先讀懂文章
+
+畫任何一張圖之前，先讀完整篇文章，回答這五個問題：
+
+1. 文章解決什麼問題？
+2. 作者的核心觀點是什麼？
+3. 文章談到哪些技術概念或機制？
+4. 哪些概念適合變成視覺隱喻？
+5. 文章原本的圖各想說明什麼？
+
+畫面取自這篇文章獨有的觀點、問題、差異與機制。一張圖換到別篇文章也能用，代表它只畫了標題。
+
 ## 哪些圖要畫
 
-| 種類 | 照這份規則 | 說明 |
+| 種類 | 用途 | 怎麼畫 |
 | --- | --- | --- |
-| 封面 `cover.webp` | 是 | 也是 `og:image` 與首頁卡片的縮圖 |
-| 概念插圖 | 是 | 流程、比較、層級、清單這類自己畫的圖 |
-| 截圖、終端機畫面 | 否 | 照實擷取，不重畫成插圖 |
-| Mermaid 圖表 | 否 | 顏色由主題決定 |
+| 封面 `cover.webp` | 整篇的結論。也是 `og:image` 與首頁卡片的縮圖 | 封面範本排文字，右側放插畫 |
+| 概念圖 | 用視覺隱喻說明一個抽象概念 | 插圖範本，主體放插畫 |
+| 情境圖 | 讀者會遇到的問題或流程 | 插圖範本，主體放插畫 |
+| 比較圖 | 兩種以上做法、工具或架構的差異 | 插圖範本的卡片元件 |
+| 技術圖 | 架構、流程、資料流 | 只有節點和箭頭時用 Mermaid。要並排、標出錯誤路徑或強調其中一格時，用插圖範本的卡片元件 |
+| 截圖、終端機畫面、測試證據 | 讓讀者看真實的介面或輸出 | 照實擷取，不換成繪圖模型的圖 |
 
-先決定要不要畫：
-
-- 要讓讀者看真實的介面或輸出，用截圖。
-- 只有節點和箭頭的流程，用 Mermaid。文字寫在 Markdown 裡，跟著譯文走，不必畫三張。
-- 需要並排比較、標出錯誤路徑、或強調其中一格時，畫插圖。Mermaid 勉強畫得出來也一樣畫插圖。
-
-封面畫整篇的結論，每張插圖對應一個小節。插圖不重複封面已經畫過的內容。
+- 比較圖與技術圖上的每個名稱都要準確，所以由範本排字，不交給繪圖模型。
+- Mermaid 的文字寫在 Markdown 裡，跟著譯文走，不必畫三張。顏色由主題決定。
+- 技術事實優先於美感。元件、流程與資料的關係照文章畫。
+- 每張插圖對應一個小節，不重複封面已經畫過的內容。
 
 ## 風格的組成
 
-米白底、深灰藍字、五個低飽和的強調色。圖形只用扁平的卡片、膠囊、箭頭與等角方塊，邊緣用細框線，不用陰影。
+米白底、深灰藍字、五個低飽和的強調色。範本排的元件只有扁平的卡片、膠囊與箭頭，邊緣用細框線。插畫的規則在下一節。
 
 ### 顏色
 
@@ -51,7 +70,7 @@ description: 本站文章封面與文內插圖的視覺風格規則與製作流�
 | `paper-2` | `#EDE6D6` | 封面右上角的裝飾圓 | 否 |
 | `card` | `#FFFFFF` | 卡片、膠囊的底 | 否 |
 | `line` | `#E2DDD3` | 卡片與膠囊的框線 | 否 |
-| `ink` | `#24313B` | 大標、內文、結論膠囊的底 | 是 |
+| `ink` | `#24313B` | 大標、內文、結論膠囊的底、插畫的外框線 | 是 |
 | `ink-2` | `#5E6971` | 副標、說明文字、插圖的 eyebrow | 是 |
 | `mute` | `#9AA1A6` | 箭頭、中性卡片的頂條 | 否 |
 | `sage` | `#3A7569` | 強調色 | 是 |
@@ -62,15 +81,16 @@ description: 本站文章封面與文內插圖的視覺風格規則與製作流�
 
 每個強調色都有一個淺色，名稱加上 `-tint`：`sage-tint` `#C1D6CA`、`ochre-tint` `#EDDDB5`、`clay-tint` `#E8BFB2`、`plum-tint` `#D0C9E3`、`blue-tint` `#BCD2E3`。
 
-- 淺色只當填色，例如等角方塊的頂面、封面左下角的裝飾圓。淺色上的字一律用 `ink`。
+- 淺色只當填色，例如封面左下角的裝飾圓、插畫的色塊。淺色上的字一律用 `ink`。
 - 「可以當字色」的顏色，在 `paper` 上的對比度都在 4.5 以上（`ink` 11.9、`ink-2` 5.0，強調色 4.6 到 5.4）。`mute` 只有 2.3，不能拿來寫字。
 - 強調色當底、上面放白字（例如插圖的 `tag`）時，對比度也在 4.5 以上。`mute` 當底放白字只有 2.6，不能當 `tag` 的底。
+- 輸出的 WebP 都是不透明的 `paper` 底，在網站的深色模式下也是一張完整的淺色圖。
 
 圖上只用這張表的顏色。範本的 `:root` 定義了全部 token，畫圖時引用 token，不寫新的色碼。
 
 ### 強調色依分類決定
 
-分類強調色只用在封面的三個地方：eyebrow、大標第二行、左下角裝飾圓。顏色依文章 `categories` 的第一層決定：
+分類強調色用在封面的三個地方：eyebrow、大標第二行、左下角裝飾圓。封面插畫的主色也要包含它。顏色依文章 `categories` 的第一層決定：
 
 | 第一層分類 | 強調色 |
 | --- | --- |
@@ -81,9 +101,9 @@ description: 本站文章封面與文內插圖的視覺風格規則與製作流�
 
 遇到表上沒有的第一層分類，先用還沒分配的 `plum`，並在表上補一列。
 
-主圖、插圖與事實膠囊的色點不跟分類走。有幾個並列的項目要分顏色時，依 `sage`、`ochre`、`clay`、`plum`、`blue` 的順序取色，一張圖最多五色。
+插圖的卡片與事實膠囊的色點不跟分類走。並列的項目要分顏色時，依 `sage`、`ochre`、`clay`、`plum`、`blue` 的順序取色。一張圖最多四個主色，插畫也一樣。
 
-主圖和插圖裡有「通過」與「失敗」時，固定用 `sage` 表示通過、`clay` 表示失敗、風險或被擋下，不受順序影響。這個意思只在主圖和插圖裡成立。資訊安全文章的大標用 `clay`，不代表失敗。
+插畫和插圖裡有「通過」與「失敗」時，固定用 `sage` 表示通過、`clay` 表示失敗、風險或被擋下，不受順序影響。這個意思只在插畫和插圖裡成立。資訊安全文章的大標用 `clay`，不代表失敗。
 
 ### 字型
 
@@ -96,21 +116,73 @@ description: 本站文章封面與文內插圖的視覺風格規則與製作流�
 - 簡中一定要用 Noto Sans SC。同一個字碼在 TC 與 SC 的寫法可能不同，例如「骨」。
 - 字型在渲染時從 Google Fonts 下載。斷網時 Chrome 會改用系統字型，字寬不同，範本會偵測並報錯。
 
+## 插畫
+
+插畫是當代 editorial illustration。`generate-art.sh` 會把風格、色票、底色、無字與禁用元素附在提示詞後面，提示詞檔只寫這張圖的概念、畫面與主色。
+
+### 風格
+
+- 極簡、幾何、像工程圖一樣乾淨的線條，用概念隱喻說明想法。
+- 清楚的 `ink` 外框線、扁平色塊，色塊內有很淡的印刷顆粒。
+- 調性成熟、理性、克制，可以有一點幽默。
+- 一張圖用 3 到 4 個主色，從五個強調色挑，可以加上它們的淺色與白色。色彩低飽和，整張圖沒有漸層。
+- 需要人物時，畫成沒有五官細節的扁平人形。
+- 風格一致，構圖各自設計。同一系列可以共用一個母題，例如同一種物件，但每張的構圖不同。
+
+### 封面插畫
+
+- 一個核心視覺概念、一個主構圖。用隱喻表達整篇的結論，不把標題畫出來。
+- 可以用物件、抽象結構、機制、模組、空間或人物。
+- 主體焦點清楚，四周留白。縮到 350px 寬時還認得出主體。
+- 用直式（`portrait`）產生。範本把插畫等比縮放，置中放進 740×890 的方框，主體略高於寬最能填滿。
+
+### 概念圖與情境圖的插畫
+
+- 用橫式（`landscape`）產生，主體排成寬度約為高度三倍的橫帶。範本把插畫等比縮放，放進 1472×500 的主體區。
+- 標題與結論膠囊由範本排字，插畫只畫概念本身。
+
+### 重畫舊圖
+
+- 保留原圖的資訊目的，構圖重新設計。先找出原圖想說明什麼，再重新決定版面、配色與表現方式。
+- 原圖和文章對不上時，以文章為準。
+- 畫面只放文章提到的元件、流程、數據與結論。
+- 舊文章的封面不追溯。要重畫時，三個語系一次重畫。
+
+### 不要畫的東西
+
+下面這些元素出現在舊封面或常見的 AI 配圖裡。提示詞不寫，產生的圖裡有就重畫：
+
+- 人形機器人、機器人與人握手。
+- 發光大腦、AI 晶片、全像投影。
+- 沒有意義的程式碼背景、二進位數字。
+- 藍紫色霓虹科技背景、漸層、光暈、發光效果，例如 `github-actions-ai-agent-pr-review`。
+- 深色底，例如 `gh-actions-lock-workflow-lockfile`、`npm-trusted-publishing-github-actions` 的封面。
+- 用到浮濫的盾牌、鎖頭、齒輪、雲朵。
+- 廉價的企業圖庫插畫、擬真人物、吉祥物、照片場景，例如 `agents-md-project-rules-for-coding-agents`、`mattpocock-skills-setup-routing-guide`。
+- 過度複雜的 3D 渲染。
+- 星星、閃光、彩色紙屑、波浪線、點陣底紋這類裝飾，例如 pstack 系列的封面。
+- 手繪素描線條，例如 `modern-web-guidance-coding-agent`。
+- 陰影、產品 logo。
+- 任何字，包括無意義的英文、錯誤的技術名詞、假的終端機輸出。
+- 和本站其他圖重複的構圖。
+
 ## 封面
 
 封面是 2000×1050 的 WebP。
 
 ### 版面
 
-左欄放文字，右邊放一張主圖：
+左欄放文字，右邊放插畫：
 
 - 裝飾只有兩個圓：右上角一個 `paper-2` 的圓，部分超出畫面；左下角一個強調色淺色、透明度 35% 的圓。不加其他裝飾。
 - 左欄從 x=120 開始，每一行文字的右緣都不能超過 x=1100。
-- 主圖放在 x=1160 到 1900、y=80 到 970 之間，以圖形的外框計算。
+- 插畫放在 x=1160 到 1900、y=80 到 970 的方框內。
 - eyebrow、大標與副標不能壓在左下角的圓上，壓到時對比度會低於 4.5。事實膠囊有白底，可以壓到。
 - 封面上所有的字至少 26px。
 
 除了第一條，範本都會檢查。
+
+封面維持 Chirpy 的 40:21。被裁成 16:9 時左右各少約 66px，左欄與插畫都還在畫面內。
 
 左欄由上到下有四樣東西，範本會自動垂直置中：
 
@@ -149,24 +221,9 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 
 事實膠囊最多三個，排成一行，寫讀者在意的事實，例如實測的版本號、文章附了什麼。色點依序是 `sage`、`ochre`、`clay`。英文三個加起來約 48 字元以內放得下，最後以寬度檢查為準。
 
-### 主圖
-
-主圖畫這篇文章的核心機制，用下面的元件組合，不畫情境插畫：
-
-| 元件 | 規格 |
-| --- | --- |
-| 等角方塊 | 頂面用淺色，兩個側面是淺色混入同色系深色 30% 與 55%，頂面有 3px 白色描邊。方塊上的字用 JetBrains Mono 800、32px、`ink` |
-| 標籤膠囊 | 高 60px、白底、3px 框線。框線與字用同一個顏色，字用 Noto Sans 900、30px |
-| 引線 | 從主圖連到標籤膠囊的 3px 點狀虛線，顏色和它連到的膠囊相同 |
-| 卡片 | 白底、2px `line` 框線、16px 圓角，頂端一條 8px 的顏色條。標題 700、32px、`ink`，說明 500、28px、`ink-2` |
-| 終端機視窗 | `ink` 底、16px 圓角、內距 28px。JetBrains Mono 700、28px 白字，行高 1.5，只放一到三行。不畫視窗按鈕 |
-| 箭頭 | 一般流程用 `mute`，錯誤或退回的路徑用 `clay` 虛線 |
-
-主圖最多五個並列的項目。
-
 ### 縮圖
 
-首頁卡片的圖片欄桌機上大約 350px 寬。這個寬度下只有大標必須讀得出來，製作流程第 6 步會檢查。
+首頁卡片的圖片欄桌機上大約 350px 寬。這個寬度下大標必須讀得出來，插畫的主體必須認得出來，製作流程第 8 步會檢查。
 
 ## 文內插圖
 
@@ -186,7 +243,7 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 | --- | --- | --- |
 | eyebrow | 頂端置中，y=58 | `<主角> · <這張圖的主題>`，24px JetBrains Mono，`ink-2`，自動轉大寫 |
 | 標題 | 置中，y=100 | 一句話的主張，52px、900 字重、`ink`，只能一行 |
-| 主體 | x=64 到 1536、y=220 到 720 | 卡片、流程、對照 |
+| 主體 | x=64 到 1536、y=220 到 720 | 一張插畫，或卡片排成的流程與對照 |
 | 結論膠囊 | 底部置中 | 讀者該記住的一句話，30px、700 字重，`ink` 底白字 |
 
 - 標題與結論膠囊的寬度都不能超過 1472px。標題約是繁中、簡中 22 字，英文 50 字元；結論膠囊約是繁中、簡中 30 字，英文 70 字元。
@@ -203,6 +260,7 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 
 | 元件 | 樣子 | 用途 |
 | --- | --- | --- |
+| `art` | 插畫，填滿主體區並等比縮放 | 概念圖、情境圖的整個主體 |
 | `card` | 白底卡片，頂端顏色條 | 一個步驟、一個選項、一層設定 |
 | `code` | JetBrains Mono 800、34px，卡片的顏色 | 卡片最上面的檔名或指令 |
 | `tag` | 卡片顏色的底、白色等寬字的小方塊 | hook 名稱、指令、檔名。`mute` 卡片不放 `tag` |
@@ -223,39 +281,23 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 | 簡中 | `<name>.zh-CN.webp` | `_posts/zh-CN/<file>.md` |
 | 英文 | `<name>.en.webp` | `_posts/en/<file>.md` |
 
-- 範本的 `L` 表每個語系一列，同一份 HTML 依網址的 `#zh-TW`、`#zh-CN`、`#en` 輸出三張。
-- 圖上所有的字都寫在 `L` 表，包括主圖的標籤。範本渲染前只載入 `L` 表裡出現的字，寫在別處的字可能用到系統字型，寬度也會量錯。
+- 範本的 `L` 表每個語系一列，同一份 HTML 依網址的 `#zh-TW`、`#zh-CN`、`#en` 輸出三張。插畫沒有字，三個語系共用。
+- 圖上所有的字都寫在 `L` 表。範本渲染前只載入 `L` 表裡出現的字，寫在別處的字可能用到系統字型，寬度也會量錯。
 - 簡中與英文文案從該篇的譯文取用詞，不另外重翻。例如譯文寫「设置」，圖上就不寫「配置」。
 - 英文改寫成英文讀者會說的短句。大標與標題用 sentence case。
 - 寬度檢查沒過時，先縮短文案，不要縮小字級到表上的數字以下。
 
-## 不要畫的東西
-
-下面每一項都在舊封面出現過，新圖不再使用：
-
-- 深色底，例如 `gh-actions-lock-workflow-lockfile`、`npm-trusted-publishing-github-actions` 的封面。
-- 漸層、霓虹光暈、發光效果，例如 `github-actions-ai-agent-pr-review`。
-- 3D 渲染、擬真人物、吉祥物、照片場景，例如 `agents-md-project-rules-for-coding-agents`、`mattpocock-skills-setup-routing-guide`。
-- 星星、閃光、彩色紙屑、波浪線、點陣底紋這類裝飾，例如 pstack 系列的封面。
-- 手繪素描線條，例如 `modern-web-guidance-coding-agent`。
-- 陰影。卡片只用細框線。
-- 產品 logo。寫產品名稱的文字就好。
-
-整張圖也不交給繪圖模型產生。繪圖模型常把中文字畫錯，三個語系的版面對不齊，每次產生的風格也不同。
-
-舊文章的封面不追溯。要重畫時，三個語系一次重畫。
-
 ## 製作流程
 
-需要 macOS 的 Google Chrome、ImageMagick（`magick`）、`cwebp`，以及能連上 Google Fonts 的網路。
+需要 macOS 的 Google Chrome、ImageMagick（`magick`）、`cwebp`、能連上 Google Fonts 的網路，以及登入過的 Codex CLI（`codex login`）。
 
-`<暫存目錄>` 是 repository 以外的資料夾，agent 用 scratchpad。HTML 原始檔不提交，只提交 WebP。
+`<暫存目錄>` 是 repository 以外的資料夾，agent 用 scratchpad。HTML、提示詞與插畫的 PNG 都不提交，只提交 WebP。
 
-1. 讀文章三個語系的全文：`_posts/<file>.md`、`_posts/zh-CN/<file>.md`、`_posts/en/<file>.md`。草稿在 `_drafts/` 的相同位置。
+1. 讀文章三個語系的全文：`_posts/<file>.md`、`_posts/zh-CN/<file>.md`、`_posts/en/<file>.md`。草稿在 `_drafts/` 的相同位置。寫下「先讀懂文章」五個問題的答案。
 
    slug 用 front matter 裡 `media_subpath` 的資料夾名。還沒有 `media_subpath` 時，用檔名去掉日期的部分，例如 `2026-11-29-claude-code-complete-guide.md` 的 slug 是 `claude-code-complete-guide`。
 
-2. 列出要畫的圖：封面一張，插圖依「哪些圖要畫」逐節判斷。使用者指定了要畫哪幾張，就照使用者的。
+2. 列出要畫的圖：封面一張，插圖依「哪些圖要畫」逐節判斷種類與畫法。使用者指定了要畫哪幾張，就照使用者的。
 
 3. 把範本複製到暫存目錄：
 
@@ -266,12 +308,44 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 
    插圖改複製 `.claude/skills/post-images/templates/figure.html`，檔名用插圖的名稱，例如 `hook-timing.html`。
 
-4. 改 HTML：
+4. 為封面和每張概念圖、情境圖寫一個提示詞檔，用英文寫三件事：
 
-   - 封面改三個地方：`L` 表的三語文案、`ACCENT`（依分類表），以及 `drawArt()` 裡的主圖。
-   - 插圖改標著「這張範例專用」的四個地方：`<style>` 最後的版面 CSS、`L` 表、`COLORS` 與 `#body` 的 HTML，以及 `drawExtras()`。主體外沒有線條時，把 `drawExtras()` 清空。
+   - Concept：用什麼隱喻說明文章的哪個觀點。
+   - 畫面：有哪些物件，它們的關係與動作。
+   - Main colors：3 到 4 個主色的色碼，各自用在哪裡。
 
-5. 輸出三語 WebP 到暫存目錄。封面：
+   風格、底色、無字與禁用元素由腳本附上。例如封面的 `<暫存目錄>/<slug>/cover-prompt.txt`：
+
+   ```text
+   Concept: a coding agent's safety comes from five different features, each guarding its own layer, and none of them catches everything. Show five flat sieve trays stacked vertically with a small gap between them, each tray with a different mesh pattern. A few small round and square pebbles fall from above. Each tray catches some pebbles and lets others drop through to the next tray. Only one tiny pebble reaches the bottom.
+   Main colors: sage #3A7569 (the trays), ochre #876830 (the round pebbles), clay #A0574F (the square pebbles), with their light tints.
+   ```
+
+   產生插畫。封面範本讀同一資料夾的 `art.png`：
+
+   ```bash
+   bash .claude/skills/post-images/scripts/generate-art.sh <暫存目錄>/<slug>/cover-prompt.txt <暫存目錄>/<slug>/art.png portrait
+   ```
+
+   插圖改用 `landscape`，輸出檔名用插圖名稱，例如 `<暫存目錄>/<slug>/hook-timing-art.png`。每張約一到兩分鐘。底色離 `paper` 太遠或去背失敗時，腳本會報錯，改寫提示詞重跑。
+
+5. 用 Read 看每張插畫的原圖 `<name>.raw.png`，例如 `<暫存目錄>/<slug>/art.raw.png`。有下列任一情況就改提示詞重畫：
+
+   - 有字、字母、數字，或像字的筆畫。
+   - 有「不要畫的東西」裡的元素。
+   - 畫了文章沒提到的元件、流程或結論，或看不出和文章的關係。
+   - 主色超過四個，或用了色票以外的色相。
+   - 縮小後認不出主體。
+
+   同一張重畫三次還不行，停下來回報使用者。
+
+6. 改 HTML：
+
+   - 封面改兩個地方：`L` 表的三語文案與 `ACCENT`（依分類表）。
+   - 概念圖、情境圖：`#body` 只放 `<img class="art" src="hook-timing-art.png" alt="">`，清空 `drawExtras()`。`L` 表只留 `sans`、`eyebrow`、`title`、`caption`。
+   - 比較圖、技術圖改標著「這張範例專用」的四個地方：`<style>` 最後的版面 CSS、`L` 表、`COLORS` 與 `#body` 的 HTML，以及 `drawExtras()`。主體外沒有線條時，把 `drawExtras()` 清空。
+
+7. 輸出三語 WebP 到暫存目錄。封面：
 
    ```bash
    bash .claude/skills/post-images/scripts/render-image.sh <暫存目錄>/<slug>/cover.html <暫存目錄>/<slug>/out/cover
@@ -288,26 +362,27 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
    - 輸出尺寸不對。
    - 範本的程式出錯，檢查沒跑完。
    - 字型沒從 Google Fonts 載入。
-   - 封面違反「版面」的檢查：文字超過 x=1100、主圖超出範圍、字壓在左下角的圓上、字小於 26px。
+   - 插畫或圖片沒有載入。
+   - 封面違反「版面」的檢查：文字超過 x=1100、插畫超出方框、字壓在左下角的圓上、字小於 26px。
    - 插圖違反「版面」的檢查：標題或結論膠囊太寬、元素或線條超出主體區、說明超過兩行、字小於 23px。
 
    錯誤訊息會寫出原因和出問題的元素，例如 `TEXT TOO WIDE: title line 1 ends at x=1143, max 1100`。照訊息先縮短文案，不要改範本的版面數字、字級或檢查。
 
-6. 用 Read 打開三個語系的輸出逐張看。腳本看不出文字重疊、內容畫錯或語系放錯。封面再和範例封面並排縮到 350px 寬，確認大標讀得出來：
+8. 用 Read 打開三個語系的輸出逐張看。腳本看不出文字重疊、內容畫錯或語系放錯。封面再和範例封面並排縮到 350px 寬，確認大標讀得出來、插畫認得出來：
 
    ```bash
    magick <暫存目錄>/<slug>/out/cover.webp assets/img/posts/claude-code-complete-guide/cover.webp -resize 350x +append +repage <暫存目錄>/<slug>/thumb.png
    ```
 
-7. 複製進 repository：
+9. 複製進 repository：
 
    ```bash
    mkdir -p assets/img/posts/<slug>
    cp <暫存目錄>/<slug>/out/*.webp assets/img/posts/<slug>/
    ```
 
-8. 在三個語系的 front matter 填 `media_subpath`、`image.path` 與 `alt`，再把每張插圖嵌進它對應的小節。三個語系都要改，`alt` 用各自的語言寫。
+10. 在三個語系的 front matter 填 `media_subpath`、`image.path` 與 `alt`，再把每張插圖嵌進它對應的小節。三個語系都要改，`alt` 用各自的語言寫。
 
-9. 跑 `bash tools/test.sh`。
+11. 跑 `bash tools/test.sh`。
 
-10. 回報畫了哪些圖、各放在哪一節，並用 `open` 打開 zh-TW 的封面與插圖給使用者看。
+12. 回報畫了哪些圖、各放在哪一節，並用 `open` 打開 zh-TW 的封面與插圖給使用者看。

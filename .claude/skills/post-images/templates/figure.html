@@ -2,6 +2,7 @@
 <!--
   文內插圖範本，規則見 .claude/skills/post-images/SKILL.md。
   複製到暫存目錄後改標著「這張範例專用」的四個地方：版面 CSS、L 表、COLORS 與 #body 的 HTML、drawExtras()。
+  概念圖與情境圖的 #body 只放 <img class="art" src="<插圖名稱>-art.png" alt="">，插畫由 scripts/generate-art.sh 產生，三個語系共用。
   主體外沒有線條時，把 drawExtras() 清空。圖上所有文字都放在 L 表，字型才會先載入。
   再用 .claude/skills/post-images/scripts/render-image.sh <檔案> <輸出前綴> 1600 900 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
 -->
@@ -49,6 +50,7 @@
   .arrow { flex: none; width: 0; height: 0; border-top: 13px solid transparent; border-bottom: 13px solid transparent;
            border-left: 20px solid var(--mute); }
   .note { font-size: 26px; font-weight: 700; color: var(--clay); text-align: center; }
+  .art { display: block; width: 100%; height: 100%; object-fit: contain; }
   svg.overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
   /* 檢查全部通過才移除。左上角的洋紅色條是給 .claude/skills/post-images/scripts/render-image.sh 偵測用的，別改顏色 */
   .alert { position: absolute; inset: 0; display: grid; place-items: center; padding: 64px; text-align: center;
@@ -139,6 +141,8 @@ const lines = e => {
 function check() {
   const missing = [c.sans.replace(/'/g, ''), 'JetBrains Mono'].filter(f => !loaded(f));
   if (missing.length) return `FONT MISSING: ${missing.join(', ')}`;
+  const broken = [...document.images].find(i => !i.naturalWidth);
+  if (broken) return `IMAGE MISSING: "${broken.getAttribute('src')}" did not load`;
   for (const e of [title, caption]) {
     const w = e.getBoundingClientRect().width;
     if (w > 1472) return `TEXT TOO WIDE: ${e.id} is ${Math.round(w)}px, max 1472`;
@@ -160,13 +164,14 @@ function check() {
   return '';
 }
 
-// 先載入 L 表用到的所有字再量位置。任何一步出錯，警告都會留在圖上。
+// 先載入 L 表用到的所有字和圖片再量位置。任何一步出錯，包括圖片不存在，警告都會留在圖上。
 (async () => {
   const box = document.getElementById('check');
   try {
     const text = JSON.stringify(c);
     await Promise.all([500, 700, 900].map(w => document.fonts.load(`${w} 10px ${c.sans}`, text))
       .concat([700, 800].map(w => document.fonts.load(`${w} 10px 'JetBrains Mono'`, text))));
+    await Promise.allSettled([...document.images].map(i => i.decode()));
     drawExtras();
     const problem = check();
     if (problem) box.textContent = problem;

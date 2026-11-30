@@ -68,7 +68,7 @@ assets/js/dist/  Theme service worker override that changes on every build, so b
 assets/lib/      Front-end assets for Chirpy, the ALTCHA widget, and the AI search widget, copied from npm packages by tools/sync-lib.mjs
 docs/            Guides for local development, post authoring, writing style, series, and translation
 tools/           Scripts that run the site locally, check it, and list URLs for IndexNow
-.claude/skills/  Claude Code skill with the visual style rules, templates, and render script for post covers and figures
+.claude/skills/  Claude Code skill with the visual style rules, templates, and scripts for post covers and figures
 _config.yml      Site and theme settings
 index.html       Home page entry
 ```
