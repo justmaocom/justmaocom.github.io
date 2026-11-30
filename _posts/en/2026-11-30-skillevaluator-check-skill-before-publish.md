@@ -27,7 +27,7 @@ Here's when I run it.
 - Before I publish or share a skill.
 - After I change the frontmatter. That's the block between the two `---` lines at the top of `SKILL.md` that contains fields such as `name` and `description`.
 - When I want to scan someone else's skill for common security issues.
-- When I want CI (checks that run on every push to the repo) to block a broken skill.
+- When I want continuous integration (CI) to catch skill formatting problems before merging a change.
 
 Before installing a skill from someone else, review its instructions and scripts as well as scanning it. The [Claude Code plugin installation guide](/posts/claude-code-plugin-safe-install/) shows which files to inspect.
 
@@ -35,7 +35,9 @@ If you wrote a skill for your own use in Claude Code, start with `harness-check`
 
 ## Three tiers cover static checks, overlap, and performance
 
-You can run each tier on its own. A harness is the agent program that loads the skill, such as Claude Code, Codex, or Copilot CLI.
+Start with Tier 1 if all you have is a `SKILL.md`. It reads the skill files to check their format and loading compatibility, so you don't need to prepare test tasks yet. Run Tier 2 when you want to check overlap or Tier 3 when you want to measure performance.
+
+A harness is the program that loads the skill, such as Claude Code, Codex, or Copilot CLI. Each has its own loading rules, so they can give different results for the same file.
 
 The checks below follow the [official documentation](https://docs.nvidia.com/skills/skillevaluator/). The last two columns show whether each check needs an API key to call a model provider or Docker to isolate execution.
 
@@ -64,7 +66,7 @@ flowchart TD
 
 ## Install SkillEvaluator with uv or pip
 
-SkillEvaluator supports Python 3.12 through 3.14. Both examples below use 3.13. The uv option can install Python for you, while the pip option assumes Python 3.13 is already installed.
+These commands use a macOS or Linux shell. SkillEvaluator supports Python 3.12 through 3.14, and both examples use 3.13. With option A, uv can install Python for you. Option B uses pip with a copy of Python you already have.
 
 If you choose uv, use either installation command below and then open a new terminal.
 
@@ -91,7 +93,7 @@ python -m pip install --upgrade skillevaluator
 skillevaluator --version
 ```
 
-With option B, rerun the `source .venv/bin/activate` line above every time you open a new terminal.
+Option B installs SkillEvaluator in `.venv`. Each time you open a new terminal, return to the directory where you created `.venv` and rerun the activation line from the install block.
 
 If you installed with uv and your shell can't find `skillevaluator`, run the following command and open a new terminal.
 
@@ -111,11 +113,13 @@ python -m pip install --upgrade "skillevaluator[security]"
 
 If the skill includes a dependency list such as `requirements.txt`, the dependency check reports Incomplete when pip-audit is missing. Install the extra and rerun the check to get a verdict.
 
+The install commands leave the version open. To reproduce the results here, use `skillevaluator==1.2.1` as the package specifier. For the security extra, use `skillevaluator[security]==1.2.1` and keep the quotes from the install command.
+
 ## Step 1. Check loading compatibility with `harness-check`
 
 `harness-check` reads the skill files and uses version-specific rules to predict how each agent will load them. According to [NVIDIA's harness documentation](https://docs.nvidia.com/skills/skillevaluator/harness-check), it takes about a second and runs without starting an agent or calling a model.
 
-Replace `./my-skill` here and in the examples below with the path to the folder containing your `SKILL.md`.
+The examples assume you're running them from the parent directory of your skill folder. If that folder is named `my-skill`, you can run the commands as written. Otherwise, replace `./my-skill` here and in later commands with the path to the folder containing your `SKILL.md`.
 
 ```bash
 skillevaluator harness-check ./my-skill
@@ -127,9 +131,11 @@ Per the docs, the results panel uses these symbols for each agent.
 
 | Symbol | Verdict | Meaning |
 | --- | --- | --- |
-| ✓ | loads | Loads normally |
-| ! | degraded | The agent loads the skill but truncates, hides, or ignores some content |
-| ✗ | not loaded | The agent skips the skill entirely |
+| ✓ | loads | The rules for the tested version predict that the agent can load the skill |
+| ! | degraded | The agent can load the skill but may truncate, hide, or ignore some content |
+| ✗ | not loaded | The agent skips the skill, so the model never sees it |
+
+Use `-v` to see which rule caused a ! or ✗. The detailed output also lists the agent versions and dates used to verify those rules. If the version you run differs, use the report to troubleshoot and verify the result in your actual agent.
 
 The panel also counts how many agents are predicted to skip the skill. The exit code is the number a command returns to report its status. On its own, `harness-check` exits with code 0 whenever it produces a result, even if the panel shows ✗.
 
@@ -144,9 +150,11 @@ The docs also list the problems you're most likely to hit:
 | Description exceeds the length limit | Codex truncates it at 1,024 characters and Claude Code at 1,536. Copilot CLI drops the skill if the description exceeds 1,024 UTF-16 code units | Put the trigger first and check the length against your target agents' limits |
 | `SKILL.md` is a symbolic link | Codex, Hermes, and OpenClaw skip a symlinked `SKILL.md` | Copy the actual file into the skill folder |
 | `disable-model-invocation` ignored | Codex, Hermes and OpenCode don't honor this setting | For Codex, use `agents/openai.yaml` instead |
-| Skill not found | It sits in a folder this agent doesn't read | Use `.claude/skills` for Claude Code and `.agents/skills` for Codex |
+| Skill not found | The skill sits in a folder the agent doesn't read | For a project install, put the skill folder under `.claude/skills` for Claude Code or `.agents/skills` for Codex |
 
-Fix the ✗ results for the agents you support first. Once they can load the skill, review the ! results for content that might be truncated or ignored.
+Fix the ✗ results for the agents you support first. Once they can load the skill, review the ! results for content that might be truncated or ignored. If the description is too long, move the sentence that tells the agent when to use the skill to the start.
+
+Per the docs, install-location rules apply only when the skill sits under a known agent install directory. A ✓ from checking `./my-skill` in a working directory still leaves you to put it in the right place when you install it.
 
 ## Step 2. Run full static validation with `tier1 --no-llm`
 
@@ -165,7 +173,9 @@ The full Tier 1 run includes the loading check and the following checks.
 skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 ```
 
-According to the CLI reference, `tier1` calls models by default when a provider is configured, which can incur charges. Use `--no-llm` to run only static checks. Point `-o` outside the skill folder so future scans skip the generated reports.
+According to the CLI reference, `tier1` calls models by default when a provider is configured, which can incur charges. Use `--no-llm` to run only static checks.
+
+The `-o` option sets the report directory. When you run the example from the parent directory, `reports/tier1` sits outside `my-skill`, so the next scan won't pick up its own reports as skill content.
 
 The first run may need network access to download SkillSpector and Gitleaks. Later runs reuse the downloads, and the docs list automatic Gitleaks downloads for Linux and macOS. Install Semgrep separately if you want to use it.
 
@@ -181,8 +191,8 @@ NVIDIA's [Tier 1 documentation](https://docs.nvidia.com/skills/skillevaluator/ti
 | Result | Meaning | What to do |
 | --- | --- | --- |
 | Passed | The selected static checks met the pass criteria | Review loading compatibility for your target agents, then run trigger tests |
-| Failed | A check failed | Apply the listed fixes, then run the same command again |
-| Incomplete | The run is missing required scan results | Fix the issue listed in the report and rerun |
+| Failed | A check ran and found an issue that blocks a pass | Find the failing check in the report, apply its fix, and rerun |
+| Incomplete | The run is missing required scan results | Restore the scanner setup, then rerun to see whether the skill passes |
 
 ![Reading a Tier 1 report: Passed means the selected static checks passed, Failed means apply the fixes and rerun, Incomplete means restore the missing scanners first; exit code 0 is a pass, 1 is a failure or missing evidence, and 2 is a command or configuration error](read-tier1-report.en.webp){: w="800" h="450" }
 _CI reads the exit code to determine whether Tier 1 passed._
@@ -199,18 +209,20 @@ If Tier 1 itself reports Incomplete, check the report to see what's missing. You
 skillevaluator doctor --tier 1 --checks security,code-integrity,dependency
 ```
 
-Per the docs, `doctor` reports a failure if Semgrep is missing. A `tier1` run skips an unavailable Semgrep installation by default.
+Per the docs, `doctor` lists the scanners it finds and their versions. If pip-audit is missing, add `[security]` as shown above and rerun the original Tier 1 command. If only Semgrep is missing, `doctor` reports a failure, but `tier1` skips Semgrep by default.
 
 ## How do you check only format and quality?
 
-Use the first command for a quality score or the second to check the frontmatter against the schema as well. Both commands run without external scanners.
+If you're still editing the skill, the first command gives you a quality score and suggestions. Use the second command to include a check of the frontmatter fields and format. The `--checks schema,quality` option limits that run to those two checks, so neither command needs external scanners.
 
 ```bash
 skillevaluator quality-check ./my-skill -r cli -r json -o reports/my-skill-quality
 skillevaluator tier1 ./my-skill --no-llm --checks schema,quality -o reports/tier1-focused
 ```
 
-According to the [quickstart](https://docs.nvidia.com/skills/skillevaluator/quickstart), `quality-check` gives a score, a letter grade from A to F, and suggested fixes. The JSON report goes to `reports/my-skill-quality/skillevaluator-quality.json`. Run full Tier 1 before you publish.
+According to the [quickstart](https://docs.nvidia.com/skills/skillevaluator/quickstart), `quality-check` gives a score, a letter grade from A to F, and suggested fixes. The two `-r` options show the result in the terminal and save a JSON report at `reports/my-skill-quality/skillevaluator-quality.json`.
+
+Run either command as often as you need while editing. Before publishing, run full Tier 1 to include the security and dependency checks.
 
 Per the docs, the Discoverability score describes how easy the skill is to find. It checks the description, the folder name, and the presence of a `## Purpose` heading in `SKILL.md`. To see whether the agent actually selects the skill, use the [trigger tests](/posts/agent-skill-authoring-guide/) from my previous post.
 
@@ -234,7 +246,7 @@ git clone --depth 1 https://github.com/NVIDIA/SkillEvaluator.git
 mkdir -p .claude/skills && cp -r SkillEvaluator/skills/skillevaluator .claude/skills/
 ```
 
-After installing, **start a new agent session**, or the skill won't load.
+After installing, start a new agent session in the same project so it reads the newly installed skill. Include the path to **the skill you want to check**, such as `./my-skill`, so the agent knows which folder to scan.
 
 Ask for a quality review using only checks that don't need an API key.
 
@@ -303,7 +315,7 @@ The official example shows these same two issues. Here's how they affect the age
 - Hermes shows !. It doesn't substitute `$ARGUMENTS`, so the model sees the literal text.
 - A line under the panel adds that the duplicate key also fails the Tier 1 schema check.
 
-I changed four things. The first two address the loading findings. The last two improve the description and structure that Tier 1 scores.
+I changed four things. The first two address the field and placeholder that affect loading. The last two help the agent decide when to select the skill and what to do after selecting it.
 
 1. Delete one `license` line and keep `MIT`.
 2. Replace `$ARGUMENTS` with an instruction to use the meeting notes the user pastes.
@@ -352,7 +364,9 @@ skillevaluator harness-check ./my-skill
 skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 ```
 
-Look for ✓ beside each agent you support and exit code 0 from `tier1`. If either check still flags a problem, follow the suggested fix and rerun it.
+In a run of this example on 1.2.1, all six agents showed ✓ after the edits. The detailed Hermes output still indicated that the skill list shows only the first 60 characters of `description`. Even with a ✓, check how much of the description the agent will see.
+
+With just the format and quality checks from the previous section, the example scored 87 out of 100, a grade of B. The report still suggested adding sections such as examples. Before sharing, confirm that the full `tier1` run exits with code 0, then test whether each agent selects the skill.
 
 ## Use Tier 2 to check overlap and Tier 3 to measure performance
 
@@ -369,6 +383,8 @@ Tier 3 measures how the skill affects the agent's performance on real tasks. To 
 
 According to the [Tier 3 documentation](https://docs.nvidia.com/skills/skillevaluator/tier3-live-evaluation), the agent runs the same tasks with and without the skill. A separate grading model scores both sets of results, and the difference is the Skill Lift. If a trial errors or times out, check the report for incomplete results before interpreting the scores.
 
+For the meeting-notes skill, a test case could supply notes that name task owners and due dates. Grade the answer on whether it lists every task and matches each owner and date to the notes. A positive Skill Lift means the runs with the skill scored higher on those cases.
+
 When you use a hosted model for either tier, the provider receives skill content and may charge for the requests. NVIDIA Build also requires an account. I suggest passing Tier 1 first and running the other tiers when you need to check overlap or measure performance.
 
 ## Add automatic checks to CI
@@ -380,7 +396,7 @@ skillevaluator ci init --mode preview --no-input  # preview only, writes nothing
 skillevaluator ci init                            # guided setup for GitHub Tier 1 checks
 ```
 
-Per the docs, sign in to the GitHub CLI if you want SkillEvaluator to open a PR that adds the workflow. NVIDIA's [repository integration guide](https://docs.nvidia.com/skills/skillevaluator/repository-integration) has templates for GitLab and for manual GitHub setup.
+Check the preview to make sure the scan covers the directories where you keep your skills. Per the docs, sign in to the GitHub CLI if you want SkillEvaluator to open a PR that adds the workflow. NVIDIA's [repository integration guide](https://docs.nvidia.com/skills/skillevaluator/repository-integration) has templates for GitLab and for manual GitHub setup.
 
 ## Pick a command for the check you need
 
@@ -400,7 +416,7 @@ Prefix each CLI command in the table with `skillevaluator`.
 
 ## Test when your target agents select the skill
 
-Once Tier 1 passes and the loading panel shows ✓ for your target agents, run the [trigger tests](/posts/agent-skill-authoring-guide/) from my previous post. Use the agents you plan to support so you can see when they actually select the skill.
+After the static checks pass, run the [trigger tests](/posts/agent-skill-authoring-guide/) in each target agent and watch when it reads the skill's `SKILL.md`. The agent should select the skill when asked to extract action items from meeting notes. It should answer directly when asked for a plain summary.
 
 ## Further reading
 

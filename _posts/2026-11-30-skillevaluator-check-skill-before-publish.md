@@ -27,7 +27,7 @@ SkillEvaluator 是 NVIDIA 以 Apache-2.0 授權釋出的 skill 檢查工具。�
 - 準備公開或分享 skill 之前。
 - 改了 frontmatter 之後。這是 `SKILL.md` 開頭兩行 `---` 之間的設定區塊，包含 `name`、`description` 等欄位。
 - 拿到別人寫的 skill，想先掃描常見的資安問題。
-- 想在 CI（每次推上 repo 就自動跑的檢查）擋下壞掉的 skill。
+- 想透過 CI（持續整合）自動檢查 skill，在合併程式碼前找出格式問題。
 
 拿到別人寫的 skill，要在安裝前另外檢查隨附的指示和腳本。要看哪些檔案，可以參考〈[Claude Code plugin 安全安裝：裝之前先看哪些檔案](/posts/claude-code-plugin-safe-install/)〉。
 
@@ -35,7 +35,9 @@ SkillEvaluator 是 NVIDIA 以 Apache-2.0 授權釋出的 skill 檢查工具。�
 
 ## 三層檢查，各回答一個問題
 
-Tier 1 做靜態檢查，Tier 2 找重複內容，Tier 3 比較實際使用效果。三層都可以單獨執行。表裡的 harness 指載入 skill 的 agent 程式，例如 Claude Code、Codex 或 Copilot CLI。
+如果你手上只有寫好的 `SKILL.md`，可以直接從 Tier 1 開始。它會讀取檔案，檢查格式和載入相容性，不必先拿一批任務來測。Tier 2 和 Tier 3 則分別用來找重複內容、比較實際使用效果，需要時再單獨執行。
+
+表裡的 harness 指載入 skill 的 agent 程式，例如 Claude Code、Codex 或 Copilot CLI。它們各有自己的載入規則，所以同一份檔案可能在不同 agent 裡得到不同結果。
 
 下表依[官方文件首頁](https://docs.nvidia.com/skills/skillevaluator/)整理各項檢查，以及是否需要 API key（呼叫模型服務的金鑰）或 Docker（隔離執行環境）。
 
@@ -64,7 +66,7 @@ flowchart TD
 
 ## 安裝：uv 或 pip 擇一
 
-SkillEvaluator 支援 Python 3.12 到 3.14。下方兩種安裝方式都以 3.13 為例，由 uv 自動準備，或用已裝好的 Python 3.13 搭配 pip。
+以下指令用 macOS 或 Linux 的 shell 示範。SkillEvaluator 支援 Python 3.12 到 3.14，範例統一用 3.13。方法 A 讓 uv 自動準備 Python，方法 B 則用你已安裝的 Python 搭配 pip。
 
 電腦上還沒有 uv 的話，可以透過安裝指令碼或 Homebrew 安裝，再開一個新的終端機。
 
@@ -91,7 +93,7 @@ python -m pip install --upgrade skillevaluator
 skillevaluator --version
 ```
 
-用方法 B 的話，之後每次開新的終端機，都要先重跑一次上面的 `source .venv/bin/activate`。
+用方法 B 安裝時，SkillEvaluator 會放在 `.venv` 裡。之後每次開新的終端機，先回到建立 `.venv` 的目錄，再執行安裝區塊裡啟用虛擬環境的那一行。
 
 用方法 A 裝完卻找不到 `skillevaluator`，執行下面這行，再開一個新的終端機：
 
@@ -111,11 +113,13 @@ python -m pip install --upgrade "skillevaluator[security]"
 
 如果 skill 附有 `requirements.txt` 這類相依套件清單，少了 pip-audit，dependency 檢查會標為 Incomplete。要補裝後重跑，才能確認這項檢查是否通過。
 
+上面的安裝指令沒有固定版本。如果想重現本文的結果，可以把套件名稱寫成 `skillevaluator==1.2.1`。加裝 `[security]` 時用 `skillevaluator[security]==1.2.1`，並保留原指令的引號。
+
 ## 第一步用 `harness-check` 檢查載入相容性
 
 `harness-check` 會讀取檔案，依各家 agent 特定版本的規則預測載入結果，並列出修法。依[官方文件](https://docs.nvidia.com/skills/skillevaluator/harness-check)，這項靜態檢查約一秒就能完成，不會啟動 agent 或呼叫模型。
 
-把指令裡的 `./my-skill` 換成放有 `SKILL.md` 的資料夾。下文的指令也用同一個路徑當範例。
+範例假設你在 skill 資料夾的上一層開終端機。如果資料夾就叫 `my-skill`，下方指令可以直接執行。名稱不同的話，就把下文各指令中的 `./my-skill` 換成有 `SKILL.md` 的資料夾路徑。
 
 ```bash
 skillevaluator harness-check ./my-skill
@@ -127,9 +131,11 @@ skillevaluator harness-check ./my-skill --harness claude-code,codex  # 只看你
 
 | 符號 | 結果 | 意思 |
 | --- | --- | --- |
-| ✓ | loads | 正常載入 |
-| ! | degraded | 會載入，但有東西被截斷、隱藏或忽略 |
-| ✗ | not loaded | 整個被丟掉，模型根本看不到這個 skill |
+| ✓ | loads | 依受測版本的規則，可以載入 |
+| ! | degraded | 可以載入，但部分內容可能被截斷、隱藏或忽略 |
+| ✗ | not loaded | Agent 會略過整份 skill，模型看不到它 |
+
+拿到 ! 或 ✗ 時，用 `-v` 找出哪條規則造成這個結果。它也會顯示每套規則驗證過的 agent 版本和日期。若版本和你實際使用的不同，請把這個結果當成排查線索，最後仍在目標版本上測一次。
 
 面板也會統計預測有幾家無法載入。單獨執行 `harness-check` 時，只要產出結果，exit code 就是 0，即使有 ✗。Exit code 是指令結束時用來回報執行狀態的數字，所以要看面板才能知道各家 agent 的相容性。
 
@@ -144,9 +150,11 @@ skillevaluator harness-check ./my-skill --harness claude-code,codex  # 只看你
 | `description` 太長 | Codex 在 1,024 字元截斷，Claude Code 在 1,536 字元截斷。Copilot CLI 超過 1,024 個 UTF-16 碼元就會略過整個 skill | 把觸發條件寫在前面，並確認字數符合目標 agent 的限制 |
 | `SKILL.md` 是符號連結（symlink） | Codex、Hermes、OpenClaw 會跳過這種檔案 | 把 `SKILL.md` 直接複製進資料夾 |
 | `disable-model-invocation` 沒作用 | Codex、Hermes、OpenCode 不認這個設定 | Codex 改用 `agents/openai.yaml` 設定 |
-| 找不到 skill | 放在這家不讀的資料夾 | Claude Code 放 `.claude/skills`，Codex 放 `.agents/skills` |
+| 找不到 skill | 放在這家不讀的資料夾 | 在專案裡，Claude Code 用 `.claude/skills/<skill 名稱>`，Codex 用 `.agents/skills/<skill 名稱>` |
 
-先修 ✗，讓目標 agent 找得到 skill。再修 !，確認載入時沒有截斷或忽略重要內容。
+先修 ✗，讓目標 agent 能載入 skill，再看 ! 涉及哪些內容。若是 `description` 過長，先把決定何時選用 skill 的那句挪到開頭，避免它在清單裡被截掉。
+
+依官方文件，工具只會對放在已知 agent 安裝目錄下的 skill 套用位置規則。如果掃的是工作目錄裡的 `./my-skill`，就算看到 ✓，安裝時仍要把它放到對的位置。
 
 ## 第二步：用 `tier1 --no-llm` 跑完整的 Tier 1
 
@@ -165,7 +173,9 @@ skillevaluator harness-check ./my-skill --harness claude-code,codex  # 只看你
 skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 ```
 
-依官方 CLI 說明，環境中已設定模型服務時，`tier1` 預設也會呼叫模型，可能產生費用。`--no-llm` 會停用模型檢查。`-o` 指定的報告目錄則要放在 skill 資料夾外，以免下次把報告也掃進去。
+依官方 CLI 說明，環境中已設定模型服務時，`tier1` 預設也會呼叫模型，可能產生費用。`--no-llm` 會停用模型檢查。
+
+`-o` 決定報告存在哪裡。從 skill 的上一層執行範例，`reports/tier1` 就會放在 `my-skill` 外面，下次掃描時不會把自己的報告當成 skill 內容。
 
 第一次執行可能需要連網下載 SkillSpector 和 Gitleaks，之後會重用下載好的版本。依官方文件，Gitleaks 的自動下載支援 Linux 和 macOS。Semgrep 是選配，需要時再自行安裝。
 
@@ -181,8 +191,8 @@ skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 | 結果 | 意思 | 接下來 |
 | --- | --- | --- |
 | Passed | 選定的靜態檢查已達通過門檻 | 確認目標 agent 的載入結果，再做觸發測試 |
-| Failed | 有檢查沒過 | 照 Fix 改完，再跑同一行指令 |
-| Incomplete | 缺少必要的掃描結果 | 排除報告列出的問題後重跑 |
+| Failed | 有檢查結果未達標，例如掃到嚴重的資安問題 | 找出報告裡失敗的項目，照 Fix 修正再重跑 |
+| Incomplete | 工具缺少必要的掃描結果 | 先修復掃描環境，再確認 skill 本身是否通過 |
 
 ![讀 Tier 1 報告：Passed 代表選定的靜態檢查都過，Failed 照 Fix 修改後重跑，Incomplete 要先補齊掃描器；exit code 0 是通過，1 是失敗或證據不完整，2 是指令或設定錯誤](read-tier1-report.webp){: w="800" h="450" }
 _CI 會用 exit code 判斷 Tier 1 是否通過。_
@@ -199,18 +209,20 @@ _CI 會用 exit code 判斷 Tier 1 是否通過。_
 skillevaluator doctor --tier 1 --checks security,code-integrity,dependency
 ```
 
-依官方說明，Semgrep 未安裝時，`doctor` 會回報失敗。實際執行 `tier1` 時，Semgrep 預設會略過。
+依官方說明，`doctor` 會逐項列出找到的掃描器和版本。若缺的是 pip-audit，回到安裝一節補上 `[security]`，再執行原本的 Tier 1 指令。若只有 Semgrep 未安裝，`doctor` 會回報失敗，但實際執行 `tier1` 時預設會略過它。
 
 ## 怎麼只檢查格式和品質？
 
-只想先改寫法，就用第一行看品質分數。連 frontmatter 的欄位和格式也想檢查，就用第二行。兩種方式都不需要外部掃描器。
+如果還在調整 skill 的寫法，用第一行看品質分數和修改建議。要一起確認 frontmatter 的欄位和格式，就用第二行的 `--checks schema,quality`，把 Tier 1 限定在這兩項。兩種方式都不需要外部掃描器。
 
 ```bash
 skillevaluator quality-check ./my-skill -r cli -r json -o reports/my-skill-quality
 skillevaluator tier1 ./my-skill --no-llm --checks schema,quality -o reports/tier1-focused
 ```
 
-依[官方 Quickstart](https://docs.nvidia.com/skills/skillevaluator/quickstart)，`quality-check` 會列出分數、A 到 F 的等級，以及修改建議。JSON 報告存到 `reports/my-skill-quality/skillevaluator-quality.json`。準備發佈時，再用上節的指令跑完整的 Tier 1。
+依[官方 Quickstart](https://docs.nvidia.com/skills/skillevaluator/quickstart)，`quality-check` 會列出分數、A 到 F 的等級，以及修改建議。第一行的兩個 `-r` 選項分別指定終端機和 JSON 輸出。JSON 報告會存到 `reports/my-skill-quality/skillevaluator-quality.json`。
+
+這兩個指令適合改稿時反覆跑。準備發佈時，回到上節跑完整的 Tier 1，補做剛才略過的安全和相依套件檢查。
 
 依官方文件，Discoverability（可發現性）只看 `description`、資料夾名稱，以及 `SKILL.md` 是否有 `## Purpose` 標題。要知道 agent 實際會不會選用 skill，請做前一篇的[觸發測試](/posts/agent-skill-authoring-guide/)。
 
@@ -234,7 +246,7 @@ git clone --depth 1 https://github.com/NVIDIA/SkillEvaluator.git
 mkdir -p .claude/skills && cp -r SkillEvaluator/skills/skillevaluator .claude/skills/
 ```
 
-裝好之後，要**開一個新的 agent session**，skill 才會載入。
+裝好後，在安裝 skill 的同一個專案開一個新的 agent 工作階段，讓 agent 重新讀取可用的 skill。提問時也請附上**你要檢查的 skill 路徑**，例如 `./my-skill`，這樣 agent 才知道要掃哪個資料夾。
 
 想看整體品質，可以請 agent 只跑免金鑰的檢查。
 
@@ -303,7 +315,7 @@ skillevaluator harness-check ./my-skill -v
 - Hermes 標 !。`$ARGUMENTS` 不會被替換，模型看到的就是這串字。
 - 面板下方另有一行提醒：重複的 key 也讓 Tier 1 的 schema 檢查失敗。
 
-我改了四處。前兩處讓各家載得進去，後兩處是為了 Tier 1 的品質分數：
+我改了四處。前兩處處理會影響載入的欄位和佔位字串。後兩處讓 agent 比較容易判斷何時該選用 skill，以及選用後要怎麼做。
 
 1. 刪掉一行 `license`，只留 `MIT`。
 2. 把 `$ARGUMENTS` 改成文字，寫明輸入是「使用者貼上的會議紀錄」。
@@ -352,7 +364,9 @@ skillevaluator harness-check ./my-skill
 skillevaluator tier1 ./my-skill --no-llm -o reports/tier1
 ```
 
-確認目標 agent 都標 ✓，而且 `tier1` 回傳 0。如果還有問題，就按報告中的 Fix 修正後重跑。
+用 1.2.1 實跑這份範例，修正後六個 agent 都顯示 ✓。Hermes 的詳細輸出仍標示清單只會顯示 `description` 的前 60 個字元。即使是 ✓，也值得看一眼 agent 實際會看到的描述。
+
+只跑前一節的格式和品質檢查，這份範例會得到 87 分、B 級，報告仍建議補上範例等段落。準備分享時，另外確認完整的 `tier1` 回傳 0，再進行觸發測試。
 
 ## 需要查重或比較成效時，再跑 Tier 2 和 Tier 3
 
@@ -369,6 +383,8 @@ Tier 3 用實際任務衡量 skill 對 agent 表現的影響。執行前要備�
 
 依[官方文件](https://docs.nvidia.com/skills/skillevaluator/tier3-live-evaluation)，agent 會用同一批任務做有 skill 和沒 skill 的對照，再由獨立的評分模型評估。兩組分數的差距叫 Skill Lift。依官方說明，任一組的試跑出錯或逾時時，要先檢查報告是否完整，再解讀分數。
 
+以會議待辦為例，測試案例可以提供一份含有負責人和期限的會議紀錄。先寫好你要檢查的結果，例如所有待辦都列出來，而且負責人和期限都與原文一致。Skill Lift 為正，表示用了 skill 的那組在這批案例上得分較高。
+
 使用雲端服務跑這兩層時，skill 內容會送到服務商，可能產生費用。使用 NVIDIA Build 還需要帳號。我建議先通過 Tier 1，再按需要選擇查重或評測。
 
 ## 放進 CI（選讀）
@@ -380,7 +396,7 @@ skillevaluator ci init --mode preview --no-input  # 只預覽，不寫入檔案
 skillevaluator ci init                            # 互動式設定 GitHub 的 Tier 1 檢查
 ```
 
-依官方說明，若選擇透過 PR 加入檢查流程，要先登入 GitHub CLI。使用 GitLab 或想手動設定，可以參考 [Bring Skill Evaluation to Your Repository](https://docs.nvidia.com/skills/skillevaluator/repository-integration) 裡的範本。
+用預覽結果確認要掃描的資料夾有涵蓋實際存放 skill 的位置。依官方說明，若選擇透過 PR 加入檢查流程，要先登入 GitHub CLI。使用 GitLab 或想手動設定，可以參考 [Bring Skill Evaluation to Your Repository](https://docs.nvidia.com/skills/skillevaluator/repository-integration) 裡的範本。
 
 ## 哪個情況用哪個指令
 
@@ -400,7 +416,7 @@ skillevaluator ci init                            # 互動式設定 GitHub 的 T
 
 ## 靜態檢查後，在目標 agent 裡測觸發
 
-確認 Tier 1 通過、目標 agent 的載入結果都是 ✓ 後，再用這些 agent 實際做一次前一篇的[觸發測試](/posts/agent-skill-authoring-guide/)，看 skill 會在什麼時候被選用。
+通過靜態檢查後，在每個目標 agent 裡做前一篇的[觸發測試](/posts/agent-skill-authoring-guide/)，看看它何時會去讀 skill 的 `SKILL.md`。以會議待辦 skill 為例，請 agent 從會議紀錄整理待辦時，它應該選用這個 skill。只要求摘要時，agent 應直接回答。
 
 ## 延伸閱讀
 
