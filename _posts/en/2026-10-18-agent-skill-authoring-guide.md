@@ -559,6 +559,8 @@ A few spots map to the rules:
 ![Three layers of testing: format checks validate the fields with skills-ref, trigger tests use about 20 queries to see whether the skill gets picked, and output checks compare results with and without the skill](three-layer-tests.en.webp){: width="800" height="450" }
 _Each layer tests one thing: is the format right, does it get picked, and does it do the job once picked._
 
+Before testing triggers, you can use SkillEvaluator to check the format, scan for common security issues, and predict which agents will load the skill. See [SkillEvaluator Tutorial: Check a Skill Before You Ship It](/posts/skillevaluator-check-skill-before-publish/).
+
 ### Format checks
 
 The spec recommends [skills-ref](https://github.com/agentskills/agentskills/tree/69ef37e9424c0a7ea9dd2293b559e43ec8176379/skills-ref) for validating frontmatter. Be clear about what it is: a reference implementation for demonstration, not a production tool. Its README says:
