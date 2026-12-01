@@ -3,7 +3,7 @@
   文內插圖範本，規則見 .claude/skills/post-images/SKILL.md。
   複製到暫存目錄後改標著「這張範例專用」的四個地方：版面 CSS、L 表、COLORS 與 #body 的 HTML、drawExtras()。
   概念圖與情境圖的 #body 只放 <img class="art" src="<插圖名稱>-art.png" alt="">，插畫由 scripts/generate-art.sh 產生，三個語系共用。
-  主體外沒有線條時，把 drawExtras() 清空。圖上所有文字都放在 L 表，字型才會先載入。
+  主體外沒有線條時，把 drawExtras() 清空。圖上所有文字都放在 L 表，字型才會先載入。右下角的網域文字 #mark 除外，不要刪改。
   再用 .claude/skills/post-images/scripts/render-image.sh <檔案> <輸出前綴> 1600 900 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
 -->
 <html lang="zh-TW">
@@ -35,6 +35,8 @@
   .caption { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); height: 72px; padding: 0 44px;
              display: flex; align-items: center; border-radius: 36px; background: var(--ink); color: #fff;
              font-size: 30px; font-weight: 700; white-space: nowrap; }
+  /* 網域：圖被單獨轉貼時，讀者還找得回原文。三語相同，固定在範本，不放 L 表 */
+  .mark { position: absolute; right: 64px; bottom: 14px; font: 700 23px/1 var(--mono); letter-spacing: 2px; color: var(--ink-2); }
 
   /* 元件 */
   .card { background: var(--card); border: 2px solid var(--line); border-top: 8px solid var(--c, var(--mute));
@@ -70,6 +72,7 @@
 <div class="title"><span id="title"></span></div>
 <div id="body"></div>
 <div class="caption" id="caption"></div>
+<div class="mark" id="mark">JUSTMAO.COM</div>
 <svg class="overlay" id="overlay" width="1600" height="900" viewBox="0 0 1600 900"></svg>
 <div class="alert" id="check">CHECKS DID NOT RUN</div>
 <script>
@@ -147,6 +150,9 @@ function check() {
     const w = e.getBoundingClientRect().width;
     if (w > 1472) return `TEXT TOO WIDE: ${e.id} is ${Math.round(w)}px, max 1472`;
   }
+  const m = mark.getBoundingClientRect(), cap = caption.getBoundingClientRect();
+  if (mark.textContent !== 'JUSTMAO.COM') return 'MARK CHANGED: keep the JUSTMAO.COM mark';
+  if (m.left < cap.right && m.right > cap.left && m.top < cap.bottom && m.bottom > cap.top) return `MARK OVERLAPS caption at y ${Math.round(m.top)}`;
   // #body 的子元素和 #overlay 的線條都要在 x 64–1536、y 220–720 之內
   for (const e of document.querySelectorAll('#body *, #overlay > *')) {
     const b = e.getBoundingClientRect();
@@ -168,7 +174,7 @@ function check() {
 (async () => {
   const box = document.getElementById('check');
   try {
-    const text = JSON.stringify(c);
+    const text = JSON.stringify(c) + mark.textContent;
     await Promise.all([500, 700, 900].map(w => document.fonts.load(`${w} 10px ${c.sans}`, text))
       .concat([700, 800].map(w => document.fonts.load(`${w} 10px 'JetBrains Mono'`, text))));
     await Promise.allSettled([...document.images].map(i => i.decode()));
