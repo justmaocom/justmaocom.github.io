@@ -33,3 +33,4 @@ dccbb6110d4ac4eece1713f96d68722e3d7babaa # fix(seo): 英文連結文字改用 AG
 fa491b8b8eba87893479bf5402d4e2a11d3dca8f # docs(posts): 英文文章引用 npm 發布流程新標題的連結文字
 74b864c125fc97dbe334a0f28c70868cb8062698 # docs(posts): 十篇 Claude Code 與多 agent 文章加上連回完整教學的連結
 19fb12a5c37e6b421f29ec8770a09ac00321c384 # PR #173 三語文句潤飾：修正不通順、邏輯與銜接
+4ff1e465bbff0df410f934d0826ff5f7f247aa4a # style(posts): 替既有 Mermaid 圖標出成功與失敗的節點
