@@ -7,7 +7,7 @@ tags: [claude-code, coding-agent, workflow, comparison]
 media_subpath: /assets/img/posts/claude-code-subagents-agent-teams-workflows/
 image:
   path: cover.en.webp
-  alt: "When running several Claude Code agents, check which tasks can run separately and who should assign the work."
+  alt: "When running several Claude Code agents, first ask who splits the work, then pick one of the four options."
 mermaid: true
 ---
 

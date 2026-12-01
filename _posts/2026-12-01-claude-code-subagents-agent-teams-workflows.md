@@ -7,7 +7,7 @@ tags: [claude-code, coding-agent, workflow, comparison]
 media_subpath: /assets/img/posts/claude-code-subagents-agent-teams-workflows/
 image:
   path: cover.webp
-  alt: "在 Claude Code 裡派多個 agent 時，先看工作能不能分開做，再決定誰來派工。"
+  alt: "在 Claude Code 裡派多個 agent 時，先看誰來分工，再從四種方式裡挑一種。"
 mermaid: true
 ---
 
