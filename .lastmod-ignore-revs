@@ -35,3 +35,4 @@ fa491b8b8eba87893479bf5402d4e2a11d3dca8f # docs(posts): 英文文章引用 npm �
 19fb12a5c37e6b421f29ec8770a09ac00321c384 # PR #173 三語文句潤飾：修正不通順、邏輯與銜接
 4ff1e465bbff0df410f934d0826ff5f7f247aa4a # style(posts): 替既有 Mermaid 圖標出成功與失敗的節點
 d903ab00171bc1312d001c62efcfd0dc85ecf46a # docs(posts): hooks 教學與 skill／MCP 風險文連到陌生 repo 實測
+5bf25eae2ff967a931da6c70d0629b5769a45f79 # docs(posts): Claude Code 完整教學的分篇導覽連到多 agent 選擇指南

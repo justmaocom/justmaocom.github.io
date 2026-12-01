@@ -3,7 +3,7 @@ title: "Claude Code 子代理、Agent Teams、動態工作流怎麼選"
 description: "Claude Code 有四種在本機讓多個 agent 同時做事的方式：子代理、agent view、Agent Teams 與動態工作流。這篇依官方文件比較它們由誰分工、會不會改到同一個檔案、用量差多少，再依任務告訴你該選哪一種。"
 date: 2026-12-01 16:00:00 +0800
 categories: [AI, 軟體開發]
-tags: [claude-code, coding-agent, workflow, comparison]
+tags: [claude-code, coding-agent, workflow, comparison, subagents, agent-teams]
 media_subpath: /assets/img/posts/claude-code-subagents-agent-teams-workflows/
 image:
   path: cover.webp
@@ -78,7 +78,7 @@ claude agents
 
 若要自行提交或推送，可以在任務、`CLAUDE.md` 或記憶裡寫清楚。
 
-從 agent view 刪除對話時，Claude 建立的 worktree 可能會連同未提交的改動一起刪除。要留的改動先提交。有些情況還得先推送，例如 Claude Code 發現 worktree 裡有未推送的提交而拒絕刪除。
+從 agent view 刪除對話時，Claude 建立的 worktree 可能會連同未提交的改動一起刪除。要留的改動先提交。有些情況還得先推送，例如 worktree 裡有未推送的提交時，Claude Code 會拒絕刪除這個對話。
 
 ## Agent Teams 讓隊員共用任務清單
 
@@ -100,6 +100,7 @@ Agent Teams 由一個主導對話（lead）派工和彙整結果。每位隊員�
 
 - 隊員共用工作目錄。同時改同一個檔案可能蓋掉彼此的改動，所以派工時要說清楚各自負責哪些檔案。
 - 啟用 Agent Teams 後，Claude 替子代理取名時，就會把它當成隊員啟動。即使你沒要求組隊，也可能開出團隊。
+- 這時子代理設定檔裡的 `isolation: worktree` 不會生效，隊員會直接改主對話的工作目錄。只有 fork，或 Claude 派工時直接帶上 `isolation`，才會照一般子代理啟動。
 - 隊員只能在互動模式啟動。用 `/resume` 回到舊對話時，原本在同一個程序裡跑的隊員不會跟著恢復。
 - 一個對話最多有一個團隊。只有主導對話能新增隊員。
 
@@ -164,7 +165,11 @@ flowchart TD
 
 ## 第一次可以從測試日誌開始
 
-我建議先把一份測試日誌交給子代理，請它只回報第一個失敗的測試和出錯位置。
+我建議先把一份測試日誌交給子代理。在 Claude Code 裡輸入下面這句，主對話只會收到第一個失敗的測試和出錯位置。
+
+```text
+用子代理讀 test.log，只回報第一個失敗的測試名稱和出錯的檔案與行號
+```
 
 ## 延伸閱讀
 

@@ -1,9 +1,9 @@
 ---
 title: "Claude Code Subagents vs Agent Teams vs Dynamic Workflows"
-description: "Claude Code has four ways to run several agents at once on your machine: subagents, agent view, agent teams, and dynamic workflows. Based on the official docs, this post compares who splits the work, whether agents edit the same files, and how much usage each costs, then maps tasks to the right one."
+description: "Compare Claude Code subagents, agent view, agent teams, and dynamic workflows by who splits the work, how edits stay separate, and usage, then pick one."
 date: 2026-12-01 16:00:00 +0800
 categories: [AI, Software Development]
-tags: [claude-code, coding-agent, workflow, comparison]
+tags: [claude-code, coding-agent, workflow, comparison, subagents, agent-teams]
 media_subpath: /assets/img/posts/claude-code-subagents-agent-teams-workflows/
 image:
   path: cover.en.webp
@@ -16,11 +16,11 @@ Use a subagent when you only need the result of a search or a test run. If you h
 > I checked the commands and flags on macOS with Claude Code 2.1.333. I consulted the official docs on December 1, 2026 (Taipei time), including [Run agents in parallel](https://code.claude.com/docs/en/agents), [Subagents](https://code.claude.com/docs/en/sub-agents), [Agent view](https://code.claude.com/docs/en/agent-view), [Agent teams](https://code.claude.com/docs/en/agent-teams), [Dynamic workflows](https://code.claude.com/docs/en/workflows), and [Costs](https://code.claude.com/docs/en/costs).
 {: .prompt-info }
 
-## How do the four approaches divide the work?
+## How Do the Four Approaches Divide the Work?
 
 Check who assigns the tasks, how the agents report back, and whether they might edit the same files. A Git worktree is a separate working directory for the same repo, so each Claude Code session can edit its own copy.
 
-| | Subagents | Agent view | Agent teams | Dynamic workflows |
+| Aspect | Subagents | Agent view | Agent teams | Dynamic workflows |
 | --- | --- | --- | --- | --- |
 | Who assigns tasks | Claude in the main session | You | A lead Claude Code session | A script Claude writes |
 | Who gets results | The main session gets a summary | You check each background session's report | The lead pulls results together | The script collects intermediate results and returns the final result to the main session |
@@ -31,7 +31,7 @@ Check who assigns the tasks, how the agents report back, and whether they might 
 
 The official overview also lists Projects. You manage Projects at claude.ai/code or in the desktop app. The four approaches here are available from a local terminal.
 
-## Subagents bring a summary back to the main session
+## Subagents Bring a Summary Back to the Main Session
 
 Claude starts a subagent to handle part of the work within the same session. The subagent gets its own context, meaning the information available to it during that run. Per the docs, when all you need is a list of failed tests, the full output can stay with the subagent. If you need to look up code, the built-in Explore subagent searches and reads files without editing them.
 
@@ -57,7 +57,7 @@ Use `isolation: worktree` when a subagent needs to edit files separately from ot
 
 Use `/agents` inside a session to find the subagent configuration paths. To check on background sessions, run `claude agents` from your shell.
 
-## Check on jobs you assign in agent view
+## Check on Jobs You Assign in Agent View
 
 Agent view lists your background sessions in one place. The sessions keep working after you close the terminal, so you can check back when one needs input. They survive sleep and stop when you shut the computer down.
 
@@ -78,9 +78,9 @@ When Claude edits files in a worktree it set up for a background session, it com
 
 You can tell Claude to leave commits or pushes to you in the task, `CLAUDE.md`, or memory.
 
-Deleting a session from agent view can delete the worktree Claude created, including uncommitted changes. Commit anything you want to keep. If Claude Code refuses to delete the worktree because it has unpushed commits, push those first.
+Deleting a session from agent view can delete the worktree Claude created, including uncommitted changes. Commit anything you want to keep. If Claude Code refuses to delete the session because its worktree has unpushed commits, push those first.
 
-## Agent teams coordinate through a shared task list
+## Agent Teams Coordinate Through a Shared Task List
 
 A lead session assigns work and pulls the results together. Each teammate runs in a separate Claude Code session with its own context and can message other teammates directly. Teammates with the task tools can also claim work from a shared list.
 
@@ -100,12 +100,13 @@ Once they are on, ask Claude for a team in plain language. For example, "Start t
 
 - Teammates share a working directory. If two teammates edit the same file at the same time, one can overwrite the other's changes. Assign each file to one teammate.
 - With agent teams enabled, a subagent Claude gives a name to launches as a teammate. Claude can form a team even if you didn't ask for one.
+- In that case, `isolation: worktree` in the subagent file has no effect, and the teammate edits the main session's working directory. Only a fork, or a spawn call that passes `isolation` itself, starts as a regular subagent.
 - Teammates start only in interactive mode. When you reopen a session with `/resume`, any teammates that were running in the same process stay stopped.
 - Each session can have at most one team. Only the lead can add teammates.
 
 Per the docs, a single session or a series of subagents works better for tasks that need to happen in order, edit the same file, or depend heavily on each other.
 
-## Dynamic workflows run batches from a script
+## Dynamic Workflows Run Batches From a Script
 
 Claude writes a JavaScript script for your task and uses it to run subagents in the background. The script keeps the intermediate results and sends the final output back to the main session. That lets you migrate hundreds of components in batches or have a second group of agents check the first group's findings.
 
@@ -123,7 +124,7 @@ The workflow docs list no worktree setting for agents. For parallel edits, the o
 - A workflow pauses on its own only for permission prompts or certain usage limits. To review one stage before the next one starts, run the stages separately.
 - To resume a stopped workflow, ask Claude to relaunch the same script in the same session. It can reuse saved results, but any agent that was still running when you stopped has to run again.
 
-## Which approach fits your task?
+## Which Approach Fits Your Task?
 
 If two changes depend on each other or both need edits to the same file, start in the main session. When work can proceed in parallel, decide who should assign it and how the agents should coordinate.
 
@@ -147,7 +148,7 @@ flowchart TD
 | Migrate hundreds of files | Dynamic workflows | The script can process and verify the changes in batches |
 | Make a small change that needs feedback as you go | Main session | You can work through the details with Claude directly |
 
-## How much usage do extra agents consume?
+## How Much Usage Do Extra Agents Consume?
 
 Each agent makes requests that count toward your usage. Parallel runs usually use up your quota faster. The number of tokens depends on the model and the work.
 
@@ -162,11 +163,15 @@ By default, a run that schedules more than 25 agents or expects to use over 1.5 
 
 With `/effort ultracode` on, Claude decides which tasks in the current session need workflows. Claude Code skips the `Large workflow` warning in this mode, and you may hit subscription limits sooner. Use `/effort ultracode off` when you return to routine work.
 
-## Start with a test log
+## Start With a Test Log
 
-I'd suggest handing a test log to a subagent and asking it to report only the first failed test and where it failed.
+I'd suggest starting by handing a test log to a subagent. Type the prompt below in Claude Code, and the main session gets back only the first failed test and where it failed.
 
-## Further reading
+```text
+Use a subagent to read test.log and report only the name of the first failed test and the file and line where it failed
+```
+
+## Further Reading
 
 - How Claude Code's other settings fit together. [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/)
 - Set up separate working directories by hand. [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/)
