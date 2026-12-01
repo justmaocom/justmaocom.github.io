@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 #
 # 檢查建置成品的 SEO 輸出：作者與署名連結、文章與首頁的結構化資料、標題後綴、tab 頁的結構化資料、標籤頁 noindex、
-# sitemap 內容、x-default 與 feed 連結、封面圖的載入方式與 alt、viewport、首頁與分類頁的標題與描述、
+# sitemap 內容、x-default 與 feed 連結、封面圖的載入方式、alt 與授權資訊、viewport、首頁與分類頁的標題與描述、
 # llms.txt 的文章清單、給 agent 的 Markdown 版本與其中的圖片路徑、文章的 BreadcrumbList。
 #
 # _plugins/seo-hook.rb 與 _includes/metadata-hook.html 依賴主題和 jekyll-seo-tag 的輸出格式，
@@ -87,6 +87,14 @@ config['languages'].each do |lang|
     ['「關於」頁是 ProfilePage', ["#{ root }/about/index.html"],
      ->(s) { json_ld[s].then { |d| d['@type'] == 'ProfilePage' && d.dig('mainEntity', 'name') == config.dig('social', 'name') && d['description'] && d.dig('mainEntity', 'description') == d['description'] } }],
     ['JSON-LD 圖片型別', Dir["#{ root }/posts/*/index.html"], ->(s) { !s.include?('"imageObject"') }],
+    # Google 圖片要 contentUrl 加 license 才會顯示授權資訊；授權與頁尾的 CC BY 4.0 標示一致
+    ['封面圖的授權資訊', Dir["#{ root }/posts/*/index.html"],
+     ->(s) {
+       d = json_ld[s]
+       image = d['image']
+       image.nil? || (image['contentUrl'] == image['url'] && image['license'] == 'https://creativecommons.org/licenses/by/4.0/' &&
+                      image['creator'] == d['author'] && image['creditText'] == d.dig('author', 'name') && s.include?(%(href="#{ image['license'] }")))
+     }],
     ['sitemap 的 tab 頁沒有 lastmod', ["#{ root }/sitemap.xml"],
      ->(s) { listed_tabs.any? && listed_tabs.all? { |tab| s.include?("/#{ tab }/</loc>") && s !~ %r{/#{ tab }/</loc>\s*<lastmod>} } }],
     ['首頁標題', ["#{ root }/index.html"], ->(s) { title[s] == home_title }],
