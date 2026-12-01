@@ -296,6 +296,7 @@ _清單分三段，各自對應不同的時間點。_
 - [ ] 本機 MCP server 有沒有另外隔離（容器、獨立使用者）？
 - [ ] 有沒有對「寫設定檔」「發 PR」「推送」這類動作保留人工確認？
 - [ ] 讀不可信內容（陌生 repo 的 issue、外部網頁）的工作，是不是跟持有私人資料的工作分開跑？
+- [ ] 打開陌生 repo 前，有沒有先查過裡面的 hooks、MCP server 與環境變數設定？
 - [ ] 專案的 agent 設定檔改動，是不是有經過 code review？
 
 ### 出事之後（或懷疑出事時）
@@ -314,12 +315,13 @@ _清單分三段，各自對應不同的時間點。_
 
 Willison 對 95% 這類宣稱也很懷疑，他的說法是：在 Web 安全裡，95% 是不及格的分數。
 
-要動手做的話，我另外寫了四篇，各處理其中一塊：
+要動手做的話，我另外寫了五篇，各處理其中一塊：
 
 - [OWASP Agentic Top 10 檢查表](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：用十題盤點整個工作流。
 - [Claude Code 沙箱設定教學](/posts/claude-code-sandbox-setup/)：把 Claude 跑的指令關進沙箱，並把金鑰和 token 擋在外面。
 - [Claude Code plugin 安全安裝](/posts/claude-code-plugin-safe-install/)：安裝 plugin 前要先看哪些檔案。
 - [Claude Code hooks 教學](/posts/claude-code-hooks-automate-checks/)：在固定時機自動做檢查。
+- [打開陌生 repo 之前](/posts/claude-code-codex-untrusted-repo/)：Claude Code 與 Codex 在你開口前會執行哪些專案設定，哪些參數擋得住。
 
 這和我之前寫的 [HEIF 圖片與 SSO 攻擊鏈](/posts/openai-libheif-sso-attack-chain/)其實是同一個教訓：一個看起來很小的入口，真正的損害取決於它背後連著多少信任。
 

@@ -267,7 +267,7 @@ _A concept illustration. The matcher watches named tools; changes made through B
 
 **Hooks run with your full user permissions.** The docs warn that a command hook can read, change, or delete any file your account can reach. Read the commands and try them somewhere safe before you add them. Before using hooks in a shared or production environment, read [Security considerations](https://code.claude.com/docs/en/hooks#security-considerations).
 
-An interactive session asks whether you trust the folder. Per the docs, `claude -p` and the SDK don't ask and treat the folder as trusted, so hooks in a repo's `.claude/settings.json` can run in a directory you never approved.
+An interactive session asks whether you trust the folder. Per the docs, `claude -p` and the SDK don't ask and treat the folder as trusted, so hooks in a repo's `.claude/settings.json` can run in a directory you never approved. For test results, see [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/).
 
 Hooks are not a security boundary. To have the operating system limit what commands can read and write, see [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/).
 

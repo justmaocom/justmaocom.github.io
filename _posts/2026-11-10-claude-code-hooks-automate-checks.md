@@ -269,7 +269,7 @@ _概念圖。Matcher 守的是指定的工具名稱；經由 Bash 或 PowerShell
 
 **Hook 以你的完整使用者權限執行。** 官方警告，command hook 能讀、改、刪你的帳號碰得到的任何檔案。加進設定前先讀過指令，在安全的環境試跑；用在共用或正式環境前，先讀 [Security considerations](https://code.claude.com/docs/en/hooks#security-considerations)。
 
-互動模式會先問你是否信任這個資料夾。依官方說明，`claude -p` 和 SDK 不會問，直接視為已信任。所以 repo 裡的 `.claude/settings.json`，可能在你從沒確認過的目錄裡執行。
+互動模式會先問你是否信任這個資料夾。依官方說明，`claude -p` 和 SDK 不會問，直接視為已信任。所以 repo 裡的 `.claude/settings.json`，可能在你從沒確認過的目錄裡執行。實測結果見 [打開陌生 repo 之前：Claude Code 與 Codex 會自動執行哪些專案設定](/posts/claude-code-codex-untrusted-repo/)。
 
 Hooks 不是安全邊界。要由作業系統限制指令能讀寫的範圍，見 [Claude Code 沙箱設定教學：擋住 SSH 金鑰與 token](/posts/claude-code-sandbox-setup/)。
 

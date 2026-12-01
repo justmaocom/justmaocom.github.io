@@ -296,6 +296,7 @@ _Three stages: before, during, and after._
 - [ ] Are local MCP servers isolated separately (container, separate user)?
 - [ ] Do actions like writing config files, opening PRs, and pushing still need a human?
 - [ ] Is work that reads untrusted content (strangers' issues, outside web pages) kept apart from work that holds private data?
+- [ ] Before opening an unfamiliar repo, did you check its hooks, MCP servers, and env settings?
 - [ ] Do changes to the project's agent config go through code review?
 
 ### After an Incident (or a Suspected One)
@@ -314,12 +315,13 @@ _Three stages: before, during, and after._
 
 Willison is skeptical of those 95% claims too: in web application security, he says, 95% is very much a failing grade.
 
-If you want to act on this, I wrote four posts that each cover one piece:
+If you want to act on this, I wrote five posts that each cover one piece:
 
 - [OWASP Agentic Top 10 checklist](/posts/owasp-agentic-top-10-ai-workflow-checklist/): audits your whole workflow with ten questions.
 - [Claude Code sandbox setup](/posts/claude-code-sandbox-setup/): puts the commands Claude runs in a sandbox and keeps keys and tokens out.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): which files to open before you install a plugin.
 - [Claude Code hooks](/posts/claude-code-hooks-automate-checks/): runs checks automatically at fixed points.
+- [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/): which project settings run before your first prompt, and which flags stop them.
 
 It's the same lesson as my earlier post on the [HEIF image and SSO attack chain](/posts/openai-libheif-sso-attack-chain/): how much damage a small entry point does depends on how much trust sits behind it.
 
