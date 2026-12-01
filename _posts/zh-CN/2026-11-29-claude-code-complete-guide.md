@@ -217,8 +217,9 @@ hook 也要注意路径。依官方说明，Claude 在对话中途进入 worktre
 - [Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)：想装别人写的 plugin。
 - [git worktree 教程：让两个 AI 在同一个 repo 分开工作](/posts/git-worktree-parallel-ai-agents/)：想让两个 AI 在同一个 repo 各做各的。
 
-想同时跑好几个 AI，或把整个开发流程接上 AI，看这五篇：
+想同时跑好几个 AI，或把整个开发流程接上 AI，看这六篇：
 
+- [Claude Code 子代理、Agent Teams、动态工作流怎么选](/posts/claude-code-subagents-agent-teams-workflows/)：想让 Claude Code 自己派好几个 agent 分工。
 - [herdr 入门：在终端同时跑多个 AI，找出卡住的那个](/posts/herdr-run-multiple-ai-agents/)：在终端同时跑好几个 AI，想知道哪个在等你。
 - [Herdr 桌面 App 入门：用 space 与标签页管理多个 AI](/posts/herdr-app-desktop-manage-ai-agents/)：想用桌面 App 管理多个 repo 的 AI。
 - [agent-browser 入门：让 AI 自己打开浏览器检查成果](/posts/agent-browser-ai-test-web-pages/)：想让 AI 改完网页后自己打开浏览器验收。
