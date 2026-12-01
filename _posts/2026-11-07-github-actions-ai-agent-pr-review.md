@@ -66,6 +66,8 @@ flowchart LR
   B & L -->|都成功| D{是 PR 觸發？}
   D -->|是| N[不部署]
   D -->|否| DP[deploy 到 GitHub Pages]
+  class DP pass
+  class N fail
 ```
 
 `deploy` 的執行條件是 `github.event_name != 'pull_request'`，所以 PR 的檢查不會直接發布網站。直接推送到 `main`／`master` 或手動觸發也會部署，不一定要經過合併 PR。
@@ -119,6 +121,7 @@ flowchart TD
   E --> F{需要修改嗎}
   F -->|需要| A
   F -->|可以接受| G[人工核准與合併]
+  class G pass
 ```
 
 **固定規則交給 Actions。** front matter（文章開頭記錄標題、日期等資訊的設定區）能不能解析、網站建不建得起來、各語系網址有沒有放錯位置，都有明確的對錯，也能重複檢查。想先在自己的電腦上檢查，可以在本站儲存庫執行：

@@ -382,6 +382,7 @@ flowchart TD
   F --> G{同一 workflow 有记录？}
   G -->|有| H[可能正常执行]
   G -->|没有| I[job 跑到那步才失败]
+  class I fail
 ```
 
 **改成 `$/`（建议）。** 执行下面这行：
@@ -431,6 +432,7 @@ flowchart LR
   F -->|是| G[runner 验证，不符就挡下]
   F -->|否，策略 Active| H[执行被挡下]
   F -->|否，未开策略| I[照标签执行]
+  class H fail
 ```
 
 组织若已开“action 必须固定到完整 SHA”的策略，它和 Require lockfile 是各自独立的检查，两个都要通过。已上锁的 workflow，就算文件里没写 SHA，也能同时通过两者。

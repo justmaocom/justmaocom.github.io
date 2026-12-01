@@ -267,6 +267,7 @@ flowchart TD
   B -->|有| C[不要裝]
   B -->|沒有| D["看 hooks: 與 calls:"]
   D --> E[讀那支 JavaScript 檔]
+  class C fail
 ```
 
 回報錯誤的 mod 不要裝，這是官方的提醒，因為有些錯誤不會阻止它載入。輸出裡的 `hooks:` 列出 mod 會接收哪些事件，`calls:` 列出它會呼叫哪些功能，例如：

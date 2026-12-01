@@ -162,6 +162,7 @@ flowchart TD
   F -->|Yes| G[Regression test, then fix]
   F -->|No| H[improve-codebase-architecture]
   G --> I[Clean up]
+  class S fail
 ```
 
 [The skill lists ten approaches](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/diagnosing-bugs/SKILL.md#L24-L35), to be tried roughly in order. The first few are:

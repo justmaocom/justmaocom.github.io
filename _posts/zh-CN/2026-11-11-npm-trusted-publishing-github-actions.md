@@ -252,6 +252,8 @@ flowchart LR
   G -->|token| X[一律不能发布]
   G -->|通过 2FA| N[发布新版本]
   O[trusted publisher] -->|OIDC，不受影响| N
+  class N pass
+  class X fail
 ```
 
 撤销后，GitHub secrets 里原来用于发布的 `NPM_TOKEN` 也就用不上了，可以一并删除。从此发布改走 OIDC，旧的长期令牌不再能发布新版本。

@@ -425,6 +425,7 @@ flowchart LR
   C --> D[Edit three files]
   D --> E["Rerun legacy-scan --json"]
   E --> F["totalFindings: 0"]
+  class F pass
 ```
 
 The guides it retrieved:

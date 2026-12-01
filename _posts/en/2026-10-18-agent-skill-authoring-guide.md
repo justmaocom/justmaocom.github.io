@@ -640,6 +640,7 @@ flowchart TD
   D --> E[Check validation set]
   E -->|Needs work| C
   E -->|Good enough| F[Done]
+  class F pass
 ```
 
 The details for each step:
@@ -754,6 +755,7 @@ flowchart TD
   D --> E{New one better?}
   E -->|No| C
   E -->|Yes| F[Tag with change note]
+  class F pass
 ```
 
 Keeping the old version as a baseline is [how the output evaluation guide handles revisions](https://agentskills.io/skill-creation/evaluating-skills#spawning-runs), a routine I find practical. Comparing both on the same cases tells you whether the new version is really better, or just wrong in a different way.

@@ -153,6 +153,8 @@ flowchart TD
   D -->|Manual| ASK[先问你]
   D -->|auto| CLS[分类模型判断]
   D -->|bypassPermissions| OK
+  class OK pass
+  class NO fail
 ```
 
 不想让任何模式放行列表外的域名，就打开 `strictAllowlist`。在用户设置（或 `--settings` 传入的文件）的 `sandbox` 里加上 `"network": { "strictAllowlist": true }` 即可。
@@ -318,6 +320,7 @@ flowchart TD
   E -->|"Manual、acceptEdits"| ASK["弹出 Bash command (unsandboxed) 确认"]
   E -->|auto| CLS[分类模型判断]
   E -->|bypassPermissions| RUN
+  class RUN fail
 ```
 
 我先在 `bypassPermissions` 模式、没关掉重试的情况下测。让 Claude 在工作目录外建文件，失败就带 `dangerouslyDisableSandbox` 重试：
@@ -474,6 +477,7 @@ flowchart TD
   Q -->|"--settings，没关重试"| B[repo 仍可移出命令]
   Q -->|"--settings，关掉重试"| C[admin-required 状态]
   C --> D[repo 的放宽被忽略]
+  class A,B fail
 ```
 
 从 2.1.285 起，用 `--settings` 关掉沙箱外重试时，沙箱会进入官方说的“admin-required”状态。这时 Claude Code 会忽略 repo 设置里的这些项目：

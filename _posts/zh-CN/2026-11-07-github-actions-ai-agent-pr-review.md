@@ -66,6 +66,8 @@ flowchart LR
   B & L -->|都成功| D{是 PR 触发？}
   D -->|是| N[不部署]
   D -->|否| DP[deploy 到 GitHub Pages]
+  class DP pass
+  class N fail
 ```
 
 `deploy` 的执行条件是 `github.event_name != 'pull_request'`，所以 PR 的检查不会直接发布网站。直接推送到 `main`／`master` 或手动触发也会部署，不一定要经过合并 PR。
@@ -119,6 +121,7 @@ flowchart TD
   E --> F{需要修改吗}
   F -->|需要| A
   F -->|可以接受| G[人工批准与合并]
+  class G pass
 ```
 
 **固定规则交给 Actions。** front matter（文章开头记录标题、日期等信息的配置区）能不能解析、网站能不能构建、各语言网址有没有放错位置，都有明确的对错，也能重复检查。想先在自己的电脑上检查，可以在本站仓库运行：

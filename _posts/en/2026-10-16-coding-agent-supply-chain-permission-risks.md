@@ -151,6 +151,7 @@ flowchart LR
   C -->|"No, new file"| E[Written without approval]
   E --> F[Adds new MCP server]
   F --> G[Runs arbitrary code]
+  class G fail
 ```
 
 The two sources give different affected versions and scores:
@@ -201,6 +202,7 @@ flowchart TD
   D --> E[Scans files, collects credentials]
   D --> F[Tries local AI tools]
   E --> G[Uploads to victim-owned repo]
+  class G fail
 ```
 
 GitHub Actions is GitHub's built-in automation, and the npm publish token is the credential for pushing new versions to the npm registry. The malicious versions of `nx` and related packages went out on the evening of August 26, 2025 (US Eastern time).

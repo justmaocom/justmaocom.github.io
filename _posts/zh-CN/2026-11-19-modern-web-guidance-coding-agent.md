@@ -425,6 +425,7 @@ flowchart LR
   C --> D[改写三个文件]
   D --> E["重跑 legacy-scan --json"]
   E --> F["totalFindings 是 0"]
+  class F pass
 ```
 
 `retrieve` 取回的指南如下：

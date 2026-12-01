@@ -151,6 +151,7 @@ flowchart LR
   C -->|否，新建| E[不经批准就写入]
   E --> F[加进新的 MCP server]
   F --> G[运行任意程序]
+  class G fail
 ```
 
 两份来源写的受影响版本与分数不同：
@@ -201,6 +202,7 @@ flowchart TD
   D --> E[扫描文件、收集凭证]
   D --> F[尝试让本地 AI 列路径]
   E --> G[在受害者账号建仓库上传]
+  class G fail
 ```
 
 GitHub Actions 是 GitHub 内置的自动化流程，npm 发布令牌则是把新版本推上 npm 包仓库的凭据。恶意版本在 2025 年 8 月 26 日美东时间傍晚（北京时间（UTC+8）8 月 27 日清晨）发布。

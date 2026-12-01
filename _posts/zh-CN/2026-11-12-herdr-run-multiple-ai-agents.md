@@ -346,6 +346,8 @@ flowchart TD
   E -->|装了集成| F[接回原来的对话]
   E -->|没装集成| G[对话接不回来]
   B -->|herdr server stop| H[session 结束，agent 全停]
+  class F pass
+  class G fail
 ```
 
 server 重启或电脑重启那一条，README 的原文是“the original processes do not survive”，agent 也包括在内。图中的布局指 workspace、tab、pane 的排列，集成是步骤 4 装的 integration。什么会留下、什么不会，完整的表见官方[Session state](https://herdr.dev/tui/docs/0.9.5/session-state/)。

@@ -89,6 +89,7 @@ flowchart TD
   C --> D[Attacker logs into alpine]
   D --> E[doas without password]
   E --> F[Root access]
+  class F fail
 ```
 
 The default `PermitRootLogin prohibit-password` only prevents password logins directly as root. It does not stop an attacker who first logs in as `alpine` and then uses `doas` to become root.

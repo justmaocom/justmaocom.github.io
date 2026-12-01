@@ -151,6 +151,7 @@ flowchart LR
   C -->|否，新建| E[不經核准就寫入]
   E --> F[加進新的 MCP server]
   F --> G[執行任意程式]
+  class G fail
 ```
 
 兩份來源寫的受影響版本與分數不同：
@@ -201,6 +202,7 @@ flowchart TD
   D --> E[掃描檔案、收集憑證]
   D --> F[嘗試叫本機 AI 列路徑]
   E --> G[在受害者帳號建 repo 上傳]
+  class G fail
 ```
 
 GitHub Actions 是 GitHub 內建的自動化流程，npm 發布權杖則是把新版本推上 npm 套件庫的通行碼。惡意版本在 2025 年 8 月 26 日美東時間傍晚（台灣時間 8 月 27 日清晨）發布。

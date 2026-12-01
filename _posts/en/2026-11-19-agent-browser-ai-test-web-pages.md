@@ -205,6 +205,7 @@ flowchart LR
   D --> E["fill @e1: Unknown ref"]
   D --> F["click @e2: hits heading"]
   F --> G["wait: 25s timeout"]
+  class E,G fail
 ```
 
 > Don't copy refs from the docs examples. Before every action, use the refs from your latest snapshot. The diagram shows the run where I copied `fill @e1` from the docs: it got `✗ Unknown ref: e1`. The next `click @e2` reported `✓ Done`, but `e2` was the heading that time, so `wait` timed out after 25000ms.
@@ -272,6 +273,8 @@ flowchart TD
   B -->|Text appears| C{"errors prints anything?"}
   C -->|Yes| F
   C -->|No| P[Test passes]
+  class P pass
+  class F fail
 ```
 
 ### Extra: label refs on a screenshot

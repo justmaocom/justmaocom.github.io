@@ -632,6 +632,7 @@ flowchart TD
   D --> E[用验证集确认泛化]
   E -->|还要改| C
   E -->|够好了| F[定稿]
+  class F pass
 ```
 
 每一步的细节：
@@ -742,6 +743,7 @@ flowchart TD
   D --> E{新版真的变好？}
   E -->|没有| C
   E -->|是| F[打 tag，写变更说明]
+  class F pass
 ```
 
 先留旧版当对照组，是输出评测指南[改版时的做法](https://agentskills.io/skill-creation/evaluating-skills#spawning-runs)，我觉得很实用。新旧版对同一组题目比过，才知道新版是真的变好了，还是只是换了一种错法。

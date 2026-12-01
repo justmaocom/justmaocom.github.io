@@ -252,6 +252,8 @@ flowchart LR
   G -->|token| X[一律不能發布]
   G -->|通過 2FA| N[發布新版本]
   O[trusted publisher] -->|OIDC，不受影響| N
+  class N pass
+  class X fail
 ```
 
 撤銷後，GitHub secrets 裡原本發布用的 `NPM_TOKEN` 也就用不到了，可以一併刪除。從此發布改走 OIDC，舊的長期 token 不再能發新版。

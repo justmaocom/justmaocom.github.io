@@ -281,6 +281,7 @@ flowchart TD
   D --> F[安裝 gh-token-monitor]
   E --> G[散播到其他套件與 repo]
   F -->|偵測到 token 被撤銷| H[刪除使用者家目錄]
+  class G,H fail
 ```
 
 因為惡意版本是經專案自己的發布流程發出的，它帶有有效的 npm provenance（來源證明）。來源證明只能說明套件從哪裡、經由什麼流程建置，不能保證程式碼沒有惡意行為。

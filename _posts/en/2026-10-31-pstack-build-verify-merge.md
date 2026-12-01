@@ -376,6 +376,8 @@ flowchart TD
   C -->|Yes| D{Questions 4, 7 checkable?}
   D -->|No| X
   D -->|Yes| E[Faster, slower, no measurable difference]
+  class E pass
+  class X fail
 ```
 
 The report leads with the verdict, then the numbers with units, how many runs, the spread, and the limiting factor. Put one headline number in the PR description, and keep the detailed run logs in a separate linked file.

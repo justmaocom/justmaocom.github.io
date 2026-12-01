@@ -96,6 +96,7 @@ flowchart TD
   A -->|Yes| D{Platform exists or funded?}
   D -->|Yes| E[Evaluate small FDE team]
   D -->|No| F[Hold off expanding]
+  class F fail
 ```
 
 DevRel means a developer relations team. If you have no shared platform and don't plan to build one, hold off on expanding, or custom work turns into separately maintained projects.

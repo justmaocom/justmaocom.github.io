@@ -44,6 +44,7 @@ flowchart TD
   D -->|否| F[按权限规则执行]
   E --> G[PostToolUse hook]
   F --> G
+  class X fail
 ```
 
 PreToolUse 和 PostToolUse 是 hook 的两个触发时机，分别在工具执行前和执行后。plugin 会往这张图里加 hook 和 MCP server，worktree 则决定这一切发生在哪个文件夹。下面几节逐一说明功能之间容易出问题的衔接处。

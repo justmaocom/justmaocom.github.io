@@ -83,6 +83,7 @@ flowchart LR
   A[Run agents in parallel] --> B["git submodule status"]
   B -->|Prints any line| C[Skip parallel worktrees]
   B -->|Prints nothing| D[Start at Step 1]
+  class C fail
 ```
 
 A repository with submodules also has a settings file called `.gitmodules` at its top level, and the [manual explains](https://git-scm.com/docs/gitmodules) that it holds one section per submodule. But the file name starts with a dot, so your file manager may hide it by default. That is why I suggest the command above.

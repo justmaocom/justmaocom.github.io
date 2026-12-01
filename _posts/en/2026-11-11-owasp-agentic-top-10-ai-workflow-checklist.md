@@ -148,6 +148,8 @@ flowchart TD
   C -->|No| D{Matches allow?}
   D -->|Yes| Z[Runs directly]
   D -->|No| M[No rule matches]
+  class Z pass
+  class X fail
 ```
 
 According to the official [permission modes](https://code.claude.com/docs/en/permission-modes) docs, an explicit `ask` rule is not auto-approved by any mode. See the "Actions no mode auto-approves" section there. I covered details and cases in the [supply-chain post](/posts/coding-agent-supply-chain-permission-risks/).
@@ -209,6 +211,7 @@ flowchart TD
   C --> E
   D --> F["Opens files itself, unblocked"]
   F --> G["Needs sandbox, see ASI05"]
+  class F fail
 ```
 
 Other measures:
@@ -307,6 +310,7 @@ flowchart TD
   D --> E[Acts on bad content]
   E -->|Output written back| C
   B -->|"Yes, reject bad"| F[Bad content stays out]
+  class E fail
 ```
 
 - OWASP mitigation 7 calls for version control and snapshots so you can roll back. For how to write the rule file, see [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/).
@@ -347,6 +351,7 @@ flowchart LR
   C -->|Pass| D[Merge]
   C -->|Fail| A
   D --> E[Deploy]
+  class D pass
 ```
 
 - OWASP mitigation 5 says the same: put checkpoints or human review in place before high-risk outputs move downstream.

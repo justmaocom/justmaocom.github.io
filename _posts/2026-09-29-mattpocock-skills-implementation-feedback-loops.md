@@ -162,6 +162,7 @@ flowchart TD
   F -->|是| G[先寫回歸測試再修正]
   F -->|否| H[improve-codebase-architecture]
   G --> I[清理]
+  class S fail
 ```
 
 [原文列出十種做法](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/diagnosing-bugs/SKILL.md#L24-L35)，大致依序嘗試。排在最前面的幾種是：

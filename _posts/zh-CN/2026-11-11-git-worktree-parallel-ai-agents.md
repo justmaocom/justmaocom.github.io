@@ -85,6 +85,7 @@ flowchart LR
   A[想让 AI 并行做事] --> B["git submodule status"]
   B -->|打印出任何一行| C[别用 worktree 并行开发]
   B -->|什么都没打印| D[按步骤 1 开始]
+  class C fail
 ```
 
 用了 submodule 的 repo，最上层也会有一个叫 `.gitmodules` 的配置文件，[手册说明](https://git-scm.com/docs/gitmodules)每个 submodule 在里面各有一段配置。但这个文件名以点开头，文件资源管理器默认可能会把它隐藏，所以我建议用上面的命令确认。

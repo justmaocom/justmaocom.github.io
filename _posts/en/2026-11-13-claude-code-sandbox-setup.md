@@ -153,6 +153,8 @@ flowchart TD
   D -->|Manual| ASK[Asks you first]
   D -->|auto| CLS[Classifier decides]
   D -->|bypassPermissions| OK
+  class OK pass
+  class NO fail
 ```
 
 To stop every mode from allowing domains outside the list, turn on `strictAllowlist`. Add `"network": { "strictAllowlist": true }` to `sandbox` in your user settings, or in a file you pass with `--settings`.
@@ -318,6 +320,7 @@ flowchart TD
   E -->|"Manual, acceptEdits"| ASK["Bash command (unsandboxed) prompt"]
   E -->|auto| CLS[Classifier decides]
   E -->|bypassPermissions| RUN
+  class RUN fail
 ```
 
 First I tested in `bypassPermissions` mode, with retries still allowed. I asked Claude to create a file outside the working directory and, if that failed, retry with `dangerouslyDisableSandbox`:
@@ -474,6 +477,7 @@ flowchart TD
   Q -->|"--settings, retries on"| B[Repo can still exclude]
   Q -->|"--settings, retries off"| C[admin-required state]
   C --> D[Repo loosening ignored]
+  class A,B fail
 ```
 
 Since 2.1.285, when `--settings` turns off retries outside the sandbox, the sandbox enters what the official docs call the "admin-required" state. Claude Code then ignores these items in the repo's settings:
