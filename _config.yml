@@ -20,6 +20,7 @@ exclude_from_localization:
   - assets/lib
   - assets/img
   - assets/projects
+  - assets/js/mermaid-theme.js
   - assets/js/mermaid-zoom.js
   - assets/js/i18n.js
   - assets/js/consent.js

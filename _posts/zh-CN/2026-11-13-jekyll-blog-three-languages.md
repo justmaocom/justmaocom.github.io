@@ -248,6 +248,8 @@ flowchart TD
   Q -- 是 --> T{由 pull request 触发？}
   T -- 是 --> N
   T -- 否 --> D[发布到 GitHub Pages]
+  class D pass
+  class N fail
 ```
 
 html-proofer 是检查网页链接和图片有没有失效的工具。在本地执行下面这行，就能跑完整套：

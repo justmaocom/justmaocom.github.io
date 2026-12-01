@@ -94,6 +94,8 @@ flowchart TD
   B -->|找得到| C{內容版本相同？}
   C -->|不同| S[stale]
   C -->|相同| G[全綠，引用沒過期]
+  class G pass
+  class U,S fail
 ```
 
 三個條件都成立時，OpenWiki 才把這次執行判定為 `no-op`，也就是不重新生成文件：
@@ -209,6 +211,8 @@ flowchart TD
   E --> F{品質與審查時間可接受？}
   F -->|否| X
   F -->|是| G[GitHub Actions 定期建立 PR]
+  class G pass
+  class X fail
 ```
 
 OpenWiki 會保存每條 Claim 引用的程式碼位置與內容版本，所以審查者查得出來源是否仍然存在。只看文件最後生成的時間，做不到這項檢查。

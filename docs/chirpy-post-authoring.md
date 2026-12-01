@@ -72,7 +72,7 @@ mermaid: true
 - `toc` 控制右側目錄。本站全域與 posts defaults 都是 `true`，單篇可用 `false` 關閉。見 [Table of Contents](https://chirpy.cotes.page/posts/write-a-new-post/#table-of-contents)。
 - `pin: true` 把文章釘選在首頁上方，多篇釘選文章按發布日期由新到舊排列。欄位名稱是 `pin`，不是 `pinned`。見 [Pinned Posts](https://chirpy.cotes.page/posts/write-a-new-post/#pinned-posts)。
 - `math: true` 才會載入並處理文章中的數學式。行內與區塊公式依官方示例使用 MathJax 語法。見 [Mathematics](https://chirpy.cotes.page/posts/write-a-new-post/#mathematics)。
-- `mermaid: true` 才會載入 Mermaid，內容放在語言標記為 `mermaid` 的 fenced code block。見 [Mermaid](https://chirpy.cotes.page/posts/write-a-new-post/#mermaid)。
+- `mermaid: true` 才會載入 Mermaid，內容放在語言標記為 `mermaid` 的 fenced code block。見 [Mermaid](https://chirpy.cotes.page/posts/write-a-new-post/#mermaid)。本站的 Mermaid 配色，以及標出成功與失敗節點的寫法，見[文章寫法](post-writing-style.md)的「圖」。
 
 ## 圖片與媒體
 

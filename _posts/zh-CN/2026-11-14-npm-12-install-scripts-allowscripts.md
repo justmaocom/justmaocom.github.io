@@ -281,6 +281,7 @@ flowchart TD
   D --> F[安装 gh-token-monitor]
   E --> G[传播到其他包与 repo]
   F -->|检测到 token 被撤销| H[删除用户主目录]
+  class G,H fail
 ```
 
 因为恶意版本是经项目自己的发布流程发出的，它带有有效的 npm provenance（来源证明）。来源证明只能说明包从哪里、经由什么流程构建，不能保证代码没有恶意行为。

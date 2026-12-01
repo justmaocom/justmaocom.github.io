@@ -335,6 +335,7 @@ flowchart TD
   F -->|Now included| G
   F -->|Still missing| H[Record gap, not pass]
   H --> G
+  class H fail
 ```
 
 The selection rule is one of `first pass`, `rank all`, or `best-of`. The worker model comes from the `swarm workers` line in your `/setup-pstack` configuration, or Opus 5.5 (high) if that line is missing.

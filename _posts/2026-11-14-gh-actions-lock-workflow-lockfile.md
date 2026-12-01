@@ -382,6 +382,7 @@ flowchart TD
   F --> G{同一 workflow 有紀錄？}
   G -->|有| H[可能正常執行]
   G -->|沒有| I[job 跑到那步才失敗]
+  class I fail
 ```
 
 **改成 `$/`（建議）。** 執行下面這行：
@@ -431,6 +432,7 @@ flowchart LR
   F -->|是| G[runner 驗證，不符就擋下]
   F -->|否，政策 Active| H[執行被擋下]
   F -->|否，未開政策| I[照標籤執行]
+  class H fail
 ```
 
 組織若已開「action 必須釘到完整 SHA」的政策，它和 Require lockfile 是各自獨立的檢查，兩個都要通過。已上鎖的 workflow，就算檔案裡沒寫 SHA，也能同時通過兩者。

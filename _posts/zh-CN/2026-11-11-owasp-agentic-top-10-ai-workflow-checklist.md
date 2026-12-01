@@ -148,6 +148,8 @@ flowchart TD
   C -->|否| D{匹配 allow？}
   D -->|是| Z[直接执行]
   D -->|否| M[没有规则匹配]
+  class Z pass
+  class X fail
 ```
 
 按官方 [permission modes](https://code.claude.com/docs/en/permission-modes) 文档，明确写成 `ask` 的规则，不会被任何模式自动批准。可以对照文档里“Actions no mode auto-approves”那一段。细节与案例，我在[供应链篇](/posts/coding-agent-supply-chain-permission-risks/)写过。
@@ -209,6 +211,7 @@ flowchart TD
   C --> E
   D --> F[自己打开文件，挡不住]
   F --> G["要开沙箱，见 ASI05"]
+  class F fail
 ```
 
 其他做法：
@@ -307,6 +310,7 @@ flowchart TD
   D --> E[照错的内容做事]
   E -->|输出写回记忆| C
   B -->|看过，退回错的| F[错的内容进不来]
+  class E fail
 ```
 
 - OWASP 对策 7 是用版本控制和快照，需要时能回退。规则文件怎么写，见[AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)。
@@ -347,6 +351,7 @@ flowchart LR
   C -->|通过| D[合并]
   C -->|不通过| A
   D --> E[部署]
+  class D pass
 ```
 
 - OWASP 对策 5 也是这个意思：高风险的输出往下游传之前，要有检查点或人工审查。

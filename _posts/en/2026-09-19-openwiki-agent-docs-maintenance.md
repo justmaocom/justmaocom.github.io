@@ -94,6 +94,8 @@ flowchart TD
   B -->|Found| C{Same content version?}
   C -->|Different| S[stale]
   C -->|Same| G[Green: citation current]
+  class G pass
+  class U,S fail
 ```
 
 OpenWiki declares a run a `no-op`, meaning it won't regenerate the docs, only when all three conditions hold:
@@ -209,6 +211,8 @@ flowchart TD
   E --> F{Quality and review time OK?}
   F -->|No| X
   F -->|Yes| G[Actions opens PRs on schedule]
+  class G pass
+  class X fail
 ```
 
 OpenWiki stores the code location and content version each Claim cites, so reviewers can find out whether a source still exists. Looking only at when the docs were last generated can't tell you that.

@@ -346,6 +346,8 @@ flowchart TD
   E -->|integration installed| F[Conversation resumes]
   E -->|no integration| G[Conversation not resumed]
   B -->|herdr server stop| H["Session ends, agents stop"]
+  class F pass
+  class G fail
 ```
 
 For the restart path, the README says "the original processes do not survive," and that includes agents. Layout in the diagram means the arrangement of workspaces, tabs, and panes, and the integration is the one from Step 4. For the full table of what survives and what does not, see the official [Session state](https://herdr.dev/tui/docs/0.9.5/session-state/) page.

@@ -153,6 +153,8 @@ flowchart TD
   D -->|Manual| ASK[先問你]
   D -->|auto| CLS[分類模型判斷]
   D -->|bypassPermissions| OK
+  class OK pass
+  class NO fail
 ```
 
 不想讓任何模式放行清單外的網域，就打開 `strictAllowlist`。在使用者設定（或 `--settings` 帶入的檔案）的 `sandbox` 裡加上 `"network": { "strictAllowlist": true }` 即可。
@@ -318,6 +320,7 @@ flowchart TD
   E -->|"Manual、acceptEdits"| ASK["跳出 Bash command (unsandboxed) 確認"]
   E -->|auto| CLS[分類模型判斷]
   E -->|bypassPermissions| RUN
+  class RUN fail
 ```
 
 我先在 `bypassPermissions` 模式、沒關掉重試的情況下測。請 Claude 在工作目錄外建檔，失敗就帶 `dangerouslyDisableSandbox` 重試：
@@ -474,6 +477,7 @@ flowchart TD
   Q -->|"--settings，沒關重試"| B[repo 仍可移出指令]
   Q -->|"--settings，關掉重試"| C[admin-required 狀態]
   C --> D[repo 的放寬被忽略]
+  class A,B fail
 ```
 
 從 2.1.285 起，用 `--settings` 關掉沙箱外重試時，沙箱會進入官方說的「admin-required」狀態。這時 Claude Code 會忽略 repo 設定裡的這些項目：

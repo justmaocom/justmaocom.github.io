@@ -281,6 +281,7 @@ flowchart TD
   D --> F[Installs gh-token-monitor]
   E --> G[Spreads to packages and repos]
   F -->|token revoked| H[Deletes home directory]
+  class G,H fail
 ```
 
 Because the malicious version was published through the project's own release workflow, it carried valid npm provenance. Provenance shows where and how a package was built. It cannot guarantee the code is free of malicious behavior.

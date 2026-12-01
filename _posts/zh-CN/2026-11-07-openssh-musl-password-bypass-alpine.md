@@ -89,6 +89,7 @@ flowchart TD
   C --> D[攻击者登录 alpine]
   D --> E[免密码运行 doas]
   E --> F[获取 root]
+  class F fail
 ```
 
 默认的 `PermitRootLogin prohibit-password` 只禁止 root 直接用密码登录。攻击者先登录 `alpine`、再用 `doas` 获取 root，这项设置挡不住。

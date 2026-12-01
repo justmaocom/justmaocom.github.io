@@ -632,6 +632,7 @@ flowchart TD
   D --> E[用驗證組確認類推]
   E -->|還要改| C
   E -->|夠好了| F[定案]
+  class F pass
 ```
 
 每一步的細節：
@@ -742,6 +743,7 @@ flowchart TD
   D --> E{新版真的變好？}
   E -->|沒有| C
   E -->|是| F[打 tag，寫變更說明]
+  class F pass
 ```
 
 先留舊版當對照組，是輸出評測指南[改版時的做法](https://agentskills.io/skill-creation/evaluating-skills#spawning-runs)，我覺得很實用。新舊版對同一組題目比過，才知道新版是真的變好，還是只是換了一種錯法。

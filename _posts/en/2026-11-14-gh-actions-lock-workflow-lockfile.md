@@ -382,6 +382,7 @@ flowchart TD
   F --> G{Pinned in same workflow?}
   G -->|Yes| H[May run normally]
   G -->|No| I[Job fails at step]
+  class I fail
 ```
 
 **Switch to `$/` (recommended).** Run this:
@@ -431,6 +432,7 @@ flowchart LR
   F -->|Yes| G["Runner verifies, blocks on mismatch"]
   F -->|No, policy Active| H[Run blocked]
   F -->|No, no policy| I[Follows the tag]
+  class H fail
 ```
 
 If your organization already requires actions to be pinned to a full SHA, that policy and Require lockfile are separate checks, and both must pass. A locked workflow passes both, even with no SHAs in the file.

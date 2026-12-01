@@ -62,6 +62,7 @@ flowchart TD
   F -->|No| G[Share or add CI]
   F -->|Yes| H["Optional Tier 2/3"]
   H --> G
+  class G pass
 ```
 
 ## Install SkillEvaluator with uv or pip

@@ -85,6 +85,7 @@ flowchart LR
   A[想讓 AI 平行做事] --> B["git submodule status"]
   B -->|印出任何一行| C[別用 worktree 平行開發]
   B -->|什麼都沒印| D[照步驟 1 開始]
+  class C fail
 ```
 
 用了 submodule 的 repo，最上層也會有一個叫 `.gitmodules` 的設定檔，[手冊說明](https://git-scm.com/docs/gitmodules)每個 submodule 在裡面各有一段設定。但這個檔名以點開頭，檔案總管預設可能會把它藏起來，所以我建議用上面的指令確認。

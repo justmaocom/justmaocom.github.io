@@ -205,6 +205,7 @@ flowchart LR
   D --> E["fill @e1：Unknown ref"]
   D --> F["click @e2：点到标题"]
   F --> G[wait 25 秒超时]
+  class E,G fail
 ```
 
 > 不要照抄文档示例里的 ref，每次操作前都用最近一次 snapshot 给出的 ref。上图是我照文档示例写 `fill @e1` 的那次：它得到 `✗ Unknown ref: e1`。接下来的 `click @e2` 报告 `✓ Done`，但那次的 `e2` 是标题，所以 `wait` 等了 25000ms 后超时。
@@ -272,6 +273,8 @@ flowchart TD
   B -->|等到了| C{"errors 有输出？"}
   C -->|有| F
   C -->|没有| P[验收通过]
+  class P pass
+  class F fail
 ```
 
 ### 补充：在截图上标出 ref

@@ -44,6 +44,7 @@ flowchart TD
   D -->|No| F[Run per permissions]
   E --> G[PostToolUse hook]
   F --> G
+  class X fail
 ```
 
 PreToolUse and PostToolUse are the two hook trigger points, just before and just after a tool runs. Plugins add hooks and MCP servers to this picture, and worktrees decide which folder all of it happens in. The sections below cover where the features meet and where they leave gaps.

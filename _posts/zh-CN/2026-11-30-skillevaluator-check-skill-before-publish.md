@@ -62,6 +62,7 @@ flowchart TD
   F -->|否| G[分享或接入 CI]
   F -->|是| H["Tier 2／Tier 3（可选）"]
   H --> G
+  class G pass
 ```
 
 ## 安装：uv 和 pip 二选一

@@ -267,6 +267,7 @@ flowchart TD
   B -->|Yes| C["Don't install"]
   B -->|No| D["Check hooks: and calls:"]
   D --> E[Read the JavaScript file]
+  class C fail
 ```
 
 Don't install a mod that this command reports errors for. The official docs warn about this because some errors don't stop a mod from loading. In the output, `hooks:` lists the events the mod receives, and `calls:` lists what it calls, for example:

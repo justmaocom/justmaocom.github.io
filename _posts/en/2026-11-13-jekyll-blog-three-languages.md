@@ -248,6 +248,8 @@ flowchart TD
   Q -- Yes --> T{Triggered by a PR?}
   T -- Yes --> N
   T -- No --> D[Publish to GitHub Pages]
+  class D pass
+  class N fail
 ```
 
 html-proofer is a tool that checks pages for broken links and images. To run the whole set locally, run:

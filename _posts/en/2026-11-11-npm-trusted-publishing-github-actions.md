@@ -252,6 +252,8 @@ flowchart LR
   G -->|token| X[Cannot publish at all]
   G -->|passes 2FA| N[New version published]
   O[Trusted publisher] -->|OIDC, unaffected| N
+  class N pass
+  class X fail
 ```
 
 Once revoked, the old publishing `NPM_TOKEN` in your GitHub secrets is no longer useful, so you can delete it too. From then on, publishes go through OIDC, and old long-lived tokens can no longer ship a new version.

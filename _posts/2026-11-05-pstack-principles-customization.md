@@ -327,6 +327,8 @@ flowchart TD
   G -->|否| I{還能往前？}
   I -->|能，必要時換方法| C
   I -->|需要你決定或死路| J[留下未完成的狀態和原因]
+  class H pass
+  class J fail
 ```
 
 像這種你離開、回來後才要審的工作，`/poteto-mode` 會先交給 [`/figure-it-out`](https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/figure-it-out/SKILL.md) 把各個階段設計好，並接上決策紀錄（[指南第 7 章](https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/docs/guide/07-overnight.md#L38)）。完成條件在第一輪之前就要寫成可以檢查的判斷式（[autonomous-run playbook](https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/poteto-mode/playbooks/autonomous-run.md#L5)）。

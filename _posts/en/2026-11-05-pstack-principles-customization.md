@@ -327,6 +327,8 @@ flowchart TD
   G -->|No| I{Can still advance?}
   I -->|Yes, maybe switch approach| C
   I -->|Needs you, or blocked| J[Record state and reason]
+  class H pass
+  class J fail
 ```
 
 For work like this, which you'll review after stepping away, `/poteto-mode` first hands off to [`/figure-it-out`](https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/figure-it-out/SKILL.md) to design the phases and wire in the decision log ([guide chapter 7](https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/docs/guide/07-overnight.md#L38)). The finish condition has to be written as a checkable predicate before the first iteration ([autonomous-run playbook](https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/poteto-mode/playbooks/autonomous-run.md#L5)).

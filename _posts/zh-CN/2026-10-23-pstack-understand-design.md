@@ -335,6 +335,7 @@ flowchart TD
   F -->|补上了| G
   F -->|还是没有| H[记成缺口，不算通过]
   H --> G
+  class H fail
 ```
 
 选法有三种：`first pass`（第一个通过的）、`rank all`（全部排名）或 `best-of`（挑最好的）。worker 的模型读 `/setup-pstack` 设置里的 `swarm workers` 那一行，没有这一行就用 Opus 5.5（high）。

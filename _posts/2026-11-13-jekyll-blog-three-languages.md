@@ -248,6 +248,8 @@ flowchart TD
   Q -- 是 --> T{由 pull request 觸發？}
   T -- 是 --> N
   T -- 否 --> D[發布到 GitHub Pages]
+  class D pass
+  class N fail
 ```
 
 html-proofer 是檢查網頁連結和圖片有沒有壞掉的工具。在本機執行下面這行，就能跑完整套：

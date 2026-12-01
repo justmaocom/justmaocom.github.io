@@ -66,6 +66,8 @@ flowchart LR
   B & L -->|Both pass| D{Triggered by a PR?}
   D -->|Yes| N[No deploy]
   D -->|No| DP[Deploy to Pages]
+  class DP pass
+  class N fail
 ```
 
 The condition on `deploy` is `github.event_name != 'pull_request'`, so a PR check does not publish the site directly. A direct push to `main` or `master`, or a manual dispatch, also deploys without any PR merge.
@@ -119,6 +121,7 @@ flowchart TD
   E --> F{Changes needed?}
   F -->|Yes| A
   F -->|Acceptable| G[Human approval and merge]
+  class G pass
 ```
 
 **Give fixed rules to Actions.** Front matter (the settings block at the top of a post, holding the title, date, and similar details) either parses or it doesn't. The site either builds or it doesn't, and localized URLs either land in the right place or they don't. These have clear right answers and can be checked repeatedly. To check on your own computer first, run this in the site's repository:
