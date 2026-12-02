@@ -20,8 +20,9 @@
 # - 主題的 viewport 帶 user-scalable=no，使用者無法放大頁面，這裡拿掉。
 # - 補上 seo-tag 沒輸出的結構化資料：文章的 inLanguage 與 publisher、首頁 WebSite 的 alternateName、
 #   「關於」頁 Person 的 description。不加 @id：check-i18n 要求 @id 都是本頁網址。
-# - 文章封面的 ImageObject 補上 contentUrl、license、creator 與 creditText，Google 圖片才能顯示授權資訊。
-#   license 與頁尾的授權標示同一來源（主題 locale 的 copyright.license.link）。
+# - 文章封面的 ImageObject 補上 contentUrl、license、creator、creditText、copyrightNotice 與
+#   acquireLicensePage，Google 圖片才能顯示授權資訊。license 與頁尾的授權標示同一來源（主題 locale 的
+#   copyright.license.link），acquireLicensePage 指向帶著這個標示的文章本頁。
 #
 # 與其他 hook 一樣以精確字串比對改寫輸出，成品由 tools/check-seo.rb 檢查。
 
@@ -142,7 +143,13 @@ module SeoHook
         image['contentUrl'] = image['url']
         image['license'] = license if license
         image['creator'] = data['author'] if data['author']
-        image['creditText'] = data.dig('author', 'name') if data.dig('author', 'name')
+        if (name = data.dig('author', 'name'))
+          image['creditText'] = name
+          image['copyrightNotice'] = "© #{ doc.date.year } #{ name }"
+        end
+        # 文章頁尾就是授權標示。i18n-hook 只改 "url"，這裡的語系前綴要自己帶上
+        lang = site.active_lang == site.default_lang ? '' : "/#{ site.active_lang }"
+        image['acquireLicensePage'] = "#{ site.config['url'] }#{ site.baseurl }#{ lang }#{ doc.url }"
       end
       "#{ head }#{ JSON.generate(data).gsub('</', '<\/') }#{ tail }"
     end
