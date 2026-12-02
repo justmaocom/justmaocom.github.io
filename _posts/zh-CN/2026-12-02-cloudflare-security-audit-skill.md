@@ -1,6 +1,6 @@
 ---
-title: "Cloudflare security-audit 教程：让 AI 分六个阶段找出代码漏洞"
-description: "Cloudflare 官方的 security-audit 是一个 agent skill，让 Claude Code、Codex 分六个阶段审查自己的 repo，每个疑似漏洞都交给另一个 agent 验证。本文从安装、对小目录发起审计，讲到怎么读 confirmed、needs_validation、rejected 三种结论。"
+title: "Cloudflare security-audit 教程：AI 分六阶段找代码漏洞"
+description: "Cloudflare 官方的 security-audit skill 让 Claude Code、Codex 分六个阶段审查 repo，疑似漏洞交给另一个 agent 验证。从安装、审查小目录，讲到 confirmed 等三种判定怎么读。"
 date: 2026-12-02 14:00:00 +0800
 categories: [信息安全, 代码安全]
 tags: [cloudflare-security-audit, cloudflare, agent-skills, application-security, vulnerability-scanning, claude-code]
@@ -11,9 +11,9 @@ image:
 mermaid: true
 ---
 
-Cloudflare 的 security-audit 可以让 Claude Code 或 Codex 审查自己的代码。这个 agent skill 包含操作说明和辅助脚本，完整审计分为六个阶段。每条疑似漏洞都交给另一名 agent 核实，报告会分别列出已确认的漏洞和证据还不充分的线索。
+Cloudflare 的 security-audit 可以让 Claude Code 或 Codex 审查自己的代码。这个 agent skill 包含操作说明和辅助脚本，完整审计分为六个阶段。每条疑似漏洞都交给另一个 agent 核实，报告会分别列出已确认的漏洞和证据还不充分的线索。
 
-> 2026-12-02 核对了 [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) 的 [commit `c1c8a8c`](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8)（2026-09-15）。安装示例使用 skills CLI 1.9.1，具体流程以安装后的 `SKILL.md` 为准。
+> 2026-12-02 核对了 [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) 的 [commit `c1c8a8c`](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8)（2026-09-15，台北时间）。安装示例使用 skills CLI 1.9.1，具体流程以安装后的 `SKILL.md` 为准。
 {: .prompt-info }
 
 ## 公开版 skill 一次只审计一个仓库
@@ -28,7 +28,7 @@ Cloudflare 按 MIT 许可证公开了 security-audit。README 提到，Cloudflar
 
 ## 六个阶段分别由谁负责？
 
-根据 README，主 agent 负责协调流程，共享文件也统一由它写入。子 agent 分别检查代码、核实线索。图中的三条分支对应第一次验证的三种判定。
+根据 `SKILL.md` 的写入隔离（Write isolation）规则，主 agent 负责协调流程，共享文件也统一由它写入。子 agent 分别检查代码、核实线索。图中的三条分支对应第一次验证的三种判定。
 
 ```mermaid
 flowchart TD
@@ -43,7 +43,7 @@ flowchart TD
   I --> J[生成报告]
 ```
 
-覆盖清单 `coverage-ledger.json` 记录待审查的单元和各自的进度。第一阶段先梳理代码结构、接收输入的位置和信任边界，也就是不同权限之间的分界。检查覆盖范围时，会看清单是否漏掉了入口或代码路径。
+覆盖表 `coverage-ledger.json` 记录待审查的单元和各自的进度。第一阶段先梳理代码结构、接收输入的位置和信任边界，也就是不同权限之间的分界。检查覆盖范围时，会看覆盖表是否漏掉了入口或代码路径。
 
 第一次验证是为了判断线索能否成立。第二次回到 `findings.json` 里的记录，核对源码位置和证据，确保报告里的结论有据可查。
 
@@ -84,7 +84,7 @@ DISABLE_TELEMETRY=1 npx -y skills@1.9.1 add cloudflare/security-audit-skill --sk
 
 我在空项目中试过给两种 agent 安装。Claude Code 的 skill 在 `.claude/skills/security-audit`。Codex 的在 `.agents/skills/security-audit`。
 
-两次安装都会在项目根目录生成 `skills-lock.json`。下面是 security-audit 对应的记录。
+两次安装都会在项目根目录生成 `skills-lock.json`。下面节录其中 security-audit 对应的字段。
 
 ```json
 {
@@ -99,7 +99,7 @@ DISABLE_TELEMETRY=1 npx -y skills@1.9.1 add cloudflare/security-audit-skill --sk
 
 项目级安装会把 skill 目录和 `skills-lock.json` 留在仓库里。README 也说明了用户级安装方式。
 
-skills CLI 会提醒你，skill 可以使用 agent 已有的权限。安装前可以先看看里面有哪些文件。
+skills CLI 会提醒你，skill 可以使用 agent 已有的权限。使用前可以先看看里面有哪些文件。
 
 我检查过这个 commit，能执行的文件只有两个校验脚本和相应的测试。其他文件是说明文档、许可证，以及定义报告格式的 JSON schema。
 
@@ -136,17 +136,17 @@ do a security review, output to ~/audits/my-project
 | --- | --- |
 | `quick` | 只查一轮，覆盖范围有限 |
 | `standard`（默认） | 多轮检查覆盖情况，报告会列出遗漏 |
-| `deep` | 审查单元划得更细，查过的单元还会再独立查一遍 |
+| `deep` | 审查单元划得更细，上次审计已查过且源码未变的单元还会再独立查一遍 |
 
 审计范围可能只包括一个目录、一个子系统，或者两个 commit 之间的改动。
 
-预算按 agent 的调用次数计算。预算用完时，审计可能还没完成。
+预算是可选的，可以由你指定，目标较大时主 agent 也可能主动提议。预算按 agent 的调用次数计算，用完时，审计可能还没完成。
 
 默认的报告目录为 `~/security-audit-skill/<repo-name>/run-<N>`，其中 `N` 是下一个可用编号。报告要输出到仓库里，得由用户指定一个已被版本控制完整忽略的目录。
 
 ## 步骤 3　读报告先看审计覆盖了哪些代码
 
-我看 `REPORT.md` 时，会先翻开头的审计范围和末尾的覆盖统计。弄清楚查过哪些代码、还有哪些没查之后，再看漏洞清单。`confirmed` 一栏为空，只能说明这次审计没能确认任何漏洞。
+我看 `REPORT.md` 时，会先翻开头的审计范围和末尾的覆盖统计。弄清楚查过哪些代码、还有哪些没查之后，再看漏洞清单。没有 `confirmed` 记录，只能说明这次审计没能确认任何漏洞。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -170,15 +170,15 @@ do a security review, output to ~/audits/my-project
 
 `rejected` 会留在 `findings.json`，方便下一次审计识别已经推翻的线索。有了新证据，相关代码仍可重新检查。
 
-漏洞确认后，严重程度以证据表明的影响为上限。按 `SKILL.md` 的定义，如果未经身份验证的人可以执行代码、访问整个数据存储，或接管任意账号，就属于 `critical`。
+漏洞确认后，严重程度以证据表明的影响为上限。按 `SKILL.md` 的定义，如果未经身份验证的攻击者可以执行代码、访问整个数据存储，或接管任意账号，就属于 `critical`。
 
 `REPORT.md` 会写清每个已确认漏洞的影响、代码需要满足的安全条件和改动范围最小的修复办法。加固建议单独列出，也会提到代码里已有的防护。实际修改由维护者完成。
 
 ## 修好以后，再补查上次漏掉的部分
 
-修复后先加一个回归测试，让同样的问题再出现时能被测试发现。接下来我会看上一次的覆盖清单，找出哪些部分值得补查。
+修复后先加一个回归测试，让同样的问题再出现时能被测试发现。接下来我会看上一次的覆盖表，找出哪些部分值得补查。
 
-README 提到，再次审计会参考之前的覆盖清单和 `findings.json`。Cloudflare 在自己的测试中发现，单次审计找出的漏洞大约占多次合计的一半。
+README 提到，再次审计会参考之前的覆盖表和 `findings.json`。Cloudflare 在自己的测试中发现，单次审计找出的漏洞大约占多次合计的一半。
 
 按 `SKILL.md` 的要求，之前的 `confirmed` 记录仍需重新核对。如果相关代码有改动，要用现在的代码重查原来的证据。
 

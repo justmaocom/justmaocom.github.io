@@ -1,6 +1,6 @@
 ---
-title: "Cloudflare security-audit 教學：讓 AI 分六個階段找出程式漏洞"
-description: "Cloudflare 官方的 security-audit 是一個 agent skill，讓 Claude Code、Codex 分六個階段審查自己的 repo，每個疑似漏洞都交給另一個 agent 驗證。這篇從安裝、對小目錄發起審計，講到怎麼讀 confirmed、needs_validation、rejected 三種結論。"
+title: "Cloudflare security-audit 教學：AI 分六階段找程式漏洞"
+description: "Cloudflare 官方的 security-audit skill 讓 Claude Code、Codex 分六個階段審查 repo，疑似漏洞交給另一個 agent 驗證。從安裝、審查小目錄，講到 confirmed 等三種判定怎麼讀。"
 date: 2026-12-02 14:00:00 +0800
 categories: [資訊安全, 程式碼安全]
 tags: [cloudflare-security-audit, cloudflare, agent-skills, application-security, vulnerability-scanning, claude-code]
@@ -13,7 +13,7 @@ mermaid: true
 
 Cloudflare 的 security-audit 可以讓 Claude Code 或 Codex 審查自己的程式碼。它是一個 agent skill，由操作說明和輔助腳本組成。完整審查分成六個階段，每條疑似漏洞都由另一個 agent 驗證，報告會分開列出已確認的漏洞和還缺證據的線索。
 
-> 2026-12-02 核對 [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) 的 [commit `c1c8a8c`](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8)（2026-09-15）。安裝指令使用 skills CLI 1.9.1，實際流程以裝到的 `SKILL.md` 為準。
+> 2026-12-02 核對 [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) 的 [commit `c1c8a8c`](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8)（2026-09-15，台北時間）。安裝指令使用 skills CLI 1.9.1，實際流程以裝到的 `SKILL.md` 為準。
 {: .prompt-info }
 
 ## 公開的 skill 一次審查一個 repo
@@ -28,7 +28,7 @@ Cloudflare 以 MIT 授權公開 security-audit。依 README，Cloudflare 最初�
 
 ## 六個階段怎麼分工？
 
-依 README，主 agent 負責協調，共用檔案也統一由它寫入。子 agent 分頭檢查程式碼和驗證線索。流程圖在第一次驗證後分出三種判定。
+依 `SKILL.md` 的寫入隔離（Write isolation）規則，主 agent 負責協調，共用檔案也統一由它寫入。子 agent 分頭檢查程式碼和驗證線索。流程圖在第一次驗證後分出三種判定。
 
 ```mermaid
 flowchart TD
@@ -84,7 +84,7 @@ DISABLE_TELEMETRY=1 npx -y skills@1.9.1 add cloudflare/security-audit-skill --sk
 
 我在空的專案目錄試裝過兩種。Claude Code 的副本在 `.claude/skills/security-audit`。Codex 的在 `.agents/skills/security-audit`。
 
-兩種安裝都在專案根目錄留下 `skills-lock.json`。這是其中對應 security-audit 的紀錄。
+兩種安裝都在專案根目錄留下 `skills-lock.json`。以下節錄其中對應 security-audit 的欄位。
 
 ```json
 {
@@ -99,7 +99,7 @@ DISABLE_TELEMETRY=1 npx -y skills@1.9.1 add cloudflare/security-audit-skill --sk
 
 專案層級的安裝會把 skill 目錄和 `skills-lock.json` 留在 repo 裡。README 也有使用者層級的安裝說明。
 
-skill 可以使用 agent 已有的權限，這是 skills CLI 會提示的風險。安裝前可以先看看裡面有哪些檔案。
+skill 可以使用 agent 已有的權限，這是 skills CLI 會提示的風險。使用前可以先看看裡面有哪些檔案。
 
 我查了這個 commit。程式檔只有兩支驗證腳本和對應的測試，其餘是說明文件、授權和定義報告格式的 JSON schema。
 
@@ -136,11 +136,11 @@ do a security review, output to ~/audits/my-project
 | --- | --- |
 | `quick` | 只查一輪，涵蓋範圍有限 |
 | `standard`（預設） | 多輪檢查覆蓋情形，報告會註明未查的部分 |
-| `deep` | 把審查單位切得更細，查過的單位也會再獨立查一次 |
+| `deep` | 把審查單位切得更細，前次審查已查過、原始碼也沒變的單位會再獨立查一次 |
 
 報告的範圍可能只有某個目錄、一個子系統，或兩個 commit 之間的改動。
 
-預算以 agent 的呼叫次數計算。預算用完時，這次審查可能還沒完成。
+預算是選填的，可以由你指定，目標較大時主 agent 也可能主動提議。預算以 agent 的呼叫次數計算，用完時，這次審查可能還沒完成。
 
 沒指定輸出目錄時，結果會寫到 `~/security-audit-skill/<repo-name>/run-<N>`，`N` 是下一個可用的編號。輸出到 repo 內的目錄須由使用者指定，且整個目錄都得被版本控制忽略。
 
@@ -170,7 +170,7 @@ do a security review, output to ~/audits/my-project
 
 `rejected` 會留在 `findings.json`，讓下次審查認得已推翻的線索。有新證據時，相關程式碼仍可能重新檢查。
 
-判定為 `confirmed` 後，嚴重度也只能評到證據支持的程度。依 `SKILL.md`，未經驗證的使用者若能執行程式碼、存取整個資料儲存區或接管任意帳號，才符合 `critical` 的定義。
+判定為 `confirmed` 後，嚴重度也只能評到證據支持的程度。依 `SKILL.md`，未經身分驗證的攻擊者若能執行程式碼、存取整個資料儲存區或接管任意帳號，才符合 `critical` 的定義。
 
 `REPORT.md` 的漏洞清單會說明影響、程式必須維持的安全條件，以及範圍最小的修法。強化建議另有一節，裡面也會記下哪些防護已經做得好。實際修改仍由維護者處理。
 

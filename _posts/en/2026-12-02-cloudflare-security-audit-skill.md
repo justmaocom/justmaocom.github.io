@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare security-audit: Audit Your Repo in 6 Phases"
-description: "Cloudflare's security-audit is an agent skill that has Claude Code or Codex audit your repo in six phases, and a different agent checks every suspected vulnerability. Install it, run a small first audit, and read the confirmed, needs_validation, and rejected verdicts."
+description: "Cloudflare's security-audit skill has Claude Code or Codex audit your repo in six phases. Install it, scope a first audit, and read its three verdicts."
 date: 2026-12-02 14:00:00 +0800
 categories: [Security, Code Security]
 tags: [cloudflare-security-audit, cloudflare, agent-skills, application-security, vulnerability-scanning, claude-code]
@@ -13,10 +13,10 @@ mermaid: true
 
 Cloudflare's security-audit lets Claude Code or Codex review your own codebase. The skill bundles instructions and helper scripts for a six-phase review. Each lead goes to a different agent for verification, and the report separates confirmed bugs from leads that still need evidence.
 
-> I checked the README and `SKILL.md` on December 2, 2026, against the September 15 revision of [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill), [commit `c1c8a8c`](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8). The examples use skills CLI 1.9.1, and the installed `SKILL.md` describes the workflow for the revision you get.
+> I checked the README and `SKILL.md` on December 2, 2026, against the September 15 (Taipei time) revision of [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill), [commit `c1c8a8c`](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8). The examples use skills CLI 1.9.1, and the installed `SKILL.md` describes the workflow for the revision you get.
 {: .prompt-info }
 
-## The public skill reviews one repo at a time
+## The Public Skill Reviews One Repo at a Time
 
 Cloudflare released security-audit under the MIT license. The README traces Cloudflare's internal vulnerability scanner back to the skill it used on one repository. The internal system later expanded to check across repositories.
 
@@ -26,9 +26,9 @@ If you've used OpenAI's `cs scan`, that's a standalone command-line tool with it
 
 I treat this as a source-code review. Under `SKILL.md`, any verification stays local, and deployed services are outside the scope. A formal penetration test is separate work.
 
-## Who does what in the six-phase review?
+## Who Does What in the Six-Phase Review?
 
-The main agent coordinates the review and is the only one that writes shared files. Subagents read the code and check the leads. The three branches in the diagram are the possible outcomes of the first verification.
+Under the write-isolation rules in `SKILL.md`, the main agent coordinates the review and is the only one that writes shared files. Subagents read the code and check the leads. The three branches in the diagram are the possible outcomes of the first verification.
 
 ```mermaid
 flowchart TD
@@ -47,12 +47,12 @@ The coverage ledger, `coverage-ledger.json`, tracks which parts of the repo each
 
 The first verifier checks whether the lead holds up. The second pass checks the source locations and evidence in `findings.json` before those records go into the report.
 
-## Without the required sandbox, the review stays source-only
+## Without the Required Sandbox, the Review Stays Source-Only
 
 Under `SKILL.md`, building the project, running tests, and executing code all require an OS-enforced sandbox. The sandbox must meet these conditions.
 
 - Block external network access.
-- Start with an empty environment and load only explicitly allowed values.
+- Start with an empty environment and load only allowlisted environment variables.
 - Keep the code and toolchain read-only and allow writes only in assigned scratch directories.
 - Cap CPU, memory, process count, file size, disk use, and runtime.
 
@@ -66,7 +66,7 @@ According to `SKILL.md`, usage grows with the number of units to review and lead
 
 Reports go outside the repo by default. They include vulnerability locations and reproduction details, so check who should see the report before sharing it.
 
-## Step 1. Install the skill and check its commit
+## Step 1. Install the Skill and Check Its Commit
 
 `skills` is a command-line tool that installs skills in the Agent Skills format. I pin the CLI version, name the agent, and set `DISABLE_TELEMETRY=1` to turn off its usage stats. From the root of the project you want to audit, install it for Claude Code:
 
@@ -84,7 +84,7 @@ DISABLE_TELEMETRY=1 npx -y skills@1.9.1 add cloudflare/security-audit-skill --sk
 
 I tried both installs in an empty project. The Claude Code copy was in `.claude/skills/security-audit` and the Codex copy in `.agents/skills/security-audit`.
 
-Both installs created `skills-lock.json` at the project root. Here's the entry for security-audit.
+Both installs created `skills-lock.json` at the project root. Here's an excerpt of the entry for security-audit.
 
 ```json
 {
@@ -99,7 +99,7 @@ The `commit` field records what you installed. Compare it with the revision in t
 
 A project-level install leaves the skill directory and `skills-lock.json` in the repo. The README also documents user-level installs.
 
-The skills CLI warns that a skill can use your agent's existing permissions. Read the files before you install it.
+The skills CLI warns that a skill can use your agent's existing permissions. Review the skill's files before you use it.
 
 I checked this commit. It contains two validators and their tests, along with documentation, the license, and a JSON schema that defines the report format.
 
@@ -112,7 +112,7 @@ DISABLE_TELEMETRY=1 npx -y skills@1.9.1 remove security-audit -y
 ```
 {: .nolineno }
 
-## Step 2. Distinguish guidance from a full audit
+## Step 2. Distinguish Guidance From a Full Audit
 
 Under `SKILL.md`, general security questions and focused code reviews use guidance mode. A full audit produces report files. If the request could mean either, the agent asks which mode you want.
 
@@ -136,17 +136,17 @@ do a security review, output to ~/audits/my-project
 | --- | --- |
 | `quick` | Partial coverage from a single pass |
 | `standard` (default) | Coverage checks across passes, with any gaps reported |
-| `deep` | More narrowly defined review units, with a second independent pass over previously covered units |
+| `deep` | More narrowly defined review units, with a second independent pass over units a previous audit covered whose source hasn't changed |
 
 A report can also cover a directory, a subsystem, or the changes between two commits.
 
-The budget is measured in agent calls. If it runs out, the audit may still be incomplete.
+The budget is optional. You can set one, or the main agent may propose one for a large target. It's measured in agent calls, and if it runs out, the audit may still be incomplete.
 
 The default report location is `~/security-audit-skill/<repo-name>/run-<N>`, with the next available number as `N`. Output inside the repo requires a user-selected directory that version control ignores in full.
 
-## Step 3. Read the scope before the findings
+## Step 3. Read the Scope Before the Findings
 
-I start with the scope at the top of `REPORT.md` and the coverage summary at the end. Together, they tell you what the audit checked and what it skipped. An empty `confirmed` list means this run verified zero vulnerabilities.
+I start with the scope at the top of `REPORT.md` and the coverage summary at the end. Together, they tell you what the audit checked and what it skipped. An empty `confirmed` list means this run confirmed no vulnerabilities, not that the code has none.
 
 | File | What you'll find there |
 | --- | --- |
@@ -170,11 +170,11 @@ A `needs_validation` lead might depend on a deployment setting or on how a proxy
 
 `rejected` records stay in `findings.json` so a later review can recognize a disproved lead. New evidence can put the relevant code back up for review.
 
-For a confirmed bug, the severity rating is capped at the impact the evidence shows. Under `SKILL.md`, `critical` means someone without authentication can execute code, access an entire data store, or take over arbitrary accounts.
+For a confirmed bug, the severity rating is capped at the impact the evidence shows. Under `SKILL.md`, `critical` means an unauthenticated attacker can execute code, access an entire data store, or take over arbitrary accounts.
 
 For each confirmed bug, `REPORT.md` describes the impact, the rule the code needs to enforce, and the smallest fix. The hardening notes also point out protections already in place. The maintainer makes the changes.
 
-## Fix the bugs, then revisit coverage gaps
+## Fix the Bugs, Then Revisit Coverage Gaps
 
 After a fix, add a regression test that fails if the bug comes back. I'd then check the coverage ledger for any work the last review deferred.
 
@@ -182,7 +182,7 @@ According to the README, a repeat audit uses the previous coverage ledger and `f
 
 `SKILL.md` still requires earlier `confirmed` records to be checked again. If the relevant code has changed, the evidence has to match the current source.
 
-## Further reading
+## Further Reading
 
 - [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill): source, README, and SKILL.md.
 - [Build your own vulnerability harness](https://blog.cloudflare.com/build-your-own-vulnerability-harness/): how Cloudflare grew this skill into its internal vulnerability harness.
