@@ -357,6 +357,7 @@ CI 裡沒有瀏覽器可以登入，所以要改用 API key，把 `OPENAI_API_KE
 - [openai/codex-security](https://github.com/openai/codex-security)：原始碼、README 與版本說明。
 - [Codex Security CLI 快速入門](https://learn.chatgpt.com/docs/security/cli)：官方的第一次掃描教學。
 - [Codex Security CLI FAQ](https://learn.chatgpt.com/docs/security/cli/faq)：誤判、重掃結果不同、費用上限等常見問題。
+- [Cloudflare security-audit 教學：AI 分六階段找程式漏洞](/posts/cloudflare-security-audit-skill/)：用 Claude Code 或 Codex 分六個階段審查程式碼。
 - [OWASP Agentic Top 10 檢查表：AI 工作流十項風險與修法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：替 coding agent、MCP 與 CI 做十題自我檢查。
 - [Claude Code 沙箱設定教學：擋住 SSH 金鑰與 token](/posts/claude-code-sandbox-setup/)：讓 AI 執行的指令碰不到金鑰與 token。
 - [用 GitHub Actions 加 AI Agent 自動化審查：以本站 PR 為例](/posts/github-actions-ai-agent-pr-review/)：在 CI 用 Codex 審 PR 的實例。

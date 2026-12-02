@@ -357,6 +357,7 @@ I suggest starting with a repo you know well, because you need to know the code 
 - [openai/codex-security](https://github.com/openai/codex-security): source code, README, and release notes.
 - [Codex Security CLI quickstart](https://learn.chatgpt.com/docs/security/cli): the official first-scan tutorial.
 - [Codex Security CLI FAQ](https://learn.chatgpt.com/docs/security/cli/faq): false positives, varying results across scans, cost limits, and more.
+- [Cloudflare security-audit: Audit Your Repo in 6 Phases](/posts/cloudflare-security-audit-skill/): a six-phase code review in Claude Code or Codex.
 - [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/): a ten-question self-check for your coding agent, MCP, and CI.
 - [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/): keep the commands an AI runs away from your keys and tokens.
 - [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/): a real example of Codex reviewing PRs in CI.
