@@ -36,3 +36,5 @@ fa491b8b8eba87893479bf5402d4e2a11d3dca8f # docs(posts): 英文文章引用 npm �
 4ff1e465bbff0df410f934d0826ff5f7f247aa4a # style(posts): 替既有 Mermaid 圖標出成功與失敗的節點
 d903ab00171bc1312d001c62efcfd0dc85ecf46a # docs(posts): hooks 教學與 skill／MCP 風險文連到陌生 repo 實測
 5bf25eae2ff967a931da6c70d0629b5769a45f79 # docs(posts): Claude Code 完整教學的分篇導覽連到多 agent 選擇指南
+d3174d258a423f3f6a33c1b25d9ff84be61d705c # docs(posts): SkillEvaluator 與 Modern Web Guidance 兩篇連到 npx skills add 教學
+a491fa99c1497c1c5f4b0f45c86ba6a34a96ee01 # docs(posts): 依審稿修正 npx skills add 三語 alt、簡中標題與英文 H2 大小寫
