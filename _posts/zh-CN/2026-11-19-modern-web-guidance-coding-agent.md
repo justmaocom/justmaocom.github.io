@@ -219,7 +219,7 @@ npx modern-web-guidance@latest uninstall
 npx skills add GoogleChrome/modern-web-guidance
 ```
 
-安装前怎么审查 skill 的内容、只装给特定的 agent，见《[npx skills add 怎么用：装进 Claude Code、Codex 前先审查](/posts/npx-skills-add-install-review/)》。
+安装前怎么审查 skill 的内容、只装给特定的 agent，见《[npx skills add 教程：装进 Claude Code、Codex 前先审查](/posts/npx-skills-add-install-review/)》。
 
 Claude Code 用户还可以用 plugin 的方式安装，依次运行这两行：
 

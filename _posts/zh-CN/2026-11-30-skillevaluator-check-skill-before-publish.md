@@ -240,7 +240,7 @@ npx skills add NVIDIA/SkillEvaluator -a codex -y        # 装到 .agents/skills/
 npx skills list                                         # 确认已经装好
 ```
 
-`npx skills add` 把文件放在哪、怎么用 lock 文件固定版本，见《[npx skills add 怎么用：装进 Claude Code、Codex 前先审查](/posts/npx-skills-add-install-review/)》。
+`npx skills add` 把文件放在哪、怎么用 lock 文件固定版本，见《[npx skills add 教程：装进 Claude Code、Codex 前先审查](/posts/npx-skills-add-install-review/)》。
 
 没有 Node.js 的话，也可以手动复制。下面是装给 Claude Code 的例子，Codex 要改放到 `.agents/skills`：
 

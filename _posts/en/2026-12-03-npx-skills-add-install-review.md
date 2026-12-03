@@ -16,7 +16,7 @@ One `npx skills add` command can install the same Agent Skill for Claude Code, C
 > I tested skills 1.10.0 on December 3, 2026, a day after its release. It requires Node.js 22.20 or later, and commands and output may differ in other versions.
 {: .prompt-info }
 
-## Vercel's `skills` CLI supports about 80 agents
+## Vercel's `skills` CLI Supports About 80 Agents
 
 Vercel Labs publishes [vercel-labs/skills](https://github.com/vercel-labs/skills) under the MIT license as `skills` on npm. The CLI finds skills in Git repositories, including GitHub and GitLab, or in local directories. It then puts the files where the agents can read them.
 
@@ -36,7 +36,7 @@ Vercel lists the supported agents in the [1.10.0 README](https://github.com/verc
 
 In CI (checks that run automatically on every push) or a team script, I use `npx skills@1.10.0` in place of `npx skills` to pin the CLI version.
 
-## Use `--list` to see what's in a repository
+## Use `--list` to See What's in a Repository
 
 I'm using Vercel's own [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills). Start in your project root.
 
@@ -65,7 +65,7 @@ The CLI found nine skills and printed their names and descriptions. It added no 
 
 The description gives you an idea of when the skill might be useful. To see what it asks an agent to do, open `SKILL.md` and the files it references.
 
-## Read `SKILL.md` for commands and files the agent will use
+## Read `SKILL.md` for Commands and Files the Agent Will Use
 
 I start with the skill's folder on GitHub, such as `skills/writing-guidelines/`. To see the prompt the CLI generates from the skill, run `use`.
 
@@ -98,7 +98,7 @@ Snyk's review of this Vercel skill flags two issues.
 
 I use findings like these to decide what to read before installing. The `skills-lock.json` example below pins the files that go into your project. The rules `writing-guidelines` fetches during a review sit outside that lock.
 
-## Install one skill for three agents with `--skill` and `-a`
+## Install One Skill for Three Agents With `--skill` and `-a`
 
 I picked `web-design-guidelines` after reading it. `--skill` names the skill, and `-a` names the install targets.
 
@@ -133,7 +133,7 @@ I pressed Enter. The CLI installed `find-skills` globally in `~/.agents/skills/`
 
 If you don't want `find-skills`, choose No at the first prompt.
 
-## The files go in a shared folder and Claude Code gets a link
+## The Files Go in a Shared Folder and Claude Code Gets a Link
 
 Back in the project, I checked the two directories for `web-design-guidelines`. Only one held the actual skill files.
 
@@ -182,7 +182,7 @@ I tried again with just `-a claude-code`. The CLI put the files directly in `.cl
 
 For environments without symlink support, there's `--copy`. I added it to the earlier three-agent command. The CLI made `.claude/skills/<skill>` a regular directory and copied the files into each target directory.
 
-## The CLI skips confirmation when it detects an agent
+## The CLI Skips Confirmation When It Detects an Agent
 
 I asked Claude Code to run `npx skills add`. The CLI opened with this message.
 
@@ -221,7 +221,7 @@ flowchart TD
 
 Pass both `--skill` and `-a` when you ask an agent to run the install or use `-y` in your terminal. That way you've made both choices before the command runs.
 
-## Do security ratings block an install?
+## Do Security Ratings Block an Install?
 
 In my tests, a flag changed the default answer at the confirmation prompt. If the CLI skipped the prompt, it still installed the skill. The ratings come from skills.sh and combine results from Gen Agent Trust Hub, Socket, and Snyk.
 
@@ -242,7 +242,7 @@ DO_NOT_TRACK=1 npx skills add vercel-labs/agent-skills --skill writing-guideline
 
 I ran the command above, and the ratings table disappeared. For skills on an internal Git server, I turn off telemetry and read `SKILL.md` myself.
 
-## Lock versions with `skills-lock.json` and catch edits with `check`
+## Lock Versions With `skills-lock.json` and Catch Edits With `check`
 
 Installing a skill in a project records its source and version in `skills-lock.json`. I pin a commit by adding `@` followed by its full hash to the source. A Git tag works there too.
 
@@ -339,7 +339,7 @@ npx skills update web-design-guidelines
 
 I tested the same old commit again with `ref` in place. `check` printed "All project skills are up to date" and returned 0. If you pin a skill to a commit, you'll need to look for upstream updates yourself.
 
-## `remove` deletes the skill files and the link
+## `remove` Deletes the Skill Files and the Link
 
 ```bash
 npx skills remove web-design-guidelines
@@ -355,11 +355,11 @@ The command removed the files from `.agents/skills/` and the link from `.claude/
 ```
 {: .nolineno }
 
-## Keep the version you reviewed in the project
+## Keep the Version You Reviewed in the Project
 
 When I install a skill for a team, I pin the commit I've read and commit `skills-lock.json` with the project. If the skill runs scripts or reads credentials, I also go through the checklist in [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/).
 
-## Further reading
+## Further Reading
 
 - Every skills CLI command and option. [CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
 - [How to Write an Agent Skill: SKILL.md, Triggers, Tests](/posts/agent-skill-authoring-guide/)

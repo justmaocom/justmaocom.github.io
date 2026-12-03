@@ -1,5 +1,5 @@
 ---
-title: "npx skills add 怎么用：装进 Claude Code、Codex 前先审查"
+title: "npx skills add 教程：装进 Claude Code、Codex 前先审查"
 description: "用 npx skills add 把同一份 Agent Skill 装给 Claude Code、Codex、Cursor。实测 1.10.0：文件放在哪、在 agent 里为什么会全装、安装前看什么，以及怎么用 skills-lock.json 锁定版本。"
 date: 2026-12-03 09:00:00 +0800
 categories: [AI, skills]
@@ -7,7 +7,7 @@ tags: [agent-skills, coding-agent, claude-code, codex, cursor, supply-chain-secu
 media_subpath: /assets/img/posts/npx-skills-add-install-review/
 image:
   path: cover.zh-CN.webp
-  alt: "装 skill 前先读 SKILL.md、再用 lock 文件锁版本，同一份 skill 可给 Claude Code、Codex、Cursor 共用。"
+  alt: "装 skill 前先读 SKILL.md、用 lock 文件锁版本，同一份可给三个 agent 共用。"
 mermaid: true
 ---
 

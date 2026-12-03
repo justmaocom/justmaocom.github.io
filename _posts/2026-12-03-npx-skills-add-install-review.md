@@ -7,7 +7,7 @@ tags: [agent-skills, coding-agent, claude-code, codex, cursor, supply-chain-secu
 media_subpath: /assets/img/posts/npx-skills-add-install-review/
 image:
   path: cover.webp
-  alt: "裝 skill 前先讀 SKILL.md、再用 lock 檔鎖版本，同一份 skill 可給 Claude Code、Codex、Cursor 共用。"
+  alt: "裝 skill 前先讀 SKILL.md、用 lock 檔鎖版本，同一份可給三個 agent 共用。"
 mermaid: true
 ---
 
