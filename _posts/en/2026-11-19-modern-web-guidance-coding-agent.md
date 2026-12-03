@@ -219,6 +219,8 @@ According to the official docs, you can also install it with `skills` directly:
 npx skills add GoogleChrome/modern-web-guidance
 ```
 
+To review a skill before installing it, or install it for only certain agents, see [npx skills add Tutorial: Review Skills Before You Install](/posts/npx-skills-add-install-review/).
+
 Claude Code users can also install it as a plugin by running these two lines in order:
 
 ```bash

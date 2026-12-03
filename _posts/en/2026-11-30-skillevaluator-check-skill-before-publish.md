@@ -240,6 +240,8 @@ npx skills add NVIDIA/SkillEvaluator -a codex -y        # installs to .agents/sk
 npx skills list                                         # confirm it is installed
 ```
 
+For where `npx skills add` puts the files and how to pin versions with its lock file, see [npx skills add Tutorial: Review Skills Before You Install](/posts/npx-skills-add-install-review/).
+
 You can also copy the skill by hand. The example below uses Claude Code's directory. For Codex, the destination is `.agents/skills`.
 
 ```bash
