@@ -9,6 +9,7 @@ image:
   path: cover.zh-CN.webp
   alt: "把 Claude Code 的规则、hooks、沙箱、plugin 与 worktree 分层设置，先弄清楚每一层挡得住什么。"
 mermaid: true
+pin: true
 ---
 
 AGENTS.md、hooks、沙箱、plugin 和 worktree，我都各写过一篇教程。真的放进同一个项目时，问题却常出在功能之间：规则写了 Claude 不一定照做，沙箱管不到 hook，plugin 又会带进新的 hook。这篇把五个功能放在一起，说明各自负责什么、彼此管不到哪里，以及设置该放在哪个文件。
