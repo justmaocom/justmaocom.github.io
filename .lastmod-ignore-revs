@@ -38,3 +38,5 @@ d903ab00171bc1312d001c62efcfd0dc85ecf46a # docs(posts): hooks 教學與 skill／
 5bf25eae2ff967a931da6c70d0629b5769a45f79 # docs(posts): Claude Code 完整教學的分篇導覽連到多 agent 選擇指南
 d3174d258a423f3f6a33c1b25d9ff84be61d705c # docs(posts): SkillEvaluator 與 Modern Web Guidance 兩篇連到 npx skills add 教學
 a491fa99c1497c1c5f4b0f45c86ba6a34a96ee01 # docs(posts): 依審稿修正 npx skills add 三語 alt、簡中標題與英文 H2 大小寫
+5d9e3c09720f2e61d06a7fad03b671cdf27e3b1f # docs(posts): 置頂 Claude Code 完整教學
+9befd4254b615f6b4b47640234c8145c74eb0f6c # docs(posts): 置頂 pstack 系列導讀
