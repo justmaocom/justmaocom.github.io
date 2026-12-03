@@ -945,3 +945,26 @@ footer {
     padding: 0.75rem 0;
   }
 }
+
+/* --- 首頁置頂文章的標籤（搭配 _layouts/home.html） --- */
+
+#post-list .pin {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  color: var(--link-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+
+  i {
+    font-size: 0.7rem;
+  }
+
+  /* Bootstrap 的 my-2 帶 !important */
+  + .card-title {
+    margin-top: 0 !important;
+  }
+}
