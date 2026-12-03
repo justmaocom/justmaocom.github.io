@@ -45,6 +45,10 @@ newsletter:
     error: 驗證失敗，請稍後再試。
     expired: 驗證已過期，請再試一次。
 
+# _layouts/home.html 置頂文章卡片上的標籤；主題的 locale 沒有這個鍵
+post:
+  pin_prompt: 置頂
+
 # _includes/post-search.html 首頁搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
 search:
   clear: 清除
