@@ -112,6 +112,8 @@ config['languages'].each do |lang|
      }],
     ['首頁卡片標題不是重複的 h1', ["#{ root }/index.html", *Dir["#{ root }/page*/index.html"]],
      ->(s) { s.scan(/<h1[\s>]/).size <= 1 && s.include?('class="card-title') && !s.include?('<h1 class="card-title') }],
+    ['首頁置頂標籤有文字', ["#{ root }/index.html", *Dir["#{ root }/page*/index.html"]],
+     ->(s) { s.scan(%r{<div class="pin[ "].*?<span>(.*?)</span>}m).flatten.all? { |text| !text.strip.empty? } }],
     ['分頁連結帶尾斜線', Dir["#{ root }/{,page*/}index.html"],
      ->(s) { s.scan(%r{href="[^"]*/page\d+/?"}).then { |links| links.any? && links.all? { |link| link.end_with?('/"') } } }],
     # 標題不能只是「分類名稱 | 後綴」，描述不能沿用站台描述

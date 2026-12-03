@@ -9,6 +9,7 @@ image:
   path: cover.en.webp
   alt: "Set up Claude Code's rules, hooks, sandbox, plugins, and worktrees as layers, and know what each layer can stop."
 mermaid: true
+pin: true
 ---
 
 I've written a separate tutorial for each of AGENTS.md, hooks, the sandbox, plugins, and worktrees. But once they share one project, the problems show up between them: Claude may skip a rule, the sandbox doesn't cover hooks, and a plugin brings in new hooks. This post puts the five side by side: what each one does, what it can't reach, and which file each setting belongs in.
