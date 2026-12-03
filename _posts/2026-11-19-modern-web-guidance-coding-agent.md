@@ -219,6 +219,8 @@ npx modern-web-guidance@latest uninstall
 npx skills add GoogleChrome/modern-web-guidance
 ```
 
+裝之前怎麼審查 skill 的內容、只裝給特定的 agent，見〈[npx skills add 教學：裝進 Claude Code、Codex 前先審查](/posts/npx-skills-add-install-review/)〉。
+
 Claude Code 使用者還可以用 plugin 的方式安裝，依序執行這兩行：
 
 ```bash
