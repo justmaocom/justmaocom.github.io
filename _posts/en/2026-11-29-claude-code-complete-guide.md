@@ -218,7 +218,7 @@ Each of the five features has its own post with the full setup:
 
 To run several AIs at once, or connect AI to the rest of your workflow, read these six:
 
-- [Claude Code Subagents vs Agent Teams vs Dynamic Workflows](/posts/claude-code-subagents-agent-teams-workflows/): you want Claude Code itself to split work across several agents.
+- [Claude Code Agent Teams vs Subagents vs Dynamic Workflows](/posts/claude-code-subagents-agent-teams-workflows/): you want Claude Code itself to split work across several agents.
 - [herdr Tutorial: Run Multiple AI Agents in One Terminal](/posts/herdr-run-multiple-ai-agents/): you run several AIs in a terminal and want to see which one is waiting.
 - [Herdr Desktop App: Manage AI Agents With Spaces and Tabs](/posts/herdr-app-desktop-manage-ai-agents/): you want a desktop app to manage AIs across repos.
 - [agent-browser Tutorial: Let AI Test Its Own Web Pages](/posts/agent-browser-ai-test-web-pages/): you want AI to open a browser and check its own web changes.
