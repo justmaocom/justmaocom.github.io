@@ -88,6 +88,8 @@ plugin 是打包好的擴充套件。依官方的元件說明，一個 plugin �
 
 所以裝一個 plugin，等於在上一節表格的第二列多加幾段你沒讀過的程式。我裝之前一定先打開 `hooks/hooks.json` 和 `.mcp.json`，逐項檢查的方法見〈[Claude Code plugin 安全安裝：裝之前先看哪些檔案](/posts/claude-code-plugin-safe-install/)〉。
 
+以 claude-mem 為例，它會透過 hooks 收集工具呼叫的資料，預設也會把提示詞原文存進本機資料庫。安裝前可以先看〈[claude-mem 安裝教學：隱私設定、關閉遙測與完整移除](/posts/claude-mem-install-privacy/)〉裡的隱私設定。
+
 裝了幾個 plugin、加了幾條 hook，Claude 的行為開始變得奇怪時，我會先用安全模式啟動：
 
 ```bash

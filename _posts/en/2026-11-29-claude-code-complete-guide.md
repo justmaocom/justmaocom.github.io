@@ -88,6 +88,8 @@ Everything in the second group runs outside the sandbox.
 
 So installing a plugin adds code you haven't read to the second row of the table in the previous section. Before I install one, I always open `hooks/hooks.json` and `.mcp.json`. For a full checklist, see [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/).
 
+claude-mem uses hooks to capture tool activity and saves your prompts as written in a local database by default. For the settings to change before you install or start it, see [claude-mem Install Guide: Privacy, Telemetry, Uninstall](/posts/claude-mem-install-privacy/).
+
 When Claude starts acting oddly after I've added a few plugins and hooks, I first launch in safe mode:
 
 ```bash
