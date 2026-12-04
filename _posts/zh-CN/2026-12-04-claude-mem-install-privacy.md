@@ -169,7 +169,7 @@ Azure 和 GCP 服务账号的 JSON 凭据需要另加自定义规则。可以对
 
 下表的默认值来自[配置文档](https://docs.claude-mem.ai/configuration)和 17.2.1 的源代码。这些设置都在 `~/.claude-mem/settings.json` 中。如果 worker 已经在运行，改完要重启。
 
-| 项目 | 默认值 | 怎么改 |
+| 设置项 | 默认值 | 怎么改 |
 | --- | --- | --- |
 | 排除整个项目 | 不排除 | 在 `CLAUDE_MEM_EXCLUDED_PROJECTS` 中填写路径模式，用逗号分隔 |
 | 保留工具返回的截图 | 开启，保存到本机 | 将 `CLAUDE_MEM_MEDIA_CAPTURE_ENABLED` 设为 `"false"` |
@@ -177,7 +177,7 @@ Azure 和 GCP 服务账号的 JSON 凭据需要另加自定义规则。可以对
 | 不记录的工具 | `Skill`、`TodoWrite` 等五个 | 修改 `CLAUDE_MEM_SKIP_TOOLS` |
 | claude-mem 自带的更新程序 | 开启，每天检查，空闲时安装 | 将 `CLAUDE_MEM_AUTO_UPDATE` 设为 `"false"` |
 
-claude-mem 自带的更新程序只安装作者指定的版本。我核对时，npm 上的最新版是 17.2.1，作者指定用于自动更新的版本是 17.2.0。
+claude-mem 自带的更新程序只安装作者指定的版本。我在 12 月 4 日上午（台北时间）核对时，npm 上的最新版是 17.2.2，作者指定用于自动更新的版本也是 17.2.2，比我实测的 17.2.1 新一个版本。
 
 Claude Code 也能自动更新 marketplace 里的插件。我用 `npx claude-mem doctor` 查过，这个开关当时是开的。如果只想手动更新，除了改表中的配置，还要到 `/plugin` 的 **Marketplaces** 里关掉 claude-mem 所在目录的自动更新。两者的关系见[自动更新文档](https://docs.claude-mem.ai/auto-update)。
 
@@ -229,15 +229,15 @@ npx claude-mem restart
 
 ## `<private>` 标签里的内容在保存前会被去掉
 
-claude-mem 把提示词写进 `~/.claude-mem/claude-mem.db` 的 `user_prompts` 表。我还没开启自动脱敏时，把下面这段提示词交给 `UserPromptSubmit` hook，然后用 SQLite 查了保存结果。这里沿用实测时的提示词原文。
+claude-mem 把提示词写进 `~/.claude-mem/claude-mem.db` 的 `user_prompts` 表。我还没开启自动脱敏时，把下面这段提示词交给 `UserPromptSubmit` hook，然后用 SQLite 查了保存结果。
 
 ```text
-幫我看這個連線錯誤。
+帮我看这个连接错误。
 <private>
 Host: internal-db.example.com
 User: admin_user
 </private>
-另外這把測試金鑰是 sk-proj-FAKEFAKEFAKEFAKEFAKE1234，可以用嗎？
+另外这把测试密钥是 sk-proj-FAKEFAKEFAKEFAKEFAKE1234，可以用吗？
 ```
 {: .nolineno }
 
@@ -246,9 +246,9 @@ sqlite3 ~/.claude-mem/claude-mem.db "SELECT id, prompt_text FROM user_prompts OR
 ```
 
 ```text
-1|幫我看這個連線錯誤。
+1|帮我看这个连接错误。
 
-另外這把測試金鑰是 sk-proj-FAKEFAKEFAKEFAKEFAKE1234，可以用嗎？
+另外这把测试密钥是 sk-proj-FAKEFAKEFAKEFAKEFAKE1234，可以用吗？
 ```
 {: .nolineno }
 
@@ -261,14 +261,14 @@ sqlite3 ~/.claude-mem/claude-mem.db "SELECT id, prompt_text FROM user_prompts OR
 我先只打开 `CLAUDE_MEM_REDACT_ENABLED`，重启 worker 后发出同一把假密钥，再加一个测试用的数据库密码。OpenAI 格式的假密钥变成了占位符，密码还是原样。
 
 ```text
-2|這把測試金鑰是 <redacted type='openai_key'/>，可以用嗎？資料庫密碼 DB_PASSWORD=hunter2hunter2
+2|这把测试密钥是 <redacted type='openai_key'/>，可以用吗？数据库密码 DB_PASSWORD=hunter2hunter2
 ```
 {: .nolineno }
 
 再打开 `CLAUDE_MEM_REDACT_GENERIC_ENABLED`，`DB_PASSWORD` 的值也被替换了。
 
 ```text
-3|資料庫密碼 DB_PASSWORD=<redacted type='generic_password'/> 連不上
+3|数据库密码 DB_PASSWORD=<redacted type='generic_password'/> 连不上
 ```
 {: .nolineno }
 
@@ -280,7 +280,7 @@ sqlite3 ~/.claude-mem/claude-mem.db "SELECT id, prompt_text FROM user_prompts OR
 npx claude-mem uninstall
 ```
 
-卸载命令会依次检查支持的 agent，没装过的通常会显示 `nothing to uninstall`。我电脑上有 Codex CLI，但只给 Claude Code 装了 claude-mem。这次多报了一行错，提示 Codex 的 marketplace `claude-mem-local` 没有配置。
+卸载命令会依次检查支持的 agent，没装过的通常会显示 `nothing to uninstall`。测试用的用户主目录虽然是空的，但这台电脑本身装了 Codex CLI，而我只给 Claude Code 装了 claude-mem。这次多报了一行错，提示 Codex 的 marketplace `claude-mem-local` 没有配置。
 
 ```text
 ◇  Note ────────────────────────────────────────────────╮

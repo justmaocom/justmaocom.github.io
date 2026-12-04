@@ -16,7 +16,7 @@ mermaid: true
 > I tested claude-mem 17.2.1 on December 4, 2026 (Taipei time), with Claude Code 2.1.336 on macOS 27.2. The project went from 15.x to 17.x in three weeks, so expect the commands, defaults, and output to vary by version.
 {: .prompt-info }
 
-## How does claude-mem carry context into the next session?
+## How Does claude-mem Carry Context Into the Next Session?
 
 claude-mem is an open-source plugin maintained by Alex Newman (@thedotmack) under the Apache-2.0 license. It uses hooks to capture file reads, edits, and shell commands.
 
@@ -45,7 +45,7 @@ I checked `hooks.json` in 17.2.1. These are the events that drive that process.
 
 The `PostToolUse` matcher is `*`, so any tool can trigger the hook. Whether claude-mem keeps a record depends on filters such as the tool and project exclusions.
 
-## Turn off telemetry before installing
+## Turn Off Telemetry Before Installing
 
 By default, claude-mem sends anonymous usage data through PostHog. The interactive installer asks whether to enable telemetry. A non-interactive install skips the question and uses the saved choice or the default. I ran the opt-out command before installing, then checked the status. See the [telemetry docs](https://docs.claude-mem.ai/telemetry).
 
@@ -93,7 +93,7 @@ I set `DO_NOT_TRACK=1` and checked again. The `Decided by` field changed to `DO_
 
 With telemetry on, claude-mem also sends error messages and stack traces, which show the function calls leading up to an error. Per the docs, it redacts paths, email addresses, and keys before sending reports. You can't delete individual reports once they've been sent. To turn off error reporting alone, set `CLAUDE_MEM_TELEMETRY_ERRORS=0`.
 
-## Install with `--provider claude` to skip the cmem.ai sign-in
+## Install With `--provider claude` to Skip the cmem.ai Sign-In
 
 In an interactive terminal, the installer first asks if you want to share your email address. Press Enter to skip. If you enter one, the installer sends it to cmem.ai, claude-mem's hosted service, along with the claude-mem version and your OS. See the [installation docs](https://docs.claude-mem.ai/installation).
 
@@ -124,7 +124,7 @@ Per the installation docs, use Node.js 20.19 or later on the 20.x line, or 22.12
 
 You can also install from Claude Code's plugin marketplace through `/plugin`. For the files to check before installing, see [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/).
 
-## What files does the installer change?
+## What Files Does the Installer Change?
 
 I compared the home directory before and after the install.
 
@@ -147,7 +147,7 @@ To keep the installer from editing your shell config, set `CLAUDE_MEM_SKIP_SHELL
 
 You'll need to add `~/.local/bin` to your `PATH` yourself.
 
-## Enable auto-redaction before the worker first starts
+## Enable Auto-Redaction Before the Worker First Starts
 
 Auto-redaction is off by default. Once you enable it, claude-mem replaces keys and passwords that match its rules with placeholders before saving them. Add both keys below to your existing `~/.claude-mem/settings.json`.
 
@@ -163,7 +163,7 @@ Auto-redaction is off by default. Once you enable it, claude-mem replaces keys a
 
 Azure and GCP service-account JSON credentials need custom rules. Check the list of supported formats in the [auto-redaction docs](https://docs.claude-mem.ai/usage/auto-redaction).
 
-## Exclude projects or turn off screenshot capture
+## Exclude Projects or Turn Off Screenshot Capture
 
 I'd put client projects and repos under an NDA on the exclusion list. If I used the whole machine for that work, I'd skip the install.
 
@@ -177,7 +177,7 @@ These defaults come from the [configuration docs](https://docs.claude-mem.ai/con
 | Tools to skip | Five, including `Skill` and `TodoWrite` | Edit `CLAUDE_MEM_SKIP_TOOLS` |
 | claude-mem's own updater | On, with daily checks and installs while idle | Set `CLAUDE_MEM_AUTO_UPDATE` to `"false"` |
 
-claude-mem's updater installs only the release its author has approved for automatic updates. When I checked, npm had 17.2.1 and the updater was set to install 17.2.0.
+claude-mem's updater installs only the release its author has approved for automatic updates. When I checked on the morning of December 4 (Taipei time), npm had 17.2.2 and the updater was set to install 17.2.2, one release newer than the 17.2.1 I tested.
 
 Claude Code can also update plugins through its marketplace. On my machine, `npx claude-mem doctor` showed that setting was on. If you want to update only by hand, disable the updater in the table and turn off auto-update for claude-mem's marketplace under **Marketplaces** in `/plugin`. See how the two settings interact in the [auto-update docs](https://docs.claude-mem.ai/auto-update).
 
@@ -185,7 +185,7 @@ Cloud Sync is off when you install with `--provider claude`. If you enable it la
 
 Saved notes can carry bad information into future sessions. For that risk, see ASI06 in the [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/).
 
-## The worker listens locally, and you can require an API token
+## The Worker Listens Locally, and You Can Require an API Token
 
 Once the plugin is installed, starting a new Claude Code session can also start the worker. Finish editing the settings before opening Claude Code. You can also start the worker yourself and check its status with these commands.
 
@@ -227,7 +227,7 @@ npx claude-mem restart
 
 After I added the token and restarted the worker, the same `curl` command got a `401`. The hooks continued to save data. Per the docs, append `?token=<token>` to the viewer URL to open it.
 
-## `<private>` keeps tagged text out of the database
+## `<private>` Keeps Tagged Text Out of the Database
 
 claude-mem saves prompts in the `user_prompts` table of `~/.claude-mem/claude-mem.db`. With auto-redaction still off, I passed the prompt below to the `UserPromptSubmit` hook and queried the database with SQLite.
 
@@ -256,7 +256,7 @@ The database row omitted the tagged host and username. It kept the fake key outs
 
 A key in a `curl` response falls outside the tags in your prompt. Auto-redaction checks the response itself.
 
-## What did auto-redaction catch in my test?
+## What Did Auto-Redaction Catch in My Test?
 
 I turned on `CLAUDE_MEM_REDACT_ENABLED`, restarted the worker, and sent the same fake key along with a test database password. The OpenAI-style key became a placeholder. The password was still visible.
 
@@ -274,13 +274,13 @@ After I also turned on `CLAUDE_MEM_REDACT_GENERIC_ENABLED`, the value of `DB_PAS
 
 Redaction applies to new records. I checked the first prompt again and the fake key I'd entered before enabling redaction was still there in plain text.
 
-## Uninstalling leaves your data in `~/.claude-mem`
+## Uninstalling Leaves Your Data in `~/.claude-mem`
 
 ```bash
 npx claude-mem uninstall
 ```
 
-The uninstaller checks each supported agent. It usually prints `nothing to uninstall` for agents where claude-mem isn't installed. I had the Codex CLI on my machine and had installed the plugin only for Claude Code. The uninstaller printed an extra error about Codex's `claude-mem-local` marketplace not being configured.
+The uninstaller checks each supported agent. It usually prints `nothing to uninstall` for agents where claude-mem isn't installed. The test home directory was empty, but the Codex CLI was still installed on the machine, and I had installed the plugin only for Claude Code. The uninstaller printed an extra error about Codex's `claude-mem-local` marketplace not being configured.
 
 ```text
 ◇  Note ────────────────────────────────────────────────╮
@@ -311,7 +311,7 @@ rm -rf ~/.claude-mem
 
 If you used Cloud Sync, check your cmem.ai account for data you've already synced.
 
-## Further reading
+## Further Reading
 
 - [What claude-mem collects and how to turn it off](https://docs.claude-mem.ai/telemetry)
 - [Settings and defaults](https://docs.claude-mem.ai/configuration)

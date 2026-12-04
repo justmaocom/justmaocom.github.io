@@ -177,7 +177,7 @@ Azure 和 GCP 服務帳號的 JSON 憑證要另外加自訂規則。可先對照
 | 不記錄的工具 | `Skill`、`TodoWrite` 等五個 | 修改 `CLAUDE_MEM_SKIP_TOOLS` |
 | claude-mem 自己的更新器 | 開，每天檢查，閒置時安裝 | 把 `CLAUDE_MEM_AUTO_UPDATE` 設成 `"false"` |
 
-claude-mem 自己的更新器只安裝作者指定的版本。我查證時，npm 上最新的是 17.2.1，作者指定的自動更新版本是 17.2.0。
+claude-mem 自己的更新器只安裝作者指定的版本。我在 12 月 4 日上午（台北時間）查證時，npm 上最新的是 17.2.2，作者指定的自動更新版本也是 17.2.2，比我實測的 17.2.1 新一版。
 
 Claude Code 也會自動更新 marketplace 的擴充套件。我跑 `npx claude-mem doctor` 時，這個開關顯示為開啟。想手動決定何時更新，除了改上表的設定，也要到 `/plugin` 的 **Marketplaces** 關掉 claude-mem 所在目錄的自動更新。兩者的關係見[自動更新文件](https://docs.claude-mem.ai/auto-update)。
 
@@ -280,7 +280,7 @@ sqlite3 ~/.claude-mem/claude-mem.db "SELECT id, prompt_text FROM user_prompts OR
 npx claude-mem uninstall
 ```
 
-移除指令會逐一檢查支援的 agent，沒裝過的通常會顯示 `nothing to uninstall`。我電腦上有 Codex CLI，但只為 Claude Code 安裝了 claude-mem。這次輸出多了一行錯誤，說 Codex 的 marketplace `claude-mem-local` 沒有設定。
+移除指令會逐一檢查支援的 agent，沒裝過的通常會顯示 `nothing to uninstall`。實測用的家目錄雖然是空的，但這台電腦本身裝了 Codex CLI，而我只為 Claude Code 安裝了 claude-mem。這次輸出多了一行錯誤，說 Codex 的 marketplace `claude-mem-local` 沒有設定。
 
 ```text
 ◇  Note ────────────────────────────────────────────────╮
