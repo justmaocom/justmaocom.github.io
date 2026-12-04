@@ -11,16 +11,16 @@ image:
 mermaid: true
 ---
 
-Claude Code 每開一個新對話就忘了上次做到哪，[claude-mem](https://github.com/thedotmack/claude-mem) 的做法是記下它的工作過程，下次開工先給一份摘要。代價是提示詞會原文存進本機資料庫，匿名遙測也預設開啟。我在一個空的家目錄裝了一次，記下該先改的設定，以及移除後還留下什麼。
+[claude-mem](https://github.com/thedotmack/claude-mem) 把 Claude Code 的工作過程整理成筆記，讓新對話接得上前一次的進度。預設情況下，提示詞會原文存進本機資料庫，匿名遙測也開著。我用一個空的家目錄實測，看看哪些設定得先改，移除後又有哪些檔案要自己清。
 
-> 本文以 claude-mem 17.2.1 實測，發布與查證日期都是 2026 年 12 月 4 日（台北時間）。環境是 Claude Code 2.1.336 與 macOS 27.2；這個專案三週內從 15.x 出到 17.x，其他版本的指令、預設值和輸出可能不同。
+> 我在 2026 年 12 月 4 日（台北時間）用 Claude Code 2.1.336 和 macOS 27.2 實測 claude-mem 17.2.1。這個專案三週內從 15.x 更新到 17.x，換了版本，指令、預設值和輸出都可能不同。
 {: .prompt-info }
 
-## claude-mem 用 hooks 記下每一次工具呼叫
+## claude-mem 怎麼把上一個對話的進度帶過來？
 
-claude-mem 是 Alex Newman（@thedotmack）維護的開源專案，採 Apache-2.0 授權。裝進 Claude Code 後它是一個 plugin（擴充套件），靠 hooks 記下 agent 讀檔、改檔和執行指令的過程。
+claude-mem 是 Alex Newman（@thedotmack）維護的開源擴充套件，採 Apache-2.0 授權。它透過 hooks 記下 Claude Code 讀檔、改檔和執行指令的過程。
 
-hooks 是 Claude Code 在固定時機自動執行的指令，寫法見〈[Claude Code hooks 教學：自動排版、跑測試與敏感檔提醒](/posts/claude-code-hooks-automate-checks/)〉。
+Hook 是 Claude Code 在特定事件發生時自動執行的指令，寫法見〈[Claude Code hooks 教學：自動排版、跑測試與敏感檔提醒](/posts/claude-code-hooks-automate-checks/)〉。
 
 ```mermaid
 flowchart LR
@@ -31,27 +31,23 @@ flowchart LR
   E --> F[下次開工注入摘要]
 ```
 
-worker 是常駐在本機的背景服務。觀察模型（observer）是另外跑的一個模型，負責把工具的輸入和輸出整理成短筆記。依官方文件，同一個專案要到第二個工作階段才會開始注入記憶。
+worker 是在本機執行的背景服務。觀察模型（observer）負責把工具的輸入和輸出整理成筆記，提示詞則另存一份。依官方文件，同一個專案到第二個工作階段才會帶入先前的記憶。
 
-我讀了 17.2.1 的 `hooks.json`，它註冊了這些事件。
+我查了 17.2.1 的 `hooks.json`，與這個流程有關的事件如下。
 
 | Hook 事件 | claude-mem 做的事 |
 | --- | --- |
 | `SessionStart` | 啟動 worker，把先前的記憶放進新對話 |
-| `UserPromptSubmit` | 建立工作階段，存下你的提示詞 |
-| `PreToolUse`（Read、Bash、Grep、Glob） | 工具執行前，先查有沒有相關記憶 |
-| `PostToolUse`、`PostToolUseFailure` | 把工具的輸入和輸出交給 worker |
-| `Stop`、`SubagentStop`、`SessionEnd` | 產生摘要，結束工作階段 |
+| `UserPromptSubmit` | 建立工作階段，存下提示詞 |
+| `PreToolUse`（Read、Bash、Grep、Glob） | 工具執行前查找相關記憶 |
+| `PostToolUse`、`PostToolUseFailure` | 把工具的輸入和輸出交給 worker 處理 |
+| `Stop`、`SubagentStop`、`SessionEnd` | 在對話停止或結束時產生摘要、收尾 |
 
-`PostToolUse` 的比對條件是 `*`，所以每一次工具呼叫都會經過它。
+`PostToolUse` 的比對條件是 `*`，所以任何工具都可能觸發它。是否留下紀錄，還要看工具和專案有沒有被排除。
 
-依官方文件，用 `--provider claude` 安裝時，觀察模型用的是你自己的 Claude 方案用量。預設模型是 Haiku。Claude Code 本身也有自動記憶（auto memory），安裝程式預設會保留它。
+## 安裝前先關遙測
 
-## 先關遙測再安裝，安裝事件就不會送出
-
-依[官方文件](https://docs.claude-mem.ai/telemetry)，claude-mem 的匿名使用分析（telemetry，透過 PostHog 送出）預設開啟。互動式安裝會讓你選一次。非互動的安裝不會問，例如請 agent 代跑，遙測就維持開啟。
-
-關閉指令不需要先裝好 claude-mem，所以我先關再裝。
+照預設設定，claude-mem 會透過 PostHog 傳送匿名使用資料（遙測）。互動式安裝會問你要不要開啟遙測。非互動式安裝沿用既有設定，沒有設定就用預設值。關閉指令在安裝前就能用，我先關掉，再查狀態。詳見[遙測文件](https://docs.claude-mem.ai/telemetry)。
 
 ```bash
 npx claude-mem telemetry disable
@@ -67,52 +63,51 @@ Docs: https://docs.claude-mem.ai/telemetry
 ```
 {: .nolineno }
 
-想看它會送什麼，先設這個環境變數。依官方文件，debug 模式只把內容印到終端機，不會送出。
+依官方文件，想看一筆遙測事件會帶哪些資料，可以先開 debug 模式。這個模式只把原本要送出的遙測內容印到終端機。
 
 ```bash
 export CLAUDE_MEM_TELEMETRY_DEBUG=1
 ```
 
-兩種順序我都在這個模式下試了。沒先關就用非互動模式安裝，輸出的結尾有一筆 `install_completed` 事件。先關再裝，就沒有這筆事件。
+我實測了兩種順序。保留預設值做非互動式安裝，終端機印出了 `install_completed`。先關掉遙測再裝，這筆事件就沒出現。
 
-那筆 `install_completed` 帶的主要是這些欄位。
+我看到的 `install_completed` 包含以下資料。
 
-- claude-mem 的版本、作業系統與版本、CPU 架構
+- claude-mem 版本、作業系統和版本、CPU 架構
 - 語系，我的是 `zh-TW`
-- 安裝給哪個 agent、觀察模型用哪個 provider（模型來源）
+- 安裝給哪個 agent，以及觀察模型的供應商（provider）
 - Node.js、Bun、uv 和 Claude Code 的版本
-- 安裝花了多久、有沒有成功
+- 安裝耗時及是否成功
 
-裡面沒有路徑、專案名稱或提示詞。官方文件另外列了一張不會收集的清單，包含提示詞、檔案路徑、原始碼和專案名稱。
+這筆事件沒有檔案路徑、專案名稱或提示詞。官方文件也把這三項和原始碼列為不收集的資料。
 
-關閉遙測有四種做法。
+依官方文件，程式按下表的順序讀取設定。上面的停用指令會把最後一列的 `enabled` 寫成 `false`。
 
-| 做法 | 說明 |
+| 設定 | 怎麼生效 |
 | --- | --- |
 | `DO_NOT_TRACK=1` | 通用的環境變數，優先於其他設定 |
-| `CLAUDE_MEM_TELEMETRY=0` | 只針對 claude-mem 的環境變數 |
-| `~/.claude-mem/telemetry.json` | `enabled` 是 `false`，`telemetry disable` 寫的就是這個檔 |
-| `npx claude-mem telemetry disable` | 前面用的指令 |
+| `CLAUDE_MEM_TELEMETRY` | 只影響 claude-mem。`0` 停用，`1` 啟用 |
+| `~/.claude-mem/telemetry.json` | `enabled` 記錄你是否同意傳送遙測 |
 
-官方文件說這四種依序檢查，第一個符合的生效。我設了 `DO_NOT_TRACK=1` 再查狀態，`Decided by` 就變成 `DO_NOT_TRACK environment variable`。
+我設了 `DO_NOT_TRACK=1` 再查狀態，`Decided by` 變成 `DO_NOT_TRACK environment variable`。
 
-遙測開著時，錯誤訊息和 stack trace（程式出錯時的呼叫紀錄）也會送出。依官方文件，送出前會遮蔽路徑、email 和金鑰，但送出後無法單獨刪除。只想關掉這一項，可以設 `CLAUDE_MEM_TELEMETRY_ERRORS=0`。
+遙測開啟時，claude-mem 也會回報錯誤訊息和堆疊追蹤（stack trace，出錯時的函式呼叫紀錄）。依官方文件，送出前會遮蔽路徑、電子郵件地址和金鑰，送出後無法單獨刪除某筆回報。若只想停用錯誤回報，設 `CLAUDE_MEM_TELEMETRY_ERRORS=0`。
 
-## 用 `--provider claude` 安裝，不需要登入 cmem.ai
+## 用 `--provider claude` 安裝可以跳過 cmem.ai 登入
 
-依[官方安裝文件](https://docs.claude-mem.ai/installation)，直接跑 `npx claude-mem install` 會先在終端機問 email。按 Enter 可以跳過，填了會連同版本和作業系統送到 cmem.ai（claude-mem 的雲端服務）。
+在終端機互動安裝時，安裝程式會先問要不要留下電子郵件地址。按 Enter 就能跳過。填了的話，地址會和 claude-mem 版本、作業系統一起送到它的雲端服務 cmem.ai。詳見[安裝文件](https://docs.claude-mem.ai/installation)。
 
-接著它會開瀏覽器設定頁，讓你選本機記憶，或 Cloud Sync（付費的跨裝置同步）的 30 天試用。
-
-我改用參數指定，整個流程留在終端機。
+接著，安裝程式會開啟瀏覽器，讓你選擇把記憶留在本機，或試用 30 天的 Cloud Sync（付費的跨裝置同步）。我用參數直接指定安裝方式，整個流程都在終端機完成。
 
 ```bash
 npx claude-mem install --ide claude-code --provider claude --no-auto-start
 ```
 
-`--ide claude-code` 只設定 Claude Code。`--provider claude` 讓觀察模型用你已登入的 Claude 方案，不需要 claude-mem 帳號。`--no-auto-start` 先不啟動 worker，讓我有時間改設定。
+- `--ide claude-code` 只安裝 Claude Code 的擴充套件。
+- `--provider claude` 用你已登入的 Claude 帳號執行觀察模型，預設用 Haiku，會計入你的 Claude 方案用量。選這個就可以跳過 cmem.ai 登入。
+- `--no-auto-start` 讓安裝程式先別啟動 worker，留時間改設定。
 
-以下是安裝摘要的其中幾行。
+我這次的安裝摘要裡，Cloud Sync 是關的，Claude Code 內建的自動記憶（auto memory）也照預設保留。
 
 ```text
   Version:     17.2.1
@@ -123,23 +118,23 @@ npx claude-mem install --ide claude-code --provider claude --no-auto-start
 ```
 {: .nolineno }
 
-依官方文件，需要 Node.js 20.19 以上（或 22.12 以上）和 Claude Code 2.1.139 以上。缺少 Bun（JavaScript 執行環境）或 uv（Python 套件工具）時，安裝程式會自動補上。我這次它裝了 Bun 1.4.5。
+依安裝文件，Node.js 要用 20.x 的 20.19 以上版本，或 22.12 以上版本。Claude Code 至少要 2.1.139。缺少 Bun（JavaScript 執行環境）或 uv（Python 套件工具）時，安裝程式會補上。我這次看到它裝了 Bun 1.4.5。
 
-`npm install -g claude-mem` 只會裝 SDK（給程式呼叫的函式庫），不會註冊 hooks，官方文件特別提醒不要用這個方式。
+`npm install -g claude-mem` 只會裝 SDK（供程式呼叫的函式庫）。官方文件提醒，這樣裝不會替 Claude Code 註冊 hooks。
 
-也可以在 Claude Code 裡用 `/plugin` 從 marketplace（plugin 的來源目錄）安裝。裝 plugin 前該看哪些檔案，見〈[Claude Code plugin 安全安裝：裝之前先看哪些檔案](/posts/claude-code-plugin-safe-install/)〉。
+也可以在 Claude Code 用 `/plugin` 從 marketplace（擴充套件目錄）安裝。安裝前可以對照〈[Claude Code plugin 安全安裝：裝之前先看哪些檔案](/posts/claude-code-plugin-safe-install/)〉逐項檢查。
 
-## 安裝程式會改 `~/.claude`、`~/.zshrc` 和 `~/.local/bin`
+## 安裝程式改了哪些檔案？
 
-裝完後，我逐一看了家目錄多了什麼。
+裝完後，我比對了家目錄。除了 Claude Code 的設定和擴充套件，安裝程式還寫了自己的資料目錄和啟動器。
 
-| 位置 | 內容 |
+| 位置 | 變動 |
 | --- | --- |
 | `~/.claude/settings.json` | `enabledPlugins` 多了 `claude-mem@thedotmack` |
-| `~/.claude/plugins/` | plugin 檔案，marketplace 登記為 `autoUpdate: true` |
-| `~/.local/bin/claude-mem` | 啟動器（launcher），每個 hook 都透過它執行 |
+| `~/.claude/plugins/` | 新增擴充套件檔案，marketplace 登記為 `autoUpdate: true` |
+| `~/.local/bin/claude-mem` | 新增 hooks 使用的啟動器（launcher） |
 | `~/.zshrc` | 多兩行，把 `~/.local/bin` 加進 `PATH` |
-| `~/.claude-mem/` | 資料庫、設定檔與記錄檔，權限是只有自己能讀寫 |
+| `~/.claude-mem/` | 存放資料庫、設定檔和記錄檔，目錄只有目前的使用者能存取 |
 | `~/.bun/` | 安裝程式補裝的 Bun |
 
 ```bash
@@ -148,20 +143,56 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 {: file="~/.zshrc" }
 
-不想讓它動 shell 設定檔，可以設環境變數 `CLAUDE_MEM_SKIP_SHELL_RC=1`。依官方設定文件，安裝程式和每次開工時的檢查都會讀它，所以要設在 shell 或 Claude Code `settings.json` 的 `env` 裡。
+如果想自己管 `PATH`，可以在執行安裝前先設好環境變數 `CLAUDE_MEM_SKIP_SHELL_RC=1`。依官方設定文件，Claude Code 開啟工作階段時也會檢查這個變數。要讓 hooks 讀到它，可以從 shell 傳入，或放在 Claude Code `settings.json` 的 `env` 裡。
 
-這時要自己把 `~/.local/bin` 放進 `PATH`。
+這麼做時，`~/.local/bin` 得自己加進 `PATH`。
 
-## worker 只聽 `127.0.0.1`，但本機的程式都能讀 API
+## 第一次啟動 worker 前先打開自動遮蔽
 
-設定改好後啟動 worker，再看它的狀態。
+自動遮蔽（auto-redaction）預設關閉。啟用後，claude-mem 會在存檔前把符合規則的金鑰或密碼換成佔位符。把下面兩個設定加進現有的 `~/.claude-mem/settings.json`。
+
+```json
+{
+  "CLAUDE_MEM_REDACT_ENABLED": "true",
+  "CLAUDE_MEM_REDACT_GENERIC_ENABLED": "true"
+}
+```
+{: file="~/.claude-mem/settings.json" }
+
+`CLAUDE_MEM_REDACT_ENABLED` 啟用 42 條辨識規則，涵蓋 AWS、GitHub 和 OpenAI 等固定格式的金鑰。`CLAUDE_MEM_REDACT_GENERIC_ENABLED` 再加 4 條通用規則，例如 `password=` 和 `Authorization: Bearer`。
+
+Azure 和 GCP 服務帳號的 JSON 憑證要另外加自訂規則。可先對照[自動遮蔽文件](https://docs.claude-mem.ai/usage/auto-redaction)的清單，確認你用的憑證格式在不在裡面。
+
+## 啟動前也可以排除專案、關掉截圖保留
+
+我會先把客戶專案和受保密條款約束的 repo 加進排除清單。如果整台電腦都用來處理這類資料，我會乾脆不裝。
+
+下表是[官方設定文件](https://docs.claude-mem.ai/configuration)和 17.2.1 原始碼裡的預設值。這些設定都在 `~/.claude-mem/settings.json`。worker 如果已經在跑，改完要重啟。
+
+| 項目 | 預設 | 怎麼改 |
+| --- | --- | --- |
+| 排除整個專案 | 不排除 | 在 `CLAUDE_MEM_EXCLUDED_PROJECTS` 填入路徑樣式，用逗號分隔 |
+| 保留工具回傳的截圖 | 開，存在本機 | 把 `CLAUDE_MEM_MEDIA_CAPTURE_ENABLED` 設成 `"false"` |
+| 略過特定 shell 指令 | 不略過 | 在 `CLAUDE_MEM_SKIP_BASH_PATTERNS` 填入正規表示式 |
+| 不記錄的工具 | `Skill`、`TodoWrite` 等五個 | 修改 `CLAUDE_MEM_SKIP_TOOLS` |
+| claude-mem 自己的更新器 | 開，每天檢查，閒置時安裝 | 把 `CLAUDE_MEM_AUTO_UPDATE` 設成 `"false"` |
+
+claude-mem 自己的更新器只安裝作者指定的版本。我查證時，npm 上最新的是 17.2.1，作者指定的自動更新版本是 17.2.0。
+
+Claude Code 也會自動更新 marketplace 的擴充套件。我跑 `npx claude-mem doctor` 時，這個開關顯示為開啟。想手動決定何時更新，除了改上表的設定，也要到 `/plugin` 的 **Marketplaces** 關掉 claude-mem 所在目錄的自動更新。兩者的關係見[自動更新文件](https://docs.claude-mem.ai/auto-update)。
+
+用 `--provider claude` 安裝時，Cloud Sync 是關的。日後如果開啟同步，觀察筆記和記錄下來的提示詞會上傳到你的 cmem.ai 帳號。仍開著截圖保留的話，截圖也會同步。資料範圍見 [Cloud Sync 文件](https://docs.claude-mem.ai/cloud-sync)。
+
+記憶也可能混入錯誤資訊，之後又被帶進新對話。這類風險見〈[OWASP Agentic Top 10 檢查表：AI 工作流十項風險與修法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)〉的 ASI06。
+
+## worker 預設只接受本機連線，API 可以加權杖
+
+安裝好後，開新的 Claude Code 工作階段也會啟動 worker。改完上面的設定，再開 Claude Code。也可以用下面的指令手動啟動 worker 並確認狀態。
 
 ```bash
 npx claude-mem start
 npx claude-mem status
 ```
-
-以下是 `status` 輸出的前幾行。
 
 ```text
 Worker is running
@@ -171,17 +202,17 @@ Worker is running
 ```
 {: .nolineno }
 
-我用 `lsof` 確認它只聽 `127.0.0.1`，區域網路上的其他電腦連不到。依官方文件，預設埠號是 `37700 + (uid % 100)`，uid 是你在這台電腦的使用者編號，所以我的是 37701。
+我用 `lsof` 確認 worker 只聽 `127.0.0.1`，區域網路上的其他電腦無法直接連線。依官方文件，預設埠號是 `37700 + (uid % 100)`，`uid` 是作業系統配給你的使用者編號。我這次用的是 37701。
 
-依官方文件，用瀏覽器打開 `http://127.0.0.1:37701/viewer` 可以看記憶和設定，埠號換成你自己的。
+依官方文件，在瀏覽器開啟 `http://127.0.0.1:37701/viewer` 就能查看記憶和設定。請把 37701 換成 `status` 顯示的埠號。
 
-同一台電腦上的任何程式都能呼叫這個 API，不需要密碼。我直接用 curl 就讀到了存下來的提示詞。
+預設情況下，能連到這個埠的本機程式都能讀取 API。我用下面的指令就讀到了已儲存的提示詞。
 
 ```bash
 curl -s http://127.0.0.1:37701/api/prompts
 ```
 
-在多人共用的主機上，或不想讓其他本機程式讀到，可以在設定檔加一組權杖（token），再重啟 worker。
+在多人共用的主機上，可以在 `~/.claude-mem/settings.json` 加入一組隨機權杖（token），讓 API 檢查呼叫端有沒有帶上權杖。若 worker 已啟動，改完要重啟。
 
 ```json
 {
@@ -194,11 +225,11 @@ curl -s http://127.0.0.1:37701/api/prompts
 npx claude-mem restart
 ```
 
-我設好並重啟後，同一行 curl 回了 `401`，hooks 送進來的資料仍然照常存入。依官方文件，這時 viewer 的網址要加上 `?token=<權杖>`。
+我加上權杖並重啟後，用原來的 `curl` 指令收到 `401`，hooks 仍能照常寫入。依官方文件，這時開啟 viewer 的網址要加上 `?token=<權杖>`。
 
-## 提示詞會原文存進資料庫，`<private>` 包住的不會
+## `<private>` 會在儲存前去掉標籤內的內容
 
-每一句提示詞都會存進 `~/.claude-mem/claude-mem.db` 的 `user_prompts` 資料表。我把下面這段提示詞直接餵給 `UserPromptSubmit` hook，再查資料庫。
+claude-mem 把提示詞存在 `~/.claude-mem/claude-mem.db` 的 `user_prompts` 表。我在還沒打開自動遮蔽時，把下面的提示詞交給 `UserPromptSubmit` hook，再用 SQLite 查儲存結果。
 
 ```text
 幫我看這個連線錯誤。
@@ -221,72 +252,35 @@ sqlite3 ~/.claude-mem/claude-mem.db "SELECT id, prompt_text FROM user_prompts OR
 ```
 {: .nolineno }
 
-`<private>` 裡的主機和帳號沒有存進去，標籤外的那把假金鑰原文照存。依[官方文件](https://docs.claude-mem.ai/usage/private-tags)，工具的輸入和輸出也會套用同一個標籤，而 Claude 在當次對話裡仍然看得到標籤內的內容。
+資料庫裡少了標籤內的主機名稱和帳號，標籤外的假金鑰仍是原文。Claude 在當次對話依然看得到這些內容。依[隱私標籤文件](https://docs.claude-mem.ai/usage/private-tags)，工具輸入和輸出裡若帶有這個標籤，claude-mem 也會去掉標籤包住的部分。
 
-這個標籤要你自己記得加。依官方文件，像 `curl` 回應裡印出來的金鑰，這類不是你自己打的內容，要靠下一節的自動遮蔽。
+如果是 `curl` 的回應自行印出一把金鑰，提示詞裡的標籤就包不到它。這時自動遮蔽可以比對工具回傳的文字。
 
-## 自動遮蔽預設關閉，開了才會擋常見金鑰
+## 實測自動遮蔽會擋下哪些內容？
 
-自動遮蔽（auto-redaction）用規則比對常見的金鑰格式，存進資料庫前換成佔位符。它預設關閉，要在設定檔打開。
-
-```json
-{
-  "CLAUDE_MEM_REDACT_ENABLED": "true",
-  "CLAUDE_MEM_REDACT_GENERIC_ENABLED": "true"
-}
-```
-{: file="~/.claude-mem/settings.json" }
-
-我先只開第一個鍵，重啟後送出同一把假金鑰，外加一組資料庫密碼。
+我先只開 `CLAUDE_MEM_REDACT_ENABLED`，重啟 worker 後送出同一把假金鑰，加上一組測試用的資料庫密碼。這次 OpenAI 格式的假金鑰變成了佔位符，密碼還在。
 
 ```text
 2|這把測試金鑰是 <redacted type='openai_key'/>，可以用嗎？資料庫密碼 DB_PASSWORD=hunter2hunter2
 ```
 {: .nolineno }
 
-`sk-` 開頭的金鑰被換掉了，密碼還在。第二個鍵也打開後，密碼才被遮住。
+再打開 `CLAUDE_MEM_REDACT_GENERIC_ENABLED`，`DB_PASSWORD` 的值也被遮住了。
 
 ```text
 3|資料庫密碼 DB_PASSWORD=<redacted type='generic_password'/> 連不上
 ```
 {: .nolineno }
 
-依[官方文件](https://docs.claude-mem.ai/usage/auto-redaction)，第一個鍵啟用 42 種有固定格式的金鑰規則，例如 AWS、GitHub 和 OpenAI。第二個鍵再加 4 種通用規則，例如 `password=` 和 `Authorization: Bearer`。Azure 與 GCP 服務帳號的 JSON 不在內建規則裡，要自己加自訂規則。
+自動遮蔽只處理啟用之後寫入的內容。我回去查第一筆提示詞，當時存下的假金鑰仍是原文。
 
-遮蔽只作用在開啟之後存入的內容。我先前存的第一筆提示詞，金鑰還是原文。
-
-## 自動更新和截圖保留也預設開啟
-
-下表的預設值來自[官方設定文件](https://docs.claude-mem.ai/configuration)和 17.2.1 的原始碼。這些鍵都寫在 `~/.claude-mem/settings.json`，改完要重啟 worker。
-
-| 項目 | 預設 | 怎麼改 |
-| --- | --- | --- |
-| 自動更新 | 開，每天檢查，閒置時安裝 | `CLAUDE_MEM_AUTO_UPDATE` 設成 `"false"` |
-| 保留工具回傳的截圖 | 開，存在本機 | `CLAUDE_MEM_MEDIA_CAPTURE_ENABLED` 設成 `"false"` |
-| 排除整個專案 | 不排除 | `CLAUDE_MEM_EXCLUDED_PROJECTS` 填路徑樣式，用逗號分隔 |
-| 略過特定指令 | 不略過 | `CLAUDE_MEM_SKIP_BASH_PATTERNS` 填正規表示式 |
-| 不記錄的工具 | `Skill`、`TodoWrite` 等五個 | 改 `CLAUDE_MEM_SKIP_TOOLS` |
-| Cloud Sync | 用 `--provider claude` 安裝時關閉 | 維持關閉 |
-
-自動更新有兩條路。claude-mem 自己的更新器每天檢查一次，只安裝作者指定的版本。我查證時 npm 上最新的是 17.2.1，作者指定的是 17.2.0。
-
-另一條是 Claude Code 的 marketplace 自動更新，我跑 `npx claude-mem doctor` 時它顯示為開啟。依[官方文件](https://docs.claude-mem.ai/auto-update)，開關在 `/plugin` 的 Marketplaces 裡。想自己決定何時更新，兩邊都要關。
-
-依[官方文件](https://docs.claude-mem.ai/cloud-sync)的警告，開了 Cloud Sync 之後，觀察筆記和完整的提示詞都會上傳到你的 cmem.ai 帳號。截圖保留開著時，截圖也會一起上傳。
-
-我會把客戶專案和有保密條款的 repo 放進排除清單，或乾脆不在那台電腦上裝。記憶本身也可能被寫進錯的內容，風險見〈[OWASP Agentic Top 10 檢查表：AI 工作流十項風險與修法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)〉的 ASI06。
-
-## 移除後資料還在，要自己刪 `~/.claude-mem`
-
-移除只要一行指令。
+## 移除後資料還在，要自己清理 `~/.claude-mem`
 
 ```bash
 npx claude-mem uninstall
 ```
 
-移除指令會掃過所有支援的 agent，沒裝過的會顯示 nothing to uninstall。我的電腦有 Codex CLI，但只裝了 Claude Code 的整合。輸出因此多了一行錯誤，說 Codex 的 marketplace `claude-mem-local` 沒有設定。
-
-輸出的結尾是這段提示。
+移除指令會逐一檢查支援的 agent，沒裝過的通常會顯示 `nothing to uninstall`。我電腦上有 Codex CLI，但只為 Claude Code 安裝了 claude-mem。這次輸出多了一行錯誤，說 Codex 的 marketplace `claude-mem-local` 沒有設定。
 
 ```text
 ◇  Note ────────────────────────────────────────────────╮
@@ -302,32 +296,25 @@ npx claude-mem uninstall
 
 | 項目 | 移除後 |
 | --- | --- |
-| plugin 檔案與 `enabledPlugins` 的設定 | 已移除 |
+| 擴充套件檔案與 `enabledPlugins` 裡的項目 | 已移除 |
 | `~/.local/bin/claude-mem` 啟動器 | 已移除 |
 | worker 程序 | 已停止 |
-| `~/.claude-mem/`（資料庫、設定、記錄檔） | 留著 |
-| `~/.zshrc` 的 `PATH` 那兩行 | 留著，輸出會提醒你自己刪 |
+| `~/.claude-mem/` 裡的資料庫、設定和記錄檔 | 留著 |
+| `~/.zshrc` 新增的兩行 | 留著，移除時會提示手動清理 |
 | 安裝程式補裝的 Bun | 留著 |
 
-資料庫裡有你所有提示詞的原文。確定不再需要這些記憶，再刪掉整個資料目錄。
+確定不再需要保留任何本機記憶、提示詞或設定，再刪除整個資料目錄。
 
 ```bash
 rm -rf ~/.claude-mem
 ```
 
-## 啟動 worker 前先把設定改好
-
-我照下面的順序做。這樣第一筆記憶存進去之前，該擋的都已經擋好。
-
-1. 關閉遙測
-2. 用 `--no-auto-start` 安裝
-3. 打開自動遮蔽，設好排除清單
-4. 啟動 worker
+如果曾開啟 Cloud Sync，cmem.ai 帳號裡的同步資料還要另外處理。
 
 ## 延伸閱讀
 
-- claude-mem 收集哪些遙測資料、怎麼退出。[Telemetry](https://docs.claude-mem.ai/telemetry)
-- 所有設定鍵與預設值。[Configuration](https://docs.claude-mem.ai/configuration)
+- [遙測收集的資料與停用方式](https://docs.claude-mem.ai/telemetry)
+- [設定項目與預設值](https://docs.claude-mem.ai/configuration)
 - 〈[Claude Code 完整教學：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)〉
 - 〈[Claude Code hooks 教學：自動排版、跑測試與敏感檔提醒](/posts/claude-code-hooks-automate-checks/)〉
 - 〈[Claude Code plugin 安全安裝：裝之前先看哪些檔案](/posts/claude-code-plugin-safe-install/)〉

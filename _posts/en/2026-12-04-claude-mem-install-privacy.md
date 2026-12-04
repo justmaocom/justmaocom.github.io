@@ -11,16 +11,16 @@ image:
 mermaid: true
 ---
 
-Claude Code forgets where you left off in every new conversation, and [claude-mem](https://github.com/thedotmack/claude-mem) fixes that by recording the agent's work and handing the next session a summary. The cost: your prompts are stored verbatim in a local database, and anonymous telemetry is on by default. I installed it in an empty home directory and noted which settings to change first and what stays behind after you uninstall.
+[claude-mem](https://github.com/thedotmack/claude-mem) turns your Claude Code sessions into notes so you can pick up where you left off. By default, it saves your prompts as written in a local database and sends anonymous telemetry. I tested it in an empty home directory to see which settings to change up front and what the uninstaller leaves behind.
 
-> I tested claude-mem 17.2.1 on December 4, 2026, within a day of its release, with Claude Code 2.1.336 on macOS 27.2. The project moves fast, going from 15.x to 17.x in three weeks, so commands, defaults, and output may differ in other versions.
+> I tested claude-mem 17.2.1 on December 4, 2026 (Taipei time), with Claude Code 2.1.336 on macOS 27.2. The project went from 15.x to 17.x in three weeks, so expect the commands, defaults, and output to vary by version.
 {: .prompt-info }
 
-## claude-mem Records Every Tool Call Through Hooks
+## How does claude-mem carry context into the next session?
 
-claude-mem is an open-source project maintained by Alex Newman (@thedotmack) under the Apache-2.0 license. Inside Claude Code it runs as a plugin and uses hooks to record the agent reading files, editing files, and running commands.
+claude-mem is an open-source plugin maintained by Alex Newman (@thedotmack) under the Apache-2.0 license. It uses hooks to capture file reads, edits, and shell commands.
 
-Hooks are commands Claude Code runs automatically at fixed points. See [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/) for how to write them.
+A hook is a command Claude Code runs when a specific event occurs. For examples, see [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/).
 
 ```mermaid
 flowchart LR
@@ -31,27 +31,23 @@ flowchart LR
   E --> F[Next session gets summary]
 ```
 
-The worker is a background service that stays running on your machine. The observer is a separate model that condenses tool inputs and outputs into short notes. According to the docs, memory injection for a project starts in its second session.
+The worker is a background service on your machine. A separate model, the observer, condenses tool inputs and outputs into notes. The plugin saves prompts separately. Per the docs, claude-mem starts adding saved context in the second session for a project.
 
-I read `hooks.json` in 17.2.1. It registers these events.
+I checked `hooks.json` in 17.2.1. These are the events that drive that process.
 
 | Hook event | What claude-mem does |
 | --- | --- |
-| `SessionStart` | Starts the worker and puts earlier memories into the new conversation |
-| `UserPromptSubmit` | Creates the session and stores your prompt |
-| `PreToolUse` (Read, Bash, Grep, Glob) | Looks up related memories before the tool runs |
-| `PostToolUse`, `PostToolUseFailure` | Hands the tool's input and output to the worker |
-| `Stop`, `SubagentStop`, `SessionEnd` | Generates a summary and ends the session |
+| `SessionStart` | Starts the worker and adds saved context to the new session |
+| `UserPromptSubmit` | Creates the session and saves the prompt |
+| `PreToolUse` (Read, Bash, Grep, Glob) | Looks up relevant memories before the tool runs |
+| `PostToolUse`, `PostToolUseFailure` | Passes tool inputs and outputs to the worker |
+| `Stop`, `SubagentStop`, `SessionEnd` | Summarizes the work or closes out the session |
 
-The `PostToolUse` matcher is `*`, so every tool call passes through it.
+The `PostToolUse` matcher is `*`, so any tool can trigger the hook. Whether claude-mem keeps a record depends on filters such as the tool and project exclusions.
 
-According to the docs, when you install with `--provider claude`, the observer runs on your own Claude plan usage. The default model is Haiku. Claude Code has its own auto memory too, and the installer leaves it enabled by default.
+## Turn off telemetry before installing
 
-## Turn Telemetry Off First and the Install Event Is Never Sent
-
-According to the [telemetry docs](https://docs.claude-mem.ai/telemetry), claude-mem's anonymous usage analytics are on by default and go through PostHog. The interactive installer asks you once. A non-interactive install, such as one an agent runs for you, never asks, so telemetry stays on.
-
-The disable command works before claude-mem is installed, so I turned telemetry off first.
+By default, claude-mem sends anonymous usage data through PostHog. The interactive installer asks whether to enable telemetry. A non-interactive install skips the question and uses the saved choice or the default. I ran the opt-out command before installing, then checked the status. See the [telemetry docs](https://docs.claude-mem.ai/telemetry).
 
 ```bash
 npx claude-mem telemetry disable
@@ -67,52 +63,51 @@ Docs: https://docs.claude-mem.ai/telemetry
 ```
 {: .nolineno }
 
-To see what it sends, set this environment variable first. According to the docs, debug mode only prints each payload to the terminal and sends nothing.
+To see what a telemetry event contains, enable debug mode. Per the docs, it prints the telemetry payload to the terminal without sending it.
 
 ```bash
 export CLAUDE_MEM_TELEMETRY_DEBUG=1
 ```
 
-I tried both orders in this mode. When I installed non-interactively without disabling first, the output ended with one `install_completed` event. When I disabled first and then installed, that event never appeared.
+I tried two non-interactive installs in debug mode. With the defaults, the installer printed an `install_completed` event. When I turned telemetry off before installing, that event didn't appear.
 
-The `install_completed` event carried mainly these fields.
+I checked the `install_completed` payload and found these fields.
 
-- The claude-mem version, the operating system and its version, and the CPU architecture
-- The locale, which was `zh-TW` for me
-- Which agent it was installed for and which provider supplies the observer model
-- The versions of Node.js, Bun, uv, and Claude Code
-- How long the install took and whether it succeeded
+- claude-mem version, OS and version, and CPU architecture
+- Locale (`zh-TW` on my machine)
+- The agent receiving the plugin and the provider running the observer
+- Node.js, Bun, uv, and Claude Code versions
+- Install duration and whether it succeeded
 
-It contained no paths, project names, or prompts. The docs also list what is never collected, including prompts, file paths, source code, and project names.
+The event contained no file paths, project names, or prompts. The docs list those three items and source code among the data claude-mem excludes from telemetry.
 
-There are four ways to turn telemetry off.
+Per the docs, claude-mem checks the settings in the order below. The opt-out command above writes `enabled: false` to the file in the last row.
 
-| Method | Notes |
+| Setting | What it does |
 | --- | --- |
-| `DO_NOT_TRACK=1` | A cross-tool environment variable that takes priority over the other settings |
-| `CLAUDE_MEM_TELEMETRY=0` | An environment variable specific to claude-mem |
-| `~/.claude-mem/telemetry.json` | `enabled` is `false`; this is the file `telemetry disable` writes |
-| `npx claude-mem telemetry disable` | The command used above |
+| `DO_NOT_TRACK=1` | Overrides the other settings and turns telemetry off |
+| `CLAUDE_MEM_TELEMETRY` | Controls claude-mem telemetry only. `0` turns it off and `1` turns it on |
+| `~/.claude-mem/telemetry.json` | The `enabled` field stores your choice |
 
-The docs say these are checked in order and the first match wins. With `DO_NOT_TRACK=1` set, `Decided by` in the status output changed to `DO_NOT_TRACK environment variable`.
+I set `DO_NOT_TRACK=1` and checked again. The `Decided by` field changed to `DO_NOT_TRACK environment variable`.
 
-While telemetry is on, error messages and stack traces are sent too. According to the docs, paths, emails, and keys are redacted before sending, but you can't delete individual reports afterward. To turn off only this part, set `CLAUDE_MEM_TELEMETRY_ERRORS=0`.
+With telemetry on, claude-mem also sends error messages and stack traces, which show the function calls leading up to an error. Per the docs, it redacts paths, email addresses, and keys before sending reports. You can't delete individual reports once they've been sent. To turn off error reporting alone, set `CLAUDE_MEM_TELEMETRY_ERRORS=0`.
 
-## Install With `--provider claude` and Skip the cmem.ai Login
+## Install with `--provider claude` to skip the cmem.ai sign-in
 
-According to the [installation docs](https://docs.claude-mem.ai/installation), a plain `npx claude-mem install` first asks for your email in the terminal. Press Enter to skip it. If you enter one, it goes to cmem.ai, claude-mem's hosted service, along with the version and operating system.
+In an interactive terminal, the installer first asks if you want to share your email address. Press Enter to skip. If you enter one, the installer sends it to cmem.ai, claude-mem's hosted service, along with the claude-mem version and your OS. See the [installation docs](https://docs.claude-mem.ai/installation).
 
-The installer then opens a setup page in your browser, where you pick local memory or a 30-day trial of Cloud Sync, the paid cross-device sync.
-
-I passed flags instead, which keeps the whole flow in the terminal.
+The installer then opens a browser page. You can keep your memories on this machine or start a 30-day trial of Cloud Sync, the paid service that syncs memories across devices. I used command-line flags to do the setup in the terminal.
 
 ```bash
 npx claude-mem install --ide claude-code --provider claude --no-auto-start
 ```
 
-`--ide claude-code` sets up Claude Code only. `--provider claude` runs the observer on the Claude plan you're already signed in to, with no claude-mem account. `--no-auto-start` holds off starting the worker, which gave me time to change settings.
+- `--ide claude-code` installs the plugin for Claude Code only.
+- `--provider claude` uses your Claude login, so you can skip the cmem.ai sign-in. The observer uses Haiku by default and counts toward your Claude plan usage.
+- `--no-auto-start` skips starting the worker during installation so you can edit the settings first.
 
-Here are a few lines from the install summary.
+My install summary showed Cloud Sync off and Claude Code's own auto memory still on.
 
 ```text
   Version:     17.2.1
@@ -123,24 +118,24 @@ Here are a few lines from the install summary.
 ```
 {: .nolineno }
 
-According to the docs, you need Node.js 20.19 or later (or 22.12 or later) and Claude Code 2.1.139 or later. If Bun (a JavaScript runtime) or uv (a Python package tool) is missing, the installer adds it. On my run it installed Bun 1.4.5.
+Per the installation docs, use Node.js 20.19 or later on the 20.x line, or 22.12 or later. Claude Code must be at least 2.1.139. The installer adds Bun, a JavaScript runtime, and uv, a Python package tool, if they're missing. It installed Bun 1.4.5 on my machine.
 
-`npm install -g claude-mem` installs only the SDK, a library for calling claude-mem from code, and doesn't register the hooks. The docs specifically warn against it.
+`npm install -g claude-mem` installs only the SDK, which is the library for calling claude-mem from code. The installation docs point out that the global npm install leaves the Claude Code hooks unregistered.
 
-You can also install from the marketplace, Claude Code's plugin catalog, with `/plugin` inside Claude Code. See [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/) for which files to read before installing a plugin.
+You can also install from Claude Code's plugin marketplace through `/plugin`. For the files to check before installing, see [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/).
 
-## The Installer Edits `~/.claude`, `~/.zshrc`, and `~/.local/bin`
+## What files does the installer change?
 
-After the install, I went through what had been added to the home directory.
+I compared the home directory before and after the install.
 
-| Location | What's there |
+| Location | What changed |
 | --- | --- |
-| `~/.claude/settings.json` | `enabledPlugins` gains `claude-mem@thedotmack` |
-| `~/.claude/plugins/` | The plugin files; the marketplace is registered with `autoUpdate: true` |
-| `~/.local/bin/claude-mem` | A launcher that every hook runs through |
-| `~/.zshrc` | Two new lines that add `~/.local/bin` to `PATH` |
-| `~/.claude-mem/` | The database, settings, and logs, readable and writable only by you |
-| `~/.bun/` | The Bun the installer added |
+| `~/.claude/settings.json` | The installer adds `claude-mem@thedotmack` to `enabledPlugins` |
+| `~/.claude/plugins/` | The installer adds the plugin files and registers the marketplace with `autoUpdate: true` |
+| `~/.local/bin/claude-mem` | The installer adds the launcher that the hooks call |
+| `~/.zshrc` | Two new lines add `~/.local/bin` to `PATH` |
+| `~/.claude-mem/` | Holds the database, settings, and logs in a directory accessible to your user only |
+| `~/.bun/` | Contains the copy of Bun the installer added |
 
 ```bash
 # Added by claude-mem installer for claude-mem
@@ -148,20 +143,56 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 {: file="~/.zshrc" }
 
-If you don't want it touching your shell config, set the environment variable `CLAUDE_MEM_SKIP_SHELL_RC=1`. According to the configuration docs, both the installer and a check at session start read it, so set it in your shell or in the `env` block of Claude Code's `settings.json`.
+To keep the installer from editing your shell config, set `CLAUDE_MEM_SKIP_SHELL_RC=1` in your shell before running it. Per the configuration docs, the session-start check reads that variable too. Expose it to the hooks through your shell or Claude Code's `settings.json` under `env`.
 
-You then need to put `~/.local/bin` on your `PATH` yourself.
+You'll need to add `~/.local/bin` to your `PATH` yourself.
 
-## The Worker Listens Only on `127.0.0.1`, but Any Local Program Can Read Its API
+## Enable auto-redaction before the worker first starts
 
-With the settings in place, start the worker and check its status.
+Auto-redaction is off by default. Once you enable it, claude-mem replaces keys and passwords that match its rules with placeholders before saving them. Add both keys below to your existing `~/.claude-mem/settings.json`.
+
+```json
+{
+  "CLAUDE_MEM_REDACT_ENABLED": "true",
+  "CLAUDE_MEM_REDACT_GENERIC_ENABLED": "true"
+}
+```
+{: file="~/.claude-mem/settings.json" }
+
+`CLAUDE_MEM_REDACT_ENABLED` enables 42 rules for recognizable formats, including AWS, GitHub, and OpenAI keys. `CLAUDE_MEM_REDACT_GENERIC_ENABLED` adds four generic rules, such as matching values after `password=` or `Authorization: Bearer`.
+
+Azure and GCP service-account JSON credentials need custom rules. Check the list of supported formats in the [auto-redaction docs](https://docs.claude-mem.ai/usage/auto-redaction).
+
+## Exclude projects or turn off screenshot capture
+
+I'd put client projects and repos under an NDA on the exclusion list. If I used the whole machine for that work, I'd skip the install.
+
+These defaults come from the [configuration docs](https://docs.claude-mem.ai/configuration) and the 17.2.1 source. Edit these options in `~/.claude-mem/settings.json`. If the worker is already running, restart it afterward.
+
+| Option | Default | How to change it |
+| --- | --- | --- |
+| Project exclusions | None | Enter comma-separated path patterns in `CLAUDE_MEM_EXCLUDED_PROJECTS` |
+| Screenshots from tool results | Saved locally | Set `CLAUDE_MEM_MEDIA_CAPTURE_ENABLED` to `"false"` |
+| Shell commands to skip | None | Enter a regular expression in `CLAUDE_MEM_SKIP_BASH_PATTERNS` |
+| Tools to skip | Five, including `Skill` and `TodoWrite` | Edit `CLAUDE_MEM_SKIP_TOOLS` |
+| claude-mem's own updater | On, with daily checks and installs while idle | Set `CLAUDE_MEM_AUTO_UPDATE` to `"false"` |
+
+claude-mem's updater installs only the release its author has approved for automatic updates. When I checked, npm had 17.2.1 and the updater was set to install 17.2.0.
+
+Claude Code can also update plugins through its marketplace. On my machine, `npx claude-mem doctor` showed that setting was on. If you want to update only by hand, disable the updater in the table and turn off auto-update for claude-mem's marketplace under **Marketplaces** in `/plugin`. See how the two settings interact in the [auto-update docs](https://docs.claude-mem.ai/auto-update).
+
+Cloud Sync is off when you install with `--provider claude`. If you enable it later, claude-mem uploads observation notes and recorded prompts to your cmem.ai account. If screenshot capture is on, those images sync too. See the [Cloud Sync docs](https://docs.claude-mem.ai/cloud-sync).
+
+Saved notes can carry bad information into future sessions. For that risk, see ASI06 in the [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/).
+
+## The worker listens locally, and you can require an API token
+
+Once the plugin is installed, starting a new Claude Code session can also start the worker. Finish editing the settings before opening Claude Code. You can also start the worker yourself and check its status with these commands.
 
 ```bash
 npx claude-mem start
 npx claude-mem status
 ```
-
-These are the first lines of the `status` output.
 
 ```text
 Worker is running
@@ -171,17 +202,17 @@ Worker is running
 ```
 {: .nolineno }
 
-I confirmed with `lsof` that it listens only on `127.0.0.1`, so other machines on the network can't reach it. According to the docs, the default port is `37700 + (uid % 100)`, where uid is your numeric user ID on the machine. Mine came out to 37701.
+I used `lsof` to confirm the worker listens on `127.0.0.1`. That keeps other machines on the network from connecting directly. Per the docs, the default port is `37700 + (uid % 100)`, where `uid` is your numeric user ID. On my machine it used port 37701.
 
-According to the docs, opening `http://127.0.0.1:37701/viewer` in a browser shows your memories and settings. Use your own port number.
+Per the docs, the browser page at `http://127.0.0.1:37701/viewer` shows memories and settings. Replace 37701 with the port from `status`.
 
-Any program on the same machine can call this API with no password. A plain curl returned the prompts it had stored.
+By default, any local program that can connect to that port can read the API. I used this command to read the stored prompts.
 
 ```bash
 curl -s http://127.0.0.1:37701/api/prompts
 ```
 
-On a shared host, or if you don't want other local programs reading it, add a token to the settings file and restart the worker.
+On a shared machine, add a random token to `~/.claude-mem/settings.json` to require it on API requests. Restart the worker if it's already running.
 
 ```json
 {
@@ -194,11 +225,11 @@ On a shared host, or if you don't want other local programs reading it, add a to
 npx claude-mem restart
 ```
 
-After I set it and restarted, the same curl returned `401`, while data from the hooks was still stored as before. According to the docs, the viewer URL then needs `?token=<token>` appended.
+After I added the token and restarted the worker, the same `curl` command got a `401`. The hooks continued to save data. Per the docs, append `?token=<token>` to the viewer URL to open it.
 
-## Prompts Are Stored Verbatim Unless You Wrap Them in `<private>`
+## `<private>` keeps tagged text out of the database
 
-Every prompt you send is stored in the `user_prompts` table of `~/.claude-mem/claude-mem.db`. I fed the prompt below straight into the `UserPromptSubmit` hook, then queried the database.
+claude-mem saves prompts in the `user_prompts` table of `~/.claude-mem/claude-mem.db`. With auto-redaction still off, I passed the prompt below to the `UserPromptSubmit` hook and queried the database with SQLite.
 
 ```text
 Help me read this connection error.
@@ -221,72 +252,35 @@ Also, can I use this test key: sk-proj-FAKEFAKEFAKEFAKEFAKE1234?
 ```
 {: .nolineno }
 
-The host and user inside `<private>` were not stored, and the fake key outside the tags was stored verbatim. According to the [private tags docs](https://docs.claude-mem.ai/usage/private-tags), the same tag applies to tool inputs and outputs. Claude still sees the tagged content in the current conversation.
+The database row omitted the tagged host and username. It kept the fake key outside the tags as written. Claude still sees the full prompt in the current session. The plugin also strips tagged text found in tool inputs and outputs, per the [private tag docs](https://docs.claude-mem.ai/usage/private-tags).
 
-You have to remember to add the tag yourself. According to the docs, content you didn't type, such as a key printed in a `curl` response, is a job for the auto-redaction in the next section.
+A key in a `curl` response falls outside the tags in your prompt. Auto-redaction checks the response itself.
 
-## Auto-Redaction Is Off by Default and Catches Common Keys Once Enabled
+## What did auto-redaction catch in my test?
 
-Auto-redaction matches common key formats with rules and replaces them with placeholders before anything reaches the database. It's off by default, and you turn it on in the settings file.
-
-```json
-{
-  "CLAUDE_MEM_REDACT_ENABLED": "true",
-  "CLAUDE_MEM_REDACT_GENERIC_ENABLED": "true"
-}
-```
-{: file="~/.claude-mem/settings.json" }
-
-I first enabled only the first key, restarted, and sent the same fake key plus a database password.
+I turned on `CLAUDE_MEM_REDACT_ENABLED`, restarted the worker, and sent the same fake key along with a test database password. The OpenAI-style key became a placeholder. The password was still visible.
 
 ```text
 2|Can I use this test key: <redacted type='openai_key'/>? The database password is DB_PASSWORD=hunter2hunter2
 ```
 {: .nolineno }
 
-The key starting with `sk-` was replaced, but the password was still there. Only after I enabled the second key was the password masked.
+After I also turned on `CLAUDE_MEM_REDACT_GENERIC_ENABLED`, the value of `DB_PASSWORD` became a placeholder too.
 
 ```text
 3|The database password DB_PASSWORD=<redacted type='generic_password'/> is not working
 ```
 {: .nolineno }
 
-According to the [auto-redaction docs](https://docs.claude-mem.ai/usage/auto-redaction), the first key turns on 42 rules for keys with a fixed format, such as AWS, GitHub, and OpenAI. The second adds 4 generic rules, such as `password=` and `Authorization: Bearer`. The built-in rules don't cover Azure or GCP service-account JSON, so you'd add custom rules for those.
+Redaction applies to new records. I checked the first prompt again and the fake key I'd entered before enabling redaction was still there in plain text.
 
-Redaction applies only to content stored after you enable it. The first prompt I had stored earlier still had the key in plain text.
-
-## Auto-Update and Screenshot Capture Are Also On by Default
-
-The defaults in this table come from the [configuration docs](https://docs.claude-mem.ai/configuration) and the 17.2.1 source. All of these keys go in `~/.claude-mem/settings.json`, and the worker needs a restart after you change them.
-
-| Item | Default | How to change it |
-| --- | --- | --- |
-| Auto-update | On; checks daily and installs while idle | Set `CLAUDE_MEM_AUTO_UPDATE` to `"false"` |
-| Keeping screenshots from tool results | On; stored locally | Set `CLAUDE_MEM_MEDIA_CAPTURE_ENABLED` to `"false"` |
-| Excluding whole projects | None excluded | Put comma-separated path patterns in `CLAUDE_MEM_EXCLUDED_PROJECTS` |
-| Skipping specific commands | None skipped | Put a regular expression in `CLAUDE_MEM_SKIP_BASH_PATTERNS` |
-| Tools that aren't recorded | Five, including `Skill` and `TodoWrite` | Edit `CLAUDE_MEM_SKIP_TOOLS` |
-| Cloud Sync | Off when installed with `--provider claude` | Leave it off |
-
-Auto-update has two paths. claude-mem's own updater checks once a day and installs only the version the author has promoted. When I checked, the latest on npm was 17.2.1 and the promoted version was 17.2.0.
-
-The other is Claude Code's marketplace auto-update, which `npx claude-mem doctor` reported as on. According to the [auto-update docs](https://docs.claude-mem.ai/auto-update), the toggle is under Marketplaces in `/plugin`. To decide for yourself when to update, turn off both.
-
-The [Cloud Sync docs](https://docs.claude-mem.ai/cloud-sync) warn that once Cloud Sync is on, observation notes and full prompt text are uploaded to your cmem.ai account. With screenshot capture on, screenshots are uploaded too.
-
-I'd put client projects and repos under an NDA on the exclusion list, or simply not install it on that machine. Memory itself can also end up holding the wrong content. See ASI06 in [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/) for that risk.
-
-## Uninstalling Keeps Your Data Until You Delete `~/.claude-mem`
-
-Uninstalling takes one command.
+## Uninstalling leaves your data in `~/.claude-mem`
 
 ```bash
 npx claude-mem uninstall
 ```
 
-The uninstall command walks through every supported agent and prints nothing to uninstall for the ones you never set up. I have the Codex CLI on this machine but only installed the Claude Code integration. So the output had one extra error saying the Codex marketplace `claude-mem-local` is not configured.
-
-The output ends with this note.
+The uninstaller checks each supported agent. It usually prints `nothing to uninstall` for agents where claude-mem isn't installed. I had the Codex CLI on my machine and had installed the plugin only for Claude Code. The uninstaller printed an extra error about Codex's `claude-mem-local` marketplace not being configured.
 
 ```text
 ◇  Note ────────────────────────────────────────────────╮
@@ -300,34 +294,27 @@ The output ends with this note.
 
 I compared the home directory before and after uninstalling.
 
-| Item | After uninstall |
+| Item | After uninstalling |
 | --- | --- |
 | Plugin files and the `enabledPlugins` entry | Removed |
-| The `~/.local/bin/claude-mem` launcher | Removed |
-| The worker process | Stopped |
-| `~/.claude-mem/` (database, settings, logs) | Kept |
-| The two `PATH` lines in `~/.zshrc` | Kept; the output reminds you to delete them |
-| The Bun the installer added | Kept |
+| `~/.local/bin/claude-mem` launcher | Removed |
+| Worker process | Stopped |
+| Database, settings, and logs in `~/.claude-mem/` | Kept |
+| Two lines added to `~/.zshrc` | Kept, with a reminder to remove them by hand |
+| Bun installed by claude-mem | Kept |
 
-The database holds the verbatim text of every prompt you sent. Once you're sure you no longer need those memories, delete the whole data directory.
+Once you're sure you don't need the local memories, prompts, or settings, you can delete the data directory.
 
 ```bash
 rm -rf ~/.claude-mem
 ```
 
-## Change the Settings Before You Start the Worker
+If you used Cloud Sync, check your cmem.ai account for data you've already synced.
 
-I follow the order below. That way everything that should be blocked is blocked before the first memory is stored.
+## Further reading
 
-1. Turn off telemetry
-2. Install with `--no-auto-start`
-3. Enable auto-redaction and set the exclusion list
-4. Start the worker
-
-## Further Reading
-
-- What telemetry claude-mem collects and how to opt out: [Telemetry](https://docs.claude-mem.ai/telemetry)
-- Every settings key and its default: [Configuration](https://docs.claude-mem.ai/configuration)
+- [What claude-mem collects and how to turn it off](https://docs.claude-mem.ai/telemetry)
+- [Settings and defaults](https://docs.claude-mem.ai/configuration)
 - [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/)
 - [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/)
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/)
