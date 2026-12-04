@@ -1,6 +1,6 @@
 ---
-title: "Claude Code Subagents vs Agent Teams vs Dynamic Workflows"
-description: "Compare Claude Code subagents, agent view, agent teams, and dynamic workflows by who splits the work, how edits stay separate, and usage, then pick one."
+title: "Claude Code Agent Teams vs Subagents vs Dynamic Workflows"
+description: "Claude Code agent teams vs subagents, agent view, and dynamic workflows: compare who splits the work, how edits stay separate, and usage, then pick one."
 date: 2026-12-01 16:00:00 +0800
 categories: [AI, Software Development]
 tags: [claude-code, coding-agent, workflow, comparison, subagents, agent-teams]
