@@ -40,3 +40,6 @@ d3174d258a423f3f6a33c1b25d9ff84be61d705c # docs(posts): SkillEvaluator 與 Moder
 a491fa99c1497c1c5f4b0f45c86ba6a34a96ee01 # docs(posts): 依審稿修正 npx skills add 三語 alt、簡中標題與英文 H2 大小寫
 5d9e3c09720f2e61d06a7fad03b671cdf27e3b1f # docs(posts): 置頂 Claude Code 完整教學
 9befd4254b615f6b4b47640234c8145c74eb0f6c # docs(posts): 置頂 pstack 系列導讀
+7387f684d698428a129aa368d7864f6439841959 # docs(posts): 潤飾 claude-mem 安裝教學三語版本
+d4d5e819249c324d573ecf4f15c9796201805fbf # docs(posts): Claude Code 完整教學連到 claude-mem 安裝教學
+3a32cab1f9f6b27af50b1c44bc679fff0a59b087 # docs(posts): 依審稿修正 claude-mem 三語英文 H2、簡中實測區塊與版本查證時間
