@@ -5,10 +5,11 @@
 #     zh-TW: ...
 #     zh-CN: ...
 #     en: ...
+#   status: wip                # 選填，還在開發時填 wip，顯示「開發中」；文字在 _data/locales/<lang>.yml 的 projects.status
 #   tech: [技術, 清單]          # 選填
-#   github: https://github.com/<owner>/<repo>   # github、website 至少填一個
+#   github: https://github.com/<owner>/<repo>   # github、website 至少填一個；還在開發、沒有對外連結時可以都不填
 #   website: https://example.com
-#   image: /assets/img/projects/<name>.webp   # 選填，網站截圖，建議寬 1200px、約 4:3
+#   image: /assets/img/projects/<name>.webp   # 選填，網站截圖，寬 1200px、4:3（比 4:3 高的部分會從底部裁掉）；不填時顯示骨架畫面
 #   post: <slug>               # 選填，介紹文章的 slug（_posts 檔名去掉日期），連到 /posts/<slug>/
 
 - name:
