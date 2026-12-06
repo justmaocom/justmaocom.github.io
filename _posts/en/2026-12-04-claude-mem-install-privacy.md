@@ -1,6 +1,6 @@
 ---
 title: "claude-mem Install Guide: Privacy, Telemetry, Uninstall"
-description: "claude-mem gives Claude Code memory across sessions, but it stores prompts verbatim and telemetry is on by default. I tested 17.2.1: what to change first."
+description: "claude-mem stores prompts verbatim and enables telemetry by default. I tested 17.2.1: disable telemetry first, and what the uninstaller leaves behind."
 date: 2026-12-04 10:00:00 +0800
 categories: [AI, Software Development]
 tags: [claude-mem, claude-code, claude-code-plugins, coding-agent, agent-memory, privacy, telemetry]
