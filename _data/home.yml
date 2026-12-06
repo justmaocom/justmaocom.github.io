@@ -1,0 +1,148 @@
+# 首頁（_layouts/landing.html 與 _includes/home/）的內容。
+# 文章一律用 slug 指定，標題與封面取自當前語系的文章；slug 寫錯時連結會指到不存在的頁面，由 html-proofer 擋下。
+# 指到的文章三個語系都要有檔案（tools/check-seo.rb 會檢查），否則該語系的首頁會出現繁中的標題與封面。
+# text 底下三個語系都要給，缺的字串會輸出成空白。
+
+# 「系列」最前面的完整教學
+hub: claude-code-complete-guide
+
+# tag 是系列標籤（見 docs/series-playbook.md），篇數由它算出。同時掛了別的系列標籤的文章不算，例如兩套 skill 的比較文。
+# entry 是入口文章。guide: true 表示入口是導讀，導讀不算進篇數。
+series:
+  - name: pstack
+    tag: pstack
+    entry: pstack-series-guide
+    guide: true
+  - name: mattpocock/skills
+    tag: mattpocock
+    entry: mattpocock-skills-series-guide
+    guide: true
+  - name: herdr
+    tag: herdr
+    entry: herdr-run-multiple-ai-agents
+
+# category 是各語系的分類名稱（對照表在 docs/translation-guide.md），連到該分類頁
+topics:
+  - category: { zh-TW: skills, zh-CN: skills, en: skills }
+    name: { zh-TW: Agent Skills, zh-CN: Agent Skills, en: Agent Skills }
+    description:
+      zh-TW: skill 套件實測、自己寫 skill、發佈前驗證
+      zh-CN: skill 套件实测、自己写 skill、发布前验证
+      en: Hands-on skill packs, writing and testing skills
+  - category: { zh-TW: AI, zh-CN: AI, en: AI }
+    name: { zh-TW: Coding Agent 工作流程, zh-CN: Coding Agent 工作流程, en: Coding Agent Workflows }
+    description:
+      zh-TW: Claude Code、Codex 設定與多 agent 協作
+      zh-CN: Claude Code、Codex 配置与多 agent 协作
+      en: Claude Code and Codex setup, multi-agent work
+  - category: { zh-TW: 資訊安全, zh-CN: 信息安全, en: Security }
+    name: { zh-TW: 資訊安全, zh-CN: 信息安全, en: Security }
+    description:
+      zh-TW: agent 權限、供應鏈風險、CVE 修補
+      zh-CN: agent 权限、供应链风险、CVE 修补
+      en: Agent permissions, supply-chain risk, CVE fixes
+  - category: { zh-TW: 軟體開發, zh-CN: 软件开发, en: Software Development }
+    name: { zh-TW: 軟體開發與專案, zh-CN: 软件开发与项目, en: Software & Projects }
+    description:
+      zh-TW: 網站搜尋、多語系部落格、小專案
+      zh-CN: 网站搜索、多语言博客、小项目
+      en: Site search, a three-language blog, side projects
+
+# Hero 第三項事實，三個語系相同
+languages: 繁中・简中・English
+
+# :count 是篇數或系列數，:name 是系列名稱或週報名稱（週報名稱會加粗）。H1 用 _config.yml 的 tagline。
+text:
+  zh-TW:
+    intro: 我是軟體工程師，工作上大多在處理 AI 平台、RAG 和 Agent。這裡記錄我把 coding agent 放進真實專案時遇到的問題：skill 和工作流程怎麼搭、agent 該拿多少權限、開源工具實際做了什麼。每篇都附查證版本和實測過程。
+    about: 關於我
+    posts: ":count 篇文章"
+    series_count: ":count 個系列"
+    newsletter:
+      name: JustMao 週報
+      pitch: 我每週寄一封 :name，把上週的新文章和摘要整理好寄給你。
+      # 接在 pitch 後面，整句不斷行
+      how: 在下面留信箱就能收到。
+      note: 沒有新文章的那週不寄信，也不追蹤開信。
+    series:
+      title: 系列
+      lede: 照順序讀：先看完整教學，或挑一套 skill 從安裝走到合併。
+      hub_kicker: 完整教學
+      hub_description: 串起 AGENTS.md、hooks、沙箱、plugin、worktree 五篇分篇
+      name: ":name 系列"
+      count_guide: "導讀＋:count 篇"
+      count: ":count 篇"
+      start_guide: 從導讀開始
+      start_first: 從第 1 篇開始
+    topics:
+      title: 主題
+      lede: 依分類瀏覽全部文章。
+    latest:
+      title: 最新文章
+      # strftime 格式
+      date: "%Y/%m/%d"
+      all: "看全部 :count 篇文章"
+      categories: 依分類
+      tags: 依標籤
+      archives: 歸檔
+  zh-CN:
+    intro: 我是软件工程师，工作上大多在处理 AI 平台、RAG 和 Agent。这里记录我把 coding agent 放进真实项目时遇到的问题：skill 和工作流程怎么搭、agent 该拿多少权限、开源工具实际做了什么。每篇都附核查版本和实测过程。
+    about: 关于我
+    posts: ":count 篇文章"
+    series_count: ":count 个系列"
+    newsletter:
+      name: JustMao 周报
+      pitch: 我每周寄一封 :name，把上周的新文章和摘要整理好寄给你。
+      how: 在下面留邮箱就能收到。
+      note: 没有新文章的那周不寄信，也不跟踪你是否打开邮件。
+    series:
+      title: 系列
+      lede: 按顺序读：先看完整教程，或挑一套 skill 从安装走到合并。
+      hub_kicker: 完整教程
+      hub_description: 串起 AGENTS.md、hooks、沙箱、plugin、worktree 五篇分篇
+      name: ":name 系列"
+      count_guide: "导读＋:count 篇"
+      count: ":count 篇"
+      start_guide: 从导读开始
+      start_first: 从第 1 篇开始
+    topics:
+      title: 主题
+      lede: 按分类浏览全部文章。
+    latest:
+      title: 最新文章
+      date: "%Y/%m/%d"
+      all: "查看全部 :count 篇文章"
+      categories: 按分类
+      tags: 按标签
+      archives: 归档
+  en:
+    intro: "I'm a software engineer working mostly on AI platforms, RAG, and agents. Here I write up what I run into when I put coding agents into real projects: how skills and workflows fit together, how much access an agent should get, and what open-source tools actually do. Every post notes the versions I checked and how I tested."
+    about: About me
+    posts: ":count posts"
+    series_count: ":count series"
+    newsletter:
+      name: JustMao Weekly
+      # 結尾的空白要留著，後面直接接 how
+      pitch: "I send one email a week called :name, with last week's new posts and a short summary of each. "
+      how: Subscribe below to get it.
+      note: No new posts, no email. No open or click tracking.
+    series:
+      title: Series
+      lede: "Read in order: start with the complete guide, or take one skill pack from install to merge."
+      hub_kicker: Complete guide
+      hub_description: Ties together the five posts on AGENTS.md, hooks, the sandbox, plugins, and worktrees
+      name: ":name Series"
+      count_guide: "Guide + :count posts"
+      count: ":count posts"
+      start_guide: Start with the guide
+      start_first: Start with part 1
+    topics:
+      title: Topics
+      lede: Browse every post by category.
+    latest:
+      title: Latest Posts
+      date: "%b %-d, %Y"
+      all: "See all :count posts"
+      categories: Categories
+      tags: Tags
+      archives: Archives

@@ -1,5 +1,5 @@
 /**
- * 首頁搜尋欄（_includes/post-search.html）。
+ * 文章列表（/blog/）的搜尋欄（_includes/post-search.html）。
  *
  * 第一次聚焦或輸入時才下載本語系的 search.json，之後同一頁重複使用；
  * 主題原本的搜尋在每一頁載入時都下載整份。

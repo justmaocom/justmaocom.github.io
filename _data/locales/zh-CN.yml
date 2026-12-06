@@ -4,6 +4,12 @@ tabs:
   projects: 项目
   privacy: 隐私政策
   newsletter: 电子报
+  # 側欄第一項，連到文章列表 /blog/
+  blog: 文章
+
+# _includes/sidebar.html 頭像連結的 aria-label
+sidebar:
+  home: 回到首页
 
 # _includes/projects.html 的連結文字
 projects:
@@ -15,6 +21,9 @@ projects:
 seo:
   category_title: "“:name”分类文章"
   category_description: "“:name”分类下的 :count 篇文章，最新一篇是《:latest》。"
+  # 文章列表 /blog/ 第 1 頁；第 2 頁起用 page_title 與 page_description
+  blog_title: "文章列表"
+  blog_description: "JustMao 的文章列表，每篇附封面与摘要，按发布日期由新到旧排列。"
   page_title: "文章列表（第 :num 页）"
   page_description: "JustMao 的文章列表第 :num 页，接在前面几页之后，同样按发布日期由新到旧排列。"
   archives_description: "JustMao 的全部 :count 篇文章，按发布日期由新到旧排列。"
@@ -49,7 +58,11 @@ newsletter:
 post:
   pin_prompt: 置顶
 
-# _includes/post-search.html 首頁搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
+# _layouts/home.html 文章列表（/blog/）標題下方的說明，標題用 tabs.blog；:count 是文章總數
+blog:
+  lede: "全部 :count 篇文章，新的在前面。"
+
+# _includes/post-search.html 文章列表搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
 search:
   clear: 清除
   results: "找到 :count 篇符合“:query”的文章"

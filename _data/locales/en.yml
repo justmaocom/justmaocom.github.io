@@ -4,6 +4,12 @@ tabs:
   projects: Projects
   privacy: Privacy Policy
   newsletter: Newsletter
+  # 側欄第一項，連到文章列表 /blog/
+  blog: Blog
+
+# _includes/sidebar.html 頭像連結的 aria-label
+sidebar:
+  home: Back to home
 
 # _includes/projects.html 的連結文字
 projects:
@@ -15,6 +21,9 @@ projects:
 seo:
   category_title: "Posts in :name"
   category_description: "Posts filed under :name (:count in total). Latest: :latest"
+  # 文章列表 /blog/ 第 1 頁；第 2 頁起用 page_title 與 page_description
+  blog_title: "All Posts"
+  blog_description: "Every post on JustMao with its cover and summary, newest first."
   page_title: "All Posts (Page :num)"
   page_description: "Page :num of all posts on JustMao, continuing the list, newest first."
   archives_description: "All :count posts on JustMao, newest first."
@@ -49,7 +58,11 @@ newsletter:
 post:
   pin_prompt: Pinned
 
-# _includes/post-search.html 首頁搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
+# _layouts/home.html 文章列表（/blog/）標題下方的說明，標題用 tabs.blog；:count 是文章總數
+blog:
+  lede: "All :count posts, newest first."
+
+# _includes/post-search.html 文章列表搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
 search:
   clear: Clear
   results: "Results for “:query”: :count"

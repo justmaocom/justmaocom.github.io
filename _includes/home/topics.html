@@ -1,0 +1,19 @@
+{%- assign t = site.data.home.text[include.lang].topics -%}
+<section class="hl-section">
+  <header>
+    <h2>{{ t.title }}</h2>
+    <p class="hl-lede">{{ t.lede }}</p>
+  </header>
+  <div class="hl-body">
+    <ul class="hl-rows hl-topics">
+      {%- for topic in site.data.home.topics -%}
+        {%- comment -%} 與主題 categories.html 組分類頁網址的方式相同 {%- endcomment -%}
+        {%- capture url -%}/categories/{{ topic.category[include.lang] | slugify | url_encode }}/{%- endcapture -%}
+        <li>
+          <h3><a href="{{ url | relative_url }}">{{ topic.name[include.lang] }}</a></h3>
+          <p class="hl-muted">{{ topic.description[include.lang] }}</p>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>

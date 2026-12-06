@@ -2,6 +2,8 @@
 # the default layout is 'page'
 icon: fas fa-info-circle
 order: 5
+# 不列在側欄，從首頁的「關於我」進來（見 _includes/sidebar.html）
+sidebar: false
 ---
 
 我是軟體工程師，一路從資安研究、Android 與 Flutter 做到後端，現在工作上大多在處理 AI/LLM 平台、RAG 和 Agent。
