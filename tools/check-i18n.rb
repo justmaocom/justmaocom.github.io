@@ -20,7 +20,7 @@ baseurl = config['baseurl'].to_s
 origin = "#{ config['url'] }#{ baseurl }"
 failures = []
 pinned = ->(s) { s.scan(%r{<article\b.*?</article>}m).select { |card| card.match?(/<div class="pin[ "]/) }.map { |card| card[%r{href="[^"]*/posts/([^/"]+)/"}, 1] }.sort }
-default_pinned = pinned[File.read("#{ site_dir }/index.html")]
+default_pinned = pinned[File.read("#{ site_dir }/blog/index.html")]
 
 (config['languages'] - [config['default_lang']]).each do |lang|
   root = "#{ site_dir }/#{ lang }"
@@ -72,7 +72,7 @@ default_pinned = pinned[File.read("#{ site_dir }/index.html")]
     "#{ desc } #{ urls.size }"
   end
   failures << "#{ root }/robots.txt: 非預設語系不該輸出 robots.txt" if File.exist?("#{ root }/robots.txt")
-  failures << "#{ root }/index.html: 置頂的文章與預設語系不同，三個語系的檔案都要設 pin: true" unless pinned[File.read("#{ root }/index.html")] == default_pinned
+  failures << "#{ root }/blog/index.html: 置頂的文章與預設語系不同，三個語系的檔案都要設 pin: true" unless pinned[File.read("#{ root }/blog/index.html")] == default_pinned
   puts "#{ lang }: #{ html.size } 個 HTML，#{ summary.join('、') }"
 end
 

@@ -1,0 +1,19 @@
+{%- assign t = site.data.home.text[include.lang] -%}
+<section class="hl-hero">
+  <h1>{{ site.tagline }}</h1>
+  <p class="hl-intro">
+    {{- t.intro }} <a class="hl-link" href="{{ '/about/' | relative_url }}">{{ t.about }}</a>
+  </p>
+  <ul class="hl-facts">
+    <li>{{ t.posts | replace: ':count', site.posts.size }}</li>
+    <li>{{ t.series_count | replace: ':count', site.data.home.series.size }}</li>
+    <li>{{ site.data.home.languages }}</li>
+  </ul>
+  {%- comment -%} 整頁只放這一份訂閱表單：include 自帶 script 與驗證元件 {%- endcomment -%}
+  <div class="hl-subscribe">
+    {%- capture name -%}<strong>{{ t.newsletter.name }}</strong>{%- endcapture -%}
+    <p>{{ t.newsletter.pitch | replace: ':name', name }}<span class="hl-nobr">{{ t.newsletter.how }}</span></p>
+    {% include newsletter-form.html %}
+    <p class="hl-note hl-muted">{{ t.newsletter.note }}</p>
+  </div>
+</section>

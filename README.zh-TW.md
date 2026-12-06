@@ -14,7 +14,8 @@
 - [jekyll-polyglot](https://github.com/untra/polyglot) 多語系，正體中文在網站根目錄，簡體中文在 `/zh-CN/`，英文在 `/en/`
 - `assets/lib` 提供自架的字型與前端套件，版本由 `package.json` 與 `package-lock.json` 鎖定
 - PWA 與離線快取
-- 文章搜尋只在首頁，第一次使用時才下載搜尋索引
+- 首頁是 landing（週報訂閱、系列、主題、最新文章），文章列表在 `/blog/`
+- 文章搜尋只在文章列表，第一次使用時才下載搜尋索引
 - 每一頁的頂欄都有 AI 搜尋，由 Cloudflare AI Search 處理：按放大鏡或 Ctrl/⌘+K 打開搜尋視窗，第一次使用時才載入，只列出目前語系的文章
 - 側邊欄「電子報」頁的訂閱表單，送到自架的 [listmonk](https://listmonk.app/)；[ALTCHA](https://altcha.org/) 工作量證明驗證在讀者第一次點進表單時才載入
 - production 啟用 Google Analytics 與 Microsoft Clarity，歐洲時區的訪客同意後才載入
@@ -61,7 +62,7 @@ _tabs/           側邊欄與頁尾頁面
 _includes/       覆寫或新增的主題片段
 _layouts/        覆寫的主題 layout
 _plugins/        自訂 Jekyll plugin，例如多語系網址改寫與 SEO 修正
-_data/           聯絡方式、分享選單、專案頁資料、電子報清單 UUID 與各語系介面文字
+_data/           聯絡方式、分享選單、首頁內容、專案頁資料、電子報清單 UUID 與各語系介面文字
 assets/img/      網站與文章圖片
 assets/js/       自訂前端腳本
 assets/js/dist/  覆寫主題的 service worker，每次建置內容都不同，瀏覽器才偵測得到新版
@@ -70,7 +71,7 @@ docs/            開發、文章撰寫、寫作風格、系列文與翻譯文件
 tools/           本機啟動、驗證與 IndexNow 腳本
 .claude/skills/  Claude Code 的 skill，含文章封面與插圖的視覺風格規則、範本與腳本
 _config.yml      網站與主題設定
-index.html       首頁入口
+index.html       首頁入口（文章列表在 blog/index.html）
 ```
 
 文章檔名使用 `YYYY-MM-DD-title.md`，放在 `_posts/`。簡體中文與英文譯文使用相同檔名，分別放在 `_posts/zh-CN/` 與 `_posts/en/`。Chirpy front matter、圖片、程式碼區塊與草稿規則請見[文章撰寫指南](docs/chirpy-post-authoring.md)。撰寫或修改文章內文前，先讀[文章寫法](docs/post-writing-style.md)。系列文請見[系列教學規則](docs/series-playbook.md)。譯文的用詞與分類對照請見[三語翻譯規則](docs/translation-guide.md)。畫封面或插圖的規則與流程寫在 [`post-images` skill](.claude/skills/post-images/SKILL.md)。多語系與 SEO 的實作說明寫在 `_plugins/` 各檔案開頭的註解。

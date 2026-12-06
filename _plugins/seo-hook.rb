@@ -6,8 +6,8 @@
 #   標籤索引頁（/tags/）的 noindex 寫在 _tabs/tags.md。
 #   帶 noindex 的頁面一律移出 sitemap；<meta name="robots"> 由 _includes/metadata-hook.html 輸出。
 # - <title> 的站名後綴改用 _config.yml 的 title_suffix，首頁改用 home_title。
-# - 首頁的分頁與分類頁原本和別頁共用標題或描述：分頁的 <title> 與描述補上頁碼；分類頁的 <title> 與
-#   描述依分類名稱、文章數與最新一篇產生。文字樣板在 _data/locales/<lang>.yml 的 seo。
+# - 文章列表（/blog/）、它的分頁與分類頁原本和別頁共用標題或描述：文章列表有自己的 <title> 與描述，分頁再補上頁碼；
+#   分類頁的 <title> 與描述依分類名稱、文章數與最新一篇產生。文字樣板在 _data/locales/<lang>.yml 的 seo。
 # - tab 頁是 collection 文件，Jekyll 會拿建置時間當它的 date，
 #   seo-tag 因此把它當成文章輸出。這裡拿掉日期、改回一般頁面，並把標題換成該語系的 tab 名稱。
 #   sitemap 裡 tab 頁的 lastmod 也是建置時間，每次部署都會變，一併拿掉。
@@ -33,7 +33,7 @@ module SeoHook
 
   JSON_LD = %r{(<script type="application/ld\+json">)(.*?)(</script>)}m
   ARTICLE_TIME = %r{<meta property="article:(?:published|modified)_time" content="[^"]*" />}
-  # 文章頁的封面包在 <a class="… preview-img shimmer"> 裡，首頁卡片則是 <div class="preview-img shimmer">。
+  # 文章頁的封面包在 <a class="… preview-img shimmer"> 裡，文章列表的卡片則是 <div class="preview-img shimmer">。
   # 用了 LQIP 的封面 class 是 blur，圖片由主題的腳本換上，不在這裡處理。
   COVER = %r{(class="[^"]*\bpreview-img) shimmer("[^>]*>\s*<img\b[^>]*?) loading="lazy"}
 
@@ -53,14 +53,13 @@ module SeoHook
     values.reduce(template.to_s) { |text, (key, value)| text.gsub(":#{ key }", value.to_s) }
   end
 
-  # 首頁分頁與首頁共用站台描述。比照 page_title，用 seo.page_description 寫上頁碼，
+  # 文章列表與它的分頁原本沿用站台描述。第 1 頁用 seo.blog_description，第 2 頁起用 seo.page_description 寫上頁碼，
   # 讓 <meta name="description">、og:description 與 JSON-LD 都和首頁不同。
   def describe_home_pages(site)
-    template = strings(site)['page_description'] or return
-
     site.pages.each do |page|
-      next unless page.data['layout'] == 'home' && page.pager && page.pager.page > 1
+      next unless page.data['layout'] == 'home' && page.pager
 
+      template = strings(site)[page.pager.page > 1 ? 'page_description' : 'blog_description'] or next
       page.data['description'] = fill(template, num: page.pager.page)
     end
   end
@@ -90,15 +89,15 @@ module SeoHook
     end
   end
 
-  # 首頁、首頁的分頁、分類頁與有 seo.<tab>_title 的 tab 頁各自的 <title>；其他頁面回傳 nil，維持主題的輸出
+  # 首頁、文章列表與它的分頁、分類頁與有 seo.<tab>_title 的 tab 頁各自的 <title>；其他頁面回傳 nil，維持主題的輸出
   def listing_title(doc)
     site = doc.site
     suffix = site.config['title_suffix'] || site.config['title']
 
     if doc.data['layout'] == 'category'
       "#{ fill(strings(site)['category_title'], name: doc.title) } | #{ suffix }"
-    elsif doc.data['layout'] == 'home' && doc.pager && doc.pager.page > 1
-      "#{ fill(strings(site)['page_title'], num: doc.pager.page) } | #{ suffix }"
+    elsif doc.data['layout'] == 'home' && doc.pager
+      "#{ fill(strings(site)[doc.pager.page > 1 ? 'page_title' : 'blog_title'], num: doc.pager.page) } | #{ suffix }"
     elsif doc.url == '/'
       site.config['home_title']
     elsif doc.is_a?(Jekyll::Document) && doc.collection.label == 'tabs' && strings(site)["#{ doc.basename_without_ext }_title"]

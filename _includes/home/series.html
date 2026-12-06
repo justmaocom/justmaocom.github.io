@@ -1,0 +1,60 @@
+{%- assign home = site.data.home -%}
+{%- assign t = home.text[include.lang].series -%}
+<section class="hl-section">
+  <header>
+    <h2>{{ t.title }}</h2>
+    <p class="hl-lede">{{ t.lede }}</p>
+  </header>
+  <div class="hl-body">
+    {%- comment -%} 連結由 slug 組出，不取 post.url：slug 寫錯時才會是壞連結，而不是悄悄連回首頁 {%- endcomment -%}
+    {%- assign post = site.posts | where: 'slug', home.hub | first -%}
+    {%- capture url -%}/posts/{{ home.hub }}/{%- endcapture -%}
+    <article class="hl-hub">
+      <a class="hl-cover" href="{{ url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- include home/cover.html post=post -%}
+      </a>
+      <div>
+        <p class="hl-kicker hl-muted">{{ t.hub_kicker }}</p>
+        <h3><a href="{{ url | relative_url }}">{{ post.title }}</a></h3>
+        <p class="hl-desc hl-muted">{{ t.hub_description }}</p>
+      </div>
+    </article>
+    <div class="hl-series">
+      {%- for series in home.series -%}
+        {%- assign post = site.posts | where: 'slug', series.entry | first -%}
+        {%- capture url -%}/posts/{{ series.entry }}/{%- endcapture -%}
+
+        {%- assign count = 0 -%}
+        {%- for item in site.tags[series.tag] -%}
+          {%- assign own = true -%}
+          {%- for other in home.series -%}
+            {%- if other.tag != series.tag and item.tags contains other.tag -%}
+              {%- assign own = false -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if own -%}
+            {%- assign count = count | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- if series.guide -%}
+          {%- assign count = count | minus: 1 -%}
+          {%- assign kicker = t.count_guide -%}
+          {%- assign start = t.start_guide -%}
+        {%- else -%}
+          {%- assign kicker = t.count -%}
+          {%- assign start = t.start_first -%}
+        {%- endif -%}
+        <article>
+          <a class="hl-cover" href="{{ url | relative_url }}" tabindex="-1" aria-hidden="true">
+            {%- include home/cover.html post=post lazy=true -%}
+          </a>
+          <p class="hl-kicker hl-muted">{{ kicker | replace: ':count', count }}</p>
+          <h3>{{ t.name | replace: ':name', series.name }}</h3>
+          <p class="hl-desc hl-muted">{{ post.title }}</p>
+          <a class="hl-link" href="{{ url | relative_url }}">{{ start }}</a>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,8 @@
+---
+layout: default
+---
+{% comment %}
+  只用來隔一層。主題的 default.html 只在頁面版型的上一層就是 default 時，才把內容送進 refactor-content.html
+  （替圖片加燈箱連結與載入動畫、替標題加錨點）；版型改接在這一份後面，內容就原樣輸出。
+{% endcomment %}
+{{ content }}

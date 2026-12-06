@@ -1,7 +1,8 @@
 #!/usr/bin/env ruby
 #
 # 檢查建置成品的 SEO 輸出：作者與署名連結、文章與首頁的結構化資料、標題後綴、tab 頁的結構化資料、標籤頁 noindex、
-# sitemap 內容、x-default 與 feed 連結、封面圖的載入方式、alt 與授權資訊、viewport、首頁與分類頁的標題與描述、
+# sitemap 內容、x-default 與 feed 連結、封面圖的載入方式、alt 與授權資訊、viewport、首頁的內容、
+# 首頁、文章列表（/blog/）與分類頁的標題與描述、首頁資料指到的文章有沒有三語版本、
 # llms.txt 的文章清單、給 agent 的 Markdown 版本與其中的圖片路徑、文章的 BreadcrumbList。
 #
 # _plugins/seo-hook.rb 與 _includes/metadata-hook.html 依賴主題和 jekyll-seo-tag 的輸出格式，
@@ -43,6 +44,16 @@ def markdown_without_closed_fences(text)
     i += 1
   end
   kept.join
+end
+
+# 首頁（_data/home.yml）指到的文章三個語系都要有檔案。缺譯文時 polyglot 拿繁中原文頂替，建置不會失敗，
+# 該語系的首頁就會出現繁中的標題與封面
+home = YAML.load_file(File.expand_path('../_data/home.yml', __dir__))
+[home['hub'], *home['series'].map { |series| series['entry'] }].each do |slug|
+  config['languages'].each do |lang|
+    dir = lang == default_lang ? '_posts' : "_posts/#{ lang }"
+    failures << "_data/home.yml: #{ dir } 沒有 #{ slug } 這篇文章" if Dir[File.expand_path("../#{ dir }/[0-9]*-[0-9]*-[0-9]*-#{ slug }.md", __dir__)].none? { |file| File.basename(file) =~ /\A\d{4}-\d{2}-\d{2}-#{ Regexp.escape(slug) }\.md\z/ }
+  end
 end
 
 config['languages'].each do |lang|
@@ -100,22 +111,38 @@ config['languages'].each do |lang|
     ['sitemap 的 tab 頁沒有 lastmod', ["#{ root }/sitemap.xml"],
      ->(s) { listed_tabs.any? && listed_tabs.all? { |tab| s.include?("/#{ tab }/</loc>") && s !~ %r{/#{ tab }/</loc>\s*<lastmod>} } }],
     ['首頁標題', ["#{ root }/index.html"], ->(s) { title[s] == home_title }],
-    ['首頁分頁的標題帶頁碼', Dir["#{ root }/page*/index.html"],
+    # 首頁是 landing：一個 h1、一份訂閱表單、沒有文章卡片；_data/home.yml 缺字串或 slug 寫錯時會留下空的標題、段落或連結
+    ['首頁是 landing', ["#{ root }/index.html"],
+     ->(s) {
+       landing = s[%r{<div class="home-landing">.*?</main>}m]
+       landing && s.scan(/<h1[\s>]/).size == 1 && s.scan(/<form[\s>]/).size == 1 && !s.include?('class="card-title') &&
+         landing !~ %r{<(h[1-3]|p|li|a|time|span)\b[^>]*>\s*</\1>} && landing !~ /:count|:name/
+     }],
+    ['文章列表有自己的標題與描述', ["#{ root }/blog/index.html"],
+     ->(s) {
+       title[s] != home_title && title[s].end_with?(" | #{ suffix }") && description[s] && description[s] != home_description &&
+         s[/property="og:description" content="([^"]*)"/, 1] == description[s]
+     }],
+    ['文章列表分頁的標題帶頁碼', Dir["#{ root }/blog/page*/index.html"],
      ->(s) { title[s] != home_title && title[s] =~ /\d/ && title[s].end_with?(" | #{ suffix }") }],
     # 分頁原本沿用站台描述。頁碼要出現在描述裡，og:description 也要同一句，不能只改 <title>
-    ['首頁分頁有自己的描述', Dir["#{ root }/page*/index.html"],
+    ['文章列表分頁有自己的描述', Dir["#{ root }/blog/page*/index.html"],
      ->(s) {
        num = s[%r{rel="canonical" href="[^"]*/page(\d+)/"}, 1]
        text = description[s]
        text && num && text != home_description && text.include?(num) && !text.include?(':num') &&
          s[/property="og:description" content="([^"]*)"/, 1] == text
      }],
-    ['首頁卡片標題不是重複的 h1', ["#{ root }/index.html", *Dir["#{ root }/page*/index.html"]],
-     ->(s) { s.scan(/<h1[\s>]/).size <= 1 && s.include?('class="card-title') && !s.include?('<h1 class="card-title') }],
-    ['首頁置頂標籤有文字', ["#{ root }/index.html", *Dir["#{ root }/page*/index.html"]],
+    # 整頁唯一的 h1 是頁面標題，後面要有那一行說明（缺字串或 :count 沒換掉都算失敗）
+    ['文章列表只有一個 h1，卡片標題不是 h1', Dir["#{ root }/blog/{,page*/}index.html"],
+     ->(s) { s.scan(/<h1[\s>]/).size == 1 && s =~ %r{<h1 class="dynamic-title">[^<]*\S[^<]*</h1>\s*<p>[^<:]*\d[^<:]*</p>} && s.include?('class="card-title') && !s.include?('<h1 class="card-title') }],
+    ['置頂標籤有文字', Dir["#{ root }/blog/{,page*/}index.html"],
      ->(s) { s.scan(%r{<div class="pin[ "].*?<span>(.*?)</span>}m).flatten.all? { |text| !text.strip.empty? } }],
-    ['分頁連結帶尾斜線', Dir["#{ root }/{,page*/}index.html"],
+    ['分頁連結帶尾斜線', Dir["#{ root }/blog/{,page*/}index.html"],
      ->(s) { s.scan(%r{href="[^"]*/page\d+/?"}).then { |links| links.any? && links.all? { |link| link.end_with?('/"') } } }],
+    # 主題的 post-paginator.html 把第 1 頁寫死成 /，本站覆寫成文章列表
+    ['分頁的第 1 頁連到文章列表', Dir["#{ root }/blog/page*/index.html"],
+     ->(s) { s.scan(/class="page-link" href="([^"]*)"/).flatten.then { |links| links.include?("#{ config['baseurl'] }#{ prefix }/blog/") && !links.include?("#{ config['baseurl'] }#{ prefix }/") } }],
     # 標題不能只是「分類名稱 | 後綴」，描述不能沿用站台描述
     ['分類頁有自己的標題與描述', Dir["#{ root }/categories/*/index.html"],
      ->(s) { title[s] != "#{ CGI.unescapeHTML(s[/property="og:title" content="([^"]*)"/, 1]) } | #{ suffix }" && description[s] && description[s] != home_description }],
@@ -125,7 +152,7 @@ config['languages'].each do |lang|
     ['「專案」頁有自己的標題與描述', ["#{ root }/projects/index.html"],
      ->(s) { title[s] != "#{ CGI.unescapeHTML(s[/property="og:title" content="([^"]*)"/, 1]) } | #{ suffix }" && title[s].end_with?(" | #{ suffix }") && description[s] && description[s] != home_description && !description[s].start_with?('These are projects', '這裡收錄', '这里收录') }],
     # 沒有封面的文章不會有 preview-img；有的話第一張要立即載入，其餘維持 lazy
-    ['第一張封面圖優先載入', Dir["#{ root }/{,posts/*/}index.html"],
+    ['第一張封面圖優先載入', Dir["#{ root }/{blog/,posts/*/}index.html"],
      ->(s) { s[/class="[^"]*\bpreview-img\b[^>]*>\s*<img\b[^>]*>/].then { |cover| cover ? cover.include?('fetchpriority="high"') && cover !~ /shimmer|loading="lazy"/ : !s.include?('preview-img') } }],
     # 主題處理 <img> 時曾把 alt 裡的「 /」刪掉；og:image:alt 由 seo-tag 輸出，不經過那段，拿來對照
     ['封面圖的 alt 與 og:image:alt 相同', Dir["#{ root }/posts/*/index.html"],

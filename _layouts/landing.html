@@ -1,0 +1,16 @@
+---
+layout: raw
+---
+{% comment %}
+  首頁。內容與文字在 _data/home.yml，樣式在 assets/css/jekyll-theme-chirpy.scss 的 .home-landing。
+  文章列表與分頁在 /blog/（blog/index.html，版型是 home）。
+{% endcomment %}
+
+{% include lang.html %}
+
+<div class="home-landing">
+  {% include home/hero.html lang=lang %}
+  {% include home/series.html lang=lang %}
+  {% include home/topics.html lang=lang %}
+  {% include home/latest.html lang=lang %}
+</div>

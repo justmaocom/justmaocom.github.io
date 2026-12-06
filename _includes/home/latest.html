@@ -1,0 +1,28 @@
+{%- assign t = site.data.home.text[include.lang].latest -%}
+<section class="hl-section">
+  <header>
+    <h2>{{ t.title }}</h2>
+  </header>
+  <div class="hl-body">
+    {%- comment -%} 輸出 8 篇，窄版由 CSS 藏掉後 2 篇 {%- endcomment -%}
+    <ol class="hl-rows hl-latest">
+      {%- for post in site.posts limit: 8 -%}
+        <li>
+          <time class="hl-muted" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: t.date }}</time>
+          <div class="hl-entry">
+            <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+            <span class="hl-cat hl-muted">{{ post.categories | join: ' / ' }}</span>
+          </div>
+        </li>
+      {%- endfor -%}
+    </ol>
+    <p class="hl-more">
+      <a class="hl-link" href="{{ '/blog/' | relative_url }}">{{ t.all | replace: ':count', site.posts.size }}</a>
+      <span class="hl-muted">
+        <a class="hl-link" href="{{ '/categories/' | relative_url }}">{{ t.categories }}</a> ·
+        <a class="hl-link" href="{{ '/tags/' | relative_url }}">{{ t.tags }}</a> ·
+        <a class="hl-link" href="{{ '/archives/' | relative_url }}">{{ t.archives }}</a>
+      </span>
+    </p>
+  </div>
+</section>

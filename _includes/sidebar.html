@@ -2,7 +2,14 @@
 
 <aside aria-label="Sidebar" id="sidebar" class="d-flex flex-column align-items-end">
   <header class="profile-wrapper">
-    <a href="{{ '/' | relative_url }}" id="avatar" class="rounded-circle">
+    {%- comment -%} 側欄沒有「首頁」項目，回首頁靠頭像與站名；人在首頁時以 aria-current 標示，頭像外框換成連結色 {%- endcomment -%}
+    <a
+      href="{{ '/' | relative_url }}"
+      id="avatar"
+      class="rounded-circle"
+      aria-label="{{ site.data.locales[include.lang].sidebar.home }}"
+      {% if page.layout == 'landing' %}aria-current="page"{% endif %}
+    >
       {%- if site.avatar != empty and site.avatar -%}
         {%- capture avatar_url -%}
           {% include media-url.html src=site.avatar %}
@@ -18,16 +25,16 @@
 
   <nav class="flex-column flex-grow-1 w-100 ps-0">
     <ul class="nav">
-      <!-- home -->
+      <!-- 文章列表（blog/index.html，版型是 home） -->
       <li class="nav-item{% if page.layout == 'home' %}{{ " active" }}{% endif %}">
-        <a href="{{ '/' | relative_url }}" class="nav-link">
-          <i class="fa-fw fas fa-home"></i>
-          <span>{{ site.data.locales[include.lang].tabs.home | upcase }}</span>
+        <a href="{{ '/blog/' | relative_url }}" class="nav-link">
+          <i class="fa-fw fas fa-list"></i>
+          <span>{{ site.data.locales[include.lang].tabs.blog | upcase }}</span>
         </a>
       </li>
       <!-- the real tabs -->
       {% for tab in site.tabs %}
-        {% if tab.footer %}{% continue %}{% endif %}
+        {% if tab.footer or tab.sidebar == false %}{% continue %}{% endif %}
         <li class="nav-item{% if tab.url == page.url %}{{ " active" }}{% endif %}">
           <a href="{{ tab.url | relative_url }}" class="nav-link">
             <i class="fa-fw {{ tab.icon }}"></i>

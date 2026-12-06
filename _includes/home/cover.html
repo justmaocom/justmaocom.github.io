@@ -1,0 +1,8 @@
+{%- comment -%} 文章封面，路徑的組法與 _layouts/home.html 的卡片相同。裝飾用，連結文字在旁邊的標題 {%- endcomment -%}
+{%- assign src = include.post.image.path | default: include.post.image -%}
+{%- if include.post.media_subpath -%}
+  {%- unless src contains '://' -%}
+    {%- assign src = include.post.media_subpath | append: '/' | append: src | replace: '//', '/' -%}
+  {%- endunless -%}
+{%- endif -%}
+<img src="{{ src | relative_url }}" alt="" width="1200" height="630"{% if include.lazy %} loading="lazy"{% endif %}>

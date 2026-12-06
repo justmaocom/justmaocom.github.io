@@ -70,7 +70,7 @@ mermaid: true
 ```
 
 - `toc` 控制右側目錄。本站全域與 posts defaults 都是 `true`，單篇可用 `false` 關閉。見 [Table of Contents](https://chirpy.cotes.page/posts/write-a-new-post/#table-of-contents)。
-- `pin: true` 把文章置頂在首頁，多篇置頂文章按發布日期由新到舊排列。欄位名稱是 `pin`，不是 `pinned`。三個語系的檔案（`_posts/`、`_posts/zh-CN/`、`_posts/en/`）都要設，各語系的首頁只讀自己那份，`tools/check-i18n.rb` 會檢查三邊置頂的文章相同。卡片上的「置頂」標籤文字在 `_data/locales/<lang>.yml` 的 `post.pin_prompt`。見 [Pinned Posts](https://chirpy.cotes.page/posts/write-a-new-post/#pinned-posts)。
+- `pin: true` 把文章置頂在文章列表（`/blog/`），多篇置頂文章按發布日期由新到舊排列。欄位名稱是 `pin`，不是 `pinned`。三個語系的檔案（`_posts/`、`_posts/zh-CN/`、`_posts/en/`）都要設，各語系的文章列表只讀自己那份，`tools/check-i18n.rb` 會檢查三邊置頂的文章相同。卡片上的「置頂」標籤文字在 `_data/locales/<lang>.yml` 的 `post.pin_prompt`。見 [Pinned Posts](https://chirpy.cotes.page/posts/write-a-new-post/#pinned-posts)。
 - `math: true` 才會載入並處理文章中的數學式。行內與區塊公式依官方示例使用 MathJax 語法。見 [Mathematics](https://chirpy.cotes.page/posts/write-a-new-post/#mathematics)。
 - `mermaid: true` 才會載入 Mermaid，內容放在語言標記為 `mermaid` 的 fenced code block。見 [Mermaid](https://chirpy.cotes.page/posts/write-a-new-post/#mermaid)。本站的 Mermaid 配色，以及標出成功與失敗節點的寫法，見[文章寫法](post-writing-style.md)的「圖」。
 
@@ -116,7 +116,7 @@ image:
 
 - `path` 是預覽圖來源，會與 `media_subpath` 配合。
 - `lqip` 是圖片載入前顯示的低品質預覽，可填較小圖片的路徑或 data URI。沒有 LQIP 時可省略。
-- `alt` 同時是封面圖的替代文字、封面下方的圖說，也是首頁卡片圖片的替代文字（Chirpy 這三處都用它），請寫一句話的文章摘要：中文 60 字內、英文 140 字元內；不描述圖片，不以「封面：」或「本文」開頭，也不要照抄 `description`。含冒號或引號時用雙引號包起來。
+- `alt` 同時是封面圖的替代文字、封面下方的圖說，也是文章列表卡片圖片的替代文字（Chirpy 這三處都用它），請寫一句話的文章摘要：中文 60 字內、英文 140 字元內；不描述圖片，不以「封面：」或「本文」開頭，也不要照抄 `description`。含冒號或引號時用雙引號包起來。
 
 文章內圖片仍用 Markdown image 語法。緊接在圖片後方的斜體文字會成為圖說。Kramdown attribute 可指定寬高、位置、深淺色版本及陰影：
 

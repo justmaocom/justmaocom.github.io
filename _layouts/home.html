@@ -3,7 +3,9 @@ layout: default
 ---
 {% comment %}
   覆寫自 jekyll-theme-chirpy 7.6.0 的同名檔案。
-  - 在 #post-list 前面加上首頁搜尋欄（_includes/post-search.html）。
+  - 最前面加上頁面標題（h1，文字是 tabs.blog）與一行說明（blog.lede）。主題原檔沒有 h1；
+    寬度不到 lg 時主題會藏起 h1.dynamic-title，改由頂欄顯示標題（_includes/topbar.html）。
+  - 在 #post-list 前面加上搜尋欄（_includes/post-search.html）。
   - 文章卡片標題用 h2。主題原檔是 h1，一頁 10 篇就會有 10 個 h1。字級由 .card-title 固定為 1.25rem，與標籤是 h1 或 h2 無關。
   - 置頂標籤從卡片底部的 .post-meta 右側移到標題上方。主題原本的位置在 375px 寬的英文版會折行，圖釘單獨掉到文字上一行。
   升級主題後與 gem 內的檔案比對。
@@ -52,6 +54,11 @@ layout: default
     {% assign posts = posts | push: all_normal[i] %}
   {% endfor %}
 {% endif %}
+
+<header class="post-list-header px-xl-1">
+  <h1 class="dynamic-title">{{ site.data.locales[lang].tabs.blog }}</h1>
+  <p>{{ site.data.locales[lang].blog.lede | replace: ':count', site.posts.size }}</p>
+</header>
 
 {% include post-search.html lang=lang %}
 
