@@ -1,4 +1,4 @@
-# 只是一根毛
+# JustMao
 
 [![Build and Deploy](https://github.com/justmaocom/justmaocom.github.io/actions/workflows/pages-deploy.yml/badge.svg?branch=main)](https://github.com/justmaocom/justmaocom.github.io/actions/workflows/pages-deploy.yml?query=branch%3Amain) [![License: MIT](https://img.shields.io/github/license/justmaocom/justmaocom.github.io)](LICENSE) [![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey)](https://creativecommons.org/licenses/by/4.0/) [![Website](https://img.shields.io/website?url=https%3A%2F%2Fjustmao.com)](https://justmao.com) [![Last commit](https://img.shields.io/github/last-commit/justmaocom/justmaocom.github.io/main)](https://github.com/justmaocom/justmaocom.github.io/commits/main)
 

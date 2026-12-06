@@ -1,0 +1,74 @@
+<!doctype html>
+<!--
+  全站分享圖 assets/img/social-preview.png 的原始檔（_config.yml 的 social_preview_image）。
+  三個語系共用這一張，所以圖上不放中文。配色與字型取自 .claude/skills/post-images/SKILL.md。
+  頭像直接讀 assets/img/avatar.svg，這個檔案不要複製到別處再渲染。
+
+  改完後從 repository 根目錄輸出，需要能連上 Google Fonts：
+
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars \
+    --force-device-scale-factor=1 --window-size=2000,1050 --virtual-time-budget=15000 \
+    --screenshot=<暫存目錄>/social-preview.png "file://$PWD/.claude/skills/post-images/templates/social-preview.html"
+  magick <暫存目錄>/social-preview.png -resize 1200x630 -strip assets/img/social-preview.png
+
+  字型或頭像沒載入時，整張圖會蓋著紅色警告，輸出後用 Read 看一次。
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@800&family=Noto+Sans:wght@900&display=block" rel="stylesheet">
+<style>
+  :root { --paper: #F5F2EA; --card: #FFFFFF; --ink: #24313B;
+          --sage: #3A7569; --sage-tint: #C1D6CA; --ochre: #876830; --ochre-tint: #EDDDB5;
+          --clay: #A0574F; --clay-tint: #E8BFB2; --blue-tint: #BCD2E3; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2000px; height: 1050px; overflow: hidden; }
+  body { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         background: var(--paper); color: var(--ink); }
+  /* 四個角落的圓用四個文章分類的強調色（對照表在 SKILL.md） */
+  .deco { position: absolute; border-radius: 50%; }
+  .halo { position: relative; width: 450px; height: 450px; border-radius: 50%; background: var(--sage-tint); display: grid; place-items: center; }
+  .halo img { width: 360px; height: 360px; border-radius: 50%; border: 6px solid var(--ink); background: var(--card); }
+  h1 { position: relative; margin-top: 36px; font: 900 210px/1 'Noto Sans', sans-serif; letter-spacing: -3px; }
+  h1 span { color: var(--sage); }
+  .tags { position: relative; margin-top: 52px; display: flex; gap: 20px; }
+  /* 字距會加在最後一個字後面，左邊多留 5px 字才置中 */
+  .tags b { height: 68px; padding: 0 26px 0 31px; display: flex; align-items: center; border-radius: 10px; background: var(--c);
+            font: 800 32px/1 'JetBrains Mono', monospace; letter-spacing: 5px; color: #fff; white-space: nowrap; }
+  /* 檢查全部通過才移除 */
+  .alert { position: absolute; inset: 0; display: grid; place-items: center; padding: 80px; text-align: center;
+           background: rgba(160, 87, 79, .92); color: #fff; font: 900 72px sans-serif; z-index: 9; }
+</style>
+</head>
+<body>
+<div class="deco" style="left:-260px; top:770px; width:660px; height:660px; background:var(--sage-tint); opacity:.5"></div>
+<div class="deco" style="left:1610px; top:-260px; width:600px; height:600px; background:var(--ochre-tint); opacity:.65"></div>
+<div class="deco" style="left:-130px; top:-150px; width:340px; height:340px; background:var(--clay-tint); opacity:.6"></div>
+<div class="deco" style="left:1750px; top:800px; width:430px; height:430px; background:var(--blue-tint); opacity:.6"></div>
+<div class="halo"><img src="../../../../assets/img/avatar.svg" alt=""></div>
+<h1>Just<span>Mao</span></h1>
+<div class="tags"><b style="--c:var(--sage)">CODING AGENT</b><b style="--c:var(--ochre)">SKILLS</b><b style="--c:var(--clay)">SECURITY</b></div>
+<div class="alert" id="check">CHECKS DID NOT RUN</div>
+<script>
+// 斷網時 Chrome 會改用系統字型，字寬與字重都不同，所以沒載入就把警告留在圖上
+(async () => {
+  const box = document.getElementById('check');
+  try {
+    const text = document.body.textContent;
+    await Promise.all([document.fonts.load("900 10px 'Noto Sans'", text), document.fonts.load("800 10px 'JetBrains Mono'", text)]);
+    await Promise.allSettled([...document.images].map(i => i.decode()));
+    const loaded = family => [...document.fonts].some(f => f.family.replace(/["']/g, '') === family && f.status === 'loaded');
+    const missing = ['Noto Sans', 'JetBrains Mono'].filter(f => !loaded(f));
+    const broken = [...document.images].find(i => !i.naturalWidth);
+    if (missing.length) box.textContent = `FONT MISSING: ${missing.join(', ')}`;
+    else if (broken) box.textContent = `IMAGE MISSING: "${broken.getAttribute('src')}" did not load`;
+    else box.remove();
+  } catch (e) {
+    box.textContent = `SCRIPT ERROR: ${e.message}`;
+  }
+})();
+</script>
+</body>
+</html>
