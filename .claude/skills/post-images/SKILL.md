@@ -14,7 +14,7 @@ description: 本站文章封面與文內插圖的風格規則與製作流程。�
 
 繪圖模型常把字畫錯，三個語系也對不齊，所以插畫裡一個字都不放。繪圖模型用 Codex CLI 的圖片產生工具，提示詞會經 Codex 送到 OpenAI。
 
-文字欄、配色與字型以 Claude Code 完整教學（`_posts/2026-11-29-claude-code-complete-guide.md`）為準。米白底、低飽和配色，和網站的社群預覽圖 `assets/img/social-preview.svg` 同一個調性。動手前用 Read 看一次範例：
+文字欄、配色與字型以 Claude Code 完整教學（`_posts/2026-11-29-claude-code-complete-guide.md`）為準。米白底、低飽和配色，和網站的社群預覽圖 `assets/img/social-preview.png` 同一個調性（原始檔是 `.claude/skills/post-images/templates/social-preview.html`，輸出指令在檔頭）。動手前用 Read 看一次範例：
 
 - 封面：`assets/img/posts/claude-code-complete-guide/cover.webp`
 - 插圖：`assets/img/posts/claude-code-complete-guide/hook-timing.webp`
