@@ -294,6 +294,8 @@ PHP 也會有同樣的落差：套件升級後，正在執行的 PHP 程序可�
 
 只看版號也會判錯修補狀態，這點我在[從一張 HEIF 圖片看 SSO 如何把論壇事故帶進 Codex](/posts/openai-libheif-sso-attack-chain/)也遇過。那次是發行版回補了安全修正，上游版本號卻沒有變。
 
+其他套件出 CVE 時，判斷受影響與排定期限的通用流程見 [伺服器套件出 CVE 時，怎麼判斷有沒有受影響、要不要馬上升級](/posts/cve-affected-check-patch-priority/)。
+
 ## 主要來源
 
 - [OpenSSH 10.6p2 release notes](https://www.openssh.org/txt/release-10.6p2)

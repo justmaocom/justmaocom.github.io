@@ -20,6 +20,14 @@
   background-color: var(--card-bg);
 }
 
+/* 主題的表格儲存格不換行、左右各留 1rem，360px 寬的手機上連四欄的窄表格都會把右欄擠出畫面。選擇器要比主題的 .table-wrapper > table tbody tr td 具體才蓋得過 */
+@media (max-width: 575.98px) {
+  .content .table-wrapper > table :is(thead th, tbody tr td) {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+}
+
 .content > :is(h2, h3, h4, h5) {
   font-family: variables.$font-family-base;
   font-weight: 700;
