@@ -139,7 +139,9 @@ Both modes have exactly the same file and network limits. The only difference is
 
 Claude Code saves the mode you pick in the panel only to `.claude/settings.local.json` in **this project**. To turn on the sandbox for every project, set `"sandbox": { "enabled": true }` in `~/.claude/settings.json`.
 
-With only `enabled` set, the mode defaults to auto-allow. To switch to regular permissions, also add `"autoAllowBashIfSandboxed": false`.
+From v2.1.324, with only `enabled` set, the mode defaults to regular permissions. The official [Settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed) states that `autoAllowBashIfSandboxed` defaults to `false`.
+
+To switch to auto-allow, also add `"autoAllowBashIfSandboxed": true`. Earlier versions defaulted to auto-allow.
 
 From now on, the commands Claude runs are limited by the sandbox. The first time a command tries to reach a domain, the diagram below decides whether it goes through:
 
@@ -511,6 +513,73 @@ Since 2.1.323, `git worktree add`, `move`, and `remove` fail in the sandbox beca
 
 To contain everything above as well, run the whole of Claude Code inside a container, a virtual machine, or the official sandbox runtime. The official [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) page compares the options.
 
+## Claude Code Sandbox vs Dev Container: What Each One Blocks
+
+Step 5 ended by saying that to contain what the sandbox doesn't cover, you run the whole of Claude Code inside a container or a virtual machine. This section compares the most common container setup, the dev container.
+
+> The comparison below is drawn from official docs as of 2026-12-07 (Taipei time), not from my own testing. For Claude Code, see [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) and [Development containers](https://code.claude.com/docs/en/devcontainer). Also see the [Dev Container specification](https://containers.dev/implementors/json_reference/) and VS Code's [Dev Containers guide](https://code.visualstudio.com/docs/devcontainers/containers).
+{: .prompt-info }
+
+Three terms first:
+
+- **Container**: a small environment kept apart from your computer. Programs inside see only the container's own files, plus any folder you deliberately connect to it.
+- **Dev container**: a container whose setup lives in your repo, in `.devcontainer/devcontainer.json`. An editor that supports the Dev Containers spec (VS Code, JetBrains, Cursor) builds a Docker container from it and connects to it.
+- **Bind mount**: a folder on your computer connected straight into the container, so both sides see the same files.
+
+With Claude Code installed in a dev container, the commands it runs execute inside the container. Edits to your project files show up in the repo on your computer. Per the official docs, the file tools, hooks, and local MCP servers also run in the container, which is the biggest difference from a sandbox that wraps only commands.
+
+### What Each One Blocks
+
+This table puts the two side by side. The sandbox column summarizes the steps above, so I don't repeat the details.
+
+| | Sandbox (`/sandbox`) | Dev container |
+| --- | --- | --- |
+| What it wraps | Only the commands run by the Bash, PowerShell, and Monitor tools, and the programs they start | All of Claude Code: commands, file tools, hooks, local MCP servers |
+| Who enforces the boundary | The operating system (Seatbelt on macOS, bubblewrap on Linux and WSL2), no Docker needed | The container; you need Docker and an editor that supports Dev Containers |
+| `~/.ssh` and cloud credentials on your computer | Readable by default; block them with `credentials` as in Step 3 | Not in the container unless you mount them in |
+| Project folder | Writable, but protected paths such as settings files and `.git/hooks` are not | A project folder mounted into the container is writable, and changes appear on your computer |
+| Network | No direct route out; connections go through a proxy that allows only your listed domains | You add the firewall yourself; the official example ships a default-deny `init-firewall.sh` |
+| [Hooks](/posts/claude-code-hooks-automate-checks/) and MCP servers | Outside the sandbox, with your full permissions | Inside the container, limited only by the container |
+| Setup effort (the docs' rating) | Minimal on macOS, low on Linux and WSL2 | Medium |
+
+The official docs are blunt about what neither one blocks:
+
+- If the network lets data out, data Claude can read can leave. This holds for both.
+- If the project folder is writable, the code can be changed.
+- Isolation doesn't change what goes to the model. Your prompts and the files Claude reads go to the Anthropic API, or the provider you configured, either way.
+
+A dev container also brings a few things a sandbox doesn't:
+
+- **Credentials can come along.** Per VS Code's [Sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) guide, Dev Containers copies your local `.gitconfig` into the container and reuses HTTPS credentials set up locally. It also forwards your local SSH agent (a background program that holds your keys and signs on your behalf) if one is running. So commands in the container can use your GitHub and SSH identity; a container doesn't mean it can't reach your credentials.
+- **Claude Code's own sign-in is inside the container.** The official warning says that with `--dangerously-skip-permissions`, a dev container can't stop a malicious project from sending out anything reachable inside it. That includes the Claude Code credentials in `~/.claude`. The docs also say to use dev containers only with repositories you trust.
+- **A container isolates less than a virtual machine.** The official [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) page says a virtual machine has its own kernel and gives the strongest separation. [Docker Engine security](https://docs.docker.com/engine/security/) also warns that the default capabilities (Linux's way of splitting root's power into small pieces) and mounts can leave isolation incomplete.
+- **`devcontainer.json` is settings that come with the repo.** It can ask for privileged mode (`privileged`), which the spec says has security implications. Its `initializeCommand` runs on your computer, not in the container. I suggest reading `.devcontainer/` before you reopen an unfamiliar repo in a container. [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/) shows how to look.
+
+### Which One to Use
+
+The official [Choose a sandbox environment](https://code.claude.com/docs/en/sandbox-environments) page lists recommendations by goal. I condensed it into this table:
+
+| You want to | Consider first |
+| --- | --- |
+| Work on your own computer and click "Allow" less | The sandbox, set up with `/sandbox` |
+| Let Claude run unattended (`--dangerously-skip-permissions` or auto mode) | The preconfigured dev container, another container or VM, or the sandbox runtime |
+| Wrap hooks and MCP servers too, without Docker | The sandbox runtime (the docs call it a beta research preview, so its settings format may change) |
+| Give a whole team the same environment | Copy the official example dev container into your repo |
+| Work on native Windows | A container or VM, or the sandbox inside WSL2 |
+| Meet a security policy that requires kernel-level separation | A virtual machine |
+
+The docs also say the sandbox restricts only commands, so turning it on alone isn't enough to leave Claude fully unattended. Always run `--dangerously-skip-permissions` sessions inside a container, a VM, or the sandbox runtime.
+
+On Linux and macOS, Claude Code refuses to start with that flag as root, so the container needs a non-root user.
+
+A dev container shared by a team is a convention, not enforcement. Claude Code doesn't require a container, so enforcing one takes device management or software allowlisting tools.
+
+You can stack the two. The docs say running the Bash sandbox inside a container adds command-level limits on top of the outer boundary.
+
+In an unprivileged container, though, bubblewrap may fail to start, and you have to set `enableWeakerNestedSandbox` to `true`. The docs warn that this considerably weakens the sandbox, so use it only when the outer container already gives you the isolation you need.
+
+I suggest starting with the sandbox and adding the read limits from Step 3. When you want Claude to run unattended for a long time, move to a dev container, add an outbound firewall, and use it only on repos you trust.
+
 ## The Complete settings.json
 
 Below, I've combined the previous steps into one configuration for `~/.claude/settings.json`. If the file already has `permissions` or `sandbox`, merge these entries in instead of overwriting the whole file:
@@ -579,8 +648,10 @@ I ran through this post in order once, and everything I tested matched the offic
 
 - [Sandboxing](https://code.claude.com/docs/en/sandboxing): the full official guide, including troubleshooting and organization-level enforced settings.
 - [Permissions](https://code.claude.com/docs/en/permissions): how to write permission rules, and how to restrict the file tools.
+- [Development containers](https://code.claude.com/docs/en/devcontainer): the official dev container guide, including the example container, the outbound firewall, and running without permission prompts.
 - [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/): where this post started, a ten-question self-check.
 - [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/): the risks of MCP servers and plugins, which run outside the sandbox.
+- [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/): what to check in `.devcontainer/` and other auto-run settings before you reopen an unfamiliar repo in a container.
 - [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/): hooks run with your full permissions and aren't limited by the sandbox.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): a plugin can add hooks and MCP servers that run outside the sandbox; which files to open before you install one.
 - [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/): how the sandbox splits work with hooks, plugins, and worktrees, and which file each setting goes in.

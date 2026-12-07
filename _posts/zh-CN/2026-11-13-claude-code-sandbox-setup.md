@@ -139,7 +139,9 @@ sudo dnf install bubblewrap socat
 
 在面板选的模式只会存进**这个项目**的 `.claude/settings.local.json`。要让所有项目都开沙箱，在 `~/.claude/settings.json` 设置 `"sandbox": { "enabled": true }`。
 
-只写 `enabled` 时，默认就是 auto-allow。要改成 regular permissions，再加上 `"autoAllowBashIfSandboxed": false`。
+从 v2.1.324 起，只写 `enabled` 时，默认是 regular permissions。官方 [Settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed) 写明 `autoAllowBashIfSandboxed` 默认为 `false`。
+
+要改成 auto-allow，再加上 `"autoAllowBashIfSandboxed": true`。更早的版本默认是 auto-allow。
 
 开启之后，Claude 跑的命令就受沙箱限制。命令第一次要连某个域名时，按下图决定放不放行：
 
@@ -511,6 +513,73 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 想把上面这些也一起关起来，就要把整个 Claude Code 放进容器、虚拟机或官方的 sandbox runtime 里运行。各种方式的比较见官方的 [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments)。
 
+## 沙箱和 devcontainer 差在哪：各自挡得住什么
+
+步骤五最后说到，想把沙箱管不到的地方也关起来，就要把整个 Claude Code 放进容器或虚拟机。这一节比较其中最常见的容器做法：devcontainer。
+
+> 以下对照整理自 2026-12-07（台北时间）当天的官方文档，不是我另外实测的结果。Claude Code 的部分看 [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) 与 [Development containers](https://code.claude.com/docs/en/devcontainer)。另外参考 [Dev Container 规格](https://containers.dev/implementors/json_reference/)和 VS Code 的 [Dev Containers 说明](https://code.visualstudio.com/docs/devcontainers/containers)。
+{: .prompt-info }
+
+先补三个术语：
+
+- **容器（container）**：和你的电脑隔开的小环境。里面的程序只看得到容器自己的文件，只有你特别接进去的文件夹，才看得到电脑上的文件。
+- **devcontainer（开发容器）**：把容器的设置写在 repo 的 `.devcontainer/devcontainer.json`。支持 Dev Containers 规格的编辑器（例如 VS Code、JetBrains、Cursor）会照设置建出 Docker 容器，再连进去工作。
+- **挂载（bind mount）**：把电脑上的一个文件夹直接接进容器，两边看到的是同一份文件。
+
+Claude Code 装进 devcontainer 之后，它跑的命令都在容器里运行，项目文件的改动则会直接出现在你电脑上的 repo。依官方说明，文件工具、hooks 和本机 MCP server 也跟着在容器里，这是它和只包住命令的沙箱最大的差别。
+
+### 各自挡得住什么
+
+下面的表把两种做法放在一起。沙箱那一栏是前面各步骤的重点，细节不再重复。
+
+| 项目 | 沙箱（`/sandbox`） | devcontainer |
+| --- | --- | --- |
+| 围住什么 | 只有 Bash、PowerShell 和 Monitor 工具跑的命令，以及它们启动的程序 | 整个 Claude Code：命令、文件工具、hooks、本机 MCP server |
+| 边界由谁运行 | 操作系统（macOS 用 Seatbelt，Linux 和 WSL2 用 bubblewrap），不需要 Docker | 容器，要有 Docker 和支持 Dev Containers 的编辑器 |
+| 你电脑上的 `~/.ssh` 和云服务凭证 | 默认读得到，要照步骤三用 `credentials` 挡 | 容器里本来没有这些文件，除非你把它们挂进去 |
+| 项目文件夹 | 可以写，但设置文件、`.git/hooks` 这类受保护的路径不能写 | 挂进容器的项目文件夹可以写，改动会直接出现在你的电脑上 |
+| 网络 | 默认不能直连，要经过代理，只放行你允许的域名 | 要自己加防火墙。官方示例附了默认拒绝的 `init-firewall.sh` |
+| [hooks](/posts/claude-code-hooks-automate-checks/) 和 MCP server | 在沙箱外，以你的完整权限运行 | 在容器里，只受容器的限制 |
+| 设置难度（官方的说法） | macOS 几乎不用设置，Linux 和 WSL2 低 | 中等 |
+
+两边都挡不住的事，官方文档写得很直接：
+
+- 只要网络出得去，Claude 读得到的数据就送得出去。两种做法都一样。
+- 只要项目文件夹是可写的，代码就可能被改。
+- 送给模型的内容不会因为隔离而改变。你的提示和 Claude 读过的文件，有没有隔离都会送到 Anthropic API 或你设置的服务商。
+
+devcontainer 还有几件事，是沙箱没有的：
+
+- **凭证可能跟着进去。** 依 VS Code 的 [Sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) 说明，Dev Containers 会把本机的 `.gitconfig` 复制进容器。它也会沿用本机设好的 HTTPS 凭证。本机有运行 SSH agent（替你保管密钥、代为签名的后台程序）时，它还会自动转送进容器。因此容器里的命令也能用你的 GitHub 和 SSH 身份，容器不等于拿不到你的凭证。
+- **Claude Code 自己的登录凭证在容器里。** 官方警告，用 `--dangerously-skip-permissions` 时，devcontainer 挡不住恶意项目把容器内拿得到的一切送出去。这包括存在 `~/.claude` 的 Claude Code 凭证。官方也写明，只在开发你信任的 repo 时使用 devcontainer。
+- **容器的隔离比虚拟机弱。** 官方 [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) 写明，虚拟机有自己的内核，隔离最强。[Docker Engine security](https://docs.docker.com/engine/security/) 也提醒，默认给容器的 capability（Linux 把 root 权限切成小块的机制）和挂载，可能让隔离不完整。
+- **`devcontainer.json` 是 repo 带来的设置。** 它可以要求特权模式（`privileged`），规格写明这有安全上的影响。它的 `initializeCommand` 则是在你的电脑上运行，不是在容器里。我建议打开不熟的 repo 时，先看过 `.devcontainer/`，再决定要不要用容器打开。查法见〈[打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)〉。
+
+### 什么情况该用哪个
+
+官方的 [Choose a sandbox environment](https://code.claude.com/docs/en/sandbox-environments) 依目标列了建议，我照那份整理成下表：
+
+| 你想做的事 | 先考虑 |
+| --- | --- |
+| 在自己的电脑上日常工作，想少按几次“允许” | 沙箱，用 `/sandbox` 设置 |
+| 让 Claude 无人看管地跑（`--dangerously-skip-permissions` 或 auto mode） | 预先设置好的 devcontainer、其他容器或虚拟机，或 sandbox runtime |
+| 连 hooks 和 MCP server 也围住，又不想装 Docker | sandbox runtime（官方标示为 beta 研究预览，设置格式可能改变） |
+| 让整个团队用同一套环境 | 把官方示例 devcontainer 复制进 repo |
+| 在原生 Windows 上工作 | 容器或虚拟机，或在 WSL2 里用沙箱 |
+| 安全策略要求内核层级的隔离 | 虚拟机 |
+
+官方也写明，沙箱只限制命令，单独开它不足以让 Claude 完全无人看管。用 `--dangerously-skip-permissions` 的会话，一律要放在容器、虚拟机或 sandbox runtime 里。
+
+在 Linux 和 macOS 上，以 root 运行时 Claude Code 会拒绝带这个参数启动，所以容器要用非 root 用户。
+
+团队共用的 devcontainer 只是惯例，不是强制。Claude Code 不要求一定要在容器里运行，要强制的话，得靠设备管理或软件允许列表工具。
+
+两者可以叠用。官方说，在容器里再开 Bash 沙箱，能在外层边界之上加一层命令层级的限制。
+
+但没有特权的容器里，bubblewrap 可能启动失败，要把 `enableWeakerNestedSandbox` 设成 `true`。官方警告这会明显削弱沙箱，只在外层容器已经提供你需要的隔离时才用。
+
+我建议先用沙箱，并照步骤三补上读取限制。要让 Claude 长时间无人看管时，再改放进 devcontainer，加上出口防火墙，而且只用在你信任的 repo。
+
 ## 完整的 settings.json
 
 下面这份是我把前面几步合起来的设置，可以放在 `~/.claude/settings.json`。如果文件里已经有 `permissions` 或 `sandbox`，把内容合并进去，不要整份覆盖：
@@ -579,8 +648,10 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 - [Sandboxing](https://code.claude.com/docs/en/sandboxing)：官方的完整说明，包括故障排查与组织级的强制设置。
 - [Permissions](https://code.claude.com/docs/en/permissions)：权限规则的写法，以及怎么限制文件工具。
+- [Development containers](https://code.claude.com/docs/en/devcontainer)：官方的 devcontainer 说明，包括示例容器、出口防火墙与免询问运行的注意事项。
 - [OWASP Agentic Top 10 检查表：AI 工作流十项风险与修复方法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：这篇的起点，十道自我检查题。
 - [装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)：MCP server 和插件在沙箱外执行带来的风险。
+- [打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)：用容器打开不熟的 repo 之前，`.devcontainer/` 和其他自动执行的设置怎么查。
 - [Claude Code hooks 教程：自动排版、跑测试与敏感文件提醒](/posts/claude-code-hooks-automate-checks/)：hooks 以你的完整权限执行，不受沙箱限制。
 - [Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)：plugin 可能带进在沙箱外执行的 hook 和 MCP server，安装前要看哪些文件。
 - [Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：沙箱和 hooks、plugin、worktree 的分工，以及设置该放哪个文件。
