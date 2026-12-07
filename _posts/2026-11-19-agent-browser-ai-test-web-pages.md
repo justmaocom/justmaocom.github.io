@@ -477,3 +477,4 @@ action policy 的結果和文件不同。我先用 Security 文件裡的範例 `
 - 〈[Claude Code 完整教學：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)〉：Claude Code 的規則、hooks、沙箱與 worktree 怎麼搭配。
 - 〈[OWASP Agentic Top 10 檢查表：AI 工作流十項風險與修法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)〉：為什麼要限制 agent 的工具權限。
 - 〈[Modern Web Guidance 實測：讓 coding agent 跟上網頁新寫法](/posts/modern-web-guidance-coding-agent/)〉：讓 agent 依指南修改舊網頁寫法，再用 Chrome 比對改前改後。
+- 〈[Chrome DevTools MCP 教學：讓 AI 跑效能追蹤，先關掉預設遙測](/posts/chrome-devtools-mcp-performance-trace/)〉：讓 agent 錄效能追蹤，找出拖慢頁面的請求。

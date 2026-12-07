@@ -631,6 +631,8 @@ The post gives a few examples of using them together:
 - Record dialog and popover animations to check that they fit the site's style, and confirm that animation is reduced when the user turns on `prefers-reduced-motion`.
 - When caching views in memory, use the memory tools to confirm memory use doesn't keep growing.
 
+For the performance traces in the first example, I cover installation and the default telemetry to turn off first in [Chrome DevTools MCP: AI Performance Traces, Telemetry Off](/posts/chrome-devtools-mcp-performance-trace/).
+
 This time I used my own small DevTools Protocol script. To have the agent open and check the page itself, see [agent-browser Tutorial: Let AI Test Its Own Web Pages](/posts/agent-browser-ai-test-web-pages/). I described a flow for confirming things work before merging in [pstack, Part 3: After the Code Is Written, Prove It Works Before Merging](/posts/pstack-build-verify-merge/).
 
 ## Conclusion
