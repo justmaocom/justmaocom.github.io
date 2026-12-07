@@ -50,7 +50,7 @@ claude --version
 为了让结果可以复现，先交代我的做法：
 
 - **环境**：macOS（Apple Silicon）、Claude Code 2.1.323，2026-11-13 上午（台北时间）。
-- **方式**：`/sandbox` 面板只能在交互界面里操作。非交互模式是 `claude -p`：把问题直接作为参数交给 Claude，跑完就退出。在这个模式下，`/sandbox` 会回复 `/sandbox isn't available in this environment.`。所以我把每一步的设置写成 JSON 文件，用 `claude -p "请用 Bash 执行……" --settings 文件` 传入。这和在面板或 `settings.json` 里设置的是同一组键值。
+- **方式**：`/sandbox` 面板只能在交互界面里操作。非交互模式是 `claude -p`：把问题直接作为参数交给 Claude，跑完就退出。在这个模式下，`/sandbox` 会回复 `/sandbox isn't available in this environment.`。所以我把每一步的设置写成 JSON 文件，用 `claude -p "请用 Bash 执行……" --settings 文件` 传入。这和在面板或 `settings.json` 里设置的是同一组键值。这些设置是在 2.1.323 实测的，当时只写 `enabled` 默认就是 auto-allow。从 2.1.324 起默认改成 regular permissions，想在新版重现这些结果，要在设置里另外加上 `"autoAllowBashIfSandboxed": true`。
 - **不拿真的密钥测**：我建了一个假的“诱饵文件” `~/.sandboxlab-canary/secret.txt` 代替 `~/.ssh`。它的内容是 `FAKE-SECRET-FOR-TEST`，21 bytes。假的环境变量 `SANDBOXLAB_FAKE_TOKEN` 则代替 `GITHUB_TOKEN`。测完都删掉了。
 - **没有人能点“允许”**：非交互模式没人回答询问，所以凡是“会弹出询问”的情况，下面的结果都是被拒绝。你在平常的交互界面里操作时，会看到确认对话框。
 - **输出有改写**：主目录路径改写成 `~`，测试文件夹缩写成 `…/sandboxlab`，我只删掉了 curl 的进度条，其余照原样。
@@ -139,7 +139,7 @@ sudo dnf install bubblewrap socat
 
 在面板选的模式只会存进**这个项目**的 `.claude/settings.local.json`。要让所有项目都开沙箱，在 `~/.claude/settings.json` 设置 `"sandbox": { "enabled": true }`。
 
-从 v2.1.324 起，只写 `enabled` 时，默认是 regular permissions。官方 [Settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed) 写明 `autoAllowBashIfSandboxed` 默认为 `false`。
+从 v2.1.324 起，只写 `enabled` 时，默认是 regular permissions。官方 [Settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed) 写明 `autoAllowBashIfSandboxed` 默认为 `false`。官方 [changelog](https://code.claude.com/docs/en/changelog) 把同一项变更记在 2.1.325（2026-11-13）的条目下。
 
 要改成 auto-allow，再加上 `"autoAllowBashIfSandboxed": true`。更早的版本默认是 auto-allow。
 
@@ -550,10 +550,10 @@ Claude Code 装进 devcontainer 之后，它跑的命令都在容器里运行，
 
 devcontainer 还有几件事，是沙箱没有的：
 
-- **凭证可能跟着进去。** 依 VS Code 的 [Sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) 说明，Dev Containers 会把本机的 `.gitconfig` 复制进容器。它也会沿用本机设好的 HTTPS 凭证。本机有运行 SSH agent（替你保管密钥、代为签名的后台程序）时，它还会自动转送进容器。因此容器里的命令也能用你的 GitHub 和 SSH 身份，容器不等于拿不到你的凭证。
+- **凭证可能跟着进去。** 依 VS Code 的 [Sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) 说明，Dev Containers 会把本机的 `.gitconfig` 复制进容器。它也会沿用本机设好的 HTTPS 凭证。本机有运行 SSH agent（替你保管密钥、代为签名的后台程序）时，它还会自动转发进容器。因此容器里的命令也能用你的 GitHub 和 SSH 身份，容器不等于拿不到你的凭证。
 - **Claude Code 自己的登录凭证在容器里。** 官方警告，用 `--dangerously-skip-permissions` 时，devcontainer 挡不住恶意项目把容器内拿得到的一切送出去。这包括存在 `~/.claude` 的 Claude Code 凭证。官方也写明，只在开发你信任的 repo 时使用 devcontainer。
 - **容器的隔离比虚拟机弱。** 官方 [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) 写明，虚拟机有自己的内核，隔离最强。[Docker Engine security](https://docs.docker.com/engine/security/) 也提醒，默认给容器的 capability（Linux 把 root 权限切成小块的机制）和挂载，可能让隔离不完整。
-- **`devcontainer.json` 是 repo 带来的设置。** 它可以要求特权模式（`privileged`），规格写明这有安全上的影响。它的 `initializeCommand` 则是在你的电脑上运行，不是在容器里。我建议打开不熟的 repo 时，先看过 `.devcontainer/`，再决定要不要用容器打开。查法见〈[打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)〉。
+- **`devcontainer.json` 是 repo 带来的设置。** 它可以要求特权模式（`privileged`，放宽容器大部分限制的模式），规格写明这有安全上的影响。它的 `initializeCommand` 则是在你的电脑上运行，不是在容器里。我建议打开不熟的 repo 时，先看过 `.devcontainer/`，再决定要不要用容器打开。查法见[打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)。
 
 ### 什么情况该用哪个
 
@@ -561,7 +561,7 @@ devcontainer 还有几件事，是沙箱没有的：
 
 | 你想做的事 | 先考虑 |
 | --- | --- |
-| 在自己的电脑上日常工作，想少按几次“允许” | 沙箱，用 `/sandbox` 设置 |
+| 在自己的电脑上日常工作，想少按几次“允许” | 沙箱，在 `/sandbox` 选 auto-allow 模式 |
 | 让 Claude 无人看管地跑（`--dangerously-skip-permissions` 或 auto mode） | 预先设置好的 devcontainer、其他容器或虚拟机，或 sandbox runtime |
 | 连 hooks 和 MCP server 也围住，又不想装 Docker | sandbox runtime（官方标示为 beta 研究预览，设置格式可能改变） |
 | 让整个团队用同一套环境 | 把官方示例 devcontainer 复制进 repo |
@@ -576,7 +576,7 @@ devcontainer 还有几件事，是沙箱没有的：
 
 两者可以叠用。官方说，在容器里再开 Bash 沙箱，能在外层边界之上加一层命令层级的限制。
 
-但没有特权的容器里，bubblewrap 可能启动失败，要把 `enableWeakerNestedSandbox` 设成 `true`。官方警告这会明显削弱沙箱，只在外层容器已经提供你需要的隔离时才用。
+但在没有特权的容器里，bubblewrap 可能启动失败，要把 `enableWeakerNestedSandbox` 设成 `true`。官方警告这会明显削弱沙箱，只在外层容器已经提供你需要的隔离时才用。
 
 我建议先用沙箱，并照步骤三补上读取限制。要让 Claude 长时间无人看管时，再改放进 devcontainer，加上出口防火墙，而且只用在你信任的 repo。
 
@@ -617,6 +617,7 @@ devcontainer 还有几件事，是沙箱没有的：
 - Claude 跑的命令不能改到沙箱外重试。
 - 沙箱里的命令读不到 SSH 密钥和 AWS 凭证，也拿不到 `GITHUB_TOKEN`、`NPM_TOKEN`。
 - Claude 的文件工具读不到同样的文件，也不能写到工作目录以外。
+- 没有写 `autoAllowBashIfSandboxed`，所以 v2.1.324 起默认是 regular permissions，沙箱内的命令仍会按一般权限流程询问你。想少按“允许”，再加上 `"autoAllowBashIfSandboxed": true`。
 
 这些都是“repo 没有另外放宽”时的效果。要挡住 repo 放宽，按步骤五把 `sandbox` 那一段另存成 `~/.claude/sandbox-strict.json`，用 `--settings` 启动。文件本身仍是一个 JSON 对象，最外层是 `{ "sandbox": { ... } }`。
 

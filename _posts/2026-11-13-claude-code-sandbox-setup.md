@@ -50,7 +50,7 @@ claude --version
 為了讓結果可以重現，先交代我的做法：
 
 - **環境**：macOS（Apple Silicon）、Claude Code 2.1.323，2026-11-13 上午（台北時間）。
-- **方式**：`/sandbox` 面板只能在互動畫面裡操作。非互動模式是 `claude -p`：把問題直接當參數交給 Claude，跑完就結束。在這個模式下，`/sandbox` 會回覆 `/sandbox isn't available in this environment.`。所以我把每一步的設定寫成 JSON 檔，用 `claude -p "請用 Bash 執行……" --settings 檔案` 帶入。這和在面板或 `settings.json` 裡設定是同一組鍵值。
+- **方式**：`/sandbox` 面板只能在互動畫面裡操作。非互動模式是 `claude -p`：把問題直接當參數交給 Claude，跑完就結束。在這個模式下，`/sandbox` 會回覆 `/sandbox isn't available in this environment.`。所以我把每一步的設定寫成 JSON 檔，用 `claude -p "請用 Bash 執行……" --settings 檔案` 帶入。這和在面板或 `settings.json` 裡設定是同一組鍵值。這些設定是在 2.1.323 實測的，當時只寫 `enabled` 預設就是 auto-allow。從 2.1.324 起預設改成 regular permissions，想在新版重現這些結果，要在設定裡另外加上 `"autoAllowBashIfSandboxed": true`。
 - **不拿真的金鑰測**：我建了一個假的「誘餌檔」`~/.sandboxlab-canary/secret.txt` 代替 `~/.ssh`。它的內容是 `FAKE-SECRET-FOR-TEST`，21 bytes。假的環境變數 `SANDBOXLAB_FAKE_TOKEN` 則代替 `GITHUB_TOKEN`。測完都刪掉了。
 - **沒有人能按「允許」**：非互動模式沒人回答詢問，所以凡是「會跳出詢問」的情況，下面的結果都是被拒絕。你在一般的互動畫面裡操作時，會看到確認視窗。
 - **輸出有改寫**：家目錄路徑改寫成 `~`，測試資料夾縮寫成 `…/sandboxlab`，我只刪掉了 curl 的進度列，其餘照原樣。
@@ -139,7 +139,7 @@ sudo dnf install bubblewrap socat
 
 在面板選的模式只會存進**這個專案**的 `.claude/settings.local.json`。要讓所有專案都開沙箱，在 `~/.claude/settings.json` 設 `"sandbox": { "enabled": true }`。
 
-從 v2.1.324 起，只寫 `enabled` 時，預設是 regular permissions。官方 [Settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed) 寫明 `autoAllowBashIfSandboxed` 預設為 `false`。
+從 v2.1.324 起，只寫 `enabled` 時，預設是 regular permissions。官方 [Settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed) 寫明 `autoAllowBashIfSandboxed` 預設為 `false`。官方 [changelog](https://code.claude.com/docs/en/changelog) 把同一項變更記在 2.1.325（2026-11-13）的條目下。
 
 要改成 auto-allow，再加上 `"autoAllowBashIfSandboxed": true`。更早的版本預設是 auto-allow。
 
@@ -553,7 +553,7 @@ devcontainer 還有幾件事，是沙箱沒有的：
 - **憑證可能跟著進去。** 依 VS Code 的 [Sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) 說明，Dev Containers 會把本機的 `.gitconfig` 複製進容器。它也會沿用本機設好的 HTTPS 憑證。本機有執行 SSH agent（替你保管金鑰、代為簽名的背景程式）時，它還會自動轉送進容器。因此容器裡的指令也能用你的 GitHub 和 SSH 身分，容器不等於拿不到你的憑證。
 - **Claude Code 自己的登入憑證在容器裡。** 官方警告，用 `--dangerously-skip-permissions` 時，devcontainer 擋不住惡意專案把容器內拿得到的一切送出去。這包括存在 `~/.claude` 的 Claude Code 憑證。官方也寫明，只在開發你信任的 repo 時使用 devcontainer。
 - **容器的隔離比虛擬機器弱。** 官方 [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) 寫明，虛擬機器有自己的核心，隔離最強。[Docker Engine security](https://docs.docker.com/engine/security/) 也提醒，預設給容器的 capability（Linux 把 root 權限切成小項目的機制）和掛載，可能讓隔離不完整。
-- **`devcontainer.json` 是 repo 帶來的設定。** 它可以要求特權模式（`privileged`），規格寫明這有安全上的影響。它的 `initializeCommand` 則是在你的電腦上執行，不是在容器裡。我建議打開不熟的 repo 時，先看過 `.devcontainer/`，再決定要不要用容器開啟。查法見〈[打開陌生 repo 之前：Claude Code 與 Codex 會自動執行哪些專案設定](/posts/claude-code-codex-untrusted-repo/)〉。
+- **`devcontainer.json` 是 repo 帶來的設定。** 它可以要求特權模式（`privileged`，放寬容器大部分限制的模式），規格寫明這有安全上的影響。它的 `initializeCommand` 則是在你的電腦上執行，不是在容器裡。我建議打開不熟的 repo 時，先看過 `.devcontainer/`，再決定要不要用容器開啟。查法見〈[打開陌生 repo 之前：Claude Code 與 Codex 會自動執行哪些專案設定](/posts/claude-code-codex-untrusted-repo/)〉。
 
 ### 什麼情況該用哪個
 
@@ -561,7 +561,7 @@ devcontainer 還有幾件事，是沙箱沒有的：
 
 | 你想做的事 | 先考慮 |
 | --- | --- |
-| 在自己的電腦上日常工作，想少按幾次「允許」 | 沙箱，用 `/sandbox` 設定 |
+| 在自己的電腦上日常工作，想少按幾次「允許」 | 沙箱，在 `/sandbox` 選 auto-allow 模式 |
 | 讓 Claude 無人看管地跑（`--dangerously-skip-permissions` 或 auto mode） | 預先設定好的 devcontainer、其他容器或虛擬機器，或 sandbox runtime |
 | 連 hooks 和 MCP server 也圍住，又不想裝 Docker | sandbox runtime（官方標示為 beta 研究預覽，設定格式可能改變） |
 | 讓整個團隊用同一套環境 | 把官方範例 devcontainer 複製進 repo |
@@ -576,7 +576,7 @@ devcontainer 還有幾件事，是沙箱沒有的：
 
 兩者可以疊用。官方說，在容器裡再開 Bash 沙箱，能在外層邊界之上加一層指令層級的限制。
 
-但沒有特權的容器裡，bubblewrap 可能啟動失敗，要把 `enableWeakerNestedSandbox` 設成 `true`。官方警告這會明顯削弱沙箱，只在外層容器已經提供你需要的隔離時才用。
+但在沒有特權的容器裡，bubblewrap 可能啟動失敗，要把 `enableWeakerNestedSandbox` 設成 `true`。官方警告這會明顯削弱沙箱，只在外層容器已經提供你需要的隔離時才用。
 
 我建議先用沙箱，並照步驟三補上讀取限制。要讓 Claude 長時間無人看管時，再改放進 devcontainer，加上出口防火牆，而且只用在你信任的 repo。
 
@@ -617,6 +617,7 @@ devcontainer 還有幾件事，是沙箱沒有的：
 - Claude 跑的指令不能改到沙箱外重試。
 - 沙箱裡的指令讀不到 SSH 金鑰和 AWS 憑證，也拿不到 `GITHUB_TOKEN`、`NPM_TOKEN`。
 - Claude 的檔案工具讀不到同樣的檔案，也不能寫到工作目錄以外。
+- 沒有寫 `autoAllowBashIfSandboxed`，所以 v2.1.324 起預設是 regular permissions，沙箱內的指令仍會照一般權限流程詢問你。想少按「允許」，再加上 `"autoAllowBashIfSandboxed": true`。
 
 這些都是「repo 沒有另外放寬」時的效果。要擋住 repo 放寬，照步驟五把 `sandbox` 那一段另存成 `~/.claude/sandbox-strict.json`，用 `--settings` 啟動。檔案本身仍是一個 JSON 物件，最外層是 `{ "sandbox": { ... } }`。
 

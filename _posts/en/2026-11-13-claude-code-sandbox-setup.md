@@ -50,7 +50,7 @@ This post is the hands-on follow-up to [OWASP Agentic Top 10 Checklist: Audit Yo
 So you can reproduce the results, here is how I did it:
 
 - **Setup**: macOS (Apple Silicon), Claude Code 2.1.323, the morning of 2026-11-13 (Taipei time).
-- **Method**: the `/sandbox` panel only works in the interactive screen. Non-interactive mode is `claude -p`, which passes your request as an argument and exits when done. In that mode, `/sandbox` replies `/sandbox isn't available in this environment.` So I wrote the settings for each step into a JSON file and passed it with `claude -p "Use Bash to run ..." --settings file`. These are the same keys the panel or `settings.json` sets.
+- **Method**: the `/sandbox` panel only works in the interactive screen. Non-interactive mode is `claude -p`, which passes your request as an argument and exits when done. In that mode, `/sandbox` replies `/sandbox isn't available in this environment.` So I wrote the settings for each step into a JSON file and passed it with `claude -p "Use Bash to run ..." --settings file`. These are the same keys the panel or `settings.json` sets. I ran these on 2.1.323, where setting only `enabled` meant auto-allow. From 2.1.324 the default is regular permissions, so to reproduce these results on a newer version, also add `"autoAllowBashIfSandboxed": true`.
 - **No real keys**: I created a fake "canary" file, `~/.sandboxlab-canary/secret.txt`, to stand in for `~/.ssh`. Its content is `FAKE-SECRET-FOR-TEST`, 21 bytes. A fake environment variable, `SANDBOXLAB_FAKE_TOKEN`, stood in for `GITHUB_TOKEN`. I deleted both afterward.
 - **Nobody can press "allow"**: in non-interactive mode nobody answers prompts, so wherever a prompt would appear, the results below show a denial. In the normal interactive screen, you get a confirmation prompt instead.
 - **Edited output**: home directory paths are rewritten as `~` and the test folder is shortened to `…/sandboxlab`. I removed curl's progress meter; everything else is as it appeared.
@@ -139,7 +139,7 @@ Both modes have exactly the same file and network limits. The only difference is
 
 Claude Code saves the mode you pick in the panel only to `.claude/settings.local.json` in **this project**. To turn on the sandbox for every project, set `"sandbox": { "enabled": true }` in `~/.claude/settings.json`.
 
-From v2.1.324, with only `enabled` set, the mode defaults to regular permissions. The official [Settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed) states that `autoAllowBashIfSandboxed` defaults to `false`.
+From v2.1.324, with only `enabled` set, the mode defaults to regular permissions. The official [Settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed) states that `autoAllowBashIfSandboxed` defaults to `false`. The official [changelog](https://code.claude.com/docs/en/changelog) lists the same change under 2.1.325 (2026-11-13).
 
 To switch to auto-allow, also add `"autoAllowBashIfSandboxed": true`. Earlier versions defaulted to auto-allow.
 
@@ -553,7 +553,7 @@ A dev container also brings a few things a sandbox doesn't:
 - **Credentials can come along.** Per VS Code's [Sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) guide, Dev Containers copies your local `.gitconfig` into the container and reuses HTTPS credentials set up locally. It also forwards your local SSH agent (a background program that holds your keys and signs on your behalf) if one is running. So commands in the container can use your GitHub and SSH identity; a container doesn't mean it can't reach your credentials.
 - **Claude Code's own sign-in is inside the container.** The official warning says that with `--dangerously-skip-permissions`, a dev container can't stop a malicious project from sending out anything reachable inside it. That includes the Claude Code credentials in `~/.claude`. The docs also say to use dev containers only with repositories you trust.
 - **A container isolates less than a virtual machine.** The official [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) page says a virtual machine has its own kernel and gives the strongest separation. [Docker Engine security](https://docs.docker.com/engine/security/) also warns that the default capabilities (Linux's way of splitting root's power into small pieces) and mounts can leave isolation incomplete.
-- **`devcontainer.json` is settings that come with the repo.** It can ask for privileged mode (`privileged`), which the spec says has security implications. Its `initializeCommand` runs on your computer, not in the container. I suggest reading `.devcontainer/` before you reopen an unfamiliar repo in a container. [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/) shows how to look.
+- **`devcontainer.json` is settings that come with the repo.** It can ask for privileged mode (`privileged`, which lifts most of a container's restrictions), which the spec says has security implications. Its `initializeCommand` runs on your computer, not in the container. I suggest reading `.devcontainer/` before you reopen an unfamiliar repo in a container. [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/) shows how to look.
 
 ### Which One to Use
 
@@ -561,7 +561,7 @@ The official [Choose a sandbox environment](https://code.claude.com/docs/en/sand
 
 | You want to | Consider first |
 | --- | --- |
-| Work on your own computer and click "Allow" less | The sandbox, set up with `/sandbox` |
+| Work on your own computer and click "Allow" less | The sandbox, with auto-allow mode chosen in `/sandbox` |
 | Let Claude run unattended (`--dangerously-skip-permissions` or auto mode) | The preconfigured dev container, another container or VM, or the sandbox runtime |
 | Wrap hooks and MCP servers too, without Docker | The sandbox runtime (the docs call it a beta research preview, so its settings format may change) |
 | Give a whole team the same environment | Copy the official example dev container into your repo |
@@ -617,6 +617,7 @@ This configuration does the following:
 - Commands Claude runs can't be retried outside the sandbox.
 - Commands in the sandbox can't read SSH keys or AWS credentials, and can't get `GITHUB_TOKEN` or `NPM_TOKEN`.
 - Claude's file tools can't read those same files, and can't write outside the working directory.
+- `autoAllowBashIfSandboxed` isn't set, so from v2.1.324 the sandbox runs in regular permissions mode and commands still ask you through the normal permission flow. To click "Allow" less, also add `"autoAllowBashIfSandboxed": true`.
 
 All of this holds only as long as the repo doesn't loosen it. To guard against that, save the `sandbox` section as `~/.claude/sandbox-strict.json` as in Step 5, and start with `--settings`. The file itself is still one JSON object, with `{ "sandbox": { ... } }` as the outermost level.
 
