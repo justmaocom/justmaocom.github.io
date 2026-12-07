@@ -44,3 +44,4 @@ a491fa99c1497c1c5f4b0f45c86ba6a34a96ee01 # docs(posts): 依審稿修正 npx skil
 d4d5e819249c324d573ecf4f15c9796201805fbf # docs(posts): Claude Code 完整教學連到 claude-mem 安裝教學
 3a32cab1f9f6b27af50b1c44bc679fff0a59b087 # docs(posts): 依審稿修正 claude-mem 三語英文 H2、簡中實測區塊與版本查證時間
 f9e1a85b15bf0d5f7a0a236aa7e942f7c0274e68 # docs(posts): 三篇 CVE 修補文章連到套件 CVE 判斷流程
+c4dfeb69305b38a7f17e639ff9be1046198c4cfb # docs(posts): Modern Web Guidance 與 agent-browser 文章連到 Chrome DevTools MCP 教學
