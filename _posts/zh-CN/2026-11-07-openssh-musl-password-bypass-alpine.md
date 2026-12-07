@@ -294,6 +294,8 @@ PHP 也会有同样的落差：软件包升级后，正在运行的 PHP 进程�
 
 只看版本号也会判错修补状态，这点我在[从一张 HEIF 图片看 SSO 如何把论坛事故带进 Codex](/posts/openai-libheif-sso-attack-chain/)也遇到过。那次是发行版向后移植了安全修复，上游版本号却没有变。
 
+其他软件包出 CVE 时，判断受影响与排定期限的通用流程见 [服务器软件包出 CVE 时，如何判断是否受影响、要不要马上升级](/posts/cve-affected-check-patch-priority/)。
+
 ## 主要来源
 
 - [OpenSSH 10.6p2 release notes](https://www.openssh.org/txt/release-10.6p2)

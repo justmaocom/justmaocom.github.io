@@ -294,6 +294,8 @@ PHP has the same gap: after a package upgrade, running PHP processes may still u
 
 Version numbers alone can mislead in the other direction too. In [From a Forum Image Upload to Codex: The HEIF and SSO Attack on OpenAI](/posts/openai-libheif-sso-attack-chain/), the distribution had backported the security fix while the upstream version number stayed the same.
 
+For the general workflow when any package gets a CVE, from checking whether you are affected to setting a deadline, see [Is Your Server Affected by a CVE? How to Check and Patch](/posts/cve-affected-check-patch-priority/).
+
 ## Main sources
 
 - [OpenSSH 10.6p2 release notes](https://www.openssh.org/txt/release-10.6p2)
