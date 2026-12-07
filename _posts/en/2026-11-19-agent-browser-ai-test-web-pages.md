@@ -477,3 +477,4 @@ Whichever you pick, the bar is the same: `✓ Done` from an action doesn't count
 - [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/): how Claude Code's rules, hooks, sandbox, and worktrees fit together.
 - [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/): why you should limit an agent's tools.
 - [Modern Web Guidance Hands-On: Agents Fix Legacy Web Code](/posts/modern-web-guidance-coding-agent/): an agent fixes legacy web code from a guide, then verifies the result in Chrome.
+- [Chrome DevTools MCP: AI Performance Traces, Telemetry Off](/posts/chrome-devtools-mcp-performance-trace/): have the agent record performance traces and find the requests that slow a page.

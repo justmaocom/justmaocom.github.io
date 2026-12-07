@@ -631,6 +631,8 @@ _A：原本的 keyCode === 13。B：Codex 改后。C：对照组，只改成 e.k
 - 录下对话框、popover 的动画，检查效果是否符合网站风格，并确认用户开启 `prefers-reduced-motion` 时有按设置减少动画。
 - 把视图缓存在内存里时，用内存工具确认内存用量不会一直增加。
 
+第一个例子用到的性能追踪，安装方式与要先关掉的默认遥测，我写在《[Chrome DevTools MCP 教程：让 AI 跑性能追踪，先关掉默认遥测](/posts/chrome-devtools-mcp-performance-trace/)》。
+
 这次我用的是自己写的 DevTools Protocol 小脚本。如果想让 agent 自己打开页面检查，可以参考我写的《[agent-browser 入门：让 AI 自己打开浏览器检查成果](/posts/agent-browser-ai-test-web-pages/)》。合并前先确认能用的流程，我在《[pstack 系列（3）：写完代码之后，先证明它能用再合并](/posts/pstack-build-verify-merge/)》里写过。
 
 ## 结论
