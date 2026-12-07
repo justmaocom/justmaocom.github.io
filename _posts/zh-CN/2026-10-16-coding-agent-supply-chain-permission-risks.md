@@ -243,9 +243,9 @@ _防护的目标不是让 AI 变聪明，而是让它就算被骗了也做不了
 **事实**：
 
 - Codex CLI 默认用操作系统层面的沙箱，[默认不开网络、只能写当前工作区](https://learn.chatgpt.com/docs/agent-approvals-security)。在可写范围内，`.git`、`.codex`、`.agents` 这些文件夹仍是只读。
-- Claude Code 提供可设置文件系统隔离和网络隔离的[沙箱 Bash](https://code.claude.com/docs/en/security#built-in-protections)。它也建议处理不可信内容时，用虚拟机或 dev container（把整个开发环境装进一个隔离容器）。
+- Claude Code 提供可设置文件系统隔离和网络隔离的[沙箱 Bash](https://code.claude.com/docs/en/security#built-in-protections)。同一份文档在处理不可信内容的建议里写明，[跑脚本和调用工具时要用虚拟机（VM），特别是会接触外部网络服务时](https://code.claude.com/docs/en/security#protect-against-prompt-injection)。
 
-**事实**：沙箱有边界。Codex 文档写明，它的命令网络代理[不会过滤 MCP server 的连接、网页搜索或连接器调用](https://learn.chatgpt.com/docs/agent-approvals-security#traffic-outside-the-command-network-proxy)。在 dev container 里用完全访问模式，恶意项目仍然能偷走容器内的一切，包括 Codex 的凭证。
+**事实**：沙箱有边界。Codex 文档写明，它的命令网络代理[不会过滤 MCP server 的连接、网页搜索或连接器调用](https://learn.chatgpt.com/docs/agent-approvals-security#traffic-outside-the-command-network-proxy)。在 dev container（把整个开发环境装进一个隔离容器）里用完全访问模式，恶意项目仍然能偷走容器内的一切，包括 Codex 的凭证。
 
 **推论**：沙箱挡的是“agent 跑的命令”，不一定挡得到“MCP server 自己做的事”。本地 MCP server 是另一个程序，要另外隔离。
 
@@ -348,7 +348,7 @@ npm view <包名> maintainers time repository.url scripts dependencies bin
 - [ ] **入口文件**：`main` 和 `bin` 指到的文件，加载时会做什么？**推论**：`scripts` 是空的也不代表安全。@ifasn 这四个包的公告，写的都是加载或启动时运行，不是靠安装脚本，所以 npm 12 挡掉安装脚本的默认，挡不到这种做法。
 - [ ] **依赖包**：`dependencies` 里有没有 `http://`、git 地址，或指向 `.tgz` 的网址？`mdd-doc-mcp` 就把依赖包指到明文 HTTP 网址，公告指出这样没有完整性检查，也没有 TLS（加密连接）。npm 12 的 [`allow-remote` 默认是 `none`](https://docs.npmjs.com/cli/v12/using-npm/config/)，不会抓这类网址的依赖包。
 - [ ] **版本与发布时间**：看 `time`，最新版是不是刚发布？短时间内是不是连发很多版？npm 12 的 [`min-release-age`](https://docs.npmjs.com/cli/v12/using-npm/config/) 可以设置只装发布超过几天的版本，设置方式见〈[npm 12 默认挡掉安装脚本](/posts/npm-12-install-scripts-allowscripts/)〉。
-- [ ] **下载历史**：看包页面的每周下载量，和第一个版本是什么时候发布的。**事实**：Koi Security 的研究员在[报告](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/)里写，`postmark-mcp` 当时每周约 1,500 次下载。**推论**：下载量低，代表没什么人看过；下载量高，也不代表安全。
+- [ ] **下载历史**：看包页面的每周下载量，和第一个版本是什么时候发布的。**事实**：Koi Security 的研究员在[报告](https://web.archive.org/web/20251005135359/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft)里写，`postmark-mcp` 当时每周约 1,500 次下载。**推论**：下载量低，代表没什么人看过；下载量高，也不代表安全。
 - [ ] **启动那一行**：MCP 设置里的 `npx -y 包名@版本`，我会在写进设置前先审完。**事实**：[npx 文档](https://docs.npmjs.com/cli/v12/commands/npx/)写明，为了避免打错包名带来的安全问题，npx 安装前会先询问，`-y` 会关掉这个提示。MCP 官方 README 的范例也都带 `-y`。这表示确认这一步被省掉了，要由你自己先做。版本号要写死，做法见前面“锁版本”。
 - [ ] **源代码搜索**：想更保险的话，到 repo 搜 `process.env`、`169.254.169.254`、`100.100.100.200`、`security-credentials`、`.aws`、`.ssh`。有两个限制：repo 的内容不一定等于发布到 npm 的内容，而且公告提到有包用 base64 藏起路径，字符串搜索会漏掉。所以搜索只是辅助，不是通过条件。
 - [ ] **跑的地方**：我会把第一次启动放进另外隔离的环境（容器、虚拟机或独立用户），里面不放云端凭证。我在〈[Claude Code 沙箱设置教程](/posts/claude-code-sandbox-setup/)〉写过为什么沙箱不一定管得到 MCP server。
@@ -420,13 +420,16 @@ _清单分三段，各自对应不同的时间点。_
 
 Willison 对 95% 这类宣称也很怀疑，他的说法是：在 Web 安全里，95% 是不及格的分数。
 
-要动手做的话，我另外写了五篇，各处理其中一块：
+要动手做的话，我另外写了八篇，各处理其中一块：
 
 - [OWASP Agentic Top 10 检查表](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：用十道题盘点整个工作流。
 - [Claude Code 沙箱设置教程](/posts/claude-code-sandbox-setup/)：把 Claude 跑的命令关进沙箱，并把密钥和 token 挡在外面。
 - [Claude Code plugin 安全安装](/posts/claude-code-plugin-safe-install/)：安装 plugin 前要先看哪些文件。
 - [Claude Code hooks 教程](/posts/claude-code-hooks-automate-checks/)：在固定时机自动做检查。
 - [打开陌生 repo 之前](/posts/claude-code-codex-untrusted-repo/)：Claude Code 与 Codex 在你开口前会执行哪些项目设置，哪些参数挡得住。
+- [npm Trusted Publishing 设置教程](/posts/npm-trusted-publishing-github-actions/)：发布者怎么不放长期 token，包页面的 provenance 又是怎么来的。
+- [开了 Trusted Publishing 还不够](/posts/npm-release-pipeline-lockdown/)：provenance 证明什么、不证明什么。
+- [npm 12 默认挡掉安装脚本](/posts/npm-12-install-scripts-allowscripts/)：`allowScripts` 和 7 天冷静期怎么设。
 
 这和我之前写的 [HEIF 图片与 SSO 攻击链](/posts/openai-libheif-sso-attack-chain/)其实是同一个教训：一个看起来很小的入口，真正的损害取决于它背后连着多少信任。
 
@@ -459,4 +462,4 @@ Willison 对 95% 这类宣称也很怀疑，他的说法是：在 Web 安全里�
 - Invariant Labs，[MCP Security Notification: Tool Poisoning Attacks](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks)（2025-04-01）
 - Invariant Labs，[GitHub MCP Exploited: Accessing private repositories via MCP](https://invariantlabs.ai/blog/mcp-github-vulnerability)（2025-05-26）
 - Simon Willison，[The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)（2025-06-16）
-- Koi Security（Idan Dardikman），[First Malicious MCP in the Wild: The Postmark Backdoor That's Stealing Your Emails](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/)（2025-09-25）
+- Koi Security（Idan Dardikman），[First Malicious MCP in the Wild: The Postmark Backdoor That's Stealing Your Emails](https://web.archive.org/web/20251005135359/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft)（2025-09-25）

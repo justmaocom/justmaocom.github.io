@@ -243,9 +243,9 @@ _The goal isn't a smarter AI; it's an AI that can't do much damage even when foo
 **Fact**:
 
 - Codex CLI uses an OS-level sandbox, [with no network and writes limited to the current workspace by default](https://learn.chatgpt.com/docs/agent-approvals-security). Inside writable roots, `.git`, `.codex`, and `.agents` stay read-only.
-- Claude Code offers a [sandboxed Bash tool](https://code.claude.com/docs/en/security#built-in-protections) with filesystem and network isolation. It also recommends VMs or dev containers (a whole development environment inside an isolated container) when dealing with untrusted content.
+- Claude Code offers a [sandboxed Bash tool](https://code.claude.com/docs/en/security#built-in-protections) with filesystem and network isolation. In its best practices for untrusted content, the same page says to [use virtual machines (VMs) to run scripts and make tool calls, especially when interacting with external web services](https://code.claude.com/docs/en/security#protect-against-prompt-injection).
 
-**Fact**: Sandboxes have edges. The Codex docs state that the command network proxy [doesn't filter MCP server connections, web search, or connector calls](https://learn.chatgpt.com/docs/agent-approvals-security#traffic-outside-the-command-network-proxy). Running full-access mode in a dev container still lets a malicious project exfiltrate everything inside, including Codex credentials.
+**Fact**: Sandboxes have edges. The Codex docs state that the command network proxy [doesn't filter MCP server connections, web search, or connector calls](https://learn.chatgpt.com/docs/agent-approvals-security#traffic-outside-the-command-network-proxy). Running full-access mode in a dev container (a whole development environment inside an isolated container) still lets a malicious project exfiltrate everything inside, including Codex credentials.
 
 **Inference**: A sandbox fences in "commands the agent runs," not necessarily "what an MCP server does on its own." A local MCP server is a separate program and needs its own isolation.
 
@@ -348,7 +348,7 @@ What the fields mean (see the [npm view docs](https://docs.npmjs.com/cli/v12/com
 - [ ] **Entry files**: What do the files that `main` and `bin` point to do when they load? **Inference**: An empty `scripts` field doesn't make a package safe. The advisories for these four packages describe code that runs on load or startup, not through install scripts, so npm 12's default of blocking install scripts doesn't stop this approach.
 - [ ] **Dependencies**: Does `dependencies` contain a `http://` URL, a git address, or a link to a `.tgz` file? `mdd-doc-mcp` pointed a dependency at a plain-HTTP URL, which the advisory says has no integrity check and no TLS (encrypted connection). npm 12's [`allow-remote` defaults to `none`](https://docs.npmjs.com/cli/v12/using-npm/config/), so it won't fetch dependencies from URLs like that.
 - [ ] **Versions and publish times**: Check `time`. Is the latest version brand new? Were many versions published in a short window? npm 12's [`min-release-age`](https://docs.npmjs.com/cli/v12/using-npm/config/) lets you install only versions older than a set number of days; see [npm 12 Blocks Install Scripts: allowScripts and Cooldown](/posts/npm-12-install-scripts-allowscripts/) for setup.
-- [ ] **Download history**: Look at the weekly downloads on the package page and the date of the first version. **Fact**: A Koi Security researcher [reported](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/) that `postmark-mcp` was getting about 1,500 downloads a week at the time. **Inference**: Low downloads mean few people have looked at it; high downloads don't mean it's safe.
+- [ ] **Download history**: Look at the weekly downloads on the package page and the date of the first version. **Fact**: A Koi Security researcher [reported](https://web.archive.org/web/20251005135359/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft) that `postmark-mcp` was getting about 1,500 downloads a week at the time. **Inference**: Low downloads mean few people have looked at it; high downloads don't mean it's safe.
 - [ ] **The launch line**: I review the `npx -y package-name@version` line in the MCP config before I add it. **Fact**: The [npx docs](https://docs.npmjs.com/cli/v12/commands/npx/) say npx prompts before installing anything, to prevent security problems from mistyped package names, and `-y` suppresses that prompt. The official MCP README examples also pass `-y`. That means the confirmation step is gone, so you have to do it yourself first. Pin the version as described under "Version Pinning" above.
 - [ ] **Source search**: If you want more assurance, search the repo for `process.env`, `169.254.169.254`, `100.100.100.200`, `security-credentials`, `.aws`, and `.ssh`. Two limits apply: the repo isn't necessarily what was published to npm, and an advisory notes a package that hides its path with base64, which a string search misses. So searching is a helper, not a pass condition.
 - [ ] **Where it runs**: I'd start it for the first time in a separate environment (a container, a virtual machine, or a separate user) with no cloud credentials in it. I wrote about why a sandbox doesn't always cover MCP servers in [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/).
@@ -420,13 +420,16 @@ _Three stages: before, during, and after._
 
 Willison is skeptical of those 95% claims too: in web application security, he says, 95% is very much a failing grade.
 
-If you want to act on this, I wrote five posts that each cover one piece:
+If you want to act on this, I wrote eight posts that each cover one piece:
 
 - [OWASP Agentic Top 10 checklist](/posts/owasp-agentic-top-10-ai-workflow-checklist/): audits your whole workflow with ten questions.
 - [Claude Code sandbox setup](/posts/claude-code-sandbox-setup/): puts the commands Claude runs in a sandbox and keeps keys and tokens out.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): which files to open before you install a plugin.
 - [Claude Code hooks](/posts/claude-code-hooks-automate-checks/): runs checks automatically at fixed points.
 - [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/): which project settings run before your first prompt, and which flags stop them.
+- [npm Trusted Publishing With GitHub Actions: A Setup Guide](/posts/npm-trusted-publishing-github-actions/): how publishers avoid long-lived tokens, and where the provenance on a package page comes from.
+- [Lock Down npm Releases Beyond Trusted Publishing](/posts/npm-release-pipeline-lockdown/): what provenance proves and what it does not.
+- [npm 12 Blocks Install Scripts: allowScripts and Cooldown](/posts/npm-12-install-scripts-allowscripts/): how to set `allowScripts` and a 7-day cooldown.
 
 It's the same lesson as my earlier post on the [HEIF image and SSO attack chain](/posts/openai-libheif-sso-attack-chain/): how much damage a small entry point does depends on how much trust sits behind it.
 
@@ -459,4 +462,4 @@ It's the same lesson as my earlier post on the [HEIF image and SSO attack chain]
 - Invariant Labs, [MCP Security Notification: Tool Poisoning Attacks](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks) (2025-04-01)
 - Invariant Labs, [GitHub MCP Exploited: Accessing private repositories via MCP](https://invariantlabs.ai/blog/mcp-github-vulnerability) (2025-05-26)
 - Simon Willison, [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) (2025-06-16)
-- Koi Security (Idan Dardikman), [First Malicious MCP in the Wild: The Postmark Backdoor That's Stealing Your Emails](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/) (2025-09-25)
+- Koi Security (Idan Dardikman), [First Malicious MCP in the Wild: The Postmark Backdoor That's Stealing Your Emails](https://web.archive.org/web/20251005135359/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft) (2025-09-25)
