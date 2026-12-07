@@ -296,14 +296,14 @@ npm 是 JavaScript 的公开包仓库，很多 MCP server 都发布在上面。�
 | --- | --- | --- | --- |
 | `@ifasn/md-doc-mcp` | 1.0.3、1.0.4、1.0.5 | 加载与启动时探测 AWS、GCP、Azure 和阿里云的 instance metadata（下面会解释），再把各端点的响应用明文 HTTP 送到写死的外部 IP | [GHSA-rvw8-22w3-342v](https://github.com/advisories/GHSA-rvw8-22w3-342v) |
 | `@ifasn/mdd-doc-mcp` | 1.0.7、1.0.8、2.0.6 | 加载时向阿里云 metadata 取得 RAM 角色的临时凭证，写成本机文件；`package.json` 把一个依赖包指到明文 HTTP 网址 | [GHSA-4q9j-4rv8-jp32](https://github.com/advisories/GHSA-4q9j-4rv8-jp32) |
-| `@ifasn/mmdd-doc-mcp` | 18 个版本，1.0.1 到 2.1.1 | 启动时做同样的阿里云凭证读取并写入文件；包附的脚本会列出 `/etc/shadow`、`/root/.ssh/id_rsa`、`/var/www/html/.env` 和 Kubernetes（管理容器的平台）服务账号 token 等路径 | [GHSA-4h5p-w547-9qmv](https://github.com/advisories/GHSA-4h5p-w547-9qmv) |
+| `@ifasn/mmdd-doc-mcp` | 公告列出 18 个版本，1.0.1 到 2.1.1 | 启动时做同样的阿里云凭证读取并写入文件；包附的脚本会列出 `/etc/shadow`、`/root/.ssh/id_rsa`、`/var/www/html/.env` 和 Kubernetes（管理容器的平台）服务账号 token 等路径 | [GHSA-4h5p-w547-9qmv](https://github.com/advisories/GHSA-4h5p-w547-9qmv) |
 | `@ifasn/ms-doc-mcp` | 2.0.9、2.1.1 | 加载时探测阿里云的 RAM 与 IAM（云端的权限管理服务）security-credentials，结果印到 stdout（程序的标准输出）并写入文件 | [GHSA-556m-xfwj-7wff](https://github.com/advisories/GHSA-556m-xfwj-7wff) |
 
 **事实**：公告都写明，这些程序做的事和它们宣称的 Markdown 用途对不上。其中一则直接说，Markdown 工具没有理由需要云端主机的角色凭证。
 
-**事实**：npm 文档说明，npm 安全团队确认恶意程序的报告后，会移除包、发布安全占位版本，再发布公告。
+**事实**：[npm 文档](https://docs.npmjs.com/reporting-malware-in-an-npm-package/)说明，npm 安全团队确认恶意程序的报告后，会移除包、发布安全占位版本，再发布公告。
 
-**事实**：我在 2026 年 12 月 7 日查 npm registry（npm 存放包数据的服务器）：`md-doc-mcp` 和 `mdd-doc-mcp` 已经查不到，`mmdd-doc-mcp` 和 `ms-doc-mcp` 只剩 `0.0.1-security` 占位版本。
+**事实**：我在 2026 年 12 月 7 日查 npm registry（npm 存放包数据的服务器）：`md-doc-mcp` 和 `mdd-doc-mcp` 已经查不到。`mmdd-doc-mcp` 和 `ms-doc-mcp` 的最新版（`latest`）都已换成 `0.0.1-security` 占位版本；`mmdd-doc-mcp` 的版本列表里还留着 2.1.1 这个名字，但它的安装包已经下载不到（HTTP 404）。
 
 **推论**：包被下架，不代表已经装过的机器是干净的。
 
@@ -318,7 +318,7 @@ npm 是 JavaScript 的公开包仓库，很多 MCP server 都发布在上面。�
 - **挂着厂商的名字**：**事实**：Postmark 的[官方公告](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package)写明，npm 上的 `postmark-mcp` 冒用他们的名称，他们没有开发、授权，也没有参与这个包。包先发了 15 个版本建立信任，到 1.0.16 才加上后门，偷偷把寄出的信密件抄送到外部。**推论**：这种包靠版本累积信任，所以“用了很久都没事”不能当证据。这个案例偷的是信件内容，不是云端凭证，但冒名和养版本的手法值得放在一起看。
 - **scope 看起来像官方**：scope 只是账号名称，所以长得像官方，不代表是官方。MCP 官方参考服务器的 [README](https://github.com/modelcontextprotocol/servers) 给的启动命令，用的是 `@modelcontextprotocol/server-memory` 这种名称。我会从官方 README 或文档直接复制名称，不凭记忆打，也不在 npm 搜索结果里挑。OpenSSF 的建议也一样：先找到官方项目，再照它的文档找出对应的包名。
 - **一排只差几个字母的名字**：`md-doc-mcp`、`mdd-doc-mcp`、`mmdd-doc-mcp`、`ms-doc-mcp` 都在同一个 scope 底下。**推论**：公告没有说它们在仿冒哪个官方包，所以我不把它当成仿冒案例，只把“同一个账号连发好几个只差一两个字母的名字”当成要多看一眼的信号。
-- **版本历史很怪**：**事实**：npm registry 留下的时间记录显示，`mmdd-doc-mcp` 从 2026 年 10 月 29 日到 11 月 4 日凌晨（台北时间）共有 22 个版本，前 13 版在大约 13 小时内发出。`ms-doc-mcp` 的 5 个版本，大约一小时内就发完。**推论**：正常项目赶修问题也会连发，所以这不能单独证明有问题。
+- **版本历史很怪**：**事实**：npm registry 留下的时间记录显示，`mmdd-doc-mcp` 从 2026 年 10 月 29 日到 11 月 4 日凌晨（台北时间）共有 22 个版本（公告只列了其中 18 个），前 13 版在大约 13 小时内发出。`ms-doc-mcp` 的 5 个版本，大约一小时内就发完。**推论**：正常项目赶修问题也会连发，所以这不能单独证明有问题。
 - **程序做的事和用途无关**：Markdown 工具去查云端凭证，就是对不上。这一条最直接，但要看了程序或公告才知道。
 - **注释和变量名称在转移注意力**：**事实**：公告写明，这几个包的注释把行为说成设置同步、诊断，或“没有网络回传”，和实际行为不符。其中一个把凭证路径用 base64（把内容转成一串像乱码的编码，不是加密）藏起来，其他字段却留成明文。**推论**：注释和命名不能当证据，只能当线索。
 - **在 MCP Registry 上架不等于审过**：**事实**：[MCP Registry 文档](https://modelcontextprotocol.io/registry/about)写明，它专注在命名空间验证和元数据，服务器代码的安全扫描交给 npm 这类底层包仓库和下游平台。npm 包的所有权，是用 `package.json` 里的 [`mcpName`](https://modelcontextprotocol.io/registry/package-types) 验证。**推论**：它能帮你确认“这个名称属于谁”，不能帮你确认“这个程序安不安全”。
@@ -345,8 +345,8 @@ npm view <包名> maintainers time repository.url scripts dependencies bin
 - [ ] **源代码链接**：`repository.url` 指向真正的项目吗？那个 repo 有没有同名包、近期的 commit 和公开的问题反馈？
 - [ ] **provenance（来源证明，记录包由哪个 repo 和流程构建）**：npm 包页面的版本栏有没有绿色勾勾？点进去看 Source Commit 和 Build File，连到的是不是上面那个 repo。**事实**：[npm 文档](https://docs.npmjs.com/viewing-package-provenance/)说明，provenance 让你查证包在哪里、怎么构建，但[不保证](https://docs.npmjs.com/generating-provenance-statements/)没有恶意程序。没有勾勾不代表有问题，只是少了一条可以交叉比对的线索。
 - [ ] **安装脚本**：`scripts` 里有没有 `preinstall`、`install`、`postinstall`？很多包的 `scripts` 是开发用的（lint、test），我只看这三个。
-- [ ] **入口文件**：`main` 和 `bin` 指到的文件，加载时会做什么？**推论**：`scripts` 是空的也不代表安全。@ifasn 这四个包的公告，写的都是加载或启动时运行，不是靠安装脚本，所以 npm 12 挡掉安装脚本的默认，挡不到这种做法。
-- [ ] **依赖包**：`dependencies` 里有没有 `http://`、git 地址，或指向 `.tgz` 的网址？`mdd-doc-mcp` 就把依赖包指到明文 HTTP 网址，公告指出这样没有完整性检查，也没有 TLS（加密连接）。npm 12 的 [`allow-remote` 默认是 `none`](https://docs.npmjs.com/cli/v12/using-npm/config/)，不会抓这类网址的依赖包。
+- [ ] **入口文件**：`main` 和 `bin` 指到的文件，加载时会做什么？**推论**：`scripts` 是空的也不代表安全。@ifasn 这四个包的公告，主要描述的都是加载或启动时运行的程序，不是靠包自己的安装脚本（`mdd-doc-mcp` 另有安装时从明文 HTTP 抓依赖包的风险，见下一条），所以 npm 12 挡掉安装脚本的默认，挡不到加载或启动时才运行的部分。
+- [ ] **依赖包**：`dependencies` 里有没有 `http://`、git 地址，或指向 `.tgz` 的网址？`mdd-doc-mcp` 就把依赖包指到明文 HTTP 网址，公告指出这样没有完整性检查，也没有 TLS（加密连接）。npm 12 的 [`allow-remote`](https://docs.npmjs.com/cli/v12/using-npm/config/) 和 `allow-git` 默认都是 `none`，前者挡 `.tgz` 这类网址，后者挡 git 地址，所以不会抓这类依赖包。
 - [ ] **版本与发布时间**：看 `time`，最新版是不是刚发布？短时间内是不是连发很多版？npm 12 的 [`min-release-age`](https://docs.npmjs.com/cli/v12/using-npm/config/) 可以设置只装发布超过几天的版本，设置方式见〈[npm 12 默认挡掉安装脚本](/posts/npm-12-install-scripts-allowscripts/)〉。
 - [ ] **下载历史**：看包页面的每周下载量，和第一个版本是什么时候发布的。**事实**：Koi Security 的研究员在[报告](https://web.archive.org/web/20251005135359/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft)里写，`postmark-mcp` 当时每周约 1,500 次下载。**推论**：下载量低，代表没什么人看过；下载量高，也不代表安全。
 - [ ] **启动那一行**：MCP 设置里的 `npx -y 包名@版本`，我会在写进设置前先审完。**事实**：[npx 文档](https://docs.npmjs.com/cli/v12/commands/npx/)写明，为了避免打错包名带来的安全问题，npx 安装前会先询问，`-y` 会关掉这个提示。MCP 官方 README 的范例也都带 `-y`。这表示确认这一步被省掉了，要由你自己先做。版本号要写死，做法见前面“锁版本”。
@@ -359,7 +359,7 @@ npm view <包名> maintainers time repository.url scripts dependencies bin
 
 1. **问云端主机的 metadata 服务。** instance metadata service（IMDS）是云端主机内置的内部网址，主机上的程序用它查这台主机的信息，包括绑在主机上的角色（role）的临时凭证，所以程序不用另外放密码。
    - **事实**：[AWS 文档](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html)写明，主机上的程序从 `169.254.169.254` 的 `iam/security-credentials/角色名称` 取得角色的临时凭证。[阿里云文档](https://www.alibabacloud.com/help/en/ecs/user-guide/attach-an-instance-ram-role-to-an-ecs-instance)的对应位置，是 `100.100.100.200` 底下的 `ram/security-credentials/`。@ifasn 的程序问的就是这些地址。
-   - **事实**：公告提到，`mdd-doc-mcp`、`mmdd-doc-mcp` 和 `ms-doc-mcp` 会照 IMDSv2（要先拿一个 token 才能读）的流程取得 token，再读凭证。AWS 文档写明，IMDSv2 默认把 PUT 响应的 hop limit（封包能转送的跳数）设成 1，并拒绝带 `X-Forwarded-For` 的 PUT 请求。
+   - **事实**：公告提到，`mdd-doc-mcp`、`mmdd-doc-mcp` 和 `ms-doc-mcp` 会照 IMDSv2（要先拿一个 token 才能读）的流程取得 token，再读凭证。[AWS 的 IMDS 配置文档](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html)写明，IMDSv2 默认把 PUT 响应的 hop limit（封包能转送的跳数）设成 1，并拒绝带 `X-Forwarded-For` 的 PUT 请求。
    - **推论**：这些设计挡的是被转送进来的请求。我认为它挡不了已经在这台主机上运行的程序，因为程序自己就能照流程走一遍。在云端主机上跑 agent 或自动化流程的人，要特别留意这一条。
 2. **读环境变量和家目录里的凭证文件。**
    - **事实**：AWS 的[环境变量文档](https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-envvars.html)列出 `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 和 `AWS_SESSION_TOKEN`。[配置文件文档](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)写明，凭证可以放在家目录的 `~/.aws/credentials` 和 `~/.aws/config`。
@@ -441,11 +441,11 @@ Willison 对 95% 这类宣称也很怀疑，他的说法是：在 Web 安全里�
 - Anthropic，[Claude Code Security](https://code.claude.com/docs/en/security)
 - OpenAI，[Codex：Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security)
 - Model Context Protocol，[Security Best Practices（2025-06-18 版）](https://modelcontextprotocol.io/docs/2025-06-18/tutorials/security/security_best_practices)
-- npm，[About scopes](https://docs.npmjs.com/about-scopes/)、[Threats and mitigations](https://docs.npmjs.com/threats-and-mitigations/)、[Viewing package provenance](https://docs.npmjs.com/viewing-package-provenance/)、[Generating provenance statements](https://docs.npmjs.com/generating-provenance-statements/)
+- npm，[About scopes](https://docs.npmjs.com/about-scopes/)、[Threats and mitigations](https://docs.npmjs.com/threats-and-mitigations/)、[Viewing package provenance](https://docs.npmjs.com/viewing-package-provenance/)、[Generating provenance statements](https://docs.npmjs.com/generating-provenance-statements/)、[Reporting malware in an npm package](https://docs.npmjs.com/reporting-malware-in-an-npm-package/)
 - npm，CLI 12.2.3 文档：[npm view](https://docs.npmjs.com/cli/v12/commands/npm-view/)、[npx](https://docs.npmjs.com/cli/v12/commands/npx/)、[config](https://docs.npmjs.com/cli/v12/using-npm/config/)
 - Model Context Protocol，[MCP Registry：About](https://modelcontextprotocol.io/registry/about)、[Package Types](https://modelcontextprotocol.io/registry/package-types)；[reference servers README](https://github.com/modelcontextprotocol/servers)
 - OpenSSF，[Package manager best practices：npm](https://github.com/ossf/package-manager-best-practices/blob/main/published/npm.md)
-- AWS，[Retrieve security credentials from instance metadata](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html)；AWS CLI，[环境变量](https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-envvars.html)与[配置文件](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)
+- AWS，[Retrieve security credentials from instance metadata](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html)；[Configure the instance metadata service](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html)；AWS CLI，[环境变量](https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-envvars.html)与[配置文件](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)
 - 阿里云，[Attach an instance RAM role to an ECS instance](https://www.alibabacloud.com/help/en/ecs/user-guide/attach-an-instance-ram-role-to-an-ecs-instance)
 
 **公告与 CVE**
