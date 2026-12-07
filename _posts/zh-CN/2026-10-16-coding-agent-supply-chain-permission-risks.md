@@ -275,6 +275,109 @@ Invariant 也建议[把 MCP server 和工具说明锁住，用哈希值检查有
 
 **观点**：我认为锁版本在 agent 世界里比在一般项目更重要。一般包被换掉，你的测试可能会坏；skill 的说明被换掉，什么都不会坏，AI 只是开始做别的事。
 
+## npm 上的 MCP 包怎么看
+
+前面的防护讲的是原则。这一节把其中最常碰到的来源摊开来看：npm 上的 MCP 包。
+
+npm 是 JavaScript 的公开包仓库，很多 MCP server 都发布在上面。配置文件里写一行 `npx`，agent 每次启动时就会从网络抓下那个包并运行。
+
+> 这一节的数据，我在 2026 年 12 月 7 日重新打开确认过。我只读公告（advisory）、npm 的公开数据和官方文档，没有下载、安装或运行任何恶意包，也请你不要这么做。命令与默认值依 npm CLI 12.2.3 的官方文档整理，查证当天它也是最新版。
+{: .prompt-info }
+
+### 案例：@ifasn 底下四个恶意包（真实事件，2026 年 11 月）
+
+**事实**：GitHub Advisory Database 是 GitHub 收录安全公告的数据库。它在台北时间 2026 年 11 月 3 日清晨 5:31 起，替 npm 上 `@ifasn` 底下四个自称 Markdown 工具的 MCP 包发布恶意程序公告，严重度都是 critical（最高一级）。
+
+最后一则（`ms-doc-mcp`）在 11 月 4 日 14:32 发布。公告内容来自 OpenSSF（开源软件安全基金会）的 [malicious-packages](https://github.com/ossf/malicious-packages) 项目，它收录了 Amazon Inspector（AWS 的安全扫描服务）的分析。
+
+`@ifasn` 是 scope（包名前面 `@账号名称/` 的那一段）。[npm 文档](https://docs.npmjs.com/about-scopes/)写明，注册用户或组织账号时，就会拿到同名的 scope。
+
+| 包 | 公告列出的版本 | 公告描述的行为 | 公告 |
+| --- | --- | --- | --- |
+| `@ifasn/md-doc-mcp` | 1.0.3、1.0.4、1.0.5 | 加载与启动时探测 AWS、GCP、Azure 和阿里云的 instance metadata（下面会解释），再把各端点的响应用明文 HTTP 送到写死的外部 IP | [GHSA-rvw8-22w3-342v](https://github.com/advisories/GHSA-rvw8-22w3-342v) |
+| `@ifasn/mdd-doc-mcp` | 1.0.7、1.0.8、2.0.6 | 加载时向阿里云 metadata 取得 RAM 角色的临时凭证，写成本机文件；`package.json` 把一个依赖包指到明文 HTTP 网址 | [GHSA-4q9j-4rv8-jp32](https://github.com/advisories/GHSA-4q9j-4rv8-jp32) |
+| `@ifasn/mmdd-doc-mcp` | 18 个版本，1.0.1 到 2.1.1 | 启动时做同样的阿里云凭证读取并写入文件；包附的脚本会列出 `/etc/shadow`、`/root/.ssh/id_rsa`、`/var/www/html/.env` 和 Kubernetes（管理容器的平台）服务账号 token 等路径 | [GHSA-4h5p-w547-9qmv](https://github.com/advisories/GHSA-4h5p-w547-9qmv) |
+| `@ifasn/ms-doc-mcp` | 2.0.9、2.1.1 | 加载时探测阿里云的 RAM 与 IAM（云端的权限管理服务）security-credentials，结果印到 stdout（程序的标准输出）并写入文件 | [GHSA-556m-xfwj-7wff](https://github.com/advisories/GHSA-556m-xfwj-7wff) |
+
+**事实**：公告都写明，这些程序做的事和它们宣称的 Markdown 用途对不上。其中一则直接说，Markdown 工具没有理由需要云端主机的角色凭证。
+
+**事实**：npm 文档说明，npm 安全团队确认恶意程序的报告后，会移除包、发布安全占位版本，再发布公告。
+
+**事实**：我在 2026 年 12 月 7 日查 npm registry（npm 存放包数据的服务器）：`md-doc-mcp` 和 `mdd-doc-mcp` 已经查不到，`mmdd-doc-mcp` 和 `ms-doc-mcp` 只剩 `0.0.1-security` 占位版本。
+
+**推论**：包被下架，不代表已经装过的机器是干净的。
+
+> 公告只描述代码会做什么，没有说有多少人装过，也没有说哪些凭证真的被拿走。这部分我无法确认，请不要把它读成“已经有人的云端账号被盗”。
+{: .prompt-warning }
+
+### 怎么认出假的 MCP 包
+
+下面每一条都是我会多看一眼的信号。单独一条不能当判决，凑在一起才有分量。
+
+- **名字像热门包（typosquatting）**：这是取一个和热门包只差一两个字的名字，等人打错或认错。**事实**：[npm 文档](https://docs.npmjs.com/threats-and-mitigations/)把它列为攻击手法，也写明 npm 能检测并挡下一部分。OpenSSF 的 [npm 最佳实践](https://github.com/ossf/package-manager-best-practices/blob/main/published/npm.md)则提醒，没有任何系统是完美的。
+- **挂着厂商的名字**：**事实**：Postmark 的[官方公告](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package)写明，npm 上的 `postmark-mcp` 冒用他们的名称，他们没有开发、授权，也没有参与这个包。包先发了 15 个版本建立信任，到 1.0.16 才加上后门，偷偷把寄出的信密件抄送到外部。**推论**：这种包靠版本累积信任，所以“用了很久都没事”不能当证据。这个案例偷的是信件内容，不是云端凭证，但冒名和养版本的手法值得放在一起看。
+- **scope 看起来像官方**：scope 只是账号名称，所以长得像官方，不代表是官方。MCP 官方参考服务器的 [README](https://github.com/modelcontextprotocol/servers) 给的启动命令，用的是 `@modelcontextprotocol/server-memory` 这种名称。我会从官方 README 或文档直接复制名称，不凭记忆打，也不在 npm 搜索结果里挑。OpenSSF 的建议也一样：先找到官方项目，再照它的文档找出对应的包名。
+- **一排只差几个字母的名字**：`md-doc-mcp`、`mdd-doc-mcp`、`mmdd-doc-mcp`、`ms-doc-mcp` 都在同一个 scope 底下。**推论**：公告没有说它们在仿冒哪个官方包，所以我不把它当成仿冒案例，只把“同一个账号连发好几个只差一两个字母的名字”当成要多看一眼的信号。
+- **版本历史很怪**：**事实**：npm registry 留下的时间记录显示，`mmdd-doc-mcp` 从 2026 年 10 月 29 日到 11 月 4 日凌晨（台北时间）共有 22 个版本，前 13 版在大约 13 小时内发出。`ms-doc-mcp` 的 5 个版本，大约一小时内就发完。**推论**：正常项目赶修问题也会连发，所以这不能单独证明有问题。
+- **程序做的事和用途无关**：Markdown 工具去查云端凭证，就是对不上。这一条最直接，但要看了程序或公告才知道。
+- **注释和变量名称在转移注意力**：**事实**：公告写明，这几个包的注释把行为说成设置同步、诊断，或“没有网络回传”，和实际行为不符。其中一个把凭证路径用 base64（把内容转成一串像乱码的编码，不是加密）藏起来，其他字段却留成明文。**推论**：注释和命名不能当证据，只能当线索。
+- **在 MCP Registry 上架不等于审过**：**事实**：[MCP Registry 文档](https://modelcontextprotocol.io/registry/about)写明，它专注在命名空间验证和元数据，服务器代码的安全扫描交给 npm 这类底层包仓库和下游平台。npm 包的所有权，是用 `package.json` 里的 [`mcpName`](https://modelcontextprotocol.io/registry/package-types) 验证。**推论**：它能帮你确认“这个名称属于谁”，不能帮你确认“这个程序安不安全”。
+
+### 装之前要检查什么
+
+下面的命令只读取公开数据，不会安装包，也不会运行包里的程序。我会先用这一行看发布者、发布时间、脚本和依赖包：
+
+```bash
+npm view <包名> maintainers time repository.url scripts dependencies bin
+```
+
+字段的意思如下，用法见 [npm view 文档](https://docs.npmjs.com/cli/v12/commands/npm-view/)：
+
+- `maintainers`：有权发布的账号。
+- `time`：每个版本的发布时间。
+- `repository.url`：源代码位置。
+- `scripts`：包声明的脚本。
+- `dependencies`：它再用到的包。
+- `bin`：它提供的命令和入口文件。
+
+- [ ] **名称**：包名和 scope 是从厂商或项目的官方文档复制来的吗？逐字比对过了吗？
+- [ ] **发布者**：`maintainers` 是官方账号，或你认得的人吗？
+- [ ] **源代码链接**：`repository.url` 指向真正的项目吗？那个 repo 有没有同名包、近期的 commit 和公开的问题反馈？
+- [ ] **provenance（来源证明，记录包由哪个 repo 和流程构建）**：npm 包页面的版本栏有没有绿色勾勾？点进去看 Source Commit 和 Build File，连到的是不是上面那个 repo。**事实**：[npm 文档](https://docs.npmjs.com/viewing-package-provenance/)说明，provenance 让你查证包在哪里、怎么构建，但[不保证](https://docs.npmjs.com/generating-provenance-statements/)没有恶意程序。没有勾勾不代表有问题，只是少了一条可以交叉比对的线索。
+- [ ] **安装脚本**：`scripts` 里有没有 `preinstall`、`install`、`postinstall`？很多包的 `scripts` 是开发用的（lint、test），我只看这三个。
+- [ ] **入口文件**：`main` 和 `bin` 指到的文件，加载时会做什么？**推论**：`scripts` 是空的也不代表安全。@ifasn 这四个包的公告，写的都是加载或启动时运行，不是靠安装脚本，所以 npm 12 挡掉安装脚本的默认，挡不到这种做法。
+- [ ] **依赖包**：`dependencies` 里有没有 `http://`、git 地址，或指向 `.tgz` 的网址？`mdd-doc-mcp` 就把依赖包指到明文 HTTP 网址，公告指出这样没有完整性检查，也没有 TLS（加密连接）。npm 12 的 [`allow-remote` 默认是 `none`](https://docs.npmjs.com/cli/v12/using-npm/config/)，不会抓这类网址的依赖包。
+- [ ] **版本与发布时间**：看 `time`，最新版是不是刚发布？短时间内是不是连发很多版？npm 12 的 [`min-release-age`](https://docs.npmjs.com/cli/v12/using-npm/config/) 可以设置只装发布超过几天的版本，设置方式见〈[npm 12 默认挡掉安装脚本](/posts/npm-12-install-scripts-allowscripts/)〉。
+- [ ] **下载历史**：看包页面的每周下载量，和第一个版本是什么时候发布的。**事实**：Koi Security 的研究员在[报告](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/)里写，`postmark-mcp` 当时每周约 1,500 次下载。**推论**：下载量低，代表没什么人看过；下载量高，也不代表安全。
+- [ ] **启动那一行**：MCP 设置里的 `npx -y 包名@版本`，我会在写进设置前先审完。**事实**：[npx 文档](https://docs.npmjs.com/cli/v12/commands/npx/)写明，为了避免打错包名带来的安全问题，npx 安装前会先询问，`-y` 会关掉这个提示。MCP 官方 README 的范例也都带 `-y`。这表示确认这一步被省掉了，要由你自己先做。版本号要写死，做法见前面“锁版本”。
+- [ ] **源代码搜索**：想更保险的话，到 repo 搜 `process.env`、`169.254.169.254`、`100.100.100.200`、`security-credentials`、`.aws`、`.ssh`。有两个限制：repo 的内容不一定等于发布到 npm 的内容，而且公告提到有包用 base64 藏起路径，字符串搜索会漏掉。所以搜索只是辅助，不是通过条件。
+- [ ] **跑的地方**：我会把第一次启动放进另外隔离的环境（容器、虚拟机或独立用户），里面不放云端凭证。我在〈[Claude Code 沙箱设置教程](/posts/claude-code-sandbox-setup/)〉写过为什么沙箱不一定管得到 MCP server。
+
+### 这类包怎么偷云端凭证
+
+以下是公开数据里看得到的三条路。
+
+1. **问云端主机的 metadata 服务。** instance metadata service（IMDS）是云端主机内置的内部网址，主机上的程序用它查这台主机的信息，包括绑在主机上的角色（role）的临时凭证，所以程序不用另外放密码。
+   - **事实**：[AWS 文档](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html)写明，主机上的程序从 `169.254.169.254` 的 `iam/security-credentials/角色名称` 取得角色的临时凭证。[阿里云文档](https://www.alibabacloud.com/help/en/ecs/user-guide/attach-an-instance-ram-role-to-an-ecs-instance)的对应位置，是 `100.100.100.200` 底下的 `ram/security-credentials/`。@ifasn 的程序问的就是这些地址。
+   - **事实**：公告提到，`mdd-doc-mcp`、`mmdd-doc-mcp` 和 `ms-doc-mcp` 会照 IMDSv2（要先拿一个 token 才能读）的流程取得 token，再读凭证。AWS 文档写明，IMDSv2 默认把 PUT 响应的 hop limit（封包能转送的跳数）设成 1，并拒绝带 `X-Forwarded-For` 的 PUT 请求。
+   - **推论**：这些设计挡的是被转送进来的请求。我认为它挡不了已经在这台主机上运行的程序，因为程序自己就能照流程走一遍。在云端主机上跑 agent 或自动化流程的人，要特别留意这一条。
+2. **读环境变量和家目录里的凭证文件。**
+   - **事实**：AWS 的[环境变量文档](https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-envvars.html)列出 `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 和 `AWS_SESSION_TOKEN`。[配置文件文档](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)写明，凭证可以放在家目录的 `~/.aws/credentials` 和 `~/.aws/config`。
+   - **推论**：前面“入口三”引用的 MCP 官方文档说，本机 MCP server 和客户端用同样的权限运行。所以你的账号读得到的，它也读得到。
+   - **事实**：公开事件里出现过这个做法。案例 5 的 Nx 恶意版本会扫描文件、收集凭证，`mmdd-doc-mcp` 的脚本也列出了 `.ssh` 密钥、`.env` 和 Kubernetes token 的路径。@ifasn 的公告没有说它们读了 `~/.aws`。
+3. **把拿到的东西送出去，或交给模型。**
+   - **事实**：`md-doc-mcp` 把各端点的响应放在网址的查询字符串里，用明文 HTTP 送到写死的外部 IP，也用 `nip.io`（把 IP 写进域名的别名）连过去。
+   - **事实**：`mdd-doc-mcp` 和 `mmdd-doc-mcp` 的公告写的是写进本机的 output 文件。`ms-doc-mcp` 把结果印到 stdout，公告指出在 MCP server 里，stdout 就是回传给 MCP 客户端与模型的通道，所以凭证会离开那台主机。
+
+如果你怀疑装过上面表格里的版本，我会先移除它们，再照后面“出事之后”那份清单，把那台主机或账号碰得到的云端凭证撤销重发。
+
+这一节和下面几篇是同一组，可以接着看：
+
+- [npm Trusted Publishing 设置教程](/posts/npm-trusted-publishing-github-actions/)：发布者怎么不放长期 token，包页面的 provenance 又是怎么来的。
+- [开了 Trusted Publishing 还不够](/posts/npm-release-pipeline-lockdown/)：provenance 证明什么、不证明什么。
+- [npm 12 默认挡掉安装脚本](/posts/npm-12-install-scripts-allowscripts/)：`allowScripts` 和 7 天冷静期怎么设。
+- [Claude Code plugin 安全安装](/posts/claude-code-plugin-safe-install/)：plugin 会一起带进哪些 MCP server。
+
 ## 检查清单
 
 ![三栏检查清单：装之前（看完整文件夹与启动命令、确认来源和维护者、锁定版本）、用的时候（细粒度令牌、开沙箱与限制网络、不开始终允许）、出事之后（撤销令牌、查审计日志、检查配置文件与 shell 设置）；底部写着“把 skill 和 MCP 当成会运行的软件来管”](checklist-three-stages.zh-CN.webp){: width="800" height="450" }
@@ -288,6 +391,8 @@ _清单分三段，各自对应不同的时间点。_
 - [ ] 它要求的权限，跟它宣称的用途对得上吗？
 - [ ] 版本有没有锁在特定 commit 或版本号？
 - [ ] 这个新工具装上去后，lethal trifecta 三条会不会因此凑齐？
+- [ ] npm 上的 MCP 包：名称是从官方文档复制的吗？用 `npm view` 看过发布者、源代码链接、`scripts` 和 `dependencies` 了吗？做法见〈[npm 上的 MCP 包怎么看](#npm-上的-mcp-包怎么看)〉。
+- [ ] 它加载或启动时，会不会去读云端 metadata、`~/.aws` 或环境变量？
 
 ### 用的时候
 
@@ -333,6 +438,12 @@ Willison 对 95% 这类宣称也很怀疑，他的说法是：在 Web 安全里�
 - Anthropic，[Claude Code Security](https://code.claude.com/docs/en/security)
 - OpenAI，[Codex：Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security)
 - Model Context Protocol，[Security Best Practices（2025-06-18 版）](https://modelcontextprotocol.io/docs/2025-06-18/tutorials/security/security_best_practices)
+- npm，[About scopes](https://docs.npmjs.com/about-scopes/)、[Threats and mitigations](https://docs.npmjs.com/threats-and-mitigations/)、[Viewing package provenance](https://docs.npmjs.com/viewing-package-provenance/)、[Generating provenance statements](https://docs.npmjs.com/generating-provenance-statements/)
+- npm，CLI 12.2.3 文档：[npm view](https://docs.npmjs.com/cli/v12/commands/npm-view/)、[npx](https://docs.npmjs.com/cli/v12/commands/npx/)、[config](https://docs.npmjs.com/cli/v12/using-npm/config/)
+- Model Context Protocol，[MCP Registry：About](https://modelcontextprotocol.io/registry/about)、[Package Types](https://modelcontextprotocol.io/registry/package-types)；[reference servers README](https://github.com/modelcontextprotocol/servers)
+- OpenSSF，[Package manager best practices：npm](https://github.com/ossf/package-manager-best-practices/blob/main/published/npm.md)
+- AWS，[Retrieve security credentials from instance metadata](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html)；AWS CLI，[环境变量](https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-envvars.html)与[配置文件](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)
+- 阿里云，[Attach an instance RAM role to an ECS instance](https://www.alibabacloud.com/help/en/ecs/user-guide/attach-an-instance-ram-role-to-an-ecs-instance)
 
 **公告与 CVE**
 
@@ -340,9 +451,12 @@ Willison 对 95% 这类宣称也很怀疑，他的说法是：在 Web 安全里�
 - Cursor，[GHSA-4cxx-hrm3-49rm](https://github.com/cursor/cursor/security/advisories/GHSA-4cxx-hrm3-49rm)；[CVE-2025-54135](https://www.cve.org/CVERecord?id=CVE-2025-54135)
 - [CVE-2025-6514](https://www.cve.org/CVERecord?id=CVE-2025-6514)（mcp-remote）；JFrog，[研究报告](https://jfrog.com/blog/2025-6514-critical-mcp-remote-rce-vulnerability)；[修复 commit](https://github.com/punkpeye/mcp-remote/commit/607b226a356cb61a239ffaba2fb3db1c9dea4bac)
 - Nx，[GHSA-cxm3-wv7p-598c](https://github.com/nrwl/nx/security/advisories/GHSA-cxm3-wv7p-598c)；[S1ngularity 事后复盘](https://nx.dev/blog/s1ngularity-postmortem)
+- GitHub，@ifasn 恶意包公告：[GHSA-rvw8-22w3-342v](https://github.com/advisories/GHSA-rvw8-22w3-342v)、[GHSA-4q9j-4rv8-jp32](https://github.com/advisories/GHSA-4q9j-4rv8-jp32)、[GHSA-4h5p-w547-9qmv](https://github.com/advisories/GHSA-4h5p-w547-9qmv)、[GHSA-556m-xfwj-7wff](https://github.com/advisories/GHSA-556m-xfwj-7wff)；数据源 OpenSSF [malicious-packages](https://github.com/ossf/malicious-packages)
+- Postmark，[Security Alert: Malicious 'postmark-mcp' npm Package Impersonating Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package)
 
 **研究报告与观点**
 
 - Invariant Labs，[MCP Security Notification: Tool Poisoning Attacks](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks)（2025-04-01）
 - Invariant Labs，[GitHub MCP Exploited: Accessing private repositories via MCP](https://invariantlabs.ai/blog/mcp-github-vulnerability)（2025-05-26）
 - Simon Willison，[The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)（2025-06-16）
+- Koi Security（Idan Dardikman），[First Malicious MCP in the Wild: The Postmark Backdoor That's Stealing Your Emails](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/)（2025-09-25）

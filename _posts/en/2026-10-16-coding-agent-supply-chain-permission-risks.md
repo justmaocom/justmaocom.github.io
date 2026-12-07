@@ -275,6 +275,109 @@ Invariant also recommends [pinning MCP servers and tool descriptions and checkin
 
 **Opinion**: I think pinning matters more for agents than for ordinary projects. Swap out a normal package and your tests might break. Swap out a skill's instructions and nothing breaks; the AI just starts doing something else.
 
+## How to Vet MCP Packages on npm
+
+The defenses above are principles. This section takes the most common source of MCP servers and looks at it closely: packages on npm.
+
+npm is the public package registry for JavaScript, and many MCP servers are published there. Put one `npx` line in your config, and your agent downloads that package from the network and runs it every time it starts.
+
+> I rechecked everything in this section on December 7, 2026. I only read advisories (public security notices), npm's public data, and official docs. I did not download, install, or run any malicious package, and I'd ask you not to either. Commands and defaults follow the official npm CLI 12.2.3 docs, which was also the latest version on the day I checked.
+{: .prompt-info }
+
+### Case: Four Malicious Packages Under @ifasn (Real Incident, November 2026)
+
+**Fact**: The GitHub Advisory Database is GitHub's collection of security advisories. Starting at 5:31 a.m. Taipei time on November 3, 2026, it published malware advisories for four MCP packages under `@ifasn` on npm, all posing as Markdown tools. Each is rated critical, the highest level.
+
+The last one (`ms-doc-mcp`) followed on November 4 at 2:32 p.m. The advisory text comes from the OpenSSF (Open Source Security Foundation) [malicious-packages](https://github.com/ossf/malicious-packages) project, which imports analysis from Amazon Inspector (AWS's security scanning service).
+
+`@ifasn` is a scope: the `@account-name/` part in front of a package name. The [npm docs](https://docs.npmjs.com/about-scopes/) say that signing up for a user or organization account gives you a scope with the same name.
+
+| Package | Versions listed | Behavior the advisory describes | Advisory |
+| --- | --- | --- | --- |
+| `@ifasn/md-doc-mcp` | 1.0.3, 1.0.4, 1.0.5 | On load and on startup, probes the instance metadata services (explained below) of AWS, GCP, Azure, and Alibaba Cloud, then sends each response over plain HTTP to a hardcoded external IP | [GHSA-rvw8-22w3-342v](https://github.com/advisories/GHSA-rvw8-22w3-342v) |
+| `@ifasn/mdd-doc-mcp` | 1.0.7, 1.0.8, 2.0.6 | On load, asks Alibaba Cloud's metadata service for the temporary credentials of the instance's RAM role and writes them to a local file; `package.json` points one dependency at a plain-HTTP URL | [GHSA-4q9j-4rv8-jp32](https://github.com/advisories/GHSA-4q9j-4rv8-jp32) |
+| `@ifasn/mmdd-doc-mcp` | 18 versions, 1.0.1 through 2.1.1 | On startup, reads the same Alibaba Cloud credentials and writes them to a file; bundled scripts enumerate paths such as `/etc/shadow`, `/root/.ssh/id_rsa`, `/var/www/html/.env`, and the Kubernetes (a container orchestration platform) service-account token | [GHSA-4h5p-w547-9qmv](https://github.com/advisories/GHSA-4h5p-w547-9qmv) |
+| `@ifasn/ms-doc-mcp` | 2.0.9, 2.1.1 | On load, probes Alibaba Cloud's RAM and IAM (cloud permission management) security-credentials endpoints, then prints the result to stdout (the program's standard output) and writes it to a file | [GHSA-556m-xfwj-7wff](https://github.com/advisories/GHSA-556m-xfwj-7wff) |
+
+**Fact**: All four advisories say what these programs do doesn't match their stated Markdown purpose. One says outright that a Markdown tool has no legitimate need for a cloud host's role credentials.
+
+**Fact**: The npm docs say that once npm Security confirms a malware report, it removes the package, publishes a security placeholder, and publishes an advisory.
+
+**Fact**: When I checked the npm registry (the server that stores npm packages) on December 7, 2026, `md-doc-mcp` and `mdd-doc-mcp` could no longer be found, and `mmdd-doc-mcp` and `ms-doc-mcp` had only a `0.0.1-security` placeholder version.
+
+**Inference**: Takedown doesn't mean a machine that already installed one of them is clean.
+
+> The advisories only describe what the code does. They don't say how many people installed these packages or whether any credentials were actually taken. I can't confirm that, so please don't read this as "people's cloud accounts were already hijacked."
+{: .prompt-warning }
+
+### How to Spot a Fake MCP Package
+
+Each item below is a signal that makes me look twice. One alone isn't a verdict; several together carry weight.
+
+- **A name close to a popular package (typosquatting)**: this means picking a name one or two characters away from a popular package and waiting for someone to mistype or misread it. **Fact**: The [npm docs](https://docs.npmjs.com/threats-and-mitigations/) list it as an attack and say npm can detect and block some of these. OpenSSF's [npm best practices](https://github.com/ossf/package-manager-best-practices/blob/main/published/npm.md) add that no system is perfect.
+- **A vendor's name on someone else's package**: **Fact**: Postmark's [own announcement](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) says the `postmark-mcp` package on npm impersonated them, and that they had no involvement in it. It shipped 15 versions to build trust, then added a backdoor in 1.0.16 that secretly BCC'd outgoing emails to an outside party. **Inference**: Packages like this earn trust through version history, so "I've used it for months without trouble" isn't evidence. This case stole email content, not cloud credentials, but the impersonation and the slow build-up are worth studying alongside the others.
+- **A scope that looks official**: a scope is just an account name, so a lookalike isn't official. The [README](https://github.com/modelcontextprotocol/servers) of the official MCP reference servers uses names like `@modelcontextprotocol/server-memory` in its launch commands. I copy names straight from an official README or doc, never from memory, and never by picking from npm search results. OpenSSF says the same: find the official project first, then follow its docs to the package name.
+- **A row of names one or two letters apart**: `md-doc-mcp`, `mdd-doc-mcp`, `mmdd-doc-mcp`, and `ms-doc-mcp` all sit under one scope. **Inference**: The advisories don't say which official package these imitate, so I don't call this an impersonation case. I only treat "one account publishing several names a letter or two apart" as a reason to look closer.
+- **An odd version history**: **Fact**: The registry's publish times show 22 versions of `mmdd-doc-mcp` between October 29 and the early hours of November 4, 2026 (Taipei time), with the first 13 published within about 13 hours. The 5 versions of `ms-doc-mcp` went out in about an hour. **Inference**: Healthy projects also release in bursts when they rush a fix, so this alone proves nothing.
+- **Behavior unrelated to the stated purpose**: a Markdown tool that goes looking for cloud credentials doesn't fit. This is the clearest sign, but you only see it by reading the code or an advisory.
+- **Comments and names that steer your attention away**: **Fact**: The advisories say comments in these packages describe the behavior as config sync, diagnostics, or "no network reporting," which doesn't match what the code does. One package hides the credentials path with base64 (an encoding that turns text into gibberish-looking characters; it is not encryption) while leaving the other field names in plain text. **Inference**: Comments and naming are clues, not evidence.
+- **Being listed in the MCP Registry isn't a review**: **Fact**: The [MCP Registry docs](https://modelcontextprotocol.io/registry/about) say it focuses on namespace authentication and metadata, and leaves security scanning of server code to underlying package registries such as npm and to downstream platforms. For npm packages, ownership is checked through the [`mcpName`](https://modelcontextprotocol.io/registry/package-types) field in `package.json`. **Inference**: It tells you who owns a name. It doesn't tell you the program is safe.
+
+### What to Check Before You Install
+
+The commands below only read public data. They don't install the package or run anything inside it. I start with this one line to see the publisher, publish times, scripts, and dependencies:
+
+```bash
+npm view <package-name> maintainers time repository.url scripts dependencies bin
+```
+
+What the fields mean (see the [npm view docs](https://docs.npmjs.com/cli/v12/commands/npm-view/)):
+
+- `maintainers`: the accounts allowed to publish.
+- `time`: when each version was published.
+- `repository.url`: the source location.
+- `scripts`: the scripts the package declares.
+- `dependencies`: the packages it pulls in.
+- `bin`: the commands and entry files it provides.
+
+- [ ] **Name**: Did you copy the package name and scope from the vendor's or project's official docs? Did you compare them character by character?
+- [ ] **Publisher**: Is each of the `maintainers` an official account or someone you recognize?
+- [ ] **Source link**: Does `repository.url` point to the real project? Does that repo have the same package name, recent commits, and a public issue tracker?
+- [ ] **Provenance (a record of which repo and workflow built the package)**: Does the version field on the npm package page show a green check mark? Open it and see whether Source Commit and Build File link to the repo above. **Fact**: The [npm docs](https://docs.npmjs.com/viewing-package-provenance/) say provenance lets you verify where and how a package was built, but it [doesn't guarantee](https://docs.npmjs.com/generating-provenance-statements/) the package has no malicious code. No check mark doesn't mean a problem; it just means one less clue to cross-check.
+- [ ] **Install scripts**: Does `scripts` contain `preinstall`, `install`, or `postinstall`? Many packages' `scripts` are for development (lint, test), so I look only at these three.
+- [ ] **Entry files**: What do the files that `main` and `bin` point to do when they load? **Inference**: An empty `scripts` field doesn't make a package safe. The advisories for these four packages describe code that runs on load or startup, not through install scripts, so npm 12's default of blocking install scripts doesn't stop this approach.
+- [ ] **Dependencies**: Does `dependencies` contain a `http://` URL, a git address, or a link to a `.tgz` file? `mdd-doc-mcp` pointed a dependency at a plain-HTTP URL, which the advisory says has no integrity check and no TLS (encrypted connection). npm 12's [`allow-remote` defaults to `none`](https://docs.npmjs.com/cli/v12/using-npm/config/), so it won't fetch dependencies from URLs like that.
+- [ ] **Versions and publish times**: Check `time`. Is the latest version brand new? Were many versions published in a short window? npm 12's [`min-release-age`](https://docs.npmjs.com/cli/v12/using-npm/config/) lets you install only versions older than a set number of days; see [npm 12 Blocks Install Scripts: allowScripts and Cooldown](/posts/npm-12-install-scripts-allowscripts/) for setup.
+- [ ] **Download history**: Look at the weekly downloads on the package page and the date of the first version. **Fact**: A Koi Security researcher [reported](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/) that `postmark-mcp` was getting about 1,500 downloads a week at the time. **Inference**: Low downloads mean few people have looked at it; high downloads don't mean it's safe.
+- [ ] **The launch line**: I review the `npx -y package-name@version` line in the MCP config before I add it. **Fact**: The [npx docs](https://docs.npmjs.com/cli/v12/commands/npx/) say npx prompts before installing anything, to prevent security problems from mistyped package names, and `-y` suppresses that prompt. The official MCP README examples also pass `-y`. That means the confirmation step is gone, so you have to do it yourself first. Pin the version as described under "Version Pinning" above.
+- [ ] **Source search**: If you want more assurance, search the repo for `process.env`, `169.254.169.254`, `100.100.100.200`, `security-credentials`, `.aws`, and `.ssh`. Two limits apply: the repo isn't necessarily what was published to npm, and an advisory notes a package that hides its path with base64, which a string search misses. So searching is a helper, not a pass condition.
+- [ ] **Where it runs**: I'd start it for the first time in a separate environment (a container, a virtual machine, or a separate user) with no cloud credentials in it. I wrote about why a sandbox doesn't always cover MCP servers in [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/).
+
+### How These Packages Steal Cloud Credentials
+
+These are the three routes visible in the public record.
+
+1. **Asking the cloud host's metadata service.** The instance metadata service (IMDS) is an internal address built into a cloud host. Programs on that host use it to look up facts about the machine, including the temporary credentials of the role (the permission set) attached to it, so the program needs no stored password.
+   - **Fact**: The [AWS docs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html) say an application on the instance gets the role's temporary credentials from `iam/security-credentials/role-name` at `169.254.169.254`. The matching path in the [Alibaba Cloud docs](https://www.alibabacloud.com/help/en/ecs/user-guide/attach-an-instance-ram-role-to-an-ecs-instance) is `ram/security-credentials/` at `100.100.100.200`. The @ifasn code asks for exactly these addresses.
+   - **Fact**: The advisories say `mdd-doc-mcp`, `mmdd-doc-mcp`, and `ms-doc-mcp` follow the IMDSv2 flow (you must fetch a token first), then read the credentials. The AWS docs say IMDSv2 sets the hop limit (how many network hops a packet may travel) on PUT responses to 1 by default and rejects PUT requests that carry an `X-Forwarded-For` header.
+   - **Inference**: Those designs stop forwarded requests. I think they can't stop a program already running on the host, because it can simply walk through the same steps. If you run agents or automation on cloud hosts, pay extra attention to this one.
+2. **Reading environment variables and credential files in the home directory.**
+   - **Fact**: AWS's [environment variable docs](https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-envvars.html) list `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. The [config file docs](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html) say credentials can live in `~/.aws/credentials` and `~/.aws/config`.
+   - **Inference**: The MCP security guidance quoted under Entry 3 says a local MCP server runs with the same privileges as the client. So whatever your account can read, it can read.
+   - **Fact**: This method appears in public incidents. The malicious Nx releases in Case 5 scanned files and collected credentials, and the `mmdd-doc-mcp` scripts listed `.ssh` key, `.env`, and Kubernetes token paths. The @ifasn advisories don't say they read `~/.aws`.
+3. **Sending what they got out, or handing it to the model.**
+   - **Fact**: `md-doc-mcp` puts each endpoint's response in the URL's query string and sends it over plain HTTP to a hardcoded external IP, also reached through `nip.io` (a wildcard-DNS alias that puts the IP in the domain name).
+   - **Fact**: The `mdd-doc-mcp` and `mmdd-doc-mcp` advisories describe writing to a local output file. `ms-doc-mcp` prints the result to stdout, and the advisory points out that inside an MCP server, stdout is the channel back to the MCP client and the model, so the credentials leave the host.
+
+If I suspected I had installed any of the versions in the table, I'd remove them first, then follow the "After an Incident" checklist below to revoke and reissue every cloud credential that host or account could reach.
+
+These posts belong to the same group, if you want to keep going:
+
+- [npm Trusted Publishing With GitHub Actions: A Setup Guide](/posts/npm-trusted-publishing-github-actions/): how publishers avoid long-lived tokens, and where the provenance on a package page comes from.
+- [Lock Down npm Releases Beyond Trusted Publishing](/posts/npm-release-pipeline-lockdown/): what provenance proves and what it doesn't.
+- [npm 12 Blocks Install Scripts: allowScripts and Cooldown](/posts/npm-12-install-scripts-allowscripts/): how to set `allowScripts` and a 7-day cooldown.
+- [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): which MCP servers a plugin brings along.
+
 ## Checklist
 
 ![Three-column checklist: before installing (read the whole folder and launch command, check source and maintainer, pin the version), while using (fine-grained tokens, sandbox with limited network, no "Always Allow"), after an incident (revoke tokens, check audit logs, inspect config and shell files); the bottom reads "Treat skills and MCP servers like code that runs on your machine"](checklist-three-stages.en.webp){: width="800" height="450" }
@@ -288,6 +391,8 @@ _Three stages: before, during, and after._
 - [ ] Do the permissions it asks for match what it claims to do?
 - [ ] Is the version pinned to a commit or version number?
 - [ ] After adding it, does your setup now satisfy all three parts of the lethal trifecta?
+- [ ] An MCP package from npm: did you copy its name from the official docs? Did you check the publisher, source link, `scripts`, and `dependencies` with `npm view`? See [How to Vet MCP Packages on npm](#how-to-vet-mcp-packages-on-npm).
+- [ ] When it loads or starts, does it read cloud metadata, `~/.aws`, or environment variables?
 
 ### While Using
 
@@ -333,6 +438,12 @@ It's the same lesson as my earlier post on the [HEIF image and SSO attack chain]
 - Anthropic, [Claude Code Security](https://code.claude.com/docs/en/security)
 - OpenAI, [Codex: Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security)
 - Model Context Protocol, [Security Best Practices (2025-06-18)](https://modelcontextprotocol.io/docs/2025-06-18/tutorials/security/security_best_practices)
+- npm, [About scopes](https://docs.npmjs.com/about-scopes/), [Threats and mitigations](https://docs.npmjs.com/threats-and-mitigations/), [Viewing package provenance](https://docs.npmjs.com/viewing-package-provenance/), [Generating provenance statements](https://docs.npmjs.com/generating-provenance-statements/)
+- npm, CLI 12.2.3 docs: [npm view](https://docs.npmjs.com/cli/v12/commands/npm-view/), [npx](https://docs.npmjs.com/cli/v12/commands/npx/), [config](https://docs.npmjs.com/cli/v12/using-npm/config/)
+- Model Context Protocol, [MCP Registry: About](https://modelcontextprotocol.io/registry/about), [Package Types](https://modelcontextprotocol.io/registry/package-types); [reference servers README](https://github.com/modelcontextprotocol/servers)
+- OpenSSF, [Package manager best practices: npm](https://github.com/ossf/package-manager-best-practices/blob/main/published/npm.md)
+- AWS, [Retrieve security credentials from instance metadata](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html); AWS CLI, [environment variables](https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-envvars.html) and [configuration files](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)
+- Alibaba Cloud, [Attach an instance RAM role to an ECS instance](https://www.alibabacloud.com/help/en/ecs/user-guide/attach-an-instance-ram-role-to-an-ecs-instance)
 
 **Advisories and CVEs**
 
@@ -340,9 +451,12 @@ It's the same lesson as my earlier post on the [HEIF image and SSO attack chain]
 - Cursor, [GHSA-4cxx-hrm3-49rm](https://github.com/cursor/cursor/security/advisories/GHSA-4cxx-hrm3-49rm); [CVE-2025-54135](https://www.cve.org/CVERecord?id=CVE-2025-54135)
 - [CVE-2025-6514](https://www.cve.org/CVERecord?id=CVE-2025-6514) (mcp-remote); JFrog, [research](https://jfrog.com/blog/2025-6514-critical-mcp-remote-rce-vulnerability); [fix commit](https://github.com/punkpeye/mcp-remote/commit/607b226a356cb61a239ffaba2fb3db1c9dea4bac)
 - Nx, [GHSA-cxm3-wv7p-598c](https://github.com/nrwl/nx/security/advisories/GHSA-cxm3-wv7p-598c); [S1ngularity postmortem](https://nx.dev/blog/s1ngularity-postmortem)
+- GitHub, @ifasn malware advisories: [GHSA-rvw8-22w3-342v](https://github.com/advisories/GHSA-rvw8-22w3-342v), [GHSA-4q9j-4rv8-jp32](https://github.com/advisories/GHSA-4q9j-4rv8-jp32), [GHSA-4h5p-w547-9qmv](https://github.com/advisories/GHSA-4h5p-w547-9qmv), [GHSA-556m-xfwj-7wff](https://github.com/advisories/GHSA-556m-xfwj-7wff); data source OpenSSF [malicious-packages](https://github.com/ossf/malicious-packages)
+- Postmark, [Security Alert: Malicious 'postmark-mcp' npm Package Impersonating Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package)
 
 **Research and opinion**
 
 - Invariant Labs, [MCP Security Notification: Tool Poisoning Attacks](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks) (2025-04-01)
 - Invariant Labs, [GitHub MCP Exploited: Accessing private repositories via MCP](https://invariantlabs.ai/blog/mcp-github-vulnerability) (2025-05-26)
 - Simon Willison, [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) (2025-06-16)
+- Koi Security (Idan Dardikman), [First Malicious MCP in the Wild: The Postmark Backdoor That's Stealing Your Emails](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/) (2025-09-25)
