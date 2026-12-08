@@ -433,5 +433,6 @@ my-project/              ← 根目录
 - 为什么“写给助手看的每一行都有成本”：请看 [mattpocock/skills 系列（6）：查资料、做交接、学新东西，都有固定做法](/posts/mattpocock-skills-research-handoff/)。
 - 把规则变成固定时机执行的检查：参见[hooks 篇](/posts/claude-code-hooks-automate-checks/)。
 - AGENTS.md 怎么和 hooks、沙箱、plugin、worktree 分工：参见[Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)。
+- Codex 的沙箱、审批、rules 与 hook 怎么分层：参见[Codex CLI 完整教程：沙箱、审批、rules、codex exec](/posts/codex-cli-complete-guide/)。
 - 完整的架构说明这类长篇内容，我认为不适合放进 AGENTS.md。把它整理成 repo 内的 wiki、再由 AGENTS.md 指过去的做法，我在 [OpenWiki 追得到代码变更，却证明不了文档正确](/posts/openwiki-agent-docs-maintenance/)里谈过。
 - 官方说明：[Codex 的 AGENTS.md 文档](https://learn.chatgpt.com/docs/agent-configuration/agents-md)、[Claude Code 的记忆说明](https://code.claude.com/docs/en/memory#agents-md)，以及 [AGENTS.md 格式官网](https://agents.md/)。

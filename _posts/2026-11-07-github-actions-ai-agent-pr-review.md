@@ -357,4 +357,5 @@ README 的範例用 `env` 把報告交給發文步驟，安全文件也要求不
 - [裝了第三方 skill 和 MCP 之後，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)：為什麼讀檔、執行命令與持有憑證要分開考慮。
 - [Claude Code hooks 教學：自動排版、跑測試與敏感檔提醒](/posts/claude-code-hooks-automate-checks/)：送出 PR 之前，先在 Claude Code 的工作階段裡自動排版、跑測試。
 - [Claude Code 完整教學：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：送出 PR 之前，Claude Code 本機的規則、hooks、沙箱與 worktree 怎麼設定。
+- [Codex CLI 完整教學：沙箱、核准、rules、codex exec](/posts/codex-cli-complete-guide/)：在本機或腳本裡跑 Codex 時，沙箱、核准與 `codex exec` 的預設權限。
 - [AI 寫程式變快了，產品為什麼還是交不出去？我怎麼理解 AI 原生開發流程](/posts/ai-native-sdlc-playbook/)：從需求到上線的六個階段裡，PR 審閱的前後各接著什麼。

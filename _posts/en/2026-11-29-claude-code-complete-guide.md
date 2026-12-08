@@ -233,5 +233,6 @@ If you remember one thing: hooks, MCP servers, and plugin code all run outside t
 
 ## Further Reading
 
+- [Codex CLI Tutorial: Sandbox, Approvals, Rules, codex exec](/posts/codex-cli-complete-guide/): if you also use Codex, compare the two tools' sandboxes, approvals, and hooks.
 - [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/): supply chain risks from plugins, skills, and MCP.
 - [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/): check your whole setup against ten risks.

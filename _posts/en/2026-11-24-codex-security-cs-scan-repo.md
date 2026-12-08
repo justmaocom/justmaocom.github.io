@@ -360,5 +360,6 @@ I suggest starting with a repo you know well, because you need to know the code 
 - [Cloudflare security-audit: Audit Your Repo in 6 Phases](/posts/cloudflare-security-audit-skill/): a six-phase code review in Claude Code or Codex.
 - [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/): a ten-question self-check for your coding agent, MCP, and CI.
 - [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/): keep the commands an AI runs away from your keys and tokens.
+- [Codex CLI Tutorial: Sandbox, Approvals, Rules, codex exec](/posts/codex-cli-complete-guide/): what the Codex CLI sandbox blocks and misses, and how to keep your keys out.
 - [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/): a real example of Codex reviewing PRs in CI.
 - [GitHub Actions Lockfiles: A gh actions-lock Tutorial](/posts/gh-actions-lock-workflow-lockfile/): lock the actions your workflows use to exact commits.
