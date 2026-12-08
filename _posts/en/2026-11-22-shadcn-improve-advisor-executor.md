@@ -1,6 +1,6 @@
 ---
-title: "Expensive Model Plans, Cheap Model Codes: shadcn/improve"
-description: "Hands-on with shadcn/improve: Opus 5.5 audits a sample repo and writes plans another model can follow, Sonnet 5.5 and Haiku 5.5 carry them out in worktrees, and Opus re-checks the work. Includes real output from every step and token usage."
+title: "shadcn/improve: Expensive Model Plans, Cheap Model Codes"
+description: "Hands-on with shadcn/improve: Opus 5.5 writes plans, Sonnet 5.5 and Haiku 5.5 execute them in worktrees, and Opus re-checks. Real output and token usage."
 date: 2026-11-22 13:30:00 +0800
 categories: [AI, skills]
 tags: [shadcn-improve, agent-skills, claude-code, coding-agent, code-review, workflow]

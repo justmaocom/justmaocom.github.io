@@ -1,6 +1,6 @@
 ---
 title: "What Claude Code and Codex Run When You Open an Untrusted Repo"
-description: "A repo's hooks, env settings, and MCP servers can run before your first prompt. I tested Claude Code and Codex with a canary repo: what runs around the trust prompt, in claude -p and codex exec, and which flags stop it."
+description: "Claude Code and Codex can run a repo's hooks, env settings, and MCP servers before your first prompt. I tested both: what runs, and which flags stop it."
 date: 2026-12-01 14:00:00 +0800
 categories: [Security, AI Agents]
 tags: [claude-code, codex, coding-agent, ai-security, mcp]

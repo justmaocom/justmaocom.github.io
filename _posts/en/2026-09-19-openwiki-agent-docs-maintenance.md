@@ -1,5 +1,5 @@
 ---
-title: OpenWiki Can Track Code Changes, but It Can't Prove the Docs Are Correct
+title: OpenWiki Tracks Code Changes, Not Whether Docs Are Right
 description: "OpenWiki flags wiki pages that need updating, but green source checks don't prove the docs are right. A look at what v0.5.2 actually checks and what it costs."
 date: 2026-09-19 08:20:00 +0800
 categories: [AI, Documentation]
