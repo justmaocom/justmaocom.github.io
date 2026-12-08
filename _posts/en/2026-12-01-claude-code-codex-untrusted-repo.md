@@ -1,5 +1,5 @@
 ---
-title: "What Claude Code and Codex Run When You Open an Untrusted Repo"
+title: "Claude Code and Codex: What Runs in an Untrusted Repo"
 description: "Claude Code and Codex can run a repo's hooks, env settings, and MCP servers before your first prompt. I tested both: what runs, and which flags stop it."
 date: 2026-12-01 14:00:00 +0800
 categories: [Security, AI Agents]

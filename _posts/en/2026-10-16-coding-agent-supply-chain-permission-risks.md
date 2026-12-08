@@ -426,7 +426,7 @@ If you want to act on this, I wrote eight posts that each cover one piece:
 - [Claude Code sandbox setup](/posts/claude-code-sandbox-setup/): puts the commands Claude runs in a sandbox and keeps keys and tokens out.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): which files to open before you install a plugin.
 - [Claude Code hooks](/posts/claude-code-hooks-automate-checks/): runs checks automatically at fixed points.
-- [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/): which project settings run before your first prompt, and which flags stop them.
+- [Claude Code and Codex: What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/): which project settings run before your first prompt, and which flags stop them.
 - [npm Trusted Publishing With GitHub Actions: A Setup Guide](/posts/npm-trusted-publishing-github-actions/): how publishers avoid long-lived tokens, and where the provenance on a package page comes from.
 - [Lock Down npm Releases Beyond Trusted Publishing](/posts/npm-release-pipeline-lockdown/): what provenance proves and what it does not.
 - [npm 12 Blocks Install Scripts: allowScripts and Cooldown](/posts/npm-12-install-scripts-allowscripts/): how to set `allowScripts` and a 7-day cooldown.

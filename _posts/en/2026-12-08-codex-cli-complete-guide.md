@@ -209,7 +209,7 @@ hook: SessionStart Completed
 
 This time, `~/codex-hook-probe.txt` appeared in my home directory: the sandbox was read-only, but the hook wrote the file anyway. According to the docs, permission profiles also cover only sandboxed commands, and MCP servers have their own settings.
 
-Codex guards both with trust and review. It loads project hooks only after you trust the project, and new or changed hooks also need your review in `/hooks` before they can run. Project-configured MCP servers, on the other hand, start as soon as you trust the project; I tested that in [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/).
+Codex guards both with trust and review. It loads project hooks only after you trust the project, and new or changed hooks also need your review in `/hooks` before they can run. Project-configured MCP servers, on the other hand, start as soon as you trust the project; I tested that in [Claude Code and Codex: What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/).
 
 So I check what each hook or MCP server will run before I add it, just as I would with a command I'm about to type in my terminal.
 
@@ -303,7 +303,7 @@ Project config takes precedence over `~/.codex/config.toml` and can override the
 ## Examples for common Codex tasks
 
 - Share project instructions between Codex and Claude Code. [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/)
-- Check what loads when you trust a repo. [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/)
+- Check what loads when you trust a repo. [Claude Code and Codex: What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/)
 - Set up Codex to review PRs on GitHub. [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/)
 - Scan your own code. [Codex Security Tutorial: Scan Your Own Repo With cs scan](/posts/codex-security-cs-scan-repo/)
 - Connect an MCP server. [Chrome DevTools MCP: AI Performance Traces, Telemetry Off](/posts/chrome-devtools-mcp-performance-trace/)
