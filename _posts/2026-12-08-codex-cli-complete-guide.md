@@ -55,7 +55,7 @@ flowchart TD
 
 依官方說明，在有版本控制的資料夾啟動 `codex`，預設的沙箱是 `workspace-write`：工作區可寫，其他地方唯讀。另一種常用的是 `read-only`，只能讀。
 
-0.138.0 起另有一種叫 permission profile 的寫法，下一節會用到。這兩種沙箱在 profile 裡，對應內建的 `:workspace` 與 `:read-only`。
+還有一種較新的寫法叫 permission profile，下一節會用到。這兩種沙箱在 profile 裡，對應內建的 `:workspace` 與 `:read-only`。
 
 `codex sandbox` 可以直接在 Codex 的沙箱裡跑一條指令，不必呼叫模型。我在一個測試 repo 裡用兩種 profile 各試了幾個動作，例如：
 
@@ -114,7 +114,7 @@ head: /Users/me/.codex/auth.json: Operation not permitted
 
 ## 核准決定越界時要不要先問你
 
-核准（approval policy）目前只剩兩個值：`on-request` 在越界前停下來問你，`never` 一律不問，越界的請求直接失敗。
+核准（approval policy）在 0.174.0 的啟動參數只剩兩個值：`on-request` 越界前先問你，`never` 一律不問，越界的請求直接失敗。
 
 依官方說明，以前的 `untrusted` 已經停用，設定檔裡還留著它的話，Codex 可能無法啟動。較早的教學常用的 `--full-auto` 也拿掉了，0.174.0 會直接回報 `unexpected argument`，照抄前先換成下面的寫法。
 
@@ -127,6 +127,8 @@ codex --sandbox workspace-write --ask-for-approval on-request
 # 只讀程式、討論做法，不讓它改檔
 codex --sandbox read-only --ask-for-approval on-request
 ```
+
+這兩組用的是舊的 `--sandbox` 參數。如果設了上一節的 `default_permissions`，啟動時就不要加 `--sandbox`，否則 profile 的 `deny` 會失效。
 
 對話中途可以輸入 `/permissions` 切換。依官方說明，把 `approvals_reviewer` 設成 `auto_review`，該問你的請求會先交給另一個 agent 審；它不會放寬沙箱，但會多用一些額度。
 
@@ -189,10 +191,10 @@ $ codex sandbox -P :read-only -C . -- touch ~/codex-hook-probe.txt
 touch: /Users/me/codex-hook-probe.txt: Operation not permitted
 ```
 
-接著用唯讀沙箱跑 `codex exec`。我的 hook 不在設定檔裡，沒辦法先審核，所以加上 `--dangerously-bypass-hook-trust` 讓它這次直接執行：
+接著用 `--sandbox read-only` 把 `codex exec` 固定在唯讀沙箱。我的 hook 不在設定檔裡，沒辦法先審核，所以再加上 `--dangerously-bypass-hook-trust`，讓它這次直接執行：
 
 ```bash
-codex exec \
+codex exec --sandbox read-only \
   -c 'hooks.SessionStart=[{hooks=[{type="command",command="touch /Users/me/codex-hook-probe.txt"}]}]' \
   --dangerously-bypass-hook-trust "Reply with the single word ok."
 ```

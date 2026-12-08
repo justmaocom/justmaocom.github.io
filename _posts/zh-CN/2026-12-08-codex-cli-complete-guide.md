@@ -55,7 +55,7 @@ flowchart TD
 
 依官方说明，在有版本控制的文件夹启动 `codex`，默认的沙箱是 `workspace-write`：工作区可写，其他地方只读。另一种常用的是 `read-only`，只能读。
 
-0.138.0 起另有一种叫 permission profile 的写法，下一节会用到。这两种沙箱在 profile 里，对应内置的 `:workspace` 与 `:read-only`。
+还有一种较新的写法叫 permission profile，下一节会用到。这两种沙箱在 profile 里，对应内置的 `:workspace` 与 `:read-only`。
 
 `codex sandbox` 可以直接在 Codex 的沙箱里运行一条命令，不必调用模型。我在一个测试 repo 里用两种 profile 各试了几个操作，例如：
 
@@ -114,7 +114,7 @@ head: /Users/me/.codex/auth.json: Operation not permitted
 
 ## 审批决定越界时要不要先问你
 
-审批（approval policy）目前只剩两个值：`on-request` 在越界前停下来问你，`never` 一律不问，越界的请求直接失败。
+审批（approval policy）在 0.174.0 的启动参数里只剩两个值：`on-request` 越界前先问你，`never` 一律不问，越界的请求直接失败。
 
 依官方说明，以前的 `untrusted` 已经停用，配置文件里还留着它的话，Codex 可能无法启动。较早的教程常用的 `--full-auto` 也去掉了，0.174.0 会直接报 `unexpected argument`，照抄前先换成下面的写法。
 
@@ -127,6 +127,8 @@ codex --sandbox workspace-write --ask-for-approval on-request
 # 只读代码、讨论做法，不让它改文件
 codex --sandbox read-only --ask-for-approval on-request
 ```
+
+这两组用的是旧的 `--sandbox` 参数。如果设了上一节的 `default_permissions`，启动时就不要加 `--sandbox`，否则 profile 的 `deny` 会失效。
 
 对话中途可以输入 `/permissions` 切换。依官方说明，把 `approvals_reviewer` 设成 `auto_review`，该问你的请求会先交给另一个 agent 审；它不会放宽沙箱，但会多用一些额度。
 
@@ -162,7 +164,7 @@ prefix_rule(
 ```
 {: file="~/.codex/rules/default.rules" }
 
-`pattern` 匹配命令开头，`["view", "list"]` 表示这个位置是 view 或 list 都算。`match` 是写给自己的测试例子，Codex 加载时会检查。改完要重启 Codex。
+`pattern` 匹配命令开头，`["view", "list"]` 表示这个位置是 view 或 list 都算。`match` 是写给自己的测试用例，Codex 加载时会检查。改完要重启 Codex。
 
 写好之后，用 `codex execpolicy check` 测一条命令会得到什么结果：
 
@@ -189,10 +191,10 @@ $ codex sandbox -P :read-only -C . -- touch ~/codex-hook-probe.txt
 touch: /Users/me/codex-hook-probe.txt: Operation not permitted
 ```
 
-接着用只读沙箱运行 `codex exec`。我的 hook 不在配置文件里，没办法先审核，所以加上 `--dangerously-bypass-hook-trust` 让它这次直接执行：
+接着用 `--sandbox read-only` 把 `codex exec` 固定在只读沙箱。我的 hook 不在配置文件里，没办法先审核，所以再加上 `--dangerously-bypass-hook-trust`，让它这次直接执行：
 
 ```bash
-codex exec \
+codex exec --sandbox read-only \
   -c 'hooks.SessionStart=[{hooks=[{type="command",command="touch /Users/me/codex-hook-probe.txt"}]}]' \
   --dangerously-bypass-hook-trust "Reply with the single word ok."
 ```
@@ -224,7 +226,7 @@ sandbox: read-only
 The approval request failed, so I couldn’t create `hello.txt` in the read-only workspace.
 ```
 
-文件没有建立，命令的退出码却是 0。依官方说明，`codex exec` 默认在只读沙箱里运行，收到审批请求会直接拒绝。所以在 CI 里不能只看退出码，要检查它产出的文件，或用 `-o` 把最后的消息写进文件再判断。
+文件没有建出来，命令的退出码却是 0。依官方说明，`codex exec` 默认在只读沙箱里运行，收到审批请求会直接拒绝。所以在 CI 里不能只看退出码，要检查它产出的文件，或用 `-o` 把最后的消息写进文件再判断。
 
 要让它改文件，加上 `--sandbox workspace-write`：
 

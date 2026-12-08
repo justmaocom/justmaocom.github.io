@@ -55,7 +55,7 @@ flowchart TD
 
 According to the official docs, when you start `codex` in a version-controlled folder, the default sandbox is `workspace-write`: the workspace is writable and everything else is read-only. The other common mode is `read-only`, which can only read.
 
-Since 0.138.0 there is also a format called a permission profile, which the next section uses. In profile terms, these two sandboxes map to the built-in `:workspace` and `:read-only`.
+A newer format, called a permission profile, comes up in the next section. In profile terms, these two sandboxes map to the built-in `:workspace` and `:read-only`.
 
 `codex sandbox` runs a single command inside Codex's sandbox without calling the model. In a test repo, I tried several actions under each profile, for example:
 
@@ -114,7 +114,7 @@ Also, once `default_permissions` is set, `codex exec` uses that profile too. In 
 
 ## Approvals Decide Whether Codex Asks First
 
-The approval policy now has only two values: `on-request` stops and asks you before leaving the sandbox, and `never` never asks, so requests to leave simply fail.
+In 0.174.0, the approval policy flag accepts only two values: `on-request` asks you before leaving the sandbox, and `never` never asks, so requests to leave simply fail.
 
 According to the docs, the old `untrusted` value is retired, and Codex may fail to start if a config file still has it. The `--full-auto` flag that older tutorials use is gone too: 0.174.0 reports `unexpected argument`. Swap in one of the forms below before copying those commands.
 
@@ -128,7 +128,9 @@ codex --sandbox workspace-write --ask-for-approval on-request
 codex --sandbox read-only --ask-for-approval on-request
 ```
 
-You can switch mid-conversation with `/permissions`. According to the docs, setting `approvals_reviewer` to `auto_review` sends requests that would ask you to another agent first. It doesn't loosen the sandbox, but it uses more of your usage limit.
+Both use the older `--sandbox` flag. If you set `default_permissions` in the previous section, start Codex without `--sandbox`, or the profile's `deny` entries stop applying.
+
+You can switch mid-conversation with `/permissions`. According to the docs, setting `approvals_reviewer` to `auto_review` sends requests that would otherwise come to you to another agent for review first. It doesn't loosen the sandbox, but it uses more of your plan's usage.
 
 `--dangerously-bypass-approvals-and-sandbox` (alias `--yolo`) removes both the sandbox and approvals. The docs recommend it only in environments that are already isolated, such as containers or isolated CI machines.
 
@@ -189,10 +191,10 @@ $ codex sandbox -P :read-only -C . -- touch ~/codex-hook-probe.txt
 touch: /Users/me/codex-hook-probe.txt: Operation not permitted
 ```
 
-Then I ran `codex exec` in the read-only sandbox. My hook wasn't in a config file, so there was no way to review it first. I added `--dangerously-bypass-hook-trust` to let it run this once:
+Then I ran `codex exec` with `--sandbox read-only` to pin it to the read-only sandbox. My hook wasn't in a config file, so there was no way to review it first. I also added `--dangerously-bypass-hook-trust` to let it run this once:
 
 ```bash
-codex exec \
+codex exec --sandbox read-only \
   -c 'hooks.SessionStart=[{hooks=[{type="command",command="touch /Users/me/codex-hook-probe.txt"}]}]' \
   --dangerously-bypass-hook-trust "Reply with the single word ok."
 ```
