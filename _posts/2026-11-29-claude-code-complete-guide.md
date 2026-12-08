@@ -235,5 +235,6 @@ hook 也要注意路徑。依官方說明，Claude 在對話中途進入 worktre
 
 ## 延伸閱讀
 
+- [Codex CLI 完整教學：沙箱、核准、rules、codex exec](/posts/codex-cli-complete-guide/)：同時用 Codex 時，對照兩邊的沙箱、核准與 hook。
 - [裝了第三方 skill 和 MCP 之後，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)：plugin、skill 與 MCP 帶來的供應鏈風險。
 - [OWASP Agentic Top 10 檢查表：AI 工作流十項風險與修法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：用十項風險逐一檢查整套設定。

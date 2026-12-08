@@ -3,8 +3,18 @@
 # 指到的文章三個語系都要有檔案（tools/check-seo.rb 會檢查），否則該語系的首頁會出現繁中的標題與封面。
 # text 底下三個語系都要給，缺的字串會輸出成空白。
 
-# 「系列」最前面的完整教學
-hub: claude-code-complete-guide
+# 「系列」最前面的完整教學，依序上下排。description 三個語系都要給
+hubs:
+  - slug: claude-code-complete-guide
+    description:
+      zh-TW: 串起 AGENTS.md、hooks、沙箱、plugin、worktree 五篇分篇
+      zh-CN: 串起 AGENTS.md、hooks、沙箱、plugin、worktree 五篇分篇
+      en: Ties together the five posts on AGENTS.md, hooks, the sandbox, plugins, and worktrees
+  - slug: codex-cli-complete-guide
+    description:
+      zh-TW: 實測沙箱、核准、rules 與 codex exec，附 7 篇延伸文章
+      zh-CN: 实测沙箱、审批、rules 与 codex exec，附 7 篇延伸文章
+      en: Tests the sandbox, approvals, rules, and codex exec, with 7 related posts
 
 # tag 是系列標籤（見 docs/series-playbook.md），篇數由它算出。同時掛了別的系列標籤的文章不算，例如兩套 skill 的比較文。
 # entry 是入口文章。guide: true 表示入口是導讀，導讀不算進篇數。
@@ -68,7 +78,6 @@ text:
       title: 系列
       lede: 照順序讀：先看完整教學，或挑一套 skill 從安裝走到合併。
       hub_kicker: 完整教學
-      hub_description: 串起 AGENTS.md、hooks、沙箱、plugin、worktree 五篇分篇
       name: ":name 系列"
       count_guide: "導讀＋:count 篇"
       count: ":count 篇"
@@ -99,7 +108,6 @@ text:
       title: 系列
       lede: 按顺序读：先看完整教程，或挑一套 skill 从安装走到合并。
       hub_kicker: 完整教程
-      hub_description: 串起 AGENTS.md、hooks、沙箱、plugin、worktree 五篇分篇
       name: ":name 系列"
       count_guide: "导读＋:count 篇"
       count: ":count 篇"
@@ -128,9 +136,8 @@ text:
       note: No new posts, no email. No open or click tracking.
     series:
       title: Series
-      lede: "Read in order: start with the complete guide, or take one skill pack from install to merge."
+      lede: "Read in order: start with a complete guide, or take one skill pack from install to merge."
       hub_kicker: Complete guide
-      hub_description: Ties together the five posts on AGENTS.md, hooks, the sandbox, plugins, and worktrees
       name: ":name Series"
       count_guide: "Guide + :count posts"
       count: ":count posts"

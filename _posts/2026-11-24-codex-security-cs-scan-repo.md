@@ -360,5 +360,6 @@ CI 裡沒有瀏覽器可以登入，所以要改用 API key，把 `OPENAI_API_KE
 - [Cloudflare security-audit 教學：AI 分六階段找程式漏洞](/posts/cloudflare-security-audit-skill/)：用 Claude Code 或 Codex 分六個階段審查程式碼。
 - [OWASP Agentic Top 10 檢查表：AI 工作流十項風險與修法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：替 coding agent、MCP 與 CI 做十題自我檢查。
 - [Claude Code 沙箱設定教學：擋住 SSH 金鑰與 token](/posts/claude-code-sandbox-setup/)：讓 AI 執行的指令碰不到金鑰與 token。
+- [Codex CLI 完整教學：沙箱、核准、rules、codex exec](/posts/codex-cli-complete-guide/)：Codex CLI 的沙箱擋得住與擋不住什麼，以及怎麼擋住金鑰。
 - [用 GitHub Actions 加 AI Agent 自動化審查：以本站 PR 為例](/posts/github-actions-ai-agent-pr-review/)：在 CI 用 Codex 審 PR 的實例。
 - [gh actions-lock 教學：用 lockfile 鎖定 GitHub Actions 依賴](/posts/gh-actions-lock-workflow-lockfile/)：把 workflow 用到的 action 鎖在確切的 commit。

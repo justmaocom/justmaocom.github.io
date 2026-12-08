@@ -360,5 +360,6 @@ CI 里没有浏览器可以登录，所以要改用 API key，把 `OPENAI_API_KE
 - [Cloudflare security-audit 教程：AI 分六阶段找代码漏洞](/posts/cloudflare-security-audit-skill/)：用 Claude Code 或 Codex 分六个阶段审查代码。
 - [OWASP Agentic Top 10 检查表：AI 工作流十项风险与修复方法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：为 coding agent、MCP 与 CI 做十题自我检查。
 - [Claude Code 沙箱设置教程：挡住 SSH 密钥与 token](/posts/claude-code-sandbox-setup/)：让 AI 运行的命令碰不到密钥与 token。
+- [Codex CLI 完整教程：沙箱、审批、rules、codex exec](/posts/codex-cli-complete-guide/)：Codex CLI 的沙箱挡得住与挡不住什么，以及怎么挡住密钥。
 - [用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)：在 CI 里用 Codex 审查 PR 的实例。
 - [gh actions-lock 教程：用 lockfile 锁定 GitHub Actions 依赖](/posts/gh-actions-lock-workflow-lockfile/)：把 workflow 用到的 action 锁定在确切的 commit。
