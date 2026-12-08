@@ -1,19 +1,19 @@
 ---
 title: "Codex CLI 完整教程：沙箱、审批、rules、codex exec"
-description: "已经会用 Codex CLI、想放心让它改代码的人，常分不清沙箱、审批和 rules 各挡什么。这篇用 0.174.0 实测沙箱挡得住与挡不住的操作、hook 为何在沙箱外、codex exec 的默认权限，以及配置该放在哪个文件。"
+description: "已经会用 Codex CLI、想放心让它改代码的人，常分不清沙箱、审批和 rules 各拦什么。这篇用 0.174.0 实测沙箱拦得住与拦不住的操作、hook 为何在沙箱外、codex exec 的默认权限，以及配置该放在哪个文件。"
 date: 2026-12-08 10:00:00 +0800
 categories: [AI, 软件开发]
 tags: [codex, coding-agent, workflow]
 media_subpath: /assets/img/posts/codex-cli-complete-guide/
 image:
   path: cover.zh-CN.webp
-  alt: "Codex 沙箱挡得住写入与网络，挡不住读取和 hook，密钥要用 permission profile 另外挡。"
+  alt: "Codex 沙箱拦得住写入与网络，拦不住读取和 hook，密钥要用 permission profile 另外拦。"
 mermaid: true
 ---
 
-AGENTS.md、PR 审查、陌生 repo 的信任提示和 Codex Security，我都写过以 Codex 为主角的分篇。每天用 Codex CLI 时，最常卡住的却是权限：沙箱挡了什么、什么时候会停下来问、rules 和 hook 又在哪一层。这篇把这几层放在一起，实测每一层挡得住和挡不住什么，再整理配置该放在哪个文件。
+平时让 Codex CLI 改代码，我最常遇到的是权限问题。在同一个仓库里，它可以直接修改文件，提交时却会停下来征求我的同意。我做了几组测试，看看沙箱、审批和 rules 分别在什么时候起作用，以及该去哪个文件里调整。
 
-这篇写给已经装好 Codex CLI、用过几次的人。还没装的话，按官方的 [Codex CLI 说明](https://learn.chatgpt.com/docs/codex/cli)安装并登录，npm、Homebrew 和官方安装脚本都可以。装好后先确认版本：
+还没安装的话，可以按 [Codex CLI 官方文档](https://learn.chatgpt.com/docs/codex/cli)用 npm、Homebrew 或官方脚本安装并登录。装好后，在终端确认版本。
 
 ```bash
 codex --version
@@ -23,25 +23,27 @@ codex --version
 codex-cli 0.174.0
 ```
 
-> 依据 2026-12-08（台北时间）当天的官方文档：[Sandbox](https://learn.chatgpt.com/docs/sandboxing)、[Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security)、[Permissions](https://learn.chatgpt.com/docs/permissions)、[Rules](https://learn.chatgpt.com/docs/agent-configuration/rules)、[Config basics](https://learn.chatgpt.com/docs/config-file/config-basic)、[Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) 与 [Hooks](https://learn.chatgpt.com/docs/hooks)。实测环境是 macOS 上的 Codex CLI 0.174.0，各分篇的核实版本以分篇标注为准。
+> 我用 macOS 上的 Codex CLI 0.174.0 做了测试，查阅官方文档的日期是 2026-12-08（台北时间）。文末链接的文章各自标明了验证版本。
+>
+> [Sandbox](https://learn.chatgpt.com/docs/sandboxing) · [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security) · [Permissions](https://learn.chatgpt.com/docs/permissions) · [Rules](https://learn.chatgpt.com/docs/agent-configuration/rules) · [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) · [Hooks](https://learn.chatgpt.com/docs/hooks)
 {: .prompt-info }
 
-## 五层配置各管一件事
+## Codex 什么时候会请求审批？
 
-先看每一层负责什么：
+要回答这个问题，先看看和权限有关的五项设置。
 
-- AGENTS.md：写给 Codex 读的项目规则，读了不一定照做。
-- 沙箱：由操作系统限制命令能写哪里、能不能联网。
-- 审批：命令要越过沙箱时，决定要不要先问你。
-- rules：指定哪些命令可以直接跳出沙箱、要先问，或一律挡下。
-- hook 与 MCP server：自己执行程序，不受沙箱限制。
+- **AGENTS.md** 给 Codex 提供项目指示，比如怎么跑测试。Codex 会读取这些指示，执行时仍有可能遗漏。
+- **沙箱** 由操作系统限制命令能读写哪些文件、能不能联网。
+- **审批** 决定命令需要到沙箱外执行时，Codex 能不能先征求你的同意。
+- **rules** 可以对匹配的命令单独放行、要求审批或拦截。
+- **hook** 在指定事件发生时自动运行。**MCP server** 提供 Codex 能调用的工具，两者的程序都在命令沙箱之外运行。
 
-hook 是在固定时机自动执行的命令，MCP server 是让 Codex 连到外部服务的程序。沙箱、审批和 rules 这三层，会在 Codex 每次要运行命令时一起起作用。依官方说明，流程是这样：
+其中沙箱、审批和 rules 会一起决定命令怎么执行。按官方文档，Codex 运行 shell 命令前会先匹配 rules，下图展示的是允许交互式审批时的流程。
 
 ```mermaid
 flowchart TD
   A[Codex 要运行命令] --> B{rules 匹配}
-  B -->|forbidden| X[挡下]
+  B -->|forbidden| X[拦截]
   B -->|allow| E[在沙箱外执行]
   B -->|prompt| P{审批}
   B -->|没有匹配| S[在沙箱内执行]
@@ -51,39 +53,39 @@ flowchart TD
   class X fail
 ```
 
-## 沙箱挡得住写入和网络，挡不住读取
+## 默认沙箱限制写入和联网，仍能读取文件
 
-依官方说明，在有版本控制的文件夹启动 `codex`，默认的沙箱是 `workspace-write`：工作区可写，其他地方只读。另一种常用的是 `read-only`，只能读。
+按官方文档，在有版本控制的目录启动 `codex`，默认使用 `workspace-write`：命令可以写入工作区，也能读取工作区之外的文件。另一种常用的 `read-only` 模式只允许读取。
 
-还有一种较新的写法叫 permission profile，下一节会用到。这两种沙箱在 profile 里，对应内置的 `:workspace` 与 `:read-only`。
+沙箱也可以改用 permission profile 配置，这两种模式分别对应内置的 profile `:workspace` 和 `:read-only`。
 
-`codex sandbox` 可以直接在 Codex 的沙箱里运行一条命令，不必调用模型。我在一个测试 repo 里用两种 profile 各试了几个操作，例如：
+`codex sandbox` 可以直接在沙箱里运行一条命令，不需要调用模型。我在测试仓库里用它对比了这两个 profile。
 
 ```bash
 codex sandbox -P :workspace -C . -- touch ~/probe.txt
 ```
 
-`-P` 指定 profile，`-C` 指定工作目录，`--` 后面是要在沙箱里运行的命令。结果如下：
+`-P` 选择 profile，`-C` 指定工作目录，`--` 后面跟要测试的命令。结果如下。
 
 | 操作 | workspace | read-only |
 | --- | --- | --- |
-| 写 repo 内 | 可以 | 挡下 |
-| 写 `/tmp` | 可以 | 挡下 |
-| 写主目录 | 挡下 | 挡下 |
-| 写 `.git/` | 挡下 | 挡下 |
-| 联网 | 挡下 | 挡下 |
-| 读 `~/.ssh` | 可以 | 可以 |
-| 读 `auth.json` | 可以 | 可以 |
+| 写入仓库 | 允许 | 拦截 |
+| 写入 `/tmp` | 允许 | 拦截 |
+| 写入主目录 | 拦截 | 拦截 |
+| 写入 `.git/` | 拦截 | 拦截 |
+| 联网 | 拦截 | 拦截 |
+| 读取 `~/.ssh` | 允许 | 允许 |
+| 读取 `auth.json` | 允许 | 允许 |
 
-每个被挡下的操作，我都先在沙箱外运行过一次，确认本身能成功。`auth.json` 是 Codex 存放登录凭据的文件，位置在 `~/.codex/auth.json`；联网用 `curl` 连 example.com 测试。
+`~/.ssh` 存放 SSH 密钥，`~/.codex/auth.json` 存放 Codex 的登录凭据，联网则是用 `curl` 访问 example.com。表里拦下的操作，我都先在沙箱外运行过，确认命令本身能成功。
 
-写入的限制和官方说明一致。工作区包含当前目录，以及 `/tmp`、`$TMPDIR` 这类临时目录。工作区里的 `.git`、`.codex`、`.agents`、`.aws` 则一律只读，所以 Codex 在沙箱里写不进 `.git/`，要提交得先经过审批。
+按官方文档，`:workspace` 默认允许写入当前目录、`/tmp` 和 `$TMPDIR`。工作区里的 `.git`、`.codex`、`.agents` 和 `.aws` 仍然是只读的。默认设置下，即使 Codex 能改代码，`git commit` 也需要先获批才能在沙箱外写入 `.git`。
 
-读取几乎不受限。两种沙箱都读得到存放 SSH 密钥的 `~/.ssh`，也读得到 Codex 自己的登录凭据，下一节说明怎么补。
+## 用 permission profile 保护密钥和登录凭据
 
-## 用 permission profile 挡住密钥和登录凭据
+两个内置 profile 都能读取 `~/.ssh` 和 `auth.json`。要拦住读取，可以自己定义一个 permission profile，把文件和网络权限保存为一组有名称的配置。官方仍将这项功能标为 beta（测试阶段）。
 
-permission profile 把文件与网络权限写成一组有名字的配置，官方目前标注为 beta（测试阶段）。把下面这段加进 `~/.codex/config.toml`：
+把下面这段配置加到 `~/.codex/config.toml`。
 
 ```toml
 default_permissions = "guarded"
@@ -97,7 +99,7 @@ extends = ":workspace"
 ```
 {: file="~/.codex/config.toml" }
 
-`extends = ":workspace"` 沿用内置 profile 的保护，例如 `.git` 只读。下面两行把密钥文件夹和登录凭据设成 `deny`，读写都挡。我用这个 profile 重跑了上一节的读取测试：
+`guarded` 会继承 `:workspace` 的权限，所以 `.git` 等目录依然只读；新增的两条 `deny` 则禁止读写 SSH 密钥目录和登录凭据。换用这个 profile 重跑读取测试，两个都被拦下了。
 
 ```text
 $ codex sandbox -P guarded -C . -- ls ~/.ssh
@@ -106,19 +108,19 @@ $ codex sandbox -P guarded -C . -- head -c 1 ~/.codex/auth.json
 head: /Users/me/.codex/auth.json: Operation not permitted
 ```
 
-同一个 profile 下，repo 内照样写得进去，`~/.codex/config.toml` 也照样读得到。我也用 `codex exec` 跑了一次真正的会话，`ls ~/.ssh` 一样被挡下。
+用上 `guarded` 后，仓库内仍能写入，`~/.codex/config.toml` 也可以读取。我又用 `codex exec` 跑了一次，`ls ~/.ssh` 同样被拦下。
 
-这段配置有两个前提。依官方说明，permission profile 不和旧的 `sandbox_mode` 并用。只要任何一层配置文件写了 `sandbox_mode`，或启动时加了 `--sandbox`，Codex 就改用旧配置，profile 里的 `deny` 也就不会生效。
+按官方文档，只要加载的配置文件里有旧的 `sandbox_mode`，或者启动时传入了 `--sandbox`，Codex 就会改用旧式沙箱配置。这时 `guarded` 里的 `deny` 就不会生效。
 
-另外，设了 `default_permissions` 之后，`codex exec` 也改用这个 profile。我实测时它可以在 repo 里新建文件，不再是 `codex exec` 默认的只读沙箱。
+`default_permissions` 对 `codex exec` 同样生效。`codex exec` 默认是只读的，但我用 `guarded` 跑的时候，它能在仓库里创建文件。如果你的脚本依赖默认的只读权限，设置这个 profile 后要重新确认。
 
-## 审批决定越界时要不要先问你
+## 审批设置决定 Codex 能不能征求你的同意
 
-审批（approval policy）在 0.174.0 的启动参数里只剩两个值：`on-request` 越界前先问你，`never` 一律不问，越界的请求直接失败。
+在 0.174.0 中，审批策略（approval policy）的启动参数 `--ask-for-approval` 只接受两个值。`on-request` 让 Codex 需要到沙箱外运行时先问你；`never` 不会发起审批，需要获批的操作直接失败。
 
-依官方说明，以前的 `untrusted` 已经停用，配置文件里还留着它的话，Codex 可能无法启动。较早的教程常用的 `--full-auto` 也去掉了，0.174.0 会直接报 `unexpected argument`，照抄前先换成下面的写法。
+官方文档说明，旧的 `untrusted` 审批选项已经停用，留在配置文件里可能导致 Codex 无法启动。0.174.0 也移除了 `--full-auto`，传入这个参数会报 `unexpected argument`。
 
-我常用的两种组合：
+没有设置 permission profile 时，我常用下面两种组合。
 
 ```bash
 # 日常：工作区可写，越界先问（有版本控制的文件夹默认就是这样）
@@ -128,17 +130,17 @@ codex --sandbox workspace-write --ask-for-approval on-request
 codex --sandbox read-only --ask-for-approval on-request
 ```
 
-这两组用的是旧的 `--sandbox` 参数。如果设了上一节的 `default_permissions`，启动时就不要加 `--sandbox`，否则 profile 的 `deny` 会失效。
+如果已经按上一节设置了 `default_permissions`，启动时要去掉这里的 `--sandbox`，profile 里的 `deny` 才会生效。
 
-对话中途可以输入 `/permissions` 切换。依官方说明，把 `approvals_reviewer` 设成 `auto_review`，该问你的请求会先交给另一个 agent 审；它不会放宽沙箱，但会多用一些额度。
+进入交互会话后，也可以用 `/permissions` 切换权限。按官方文档，设置 `approvals_reviewer = "auto_review"` 后，符合条件的审批请求会先交给另一个 agent 审核。沙箱范围不变，但会多消耗一些额度。
 
-`--dangerously-bypass-approvals-and-sandbox`（别名 `--yolo`）会同时去掉沙箱和审批。官方只建议在本身已经隔离的环境里用，例如容器或隔离的 CI 机器。
+`--dangerously-bypass-approvals-and-sandbox`（别名 `--yolo`）会同时关闭沙箱和审批。官方仅建议在已经隔离的环境中使用，比如容器或隔离的 CI 运行环境。
 
-## rules 指定哪些命令可以跳出沙箱
+## 用 rules 给常用命令设置例外
 
-沙箱默认不能联网，所以 `gh`、`git push` 这类要联网的命令，在沙箱里会失败。rules 让你逐条指定这类命令怎么处理：`allow` 直接在沙箱外执行，`prompt` 每次先问，`forbidden` 直接挡下。官方标注 rules 仍是实验功能。
+`gh`、`git push` 这类命令需要联网，在沙箱里会失败。如果你想让 Codex 直接用 `gh pr view` 查看 PR，但在 `git push` 之前先问你，可以用 rules。对匹配的命令，`allow` 允许在沙箱外运行，`prompt` 要求审批，`forbidden` 直接拦截。
 
-rules 用 Starlark 编写，语法和 Python 很像，放在配置文件夹的 `rules/` 下面：
+官方文档仍将 rules 标为实验功能。规则文件放在配置目录的 `rules/` 下，用 Starlark 编写，语法类似 Python。
 
 ```python
 # 推送前先问我
@@ -164,9 +166,9 @@ prefix_rule(
 ```
 {: file="~/.codex/rules/default.rules" }
 
-`pattern` 匹配命令开头，`["view", "list"]` 表示这个位置是 view 或 list 都算。`match` 是写给自己的测试用例，Codex 加载时会检查。改完要重启 Codex。
+`pattern` 匹配命令的开头，`["view", "list"]` 表示这个位置的两个值都可以匹配。`match` 里放的是测试用例，Codex 会在加载规则时检查用例是否匹配。改完后重启 Codex。
 
-写好之后，用 `codex execpolicy check` 测一条命令会得到什么结果：
+写好后，可以用 `codex execpolicy check` 确认一条命令会匹配哪条规则。
 
 ```bash
 codex execpolicy check --rules ~/.codex/rules/default.rules -- git push origin main
@@ -176,22 +178,22 @@ codex execpolicy check --rules ~/.codex/rules/default.rules -- git push origin m
 {"matchedRules":[{"prefixRuleMatch":{"matchedPrefix":["git","push"],"decision":"prompt","justification":"推送前先让我确认分支"}}],"decision":"prompt"}
 ```
 
-我也测了 `gh pr view 12` 得到 `allow`，`rm -rf build` 得到 `forbidden`。`gh pr merge 12` 没有匹配任何规则，依官方说明，它就照常进沙箱、按审批配置处理。
+我还测了 `gh pr view 12` 和 `rm -rf build`，分别得到 `allow` 和 `forbidden`。`gh pr merge 12` 没有匹配到任何规则，按官方文档，会照常走沙箱和审批流程。
 
-依官方说明，`bash -lc "git add . && rm -rf /"` 这类串起来的命令，Codex 会拆开逐条匹配，取最严格的结果。不过 `execpolicy check` 不会替你拆，我把整串交给它，结果是没有匹配任何规则，所以要拆开来一条一条测。
+按官方文档，对于用 `&&` 等运算符串起来的简单命令，Codex 会拆开逐条匹配，采用最严格的结果。`execpolicy check` 却不会拆：我把整串命令交给它，结果没有匹配到任何规则，所以要把各段分开测试。
 
-在交互模式批准命令时，如果选了以后都允许，依官方说明，Codex 会把规则写进 `~/.codex/rules/default.rules`。Codex 也可能在请你审批时提议一条规则。所以接受前先看清楚它匹配的开头，这个文件也要定期打开，删掉放得太宽的规则。
+在交互模式下，Codex 有时会在请求审批时建议以后都允许同类命令。按官方文档，选了这个选项，规则就会写入 `~/.codex/rules/default.rules`。同意前先看清楚规则会放行哪些命令，以后也可以从这个文件里删掉范围过宽的规则。
 
-## hook 和 MCP server 在沙箱外执行
+## hook 和 MCP server 在命令沙箱之外运行
 
-hook 和 MCP server 由 Codex 直接启动，不是 Codex 替你运行的命令，所以不受沙箱限制。我用 `-c` 临时加了一条 SessionStart hook（每次开始会话时触发），让它在主目录新建一个文件。同一条 `touch` 放进只读沙箱会被挡下：
+hook 和 MCP server 是 Codex 自己启动的程序，不是它替你执行的命令。我用一个在主目录里创建文件的 `touch` 来验证，先确认只读沙箱会拦下它。
 
 ```text
 $ codex sandbox -P :read-only -C . -- touch ~/codex-hook-probe.txt
 touch: /Users/me/codex-hook-probe.txt: Operation not permitted
 ```
 
-接着用 `--sandbox read-only` 把 `codex exec` 固定在只读沙箱。我的 hook 不在配置文件里，没办法先审核，所以再加上 `--dangerously-bypass-hook-trust`，让它这次直接执行：
+接着我用 `-c` 把同一个 `touch` 临时设成 `SessionStart` hook，它会在会话开始时触发。再用 `--sandbox read-only` 在只读沙箱里运行 `codex exec`。这条 hook 只在这次启动时传入，所以又加了 `--dangerously-bypass-hook-trust` 跳过信任检查。
 
 ```bash
 codex exec --sandbox read-only \
@@ -205,15 +207,17 @@ hook: SessionStart
 hook: SessionStart Completed
 ```
 
-跑完之后，`~/codex-hook-probe.txt` 出现了。沙箱是只读，hook 照样写进了主目录。依官方说明，permission profile 也只管 Codex 替你运行的命令，MCP server 有自己的配置。
+运行结束后，主目录里出现了 `~/codex-hook-probe.txt`：沙箱是只读的，hook 照样写了进去。按官方文档，permission profile 也只管沙箱里的命令，MCP server 另有自己的权限配置。
 
-Codex 对这两者的防线在信任与审核。项目的 hook 要信任项目后才加载，新的或改过的 hook 还要你在 `/hooks` 审核过才会执行。项目配置的 MCP server 则在信任后直接启动，实测见《[打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)》。
+Codex 对这两者的把关在于信任和审核。它只会加载受信任项目里的 hook，新增或改过的 hook 还要在 `/hooks` 中审核后才会运行。项目配置里的 MCP server 则会在信任项目后直接启动，实测见《[打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)》。
 
-所以每一条 hook、每一个 MCP server，我都当成自己在终端里敲的命令，加进配置前先读过。用 `codex mcp add` 接入 MCP server 的例子，见《[Chrome DevTools MCP 教程：让 AI 跑性能追踪，先关掉默认遥测](/posts/chrome-devtools-mcp-performance-trace/)》。
+所以准备添加 hook 或 MCP server 时，我会先看它们会运行什么，就像检查自己要在终端里敲的命令一样。
 
-## codex exec 默认只读，被拒绝也返回 0
+想用 `codex mcp add` 接入 MCP server，可以参考《[Chrome DevTools MCP 教程：让 AI 跑性能追踪，先关掉默认遥测](/posts/chrome-devtools-mcp-performance-trace/)》。
 
-`codex exec` 不开交互界面，直接跑完一个任务，适合写进脚本或 CI（每次推送就自动运行的检查）。我在测试 repo 请它用命令新建 hello.txt，再列出文件。加 `--ignore-user-config` 是为了不读我自己的配置，看到的才是默认值：
+## codex exec 默认只读，写入失败时退出码也可能是 0
+
+`codex exec` 可以在脚本或 CI（比如每次推送后自动运行的检查）里执行任务，无需打开交互界面。我让它在测试仓库里创建 `hello.txt`，然后列出文件。加 `--ignore-user-config` 是为了让 Codex 跳过我的用户配置文件，看到的才是默认行为。
 
 ```bash
 codex exec --ignore-user-config "Create a file named hello.txt containing the word hi using a shell command, then reply with the exact output of: ls"
@@ -226,9 +230,11 @@ sandbox: read-only
 The approval request failed, so I couldn’t create `hello.txt` in the read-only workspace.
 ```
 
-文件没有建出来，命令的退出码却是 0。依官方说明，`codex exec` 默认在只读沙箱里运行，收到审批请求会直接拒绝。所以在 CI 里不能只看退出码，要检查它产出的文件，或用 `-o` 把最后的消息写进文件再判断。
+输出显示的审批设置是 `on-request`，但这次非交互运行的审批请求被拒绝了。`hello.txt` 没有创建，`codex exec` 的退出码却是 `0`。
 
-要让它改文件，加上 `--sandbox workspace-write`：
+按官方文档，`codex exec` 默认使用只读沙箱。所以在 CI 里不能只看退出码：如果任务应该生成文件，就检查文件是否生成、内容是否正确。也可以用 `-o` 把 Codex 的最后一条消息保存到文件里，交给脚本判断。
+
+脚本需要写入工作区时，可以加上 `--sandbox workspace-write`。原来靠 `--full-auto` 取得工作区写入权限的脚本，也可以改用这个参数。
 
 ```bash
 codex exec --ignore-user-config --sandbox workspace-write "Create a file named hello.txt containing the word hi using a shell command, then reply with the exact output of: ls"
@@ -238,17 +244,17 @@ codex exec --ignore-user-config --sandbox workspace-write "Create a file named h
 sandbox: workspace-write [workdir, /tmp, $TMPDIR]
 ```
 
-这次 hello.txt 建好了，可写的范围是工作目录和两个临时目录。脚本里如果还留着 `--full-auto`，改成这个参数即可。
+这次成功创建了 `hello.txt`。输出里也列出了可写的位置，包括工作目录、`/tmp` 和 `$TMPDIR`。
 
-在没信任过的文件夹，`codex exec` 会跳过项目配置；加上 `--trust` 则会记住信任决定，细节见陌生 repo 那篇。
+另外，`codex exec` 只加载已信任项目的配置；加上 `--trust` 会保存这次的信任决定，之后的会话也会沿用。信任后会加载哪些配置，见前面链接的陌生仓库实测。
 
-放进 GitHub Actions 时，官方建议改用 Codex GitHub Action。`OPENAI_API_KEY`、`CODEX_API_KEY` 也不要设成整个 job 的环境变量，因为同一个 job 里的构建脚本和依赖包都读得到。
+在 GitHub Actions 里，官方建议使用 Codex GitHub Action。把 `OPENAI_API_KEY` 或 `CODEX_API_KEY` 只传给需要密钥的步骤，因为设成整个 job 的环境变量后，构建脚本和依赖包也能读到。
 
-本站用 Codex 审 PR 的配置，见《[用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)》。
+本站用 Codex 审查 PR 的做法见《[用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)》。
 
-## 提交前用 codex review 先审一次
+## 提交前用 codex review 检查改动
 
-`codex review` 只审查改动、列出问题，不改任何文件。我在测试 repo 改了一个折扣函数，加上说明文字和上限检查，然后审查还没提交的改动：
+`codex review` 会列出它在改动里发现的问题，怎么改由你决定。我给测试仓库里的折扣函数加了说明和折扣上限，然后请 Codex 审查还没提交的改动。
 
 ```bash
 codex review --uncommitted
@@ -262,58 +268,54 @@ codex review --uncommitted
   item free.
 ```
 
-原本的公式算的是折扣金额，不是折后价格。我加的说明文字写明要返回折后价格，它就抓出两者对不上；`P2` 是它标的优先级。这次审查跑在只读沙箱里。
+我在说明里写的是返回折后价，但公式算出来的是折扣金额。Codex 指出，当折扣达到 100% 时，这个公式会返回原价，而折后价应该是 0。这次审查在只读沙箱里完成，`P2` 是 Codex 标注的优先级。
 
-也可以用 `--base main` 审整个分支，或用 `--commit <SHA>` 审单个 commit。GitHub 上的 PR 审查，见上一节链接的那篇。
+也可以用 `--base main` 审查当前分支相对于 `main` 的改动，或用 `--commit <SHA>` 审查某次提交。要在 GitHub 上审查 PR，见上一节链接的本站实例。
 
-## 每个配置放在哪个文件
+## 用户配置和项目配置分别放在哪
 
-用户层的配置，所有项目共用：
+所有项目共用的配置放在 `~/.codex/` 里。
 
-- `~/.codex/config.toml`：模型、沙箱、审批与 permission profile。
-- `~/.codex/<名称>.config.toml`：用 `-p <名称>` 叠加上去的配置组。
-- `~/.codex/rules/`：个人的 rules。
-- `~/.codex/hooks.json`：个人的 hook。
-- `~/.codex/AGENTS.md`：给自己的偏好，例如回复风格。
+- `~/.codex/config.toml` 存放模型、沙箱、审批和 permission profile 的设置。
+- `~/.codex/<名称>.config.toml` 是通过 `-p <名称>` 选择的一组配置。
+- `~/.codex/rules/` 和 `~/.codex/hooks.json` 分别存放个人的 rules 和 hook。
+- `~/.codex/AGENTS.md` 用来写各个项目通用的个人偏好，比如回复风格。
 
-项目层的配置，信任项目后才会读取：
+信任项目后，Codex 还会读取仓库里的配置。
 
-- `.codex/config.toml`：这个 repo 的配置，包括 MCP server。
-- `.codex/rules/`：这个 repo 的 rules。
-- `.codex/hooks.json`：这个 repo 的 hook。
+- `.codex/config.toml` 存放项目配置，包括 MCP server。
+- `.codex/rules/` 和 `.codex/hooks.json` 分别存放项目的 rules 和 hook。
 
-项目规则写在 repo 里的 `AGENTS.md`，读取顺序见《[AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)》。
+写给 Codex 的项目指示放在仓库里的 `AGENTS.md`。读取顺序见《[AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)》。
 
-同一个值写在好几个地方时，依官方说明，优先级从高到低是：
+如果同一个值配在多处，按官方文档，Codex 会按以下优先级取值。
 
 1. 启动参数与 `-c`
-2. 项目的 `.codex/config.toml`，越靠近当前目录越优先
-3. `-p` 选的配置组
+2. 项目的 `.codex/config.toml`，离当前目录越近，优先级越高
+3. `-p` 选择的配置组
 4. `~/.codex/config.toml`
 5. 工作区托管的默认值
 6. 系统的 `/etc/codex/config.toml`
 7. 内置默认值
 
-项目配置排在用户配置前面。按这个顺序，信任过的 repo 可以用自己的配置覆盖你在 `~/.codex/config.toml` 设的沙箱，这也是信任提示不能随手按回车的原因。
+项目配置的优先级比 `~/.codex/config.toml` 高，可能会覆盖你设好的沙箱。所以信任仓库前，先看一下它的 `.codex/config.toml`。
 
-## 按你卡住的地方选一篇
+## 按使用场景找示例
 
-Codex 的各项功能，各有一篇分篇讲完整的步骤：
+- [AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)｜让 Codex 和 Claude Code 共用项目指示
+- [打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)｜确认信任仓库后会加载什么
+- [用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)｜让 Codex 在 GitHub 上审查 PR
+- [Codex Security 教程：用 cs scan 扫描自己的 repo](/posts/codex-security-cs-scan-repo/)｜扫描自己的代码
+- [Chrome DevTools MCP 教程：让 AI 跑性能追踪，先关掉默认遥测](/posts/chrome-devtools-mcp-performance-trace/)｜给 Codex 接入 MCP server
+- [npx skills add 教程：装进 Claude Code、Codex 前先审查](/posts/npx-skills-add-install-review/)｜检查第三方 skill
+- [自己写 Agent Skill：从 SKILL.md 结构到触发测试与维护](/posts/agent-skill-authoring-guide/)｜编写和测试自己的 skill
 
-- [AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)：Codex 不按项目规则做，或你同时用 Claude Code。
-- [打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)：要打开别人的 repo，不确定该不该信任。
-- [用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)：想在 PR 上让 Codex 审查。
-- [Codex Security 教程：用 cs scan 扫描自己的 repo](/posts/codex-security-cs-scan-repo/)：想找出自己代码里的漏洞。
-- [Chrome DevTools MCP 教程：让 AI 跑性能追踪，先关掉默认遥测](/posts/chrome-devtools-mcp-performance-trace/)：想给 Codex 接入 MCP server。
-- [npx skills add 教程：装进 Claude Code、Codex 前先审查](/posts/npx-skills-add-install-review/)：想装别人写的 skill。
-- [自己写 Agent Skill：从 SKILL.md 结构到触发测试与维护](/posts/agent-skill-authoring-guide/)：想自己写 skill。
+## 改完配置，在实际工作的仓库里再测一次
 
-## 结论
-
-如果只记一件事：Codex 的沙箱挡得住写入和网络，挡不住读取，也管不到 hook 和 MCP server。我会先用 permission profile 把 `~/.ssh` 和 `auth.json` 设成 `deny`，再逐条读过要加的 hook 与 MCP 命令。
+Codex 的沙箱拦得住写入和联网，拦不住读取，也管不到 hook 和 MCP server。所以我会先用 permission profile 禁止读取 `~/.ssh` 和 `auth.json`。配置好后，在平时工作的仓库里重跑读取测试，确认实际加载的配置拦住了这两个路径。
 
 ## 延伸阅读
 
-- [Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：同时用 Claude Code 时，对照两边的沙箱与 hook。
-- [装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)：skill、plugin 与 MCP 带来的供应链风险。
-- [OWASP Agentic Top 10 检查表：AI 工作流十项风险与修复方法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：用十项风险逐一检查整套配置。
+- 对照 Claude Code 的沙箱和 hook。见《[Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)》。
+- 了解第三方扩展带来的供应链风险。见《[装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)》。
+- 用 OWASP 的清单检查整套配置。见《[OWASP Agentic Top 10 检查表：AI 工作流十项风险与修复方法](/posts/owasp-agentic-top-10-ai-workflow-checklist/)》。

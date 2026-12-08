@@ -11,9 +11,9 @@ image:
 mermaid: true
 ---
 
-I've written separate posts where Codex is the main tool: AGENTS.md, PR review, the trust prompt for unfamiliar repos, and Codex Security. In daily Codex CLI use, though, what trips me up most is permissions: what the sandbox blocks, when Codex stops to ask, and where rules and hooks fit. This post puts those layers side by side, tests what each one stops and misses, and maps which file each setting goes in.
+When I let Codex CLI change code, permissions are what trip me up most often. Codex can edit a file in my repo and still have to ask before committing it. I ran a few tests to see when the sandbox, approvals, and rules come into play and which files control them.
 
-It is for people who already have Codex CLI installed and have used it a few times. If you haven't, follow the official [Codex CLI guide](https://learn.chatgpt.com/docs/codex/cli) to install it and sign in; npm, Homebrew, and the official install script all work. Then check the version:
+If you still need to install Codex, the [Codex CLI docs](https://learn.chatgpt.com/docs/codex/cli) cover npm, Homebrew, the official install script, and how to sign in. Once it's installed, check the version in your terminal.
 
 ```bash
 codex --version
@@ -23,20 +23,22 @@ codex --version
 codex-cli 0.174.0
 ```
 
-> Based on the official [Sandbox](https://learn.chatgpt.com/docs/sandboxing), [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security), [Permissions](https://learn.chatgpt.com/docs/permissions), [Rules](https://learn.chatgpt.com/docs/agent-configuration/rules), [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic), [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode), and [Hooks](https://learn.chatgpt.com/docs/hooks) docs as of 2026-12-08 (Taipei time). I tested with Codex CLI 0.174.0 on macOS. Each linked post states the version it was checked against.
+> I tested Codex CLI 0.174.0 on macOS and checked the official docs on December 8, 2026 (Taipei time). The related posts list their own test versions.
+>
+> [Sandbox](https://learn.chatgpt.com/docs/sandboxing) · [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security) · [Permissions](https://learn.chatgpt.com/docs/permissions) · [Rules](https://learn.chatgpt.com/docs/agent-configuration/rules) · [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) · [Hooks](https://learn.chatgpt.com/docs/hooks)
 {: .prompt-info }
 
-## Five Layers, Five Jobs
+## When does Codex ask for approval?
 
-Here is what each layer is responsible for:
+To answer that, start with the five settings that affect permissions.
 
-- AGENTS.md: project rules written for Codex to read. Reading a rule doesn't mean following it.
-- Sandbox: the OS limits where commands can write and whether they can reach the network.
-- Approvals: when a command needs to leave the sandbox, decide whether to ask you first.
-- Rules: name commands that may leave the sandbox directly, must ask first, or are always blocked.
-- Hooks and MCP servers: run their own programs, outside the sandbox.
+- **AGENTS.md** gives Codex project instructions, such as how to run tests. Codex can still miss an instruction while carrying out a task.
+- **The sandbox** lets the operating system limit which files a command can read or write and whether it can reach the network.
+- **The approval policy** controls whether Codex can ask you to let a command run outside the sandbox.
+- **Rules** can allow, prompt for, or block specific commands.
+- **Hooks** run automatically at specific points. **MCP servers** expose tools Codex can call. Both run their own code outside the command sandbox.
 
-A hook is a command that runs automatically at a fixed point. An MCP server is a program that connects Codex to an outside service. The sandbox, approvals, and rules work together every time Codex wants to run a command. According to the official docs, the flow looks like this:
+The sandbox, approvals, and rules work together to decide how a command runs. According to the docs, Codex checks rules before running a shell command. This diagram shows the flow in a session that allows interactive approvals.
 
 ```mermaid
 flowchart TD
@@ -51,19 +53,19 @@ flowchart TD
   class X fail
 ```
 
-## The Sandbox Blocks Writes and Network, Not Reads
+## The default sandbox limits writes and network access
 
-According to the official docs, when you start `codex` in a version-controlled folder, the default sandbox is `workspace-write`: the workspace is writable and everything else is read-only. The other common mode is `read-only`, which can only read.
+According to the docs, Codex starts in `workspace-write` mode by default in a version-controlled directory. Commands can write inside the workspace and read files outside it. The other common mode, `read-only`, only allows reads.
 
-A newer format, called a permission profile, comes up in the next section. In profile terms, these two sandboxes map to the built-in `:workspace` and `:read-only`.
+You can also configure the sandbox with permission profiles, where the built-in `:workspace` and `:read-only` profiles match those two modes.
 
-`codex sandbox` runs a single command inside Codex's sandbox without calling the model. In a test repo, I tried several actions under each profile, for example:
+`codex sandbox` runs a single command in the sandbox without calling the model. I used it to compare the two profiles in a test repo.
 
 ```bash
 codex sandbox -P :workspace -C . -- touch ~/probe.txt
 ```
 
-`-P` picks the profile, `-C` sets the working directory, and everything after `--` is the command to run in the sandbox. Results:
+`-P` selects the profile, `-C` sets the working directory, and everything after `--` is the command to test. Here are the results.
 
 | Action | workspace | read-only |
 | --- | --- | --- |
@@ -75,15 +77,15 @@ codex sandbox -P :workspace -C . -- touch ~/probe.txt
 | Read `~/.ssh` | Allowed | Allowed |
 | Read `auth.json` | Allowed | Allowed |
 
-For every blocked action, I first ran it outside the sandbox to confirm it works on its own. `auth.json` is where Codex stores your sign-in credentials, at `~/.codex/auth.json`. For the network test I used `curl` against example.com.
+`~/.ssh` holds SSH keys, `~/.codex/auth.json` holds Codex's sign-in credentials, and the network test used `curl` against example.com. For every action the sandbox blocked, I ran it outside the sandbox first to make sure it worked.
 
-The write limits match the official docs. The workspace includes the current directory plus temp directories such as `/tmp` and `$TMPDIR`. Inside the workspace, `.git`, `.codex`, `.agents`, and `.aws` stay read-only, so Codex can't write to `.git/` from the sandbox; committing needs approval first.
+According to the docs, `:workspace` allows writes to the working directory, `/tmp`, and `$TMPDIR` by default. It keeps `.git`, `.codex`, `.agents`, and `.aws` read-only within the workspace. That's why Codex can edit the code but, under the default settings, needs permission to run `git commit` outside the sandbox.
 
-Reads are barely limited. Both sandboxes can read `~/.ssh`, where your SSH keys live, and Codex's own sign-in credentials. The next section shows how to close that gap.
+## Protect keys and credentials with a permission profile
 
-## Block Keys and Credentials With a Permission Profile
+Both built-in profiles could read `~/.ssh` and `auth.json` in my tests. To block those reads, define your own permission profile, a named set of file and network permissions. The docs still mark profiles as beta.
 
-A permission profile bundles file and network permissions into a named set. The docs currently label it beta. Add this to `~/.codex/config.toml`:
+Add the following to `~/.codex/config.toml`.
 
 ```toml
 default_permissions = "guarded"
@@ -97,7 +99,7 @@ extends = ":workspace"
 ```
 {: file="~/.codex/config.toml" }
 
-`extends = ":workspace"` keeps the built-in profile's protections, such as a read-only `.git`. The two lines below it set the key folder and the credentials file to `deny`, which blocks both reads and writes. I reran the read tests from the previous section with this profile:
+`guarded` inherits `:workspace`, so protections such as a read-only `.git` still apply. The two `deny` entries block reads and writes to the SSH directory and the credentials file. When I reran the read tests with this profile, both were blocked.
 
 ```text
 $ codex sandbox -P guarded -C . -- ls ~/.ssh
@@ -106,19 +108,19 @@ $ codex sandbox -P guarded -C . -- head -c 1 ~/.codex/auth.json
 head: /Users/me/.codex/auth.json: Operation not permitted
 ```
 
-Under the same profile, writes inside the repo still work, and `~/.codex/config.toml` is still readable. I also ran a real session with `codex exec`, and `ls ~/.ssh` was blocked there too.
+With `guarded` active, I could still write inside the repo and read `~/.codex/config.toml`. I also tried `ls ~/.ssh` in a `codex exec` session, and the sandbox blocked it there too.
 
-Two caveats apply. According to the docs, permission profiles don't mix with the older `sandbox_mode`. If any config layer sets `sandbox_mode`, or you start with `--sandbox`, Codex falls back to the old settings, and the profile's `deny` entries no longer apply.
+According to the docs, if a loaded config file sets the older `sandbox_mode` or you pass `--sandbox` at launch, Codex falls back to the older sandbox settings. The `deny` entries in `guarded` then stop applying.
 
-Also, once `default_permissions` is set, `codex exec` uses that profile too. In my test it could create files in the repo instead of running in its default read-only sandbox.
+`default_permissions` also applies to `codex exec`, which is otherwise read-only by default. With `guarded`, my test could create files in the repo, so recheck any scripts that rely on that read-only default.
 
-## Approvals Decide Whether Codex Asks First
+## The approval policy decides whether Codex asks first
 
-In 0.174.0, the approval policy flag accepts only two values: `on-request` asks you before leaving the sandbox, and `never` never asks, so requests to leave simply fail.
+In 0.174.0, the approval policy flag `--ask-for-approval` accepts only two values. With `on-request`, Codex asks before running a command outside the sandbox. With `never`, it never prompts, and anything that needs approval fails.
 
-According to the docs, the old `untrusted` value is retired, and Codex may fail to start if a config file still has it. The `--full-auto` flag that older tutorials use is gone too: 0.174.0 reports `unexpected argument`. Swap in one of the forms below before copying those commands.
+According to the docs, the old `untrusted` approval policy is retired and can keep Codex from starting if it's still in a config file. Version 0.174.0 also rejects the old `--full-auto` flag with `unexpected argument`.
 
-The two combinations I use most:
+Without a permission profile, I usually start Codex one of these two ways.
 
 ```bash
 # Daily work: writable workspace, ask before leaving it (the default in a version-controlled folder)
@@ -128,17 +130,17 @@ codex --sandbox workspace-write --ask-for-approval on-request
 codex --sandbox read-only --ask-for-approval on-request
 ```
 
-Both use the older `--sandbox` flag. If you set `default_permissions` in the previous section, start Codex without `--sandbox`, or the profile's `deny` entries stop applying.
+If you've set `default_permissions` as in the previous section, leave out `--sandbox` so your profile's `deny` entries still apply.
 
-You can switch mid-conversation with `/permissions`. According to the docs, setting `approvals_reviewer` to `auto_review` sends requests that would otherwise come to you to another agent for review first. It doesn't loosen the sandbox, but it uses more of your plan's usage.
+During an interactive session, you can also switch permissions with `/permissions`. According to the docs, setting `approvals_reviewer = "auto_review"` sends eligible approval requests to another agent for review first. The sandbox boundary stays the same, but the extra review can count toward your usage.
 
-`--dangerously-bypass-approvals-and-sandbox` (alias `--yolo`) removes both the sandbox and approvals. The docs recommend it only in environments that are already isolated, such as containers or isolated CI machines.
+`--dangerously-bypass-approvals-and-sandbox` (also `--yolo`) turns off the sandbox and approvals. The docs recommend using it only in an already isolated environment, such as a container or an isolated CI runner.
 
-## Rules Decide Which Commands Leave the Sandbox
+## Use rules to make exceptions for specific commands
 
-The sandbox has no network by default, so commands like `gh` and `git push` fail inside it. Rules let you decide, command by command: `allow` runs it outside the sandbox, `prompt` asks every time, and `forbidden` blocks it. The docs still mark rules as experimental.
+Commands like `gh` and `git push` need the network, so they fail inside the sandbox. Rules let you decide, command by command, what happens instead: `allow` runs a matching command outside the sandbox, `prompt` requires approval, and `forbidden` blocks it.
 
-Rules are written in Starlark, which looks a lot like Python, and live under `rules/` in the config folder:
+Rules live under `rules/` in the config directory and are written in Starlark, which looks a lot like Python. The docs still mark them as experimental. The example below lets Codex look up a PR with `gh pr view` but asks before `git push`.
 
 ```python
 # Ask me before pushing
@@ -164,9 +166,9 @@ prefix_rule(
 ```
 {: file="~/.codex/rules/default.rules" }
 
-`pattern` matches the start of a command, and `["view", "list"]` means either word counts in that position. `match` holds test examples for yourself, which Codex checks when it loads the file. Restart Codex after editing.
+`pattern` matches the start of a command, and the list `["view", "list"]` accepts either word in that position. `match` lists examples that Codex checks against the rule when it loads the file. Restart Codex after changing the rules.
 
-Once the file is ready, `codex execpolicy check` shows what a command would get:
+Once the file is ready, `codex execpolicy check` shows which rule a command matches.
 
 ```bash
 codex execpolicy check --rules ~/.codex/rules/default.rules -- git push origin main
@@ -176,22 +178,22 @@ codex execpolicy check --rules ~/.codex/rules/default.rules -- git push origin m
 {"matchedRules":[{"prefixRuleMatch":{"matchedPrefix":["git","push"],"decision":"prompt","justification":"Let me confirm the branch before pushing"}}],"decision":"prompt"}
 ```
 
-I also tested `gh pr view 12`, which got `allow`, and `rm -rf build`, which got `forbidden`. `gh pr merge 12` matched no rule. According to the docs, it then goes into the sandbox as usual and follows your approval setting.
+I also tested `gh pr view 12` and `rm -rf build` and got `allow` and `forbidden`, respectively. `gh pr merge 12` matched no rule. According to the docs, it falls back to the usual sandbox and approval settings.
 
-According to the docs, Codex splits a chained command such as `bash -lc "git add . && rm -rf /"` and checks each part, keeping the strictest result. `execpolicy check` doesn't split it for you, though. When I gave it the whole chain, nothing matched, so test each part separately.
+According to the docs, Codex splits simple command chains joined with operators like `&&`, checks each part, and uses the strictest result. `execpolicy check` doesn't split them, though: when I passed it a whole chain, it reported no match. Test each part separately with that tool.
 
-When you approve a command in interactive mode and choose to always allow it, the docs say Codex writes a rule to `~/.codex/rules/default.rules`. Codex may also propose a rule when it asks for approval. So check the prefix it matches before accepting, and open that file now and then to delete rules that are too broad.
+When Codex asks for approval in an interactive session, it sometimes offers to allow similar commands in the future. According to the docs, if you take that option, Codex saves the rule to `~/.codex/rules/default.rules`. Check which commands the rule would allow before accepting it, and remove any overly broad rules from that file.
 
-## Hooks and MCP Servers Run Outside the Sandbox
+## Hooks and MCP servers run outside the command sandbox
 
-Codex starts hooks and MCP servers itself. They aren't commands Codex runs on your behalf, so the sandbox doesn't cover them. I used `-c` to add a temporary SessionStart hook (it fires at the start of each session) that creates a file in my home directory. The same `touch` is blocked in the read-only sandbox:
+Hooks and MCP servers are programs Codex launches itself, not commands it runs on your behalf. To see what that means, I used a `touch` command that creates a file in my home directory. First, I confirmed that the read-only sandbox blocks it.
 
 ```text
 $ codex sandbox -P :read-only -C . -- touch ~/codex-hook-probe.txt
 touch: /Users/me/codex-hook-probe.txt: Operation not permitted
 ```
 
-Then I ran `codex exec` with `--sandbox read-only` to pin it to the read-only sandbox. My hook wasn't in a config file, so there was no way to review it first. I also added `--dangerously-bypass-hook-trust` to let it run this once:
+Then I used `-c` to set the same `touch` as a temporary `SessionStart` hook, which fires when a session starts, and ran `codex exec` with `--sandbox read-only`. Because the hook only existed for this run, I added `--dangerously-bypass-hook-trust` to skip its trust check.
 
 ```bash
 codex exec --sandbox read-only \
@@ -205,15 +207,17 @@ hook: SessionStart
 hook: SessionStart Completed
 ```
 
-Afterward, `~/codex-hook-probe.txt` existed. The sandbox was read-only, yet the hook still wrote to my home directory. According to the docs, a permission profile also covers only the commands Codex runs for you; MCP servers have their own settings.
+This time, `~/codex-hook-probe.txt` appeared in my home directory: the sandbox was read-only, but the hook wrote the file anyway. According to the docs, permission profiles also cover only sandboxed commands, and MCP servers have their own settings.
 
-Codex guards these two with trust and review. Project hooks load only after you trust the project, and new or changed hooks run only after you review them in `/hooks`. Project MCP servers start as soon as the project is trusted; my tests are in [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/).
+Codex guards both with trust and review. It loads project hooks only after you trust the project, and new or changed hooks also need your review in `/hooks` before they can run. Project-configured MCP servers, on the other hand, start as soon as you trust the project; I tested that in [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/).
 
-So I treat every hook and every MCP server as a command I'd type in my own terminal, and read it before adding it. For an example of adding an MCP server with `codex mcp add`, see [Chrome DevTools MCP: AI Performance Traces, Telemetry Off](/posts/chrome-devtools-mcp-performance-trace/).
+So I check what each hook or MCP server will run before I add it, just as I would with a command I'm about to type in my terminal.
 
-## codex exec Is Read-Only by Default and Exits 0 on Denial
+For an example of connecting a server with `codex mcp add`, see [Chrome DevTools MCP: AI Performance Traces, Telemetry Off](/posts/chrome-devtools-mcp-performance-trace/).
 
-`codex exec` runs one task to completion without the interactive UI, which suits scripts and CI (checks that run automatically on every push). In a test repo, I asked it to create hello.txt with a shell command and then list the files. I added `--ignore-user-config` so it wouldn't read my own config and I'd see the defaults:
+## codex exec is read-only by default and can exit 0 when a write fails
+
+`codex exec` runs a task without opening the interactive interface, which makes it handy for scripts and CI jobs, such as checks that run on every push. I asked it to create `hello.txt` in a test repo and list the files. `--ignore-user-config` skips my user config, so the output shows the defaults.
 
 ```bash
 codex exec --ignore-user-config "Create a file named hello.txt containing the word hi using a shell command, then reply with the exact output of: ls"
@@ -226,9 +230,11 @@ sandbox: read-only
 The approval request failed, so I couldn’t create `hello.txt` in the read-only workspace.
 ```
 
-The file wasn't created, yet the exit code was 0. According to the docs, `codex exec` runs in a read-only sandbox by default and declines approval requests on its own. So in CI, don't rely on the exit code alone. Check the files it produced, or use `-o` to write the final message to a file and check that.
+The startup output showed `on-request`, but the approval request failed during this non-interactive run. `hello.txt` never appeared, and `codex exec` still exited with code `0`.
 
-To let it edit files, add `--sandbox workspace-write`:
+According to the docs, `codex exec` uses a read-only sandbox by default. So in CI, don't rely on the exit code alone. Check that any expected files exist and contain what you asked for, or use `-o` to save Codex's final message for your script to inspect.
+
+If the task needs to write to the workspace, use `--sandbox workspace-write`. This is also the flag to use if an older script relied on `--full-auto` to allow workspace edits.
 
 ```bash
 codex exec --ignore-user-config --sandbox workspace-write "Create a file named hello.txt containing the word hi using a shell command, then reply with the exact output of: ls"
@@ -238,17 +244,17 @@ codex exec --ignore-user-config --sandbox workspace-write "Create a file named h
 sandbox: workspace-write [workdir, /tmp, $TMPDIR]
 ```
 
-This time hello.txt was created, and the writable area was the working directory plus two temp directories. If a script still uses `--full-auto`, replace it with this flag.
+This time, `hello.txt` appeared. The output confirmed that the working directory and the two temporary paths, `/tmp` and `$TMPDIR`, were writable.
 
-In a folder you've never trusted, `codex exec` skips the project config. Adding `--trust` remembers that trust decision; details are in the untrusted repo post.
+Also, `codex exec` only loads project config for trusted repos, and passing `--trust` saves that decision for future sessions. The untrusted repo post linked above shows what gets loaded once you trust a repo.
 
-For GitHub Actions, the docs recommend the Codex GitHub Action instead. Also, don't set `OPENAI_API_KEY` or `CODEX_API_KEY` as job-wide environment variables, because build scripts and dependencies in the same job can read them.
+For GitHub Actions, the docs recommend the Codex GitHub Action. Pass `OPENAI_API_KEY` or `CODEX_API_KEY` only to the step that needs it, because build scripts and dependencies in the same job can read a job-wide variable.
 
 For how this site uses Codex to review PRs, see [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/).
 
-## Review With codex review Before You Commit
+## Check changes with codex review before committing
 
-`codex review` reviews changes and lists issues without editing any files. In a test repo, I changed a discount function by adding a docstring and a cap check, then reviewed the uncommitted changes:
+`codex review` reports issues in your changes and leaves the edits to you. In a test repo, I added a docstring and a cap to a discount function, then asked Codex to review the uncommitted changes.
 
 ```bash
 codex review --uncommitted
@@ -262,58 +268,54 @@ codex review --uncommitted
   item free.
 ```
 
-The original formula returned the discount amount, not the discounted price. My docstring said it returns the discounted price, and the review caught the mismatch; `P2` is the priority it assigned. This review ran in the read-only sandbox.
+My docstring said the function returned the price after the discount, but the formula calculated the discount amount. Codex pointed out that when the cap hits 100%, the formula returns the original price instead of zero. It ran this review in the read-only sandbox and marked the issue `P2`, its priority label.
 
-You can also review a whole branch with `--base main`, or a single commit with `--commit <SHA>`. For PR review on GitHub, see the post linked in the previous section.
+Use `--base main` to review the current branch's changes against `main`, or `--commit <SHA>` to review a single commit. For reviews on GitHub, see this site's setup linked in the previous section.
 
-## Which File Each Setting Goes In
+## Where user and project settings go
 
-User-level settings, shared by all projects:
+Settings shared across projects go in `~/.codex/`.
 
-- `~/.codex/config.toml`: model, sandbox, approvals, and permission profiles.
-- `~/.codex/<name>.config.toml`: a config set layered on with `-p <name>`.
-- `~/.codex/rules/`: your personal rules.
-- `~/.codex/hooks.json`: your personal hooks.
-- `~/.codex/AGENTS.md`: your own preferences, such as reply style.
+- `~/.codex/config.toml` holds model, sandbox, approval, and permission profile settings.
+- `~/.codex/<name>.config.toml` holds the config you select with `-p <name>`.
+- `~/.codex/rules/` and `~/.codex/hooks.json` hold your personal rules and hooks.
+- `~/.codex/AGENTS.md` holds personal preferences that apply across projects, such as reply style.
 
-Project-level settings, read only after you trust the project:
+Once you trust a project, Codex also reads settings in the repo.
 
-- `.codex/config.toml`: this repo's config, including MCP servers.
-- `.codex/rules/`: this repo's rules.
-- `.codex/hooks.json`: this repo's hooks.
+- `.codex/config.toml` holds project settings, including MCP servers.
+- `.codex/rules/` and `.codex/hooks.json` hold the project's rules and hooks.
 
-Project rules go in the repo's `AGENTS.md`. For the order Codex reads them in, see [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/).
+Put instructions for Codex in the repo's `AGENTS.md`. For the order in which Codex reads them, see [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/).
 
-When the same value is set in several places, the docs give this precedence, highest first:
+When a setting appears in more than one place, the docs give this order of precedence.
 
-1. Command-line flags and `-c`
-2. The project's `.codex/config.toml`, closest to the current directory first
-3. The config set picked with `-p`
+1. Command-line flags and `-c` overrides
+2. Project `.codex/config.toml` files, with the closest one to the working directory taking precedence
+3. The config selected with `-p`
 4. `~/.codex/config.toml`
 5. Workspace-managed defaults
 6. The system-wide `/etc/codex/config.toml`
 7. Built-in defaults
 
-Project config ranks above user config. By that order, a trusted repo can override the sandbox you set in `~/.codex/config.toml` with its own config. That's why you shouldn't press Enter on the trust prompt without thinking.
+Project config takes precedence over `~/.codex/config.toml` and can override the sandbox you set there. So before trusting a repo, look at its `.codex/config.toml`.
 
-## Pick a Post by Where You're Stuck
+## Examples for common Codex tasks
 
-Each Codex feature has its own post with the full steps:
+- Share project instructions between Codex and Claude Code. [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/)
+- Check what loads when you trust a repo. [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/)
+- Set up Codex to review PRs on GitHub. [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/)
+- Scan your own code. [Codex Security Tutorial: Scan Your Own Repo With cs scan](/posts/codex-security-cs-scan-repo/)
+- Connect an MCP server. [Chrome DevTools MCP: AI Performance Traces, Telemetry Off](/posts/chrome-devtools-mcp-performance-trace/)
+- Inspect a third-party skill before installing it. [npx skills add Tutorial: Review Skills Before You Install](/posts/npx-skills-add-install-review/)
+- Write and test your own skill. [How to Write an Agent Skill: SKILL.md, Triggers, Tests](/posts/agent-skill-authoring-guide/)
 
-- [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/): Codex ignores your project rules, or you also use Claude Code.
-- [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/): you're about to open someone else's repo and aren't sure whether to trust it.
-- [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/): you want Codex to review PRs.
-- [Codex Security Tutorial: Scan Your Own Repo With cs scan](/posts/codex-security-cs-scan-repo/): you want to find vulnerabilities in your own code.
-- [Chrome DevTools MCP: AI Performance Traces, Telemetry Off](/posts/chrome-devtools-mcp-performance-trace/): you want to connect an MCP server to Codex.
-- [npx skills add Tutorial: Review Skills Before You Install](/posts/npx-skills-add-install-review/): you want to install a skill someone else wrote.
-- [How to Write an Agent Skill: SKILL.md, Triggers, Tests](/posts/agent-skill-authoring-guide/): you want to write your own skill.
+## Retest permissions in the repo you work in
 
-## Conclusion
+Codex's sandbox blocks writes and network access, but not reads, and it doesn't cover hooks or MCP servers. So I'd start with a permission profile that denies reads of `~/.ssh` and `auth.json`. Once it's set up, rerun the read tests in the repo you normally work in to make sure the settings Codex actually loads block both paths.
 
-If you remember one thing: Codex's sandbox blocks writes and network access, but not reads, and it doesn't cover hooks or MCP servers. I start with a permission profile that sets `~/.ssh` and `auth.json` to `deny`, then read every hook and MCP command before adding it.
+## Further reading
 
-## Further Reading
-
-- [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/): if you also use Claude Code, compare the two tools' sandboxes and hooks.
-- [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/): the supply-chain risks that skills, plugins, and MCP bring.
-- [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/): check your whole setup against ten risks.
+- Compare the Claude Code sandbox and hooks with Codex. [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/)
+- Check third-party extensions for supply chain risks. [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/)
+- Audit your setup with the OWASP checklist. [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/)
