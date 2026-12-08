@@ -49,7 +49,7 @@ end
 # 首頁（_data/home.yml）指到的文章三個語系都要有檔案。缺譯文時 polyglot 拿繁中原文頂替，建置不會失敗，
 # 該語系的首頁就會出現繁中的標題與封面
 home = YAML.load_file(File.expand_path('../_data/home.yml', __dir__))
-[home['hub'], *home['series'].map { |series| series['entry'] }].each do |slug|
+[*home['hubs'].map { |hub| hub['slug'] }, *home['series'].map { |series| series['entry'] }].each do |slug|
   config['languages'].each do |lang|
     dir = lang == default_lang ? '_posts' : "_posts/#{ lang }"
     failures << "_data/home.yml: #{ dir } 沒有 #{ slug } 這篇文章" if Dir[File.expand_path("../#{ dir }/[0-9]*-[0-9]*-[0-9]*-#{ slug }.md", __dir__)].none? { |file| File.basename(file) =~ /\A\d{4}-\d{2}-\d{2}-#{ Regexp.escape(slug) }\.md\z/ }

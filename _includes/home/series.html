@@ -7,18 +7,24 @@
   </header>
   <div class="hl-body">
     {%- comment -%} 連結由 slug 組出，不取 post.url：slug 寫錯時才會是壞連結，而不是悄悄連回首頁 {%- endcomment -%}
-    {%- assign post = site.posts | where: 'slug', home.hub | first -%}
-    {%- capture url -%}/posts/{{ home.hub }}/{%- endcapture -%}
-    <article class="hl-hub">
-      <a class="hl-cover" href="{{ url | relative_url }}" tabindex="-1" aria-hidden="true">
-        {%- include home/cover.html post=post -%}
-      </a>
-      <div>
-        <p class="hl-kicker hl-muted">{{ t.hub_kicker }}</p>
-        <h3><a href="{{ url | relative_url }}">{{ post.title }}</a></h3>
-        <p class="hl-desc hl-muted">{{ t.hub_description }}</p>
-      </div>
-    </article>
+    {%- for hub in home.hubs -%}
+      {%- assign post = site.posts | where: 'slug', hub.slug | first -%}
+      {%- capture url -%}/posts/{{ hub.slug }}/{%- endcapture -%}
+      <article class="hl-hub">
+        <a class="hl-cover" href="{{ url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- if forloop.first -%}
+            {%- include home/cover.html post=post -%}
+          {%- else -%}
+            {%- include home/cover.html post=post lazy=true -%}
+          {%- endif -%}
+        </a>
+        <div>
+          <p class="hl-kicker hl-muted">{{ t.hub_kicker }}</p>
+          <h3><a href="{{ url | relative_url }}">{{ post.title }}</a></h3>
+          <p class="hl-desc hl-muted">{{ hub.description[include.lang] }}</p>
+        </div>
+      </article>
+    {%- endfor -%}
     <div class="hl-series">
       {%- for series in home.series -%}
         {%- assign post = site.posts | where: 'slug', series.entry | first -%}
