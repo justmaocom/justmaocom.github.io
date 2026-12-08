@@ -48,3 +48,5 @@ c4dfeb69305b38a7f17e639ff9be1046198c4cfb # docs(posts): Modern Web Guidance 與 
 94fa6fee91d1d9209e4d3b7f5145fe97431b1c46 # docs(posts): Codex 相關文章與 Claude Code 完整教學連到 Codex CLI 完整教學
 878488993140241b6151a070d82c89805165c7ee # docs(posts): 修正 Codex CLI 教學的核准說明、hook 實測指令與英文封面
 016e61f26586eaa28731c2966036564cbc2b9bfb # docs(posts): 修順 Codex CLI 教學三個語系的行文
+91dc7afa82483c9c126075022f5242504f4baeab # docs(seo): 縮短四篇英文標題並把主詞放前面，同步連結文字
+8121bd4fb1eb0ac03cf7013e443671ee4009b56e # docs(seo): 五篇英文描述縮到 160 字元內
