@@ -1,6 +1,6 @@
 ---
 title: "Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out"
-description: "How to sandbox Claude Code: turn on /sandbox, keep ~/.ssh and tokens out, see what it misses, and compare it with a dev container. Includes Mac test results."
+description: "How to sandbox Claude Code on a Mac: turn on /sandbox, keep ~/.ssh and tokens out, see what it still misses, and when a dev container is the better choice."
 date: 2026-11-13 09:00:00 +0800
 categories: [Security, AI Agents]
 tags: [claude-code, coding-agent, ai-security, sandbox]
