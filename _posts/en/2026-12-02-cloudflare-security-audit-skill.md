@@ -188,7 +188,7 @@ According to the README, a repeat audit uses the previous coverage ledger and `f
 - [Build your own vulnerability harness](https://blog.cloudflare.com/build-your-own-vulnerability-harness/): how Cloudflare grew this skill into its internal vulnerability harness.
 - [Codex Security Tutorial: Scan Your Own Repo With cs scan](/posts/codex-security-cs-scan-repo/): scan a repo with OpenAI's command-line tool.
 - [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/): keep agent commands away from keys and tokens.
-- [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/): read this before auditing someone else's repo.
+- [Claude Code and Codex: What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/): read this before auditing someone else's repo.
 - [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/): a checklist before installing third-party skills.
 - [OWASP Agentic Top 10 Checklist: Audit Your AI Workflow](/posts/owasp-agentic-top-10-ai-workflow-checklist/): ten yes-or-no checks for your coding agent, MCP, and CI.
 - [How to Write an Agent Skill: SKILL.md, Triggers, Tests](/posts/agent-skill-authoring-guide/): what files a skill is made of.

@@ -365,5 +365,5 @@ When I install a skill for a team, I pin the commit I've read and commit `skills
 - [How to Write an Agent Skill: SKILL.md, Triggers, Tests](/posts/agent-skill-authoring-guide/)
 - [SkillEvaluator Tutorial: Check a Skill Before You Ship It](/posts/skillevaluator-check-skill-before-publish/)
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/)
-- [What Claude Code and Codex Run When You Open an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/)
+- [Claude Code and Codex: What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/)
 - [mattpocock/skills, Part 1: Install, Set Up, Then /ask-matt](/posts/mattpocock-skills-setup-routing-guide/)
