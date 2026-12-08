@@ -45,3 +45,6 @@ d4d5e819249c324d573ecf4f15c9796201805fbf # docs(posts): Claude Code 完整教學
 3a32cab1f9f6b27af50b1c44bc679fff0a59b087 # docs(posts): 依審稿修正 claude-mem 三語英文 H2、簡中實測區塊與版本查證時間
 f9e1a85b15bf0d5f7a0a236aa7e942f7c0274e68 # docs(posts): 三篇 CVE 修補文章連到套件 CVE 判斷流程
 c4dfeb69305b38a7f17e639ff9be1046198c4cfb # docs(posts): Modern Web Guidance 與 agent-browser 文章連到 Chrome DevTools MCP 教學
+94fa6fee91d1d9209e4d3b7f5145fe97431b1c46 # docs(posts): Codex 相關文章與 Claude Code 完整教學連到 Codex CLI 完整教學
+878488993140241b6151a070d82c89805165c7ee # docs(posts): 修正 Codex CLI 教學的核准說明、hook 實測指令與英文封面
+016e61f26586eaa28731c2966036564cbc2b9bfb # docs(posts): 修順 Codex CLI 教學三個語系的行文
