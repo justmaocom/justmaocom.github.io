@@ -50,3 +50,5 @@ c4dfeb69305b38a7f17e639ff9be1046198c4cfb # docs(posts): Modern Web Guidance 與 
 016e61f26586eaa28731c2966036564cbc2b9bfb # docs(posts): 修順 Codex CLI 教學三個語系的行文
 91dc7afa82483c9c126075022f5242504f4baeab # docs(seo): 縮短四篇英文標題並把主詞放前面，同步連結文字
 8121bd4fb1eb0ac03cf7013e443671ee4009b56e # docs(seo): 五篇英文描述縮到 160 字元內
+b7b809c6b1be8af04aee7d99a7ed4ad70dba7fa2 # fix(seo): 陌生 repo 實測英文標題縮到 57 字寬內並把工具名放前面
+1ae1705386263f231c7cb2bee35d37851390a68d # docs(posts): 英文文章引用陌生 repo 實測新標題的連結文字
