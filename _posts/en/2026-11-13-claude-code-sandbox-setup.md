@@ -517,7 +517,7 @@ To contain everything above as well, run the whole of Claude Code inside a conta
 
 Step 5 ended by saying that to contain what the sandbox doesn't cover, you run the whole of Claude Code inside a container or a virtual machine. This section compares the most common container setup, the dev container.
 
-> The comparison below is drawn from official docs as of 2026-12-07 (Taipei time), not from my own testing. For Claude Code, see [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) and [Development containers](https://code.claude.com/docs/en/devcontainer). Also see the [Dev Container specification](https://containers.dev/implementors/json_reference/) and VS Code's [Dev Containers guide](https://code.visualstudio.com/docs/devcontainers/containers).
+> The comparison below is drawn from official docs as of 2026-12-07 (Taipei time). For Claude Code, see [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) and [Development containers](https://code.claude.com/docs/en/devcontainer). Also see the [Dev Container specification](https://containers.dev/implementors/json_reference/) and VS Code's [Dev Containers guide](https://code.visualstudio.com/docs/devcontainers/containers).
 {: .prompt-info }
 
 Three terms first:

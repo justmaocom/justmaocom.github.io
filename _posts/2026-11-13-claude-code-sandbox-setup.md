@@ -517,7 +517,7 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 步驟五最後說到，想把沙箱管不到的地方也關起來，就要把整個 Claude Code 放進容器或虛擬機器。這一節比較其中最常見的容器做法：devcontainer。
 
-> 以下對照整理自 2026-12-07（台北時間）當天的官方文件，不是我另外實測的結果。Claude Code 的部分看 [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) 與 [Development containers](https://code.claude.com/docs/en/devcontainer)。另外參考 [Dev Container 規格](https://containers.dev/implementors/json_reference/)和 VS Code 的 [Dev Containers 說明](https://code.visualstudio.com/docs/devcontainers/containers)。
+> 以下對照整理自 2026-12-07（台北時間）當天的官方文件。Claude Code 的部分看 [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) 與 [Development containers](https://code.claude.com/docs/en/devcontainer)。另外參考 [Dev Container 規格](https://containers.dev/implementors/json_reference/)和 VS Code 的 [Dev Containers 說明](https://code.visualstudio.com/docs/devcontainers/containers)。
 {: .prompt-info }
 
 先補三個名詞：
