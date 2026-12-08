@@ -1,5 +1,5 @@
 ---
-title: "From a Forum Image Upload to Codex: The HEIF and SSO Attack on OpenAI"
+title: "OpenAI HEIF and SSO Attack Chain: From Discourse to Codex"
 description: "Hacktron chained a Discourse image bug and an SSO flaw to reach OpenAI accounts and internal GitHub. What's verifiable, what was fixed, and what to audit."
 date: 2026-09-18 14:24:48 +0800
 categories: [Security, Attack Chains]

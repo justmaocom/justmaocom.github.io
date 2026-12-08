@@ -432,5 +432,5 @@ If you want to keep reading:
 - Turning a rule into a check that runs at a fixed point: see the [hooks post](/posts/claude-code-hooks-automate-checks/).
 - How AGENTS.md fits with hooks, the sandbox, plugins, and worktrees: see [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/).
 - How Codex layers its sandbox, approvals, rules, and hooks: see [Codex CLI Tutorial: Sandbox, Approvals, Rules, codex exec](/posts/codex-cli-complete-guide/).
-- I think long material such as a full architecture write-up doesn't belong in AGENTS.md. I discuss keeping it in a wiki inside the repo and pointing to it from AGENTS.md in [OpenWiki Can Track Code Changes, but It Can't Prove the Docs Are Correct](/posts/openwiki-agent-docs-maintenance/).
+- I think long material such as a full architecture write-up doesn't belong in AGENTS.md. I discuss keeping it in a wiki inside the repo and pointing to it from AGENTS.md in [OpenWiki Tracks Code Changes, Not Whether Docs Are Right](/posts/openwiki-agent-docs-maintenance/).
 - Official references: the [Codex AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md), the [Claude Code memory docs](https://code.claude.com/docs/en/memory#agents-md), and the [AGENTS.md site](https://agents.md/).
