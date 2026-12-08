@@ -281,7 +281,7 @@ The defenses above are principles. This section takes the most common source of 
 
 npm is the public package registry for JavaScript, and many MCP servers are published there. Put one `npx` line in your config, and your agent downloads that package from the network and runs it every time it starts.
 
-> I rechecked everything in this section on December 7, 2026. I only read advisories (public security notices), npm's public data, and official docs. I did not download, install, or run any malicious package, and I'd ask you not to either. Commands and defaults follow the official npm CLI 12.2.3 docs, which was also the latest version on the day I checked.
+> I rechecked everything in this section on December 7, 2026. I only read advisories (public security notices), npm's public data, and official docs. Please don't download, install, or run these malicious packages yourself. Commands and defaults follow the official npm CLI 12.2.3 docs, which was also the latest version on the day I checked.
 {: .prompt-info }
 
 ### Case: Four Malicious Packages Under @ifasn (Real Incident, November 2026)
@@ -351,7 +351,7 @@ What the fields mean (see the [npm view docs](https://docs.npmjs.com/cli/v12/com
 - [ ] **Download history**: Look at the weekly downloads on the package page and the date of the first version. **Fact**: A Koi Security researcher [reported](https://web.archive.org/web/20251005135359/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft) that `postmark-mcp` was getting about 1,500 downloads a week at the time. **Inference**: Low downloads mean few people have looked at it; high downloads don't mean it's safe.
 - [ ] **The launch line**: I review the `npx -y package-name@version` line in the MCP config before I add it. **Fact**: The [npx docs](https://docs.npmjs.com/cli/v12/commands/npx/) say npx prompts before installing anything, to prevent security problems from mistyped package names, and `-y` suppresses that prompt. The official MCP README examples also pass `-y`. That means the confirmation step is gone, so you have to do it yourself first. Pin the version as described under "Version Pinning" above.
 - [ ] **Source search**: If you want more assurance, search the repo for `process.env`, `169.254.169.254`, `100.100.100.200`, `security-credentials`, `.aws`, and `.ssh`. Two limits apply: the repo isn't necessarily what was published to npm, and an advisory notes a package that hides its path with base64, which a string search misses. So searching is a helper, not a pass condition.
-- [ ] **Where it runs**: I'd start it for the first time in a separate environment (a container, a virtual machine, or a separate user) with no cloud credentials in it. I wrote about why a sandbox doesn't always cover MCP servers in [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/).
+- [ ] **Where it runs**: I'd start it for the first time in a separate environment (a container, a virtual machine, or a separate user) with no cloud credentials in it. On a cloud host with a role attached, a separate user or a container may still reach the host's metadata service (IMDS, covered in the next section). So I'd pick a machine with no role attached, or block access to that service first. I wrote about why a sandbox doesn't always cover MCP servers in [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/).
 
 ### How These Packages Steal Cloud Credentials
 

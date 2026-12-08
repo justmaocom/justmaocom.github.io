@@ -281,7 +281,7 @@ Invariant 也建議[把 MCP server 和工具說明鎖住，用雜湊值檢查有
 
 npm 是 JavaScript 的公開套件庫，很多 MCP server 都發布在上面。設定檔裡寫一行 `npx`，agent 每次啟動時就會從網路抓下那個套件並執行。
 
-> 這一節的資料，我在 2026 年 12 月 7 日重新打開確認過。我只讀公告（advisory）、npm 的公開資料和官方文件，沒有下載、安裝或執行任何惡意套件，也請你不要這麼做。指令與預設值依 npm CLI 12.2.3 的官方文件整理，查證當天它也是最新版。
+> 這一節的資料，我在 2026 年 12 月 7 日重新打開確認過。我只讀公告（advisory）、npm 的公開資料和官方文件。請不要自己下載、安裝或執行這些惡意套件。指令與預設值依 npm CLI 12.2.3 的官方文件整理，查證當天它也是最新版。
 {: .prompt-info }
 
 ### 案例：@ifasn 底下四個惡意套件（真實事件，2026 年 11 月）
@@ -351,7 +351,7 @@ npm view <套件名稱> maintainers time repository.url scripts dependencies bin
 - [ ] **下載歷史**：看套件頁的每週下載量，和第一個版本是什麼時候發布的。**事實**：Koi Security 的研究員在[報告](https://web.archive.org/web/20251005135359/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft)裡寫，`postmark-mcp` 當時每週約 1,500 次下載。**推論**：下載量低，代表沒什麼人看過；下載量高，也不代表安全。
 - [ ] **啟動那一行**：MCP 設定裡的 `npx -y 套件名稱@版本`，我會在寫進設定前先審完。**事實**：[npx 文件](https://docs.npmjs.com/cli/v12/commands/npx/)寫明，為了避免打錯套件名稱帶來的資安問題，npx 安裝前會先詢問，`-y` 會關掉這個提示。MCP 官方 README 的範例也都帶 `-y`。這表示確認這一步被省掉了，要由你自己先做。版本號要寫死，做法見前面「鎖版本」。
 - [ ] **原始碼搜尋**：想更保險的話，到 repo 搜 `process.env`、`169.254.169.254`、`100.100.100.200`、`security-credentials`、`.aws`、`.ssh`。有兩個限制：repo 的內容不一定等於發布到 npm 的內容，而且公告提到有套件用 base64 藏起路徑，字串搜尋會漏掉。所以搜尋只是輔助，不是通過條件。
-- [ ] **跑的地方**：我會把第一次啟動放進另外隔離的環境（容器、虛擬機或獨立使用者），裡面不放雲端憑證。我在〈[Claude Code 沙箱設定教學](/posts/claude-code-sandbox-setup/)〉寫過為什麼沙箱不一定管得到 MCP server。
+- [ ] **跑的地方**：我會把第一次啟動放進另外隔離的環境（容器、虛擬機或獨立使用者），裡面不放雲端憑證。在綁了角色（role）的雲端主機上，換一個使用者或放進容器，程式可能還是查得到主機的 metadata 服務（IMDS，見下一節）。所以我會選沒有綁角色的機器，或先擋掉對它的存取。我在〈[Claude Code 沙箱設定教學](/posts/claude-code-sandbox-setup/)〉寫過為什麼沙箱不一定管得到 MCP server。
 
 ### 這類套件怎麼偷雲端憑證
 

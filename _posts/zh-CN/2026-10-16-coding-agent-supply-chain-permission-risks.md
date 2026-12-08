@@ -281,7 +281,7 @@ Invariant 也建议[把 MCP server 和工具说明锁住，用哈希值检查有
 
 npm 是 JavaScript 的公开包仓库，很多 MCP server 都发布在上面。配置文件里写一行 `npx`，agent 每次启动时就会从网络抓下那个包并运行。
 
-> 这一节的数据，我在 2026 年 12 月 7 日重新打开确认过。我只读公告（advisory）、npm 的公开数据和官方文档，没有下载、安装或运行任何恶意包，也请你不要这么做。命令与默认值依 npm CLI 12.2.3 的官方文档整理，查证当天它也是最新版。
+> 这一节的数据，我在 2026 年 12 月 7 日重新打开确认过。我只读公告（advisory）、npm 的公开数据和官方文档。请不要自己下载、安装或运行这些恶意包。命令与默认值依 npm CLI 12.2.3 的官方文档整理，查证当天它也是最新版。
 {: .prompt-info }
 
 ### 案例：@ifasn 底下四个恶意包（真实事件，2026 年 11 月）
@@ -351,7 +351,7 @@ npm view <包名> maintainers time repository.url scripts dependencies bin
 - [ ] **下载历史**：看包页面的每周下载量，和第一个版本是什么时候发布的。**事实**：Koi Security 的研究员在[报告](https://web.archive.org/web/20251005135359/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft)里写，`postmark-mcp` 当时每周约 1,500 次下载。**推论**：下载量低，代表没什么人看过；下载量高，也不代表安全。
 - [ ] **启动那一行**：MCP 设置里的 `npx -y 包名@版本`，我会在写进设置前先审完。**事实**：[npx 文档](https://docs.npmjs.com/cli/v12/commands/npx/)写明，为了避免打错包名带来的安全问题，npx 安装前会先询问，`-y` 会关掉这个提示。MCP 官方 README 的范例也都带 `-y`。这表示确认这一步被省掉了，要由你自己先做。版本号要写死，做法见前面“锁版本”。
 - [ ] **源代码搜索**：想更保险的话，到 repo 搜 `process.env`、`169.254.169.254`、`100.100.100.200`、`security-credentials`、`.aws`、`.ssh`。有两个限制：repo 的内容不一定等于发布到 npm 的内容，而且公告提到有包用 base64 藏起路径，字符串搜索会漏掉。所以搜索只是辅助，不是通过条件。
-- [ ] **跑的地方**：我会把第一次启动放进另外隔离的环境（容器、虚拟机或独立用户），里面不放云端凭证。我在〈[Claude Code 沙箱设置教程](/posts/claude-code-sandbox-setup/)〉写过为什么沙箱不一定管得到 MCP server。
+- [ ] **跑的地方**：我会把第一次启动放进另外隔离的环境（容器、虚拟机或独立用户），里面不放云端凭证。在绑了角色（role）的云端主机上，换一个用户或放进容器，程序可能还是查得到主机的 metadata 服务（IMDS，见下一节）。所以我会选没有绑角色的机器，或先屏蔽对它的访问。我在〈[Claude Code 沙箱设置教程](/posts/claude-code-sandbox-setup/)〉写过为什么沙箱不一定管得到 MCP server。
 
 ### 这类包怎么偷云端凭证
 
