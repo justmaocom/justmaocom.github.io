@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI Search Setup: Semantic Search for Your Site"
-description: "Add natural-language search to any website with Cloudflare AI Search: crawl the site, test in the Playground, enable the public endpoint, and embed the official snippet. Every step has a dashboard screenshot."
+description: "Add natural-language search to your website with Cloudflare AI Search: crawl it, test in the Playground, enable the public endpoint, embed the snippet."
 date: 2026-11-29 11:30:00 +0800
 categories: [Software Development, Web Applications]
 tags: [cloudflare, cloudflare-ai-search, site-search, semantic-search, web-components]

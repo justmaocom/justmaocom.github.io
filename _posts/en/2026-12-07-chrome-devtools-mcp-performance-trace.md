@@ -1,6 +1,6 @@
 ---
 title: "Chrome DevTools MCP: AI Performance Traces, Telemetry Off"
-description: "Chrome DevTools MCP lets Claude Code and Codex record performance traces and find what slows a page. Tested on 1.15.0: one config file turns off the default usage statistics and CrUX lookups, plus the service worker trap that skews the numbers."
+description: "Let Claude Code and Codex record performance traces with Chrome DevTools MCP. Tested on 1.15.0: turn off telemetry and CrUX, and avoid the service worker trap."
 date: 2026-12-07 20:30:00 +0800
 categories: [AI, Software Development]
 tags: [chrome-devtools-mcp, mcp, coding-agent, web-performance, telemetry]
