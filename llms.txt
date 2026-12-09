@@ -30,3 +30,4 @@ Written by [{{ site.author.name }}]({{ site.author.url }}).
 - [About]({{ '/about/' | absolute_url }}): who writes this blog and what it covers
 - [Projects]({{ '/projects/' | absolute_url }}): side projects with source code and write-ups
 - [Atom feed]({{ '/feed.xml' | absolute_url }}): the newest posts with summaries
+- [Full text]({{ '/llms-full.txt' | absolute_url }}): every post in Markdown in one file
