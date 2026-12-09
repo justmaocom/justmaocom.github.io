@@ -449,6 +449,7 @@ The next time two AI agents need to work at once, I suggest starting with `git w
 - [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/): automate the review.
 - [herdr Tutorial: Run Multiple AI Agents in One Terminal](/posts/herdr-run-multiple-ai-agents/): watch several agents at once in a terminal.
 - [Herdr Desktop App: Manage AI Agents With Spaces and Tabs](/posts/herdr-app-desktop-manage-ai-agents/): the same job in a desktop app.
+- [herdr vs Claude Squad vs Agent of Empires: Hands-On Test](/posts/herdr-vs-claude-squad/): how three agent managers create worktrees, and whether deleting a session keeps the branch.
 - [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/): let Claude Code open worktrees itself, and which settings follow.
 - [git-worktree manual](https://git-scm.com/docs/git-worktree): the source of truth for command details.
 - [`gc.worktreePruneExpire` in git-config](https://git-scm.com/docs/git-config#Documentation/git-config.txt-gcworktreePruneExpire): the grace period for automatic cleanup.

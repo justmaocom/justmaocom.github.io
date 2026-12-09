@@ -56,6 +56,8 @@ For commands, shortcuts, state definitions, and what happens when you disconnect
 
 I suggest herdr if you run two or more agents at once, or you often step away or work on a remote machine over SSH. If you only run one agent, or you already have a setup that works, I do not think you need to switch.
 
+If you are choosing between herdr, Claude Squad, and Agent of Empires, I tested all three in [herdr vs Claude Squad vs Agent of Empires: Hands-On Test](/posts/herdr-vs-claude-squad/).
+
 ## Before you start
 
 - A Mac or Linux computer and a terminal. On macOS, the built-in Terminal app is fine.

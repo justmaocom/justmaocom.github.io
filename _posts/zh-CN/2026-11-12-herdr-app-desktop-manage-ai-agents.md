@@ -429,6 +429,7 @@ flowchart LR
 ## 下一步
 
 - 想在终端里管理 agent：[herdr 入门：在终端同时跑多个 AI，找出卡住的那个](/posts/herdr-run-multiple-ai-agents/)（Herdr TUI，和 App 是不同的程序）。
+- 比较 Herdr TUI、Claude Squad 与 Agent of Empires：[herdr vs Claude Squad vs AoE：多 agent 终端工具实测比较](/posts/herdr-vs-claude-squad/)。
 - 让每个 agent 在自己的工作目录里干活：[git worktree 教程：让两个 AI 在同一个 repo 分开工作](/posts/git-worktree-parallel-ai-agents/)。
 - 让 Claude Code 自己开 worktree，并弄清楚哪些设置会跟过去：[Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)。
 
