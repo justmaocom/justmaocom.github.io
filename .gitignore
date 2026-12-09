@@ -32,3 +32,4 @@ AGENTS.md
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/post-images/
+.mcp.json
