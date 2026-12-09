@@ -56,6 +56,8 @@ flowchart LR
 
 同時跑兩個以上的 agent，或常常要離開座位、用 SSH 連遠端機器時，我建議用 herdr。只跑一個 agent，或已經有順手的安排，我覺得不一定要換。
 
+還在 herdr、Claude Squad 與 Agent of Empires 之間猶豫的話，我實測比較過三者，見[herdr vs Claude Squad vs AoE：多 agent 終端機實測比較](/posts/herdr-vs-claude-squad/)。
+
 ## 開始前要準備
 
 - 一台 macOS 或 Linux 電腦，以及終端機。macOS 用內建的「終端機」App 就可以。

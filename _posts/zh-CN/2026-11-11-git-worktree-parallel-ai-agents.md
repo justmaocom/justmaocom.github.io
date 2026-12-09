@@ -451,6 +451,7 @@ git worktree repair
 - [用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)：把审查自动化。
 - [herdr 入门：在终端同时跑多个 AI，找出卡住的那个](/posts/herdr-run-multiple-ai-agents/)：worktree 开多了，在终端同时看好几个 AI 的状态。
 - [Herdr 桌面 App 入门：用 space 与标签页管理多个 AI](/posts/herdr-app-desktop-manage-ai-agents/)：同样的事改用桌面 App 管理。
+- [herdr vs Claude Squad vs AoE：多 agent 终端工具实测比较](/posts/herdr-vs-claude-squad/)：三个多 agent 工具怎么建 worktree，删除时留不留分支。
 - [Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：让 Claude Code 自己开 worktree，以及哪些设置会跟过去。
 - [git-worktree 手册](https://git-scm.com/docs/git-worktree)：命令细节以此为准。
 - [git-config 中的 `gc.worktreePruneExpire`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-gcworktreePruneExpire)：自动清理的宽限期。

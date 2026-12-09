@@ -429,6 +429,7 @@ Two more points about the config folder:
 ## Next steps
 
 - To manage agents in the terminal instead: [herdr Tutorial: Run Multiple AI Agents in One Terminal](/posts/herdr-run-multiple-ai-agents/) (Herdr TUI, a different program from the app).
+- To compare Herdr TUI with Claude Squad and Agent of Empires: [herdr vs Claude Squad vs Agent of Empires: Hands-On Test](/posts/herdr-vs-claude-squad/).
 - To give each agent its own working directory: [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/).
 - Let Claude Code open worktrees itself and see which settings follow: [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/).
 
