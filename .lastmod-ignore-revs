@@ -52,3 +52,4 @@ c4dfeb69305b38a7f17e639ff9be1046198c4cfb # docs(posts): Modern Web Guidance 與 
 8121bd4fb1eb0ac03cf7013e443671ee4009b56e # docs(seo): 五篇英文描述縮到 160 字元內
 b7b809c6b1be8af04aee7d99a7ed4ad70dba7fa2 # fix(seo): 陌生 repo 實測英文標題縮到 57 字寬內並把工具名放前面
 1ae1705386263f231c7cb2bee35d37851390a68d # docs(posts): 英文文章引用陌生 repo 實測新標題的連結文字
+98d230cd3ce56625d207e6dac4fae81bb93cd760 # docs(posts): herdr 兩篇與 git worktree 文章連到多 agent 工具實測比較
