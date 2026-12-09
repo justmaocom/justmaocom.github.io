@@ -160,7 +160,7 @@ config['languages'].each do |lang|
     ['viewport 允許縮放', Dir["#{ root }/{,posts/*/,about/}index.html"],
      ->(s) { s[/<meta\s+name="viewport"[^>]*>/m].then { |tag| tag && !tag.include?('user-scalable') } }],
     ['llms.txt 列出每篇文章', ["#{ root }/llms.txt"],
-     ->(s) { s.scan(%r{\]\(#{ Regexp.escape("#{ origin }#{ prefix }") }/posts/([^/)]+)/\)}).flatten.sort.then { |slugs| slugs.any? && slugs == Dir["#{ root }/posts/*/index.html"].map { |file| File.basename(File.dirname(file)) }.sort } }],
+     ->(s) { s.scan(%r{\]\(#{ Regexp.escape("#{ origin }#{ prefix }") }/posts/([^/)]+)/index\.md\)}).flatten.sort.then { |slugs| slugs.any? && slugs == Dir["#{ root }/posts/*/index.html"].map { |file| File.basename(File.dirname(file)) }.sort } }],
     ['llms-full.txt 收錄每篇文章的全文', ["#{ root }/llms-full.txt"],
      ->(s) {
        dirs = Dir["#{ root }/posts/*/index.html"].map { |file| File.dirname(file) }

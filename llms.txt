@@ -10,6 +10,8 @@ permalink: /llms.txt
 > {{ site.description | normalize_whitespace }}
 
 Written by [{{ site.author.name }}]({{ site.author.url }}).
+
+Post links point to each post's Markdown version. Drop `index.md` from a link to get the HTML page.
 {%- if site.active_lang == site.default_lang %}
 
 ## Other languages
@@ -22,7 +24,7 @@ Written by [{{ site.author.name }}]({{ site.author.url }}).
 
 ## Posts
 {% for post in site.posts %}
-- [{{ post.title | normalize_whitespace }}]({{ post.url | absolute_url }}): {{ post.description | normalize_whitespace }} ({{ post.date | date: '%Y-%m-%d' }})
+- [{{ post.title | normalize_whitespace }}]({{ post.url | absolute_url }}index.md): {{ post.description | normalize_whitespace }} ({{ post.date | date: '%Y-%m-%d' }})
 {%- endfor %}
 
 ## Optional
