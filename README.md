@@ -19,7 +19,7 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the [Chirpy](https://
 - AI search on every page through Cloudflare AI Search: a top-bar button or Ctrl/⌘+K opens a search window that loads on first use and lists only posts in the current language
 - A Newsletter page in the sidebar with a signup form that posts to a self-hosted [listmonk](https://listmonk.app/), with an [ALTCHA](https://altcha.org/) proof-of-work check that loads when a reader first focuses the form
 - Google Analytics and Microsoft Clarity in production, loaded only after consent for visitors in European time zones
-- An `llms.txt` post index, and Markdown versions of posts for requests that send `Accept: text/markdown`
+- An `llms.txt` post index, an `llms-full.txt` with the full text of every post, and Markdown versions of posts for requests that send `Accept: text/markdown`
 - The custom domain `justmao.com`, served through Cloudflare
 
 ## The theme files live in the gem

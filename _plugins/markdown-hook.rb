@@ -1,6 +1,8 @@
 #!/usr/bin/env ruby
 #
 # 替文章與「關於」頁在 index.html 旁多輸出一份 index.md（原始 Markdown），首頁的 index.md 則是 llms.txt。
+# 各語系另把所有文章的 Markdown 依新到舊串成 llms-full.txt，agent 抓一次就能讀完全部文章。
+# 它不做成 Liquid 頁面，因為 _plugins/i18n-hook.rb 會替非 HTML 輸出裡的所有網址補語系前綴，連內文引用的網址也會被改掉。
 #
 # GitHub Pages 不會依 Accept 標頭回不同內容，內容協商由 Cloudflare 的 URL Rewrite Rule 完成：
 # 請求帶 Accept: text/markdown 時把路徑改寫成 <路徑>index.md。規則列出的路徑要與這裡輸出的一致，
@@ -27,6 +29,8 @@ module MarkdownHook
 
   def write(site)
     prefix = site.active_lang == site.default_lang ? '' : "/#{ site.active_lang }"
+    origin = "#{ site.config['url'] }#{ site.baseurl }"
+    bodies = {}
 
     site.collections.values.flat_map(&:docs).each do |doc|
       raw = doc.data['raw_markdown'] or next
@@ -42,11 +46,19 @@ module MarkdownHook
           $2.match?(%r{\A(?:/|[a-z][a-z0-9+.-]*:)}i) ? $& : "#{ $1 }#{ site.baseurl }#{ subpath.chomp('/') }/#{ $2 }"
         end
       end
+      bodies[doc] = body.strip
       title = doc.data['title'] ? "# #{ doc.data['title'] }\n\n" : ''
-      File.write(site.in_dest_dir(doc.url, 'index.md'), "#{ title }#{ body.strip }\n")
+      File.write(site.in_dest_dir(doc.url, 'index.md'), "#{ title }#{ bodies[doc] }\n")
     end
 
     FileUtils.cp(site.in_dest_dir('llms.txt'), site.in_dest_dir('index.md'))
+
+    header = "# #{ site.config['title'] }\n\n> #{ site.config['description'].to_s.split.join(' ') }\n\n" \
+             "The full text of every post, newest first. Post index: #{ origin }#{ prefix }/llms.txt\n"
+    sections = site.posts.docs.reverse.filter_map do |post|
+      bodies[post] && "# #{ post.data['title'] }\n\nSource: #{ origin }#{ prefix }#{ post.url }\n\n#{ bodies[post] }\n"
+    end
+    File.write(site.in_dest_dir('llms-full.txt'), [header, *sections].join("\n"))
   end
 
 end

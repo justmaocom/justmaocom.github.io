@@ -62,7 +62,10 @@ default_pinned = pinned[File.read("#{ site_dir }/blog/index.html")]
      ->(folder, _) { folder == { '$gte' => "#{ origin }/#{ lang }/posts/", '$lt' => "#{ origin }/#{ lang }/posts0" } }],
     *%w(feed.xml sitemap.xml llms.txt).map do |name|
       [name, Dir["#{ root }/#{ name }"], ->(s) { s.scan(/#{ Regexp.escape(origin) }[^"'<>\s]*/) }, is_local_prefix]
-    end
+    end,
+    # 文章內文引用的網址要維持原樣，只看每篇的 Source 行
+    ['llms-full.txt 的文章網址', Dir["#{ root }/llms-full.txt"], ->(s) { s.scan(/^Source: (\S+)/).flatten },
+     ->(url, _) { url.start_with?("#{ origin }/#{ lang }/posts/") }]
   ]
 
   summary = checks.map do |desc, files, extract, valid|

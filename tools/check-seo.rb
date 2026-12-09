@@ -3,7 +3,7 @@
 # 檢查建置成品的 SEO 輸出：作者與署名連結、文章與首頁的結構化資料、標題後綴、tab 頁的結構化資料、標籤頁 noindex、
 # sitemap 內容、x-default 與 feed 連結、封面圖的載入方式、alt 與授權資訊、viewport、首頁的內容、
 # 首頁、文章列表（/blog/）與分類頁的標題與描述、首頁資料指到的文章有沒有三語版本、
-# llms.txt 的文章清單、給 agent 的 Markdown 版本與其中的圖片路徑、文章的 BreadcrumbList。
+# llms.txt 的文章清單、llms-full.txt 的文章全文、給 agent 的 Markdown 版本與其中的圖片路徑、文章的 BreadcrumbList。
 #
 # _plugins/seo-hook.rb 與 _includes/metadata-hook.html 依賴主題和 jekyll-seo-tag 的輸出格式，
 # 格式一變就會靜默失效，所以這裡只看成品。語系網址的檢查在 tools/check-i18n.rb。
@@ -160,7 +160,13 @@ config['languages'].each do |lang|
     ['viewport 允許縮放', Dir["#{ root }/{,posts/*/,about/}index.html"],
      ->(s) { s[/<meta\s+name="viewport"[^>]*>/m].then { |tag| tag && !tag.include?('user-scalable') } }],
     ['llms.txt 列出每篇文章', ["#{ root }/llms.txt"],
-     ->(s) { s.scan(%r{\]\(#{ Regexp.escape("#{ origin }#{ prefix }") }/posts/([^/)]+)/\)}).flatten.sort.then { |slugs| slugs.any? && slugs == Dir["#{ root }/posts/*/index.html"].map { |file| File.basename(File.dirname(file)) }.sort } }],
+     ->(s) { s.scan(%r{\]\(#{ Regexp.escape("#{ origin }#{ prefix }") }/posts/([^/)]+)/index\.md\)}).flatten.sort.then { |slugs| slugs.any? && slugs == Dir["#{ root }/posts/*/index.html"].map { |file| File.basename(File.dirname(file)) }.sort } }],
+    ['llms-full.txt 收錄每篇文章的全文', ["#{ root }/llms-full.txt"],
+     ->(s) {
+       dirs = Dir["#{ root }/posts/*/index.html"].map { |file| File.dirname(file) }
+       s.scan(%r{^Source: #{ Regexp.escape("#{ origin }#{ prefix }") }/posts/([^/\s]+)/$}).flatten.sort.then { |slugs| slugs.any? && slugs == dirs.map { |dir| File.basename(dir) }.sort } &&
+         dirs.all? { |dir| s.include?(File.read("#{ dir }/index.md").sub(/\A# .*\n\n/, '')) }
+     }],
     # Cloudflare 把帶 Accept: text/markdown 的請求改寫到這些檔案，少一份 agent 就會拿到 404
     ['文章與「關於」頁有 Markdown 版本', Dir["#{ root }/{posts/*,about}/index.html"].map { |file| file.sub(/html\z/, 'md') },
      ->(s) { !s.strip.empty? && s !~ /\{% (?:end)?raw %\}/i && markdown_without_closed_fences(s) !~ /<!DOCTYPE/i }],
