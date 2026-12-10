@@ -13,7 +13,7 @@ mermaid: true
 
 同時跑好幾個 coding agent（會自己改檔、跑指令的 AI）時，最容易漏掉的是停下來等你允許的那一個。我讓 Claude Code 停在寫檔的權限提示上，herdr 亮紅點，Agent of Empires（AoE）顯示 `Waiting`。Claude Squad 卻亮綠點，跟做完時一樣。
 
-我在同一台 Mac 上用 Claude Code 試了這三個工具，也比了重開後接不接得回對話、刪除時會不會連分支一起刪。對照組是只用 tmux 搭配 Git worktree：tmux 讓終端機程式在背景繼續跑，worktree 是同一個 repo 的另一個工作目錄。
+我在同一台 Mac 上用 Claude Code 試了這三個工具。對照組是只用 tmux 搭配 Git worktree：tmux 讓終端機程式在背景繼續跑，worktree 是同一個 repo 的另一個工作目錄。
 
 > 我在 2026 年 12 月 9 日用 Claude Code 2.1.340 在 macOS 上測試。工具都用 Homebrew 安裝，版本是 herdr 0.9.5（終端機版）、Claude Squad 1.0.20、AoE 1.26.0（GitHub 已發布 1.27.0）和 tmux 3.8。
 >
@@ -30,7 +30,9 @@ mermaid: true
 | 看 diff | 無 | 有 | 有 |
 | 刪除 | 留分支 | 刪分支 | 留分支 |
 
-「重開後」指背景程序全部停掉，再打開工具時接不接得回原本的對話。herdr 要裝它的 Claude Code 整合才接得回，AoE 則是在我同意它裝 hook 之後量的。「看 diff」指能不能在工具裡直接看檔案改了哪些地方。
+「重開後」指背景程序全部停掉，再打開工具時接不接得回原本的對話。「看 diff」指能不能在工具裡直接看檔案改了哪些地方。
+
+herdr 要裝它的 Claude Code 整合才接得回，AoE 則是在我同意它裝 hook 之後量的。Hook 是 Claude Code 在特定事件發生時自動執行的指令。
 
 ## 三個都能用 Homebrew 安裝
 
@@ -44,7 +46,9 @@ brew install aoe
 - **Claude Squad** 的 README 建議把 `claude-squad` 連結成 `cs`，方便輸入。[Codex Security](/posts/codex-security-cs-scan-repo/) 的指令也叫 `cs`，兩個都裝的話，我建議直接打 `claude-squad`。
 - **AoE** 會連帶安裝 tmux、`libgit2` 和 `openssl@4`。第一次啟動有六步設定，其中一步問要不要傳送匿名使用統計，預設是不傳。依 README 的說明，`aoe serve` 還能讓你在瀏覽器裡看 agent 的狀態。
 
-Claude Squad 和 AoE 都用 tmux 讓 agent 在背景繼續跑。三個工具也都不只支援 Claude Code。Claude Squad 用 `-p` 指定要啟動的程式，`aoe agents` 會列出 AoE 支援的 agent。
+和 herdr 不同，Claude Squad 和 AoE 都靠 tmux 讓 agent 在背景繼續跑。
+
+三個工具都不只支援 Claude Code：Claude Squad 用 `-p` 指定要啟動的程式，`aoe agents` 會列出 AoE 支援的 agent。
 
 ## Claude Squad 每次都建 worktree，AoE 要自己勾
 
@@ -74,7 +78,7 @@ herdr worktree create --branch login-page
 
 - **herdr** 沒裝整合就認得出這個提示，側欄會亮紅點。
 - **Claude Squad** 的綠點在兩種情況下都一樣。要知道 agent 是做完了還是在等你，得切到 `Preview` 看。
-- **AoE** 在我同意它裝 Claude Code hook（下一節會講）之後，會在預覽區上方的資訊欄顯示 `Waiting`。視窗太窄時，這一欄不會出現。
+- **AoE** 在我同意它裝 Claude Code hook 之後，會在預覽區上方的資訊欄顯示 `Waiting`。視窗太窄時，這一欄不會出現。
 
 ![herdr 側欄亮紅點，Claude Code 正在等你允許寫檔](herdr-blocked.webp){: w="962" h="619" }
 
@@ -86,9 +90,19 @@ herdr 和 AoE 也各漏掉了一次提示。Claude Code 問要不要切換到 au
 
 [herdr 的 Agents 文件](https://herdr.dev/tui/docs/0.9.5/agents/)也提到，認不出來的提示可能顯示成 `idle`。所以不論用哪個工具，看到 idle 都要切進去看一眼，才知道 agent 是在等下一個指示，還是在等你回覆。
 
+## 信任提示：三個工具都留給你回答
+
+Claude Code 第一次在測試 repo 裡啟動時，會問你信不信任這個資料夾，預選的是 `No, exit`。在我的測試中，三個工具都沒有替我回答。
+
+- **herdr** 在側欄亮紅點，標成 `blocked`。
+- **Claude Squad** 一樣亮綠點 `Ready`，和做完時分不出來。這次我用的是有 `.mcp.json`（專案的 MCP server 設定）的 repo。
+- **AoE** 在同一個 repo 會先跳出自己的 `Repository Trust` 視窗，列出 `.mcp.json` 裡的 server。不論我選 `Trust & Use` 還是 `Skip`，Claude Code 的信任提示都照樣出現，AoE 標成 `Waiting`。
+
+信任這個資料夾後，Claude Code 會載入哪些設定，可以參考[打開陌生 repo 之前：Claude Code 與 Codex 會自動執行哪些專案設定](/posts/claude-code-codex-untrusted-repo/)。
+
 ## herdr 和 AoE 會在 Claude Code 設定裡加 hook
 
-Hook 是 Claude Code 在特定事件發生時自動執行的指令。herdr 用 hook 記下對話 ID，AoE 用 hook 回報狀態。在我的測試中，兩個工具裝 hook 時都會改 `~/.claude/settings.json`，Claude Squad 則沒有動這個檔案。
+herdr 用 hook 記下對話 ID，AoE 用 hook 回報狀態。在我的測試中，兩個工具裝 hook 時都會改 `~/.claude/settings.json`，Claude Squad 則沒有動這個檔案。
 
 herdr 的 Claude Code 整合要自己安裝。
 
@@ -102,7 +116,7 @@ AoE 則在第一次建立 agent session 時跳出 `Agent Hooks` 確認視窗，�
 
 我按下 `Accept` 後，AoE 為八種事件加了 hook，包括 `PreToolUse`、`Notification` 和 `Stop`。它把回報的狀態寫在 `/tmp/aoe-hooks-<uid>/`。
 
-我建議安裝前先看清楚工具會改哪些設定。hook 裡的指令會由 Claude Code 自動執行，該小心的地方和第三方 plugin 一樣。詳見[裝了第三方 skill 和 MCP 之後，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)。
+hook 裡的指令會由 Claude Code 自動執行，該小心的地方和第三方 plugin 一樣，所以我建議安裝前先看清楚工具會改哪些設定。詳見[裝了第三方 skill 和 MCP 之後，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)。
 
 ## 背景程序停掉後：AoE 接回對話，Claude Squad 開新對話
 
@@ -141,30 +155,20 @@ AoE 則在第一次建立 agent session 時跳出 `Agent Hooks` 確認視窗，�
 
 ![AoE 永久刪除視窗預設勾選 Delete worktree，Delete branch 未勾選](aoe-delete.webp){: w="557" h="346" }
 
-我試過在 Claude Squad 裡先按 `c` 把改動 commit 到分支，再按 `D` 刪 session。刪完之後，就沒有任何分支指著剛才的 commit。如果還沒 commit 就按 `D`，worktree 裡的改動連下面的救援方式也找不回來。
+我試過在 Claude Squad 裡先按 `c` 把改動 commit 到分支，再按 `D` 刪 session。刪完之後，就沒有任何分支指著剛才的 commit。不過只要 Git 還沒清掉那個 commit，就找得回來。
 
-只要 Git 還沒清掉那個 commit，就找得回來。在 repo 裡執行第一行，輸出中的 `dangling commit` 就是沒有分支指著的 commit。找到要救的那一筆後，把第二行的 `<commit>` 換成它的 SHA。
+在 repo 裡執行第一行，輸出中的 `dangling commit` 就是沒有分支指著的 commit。找到要救的那一筆後，把第二行的 `<commit>` 換成它的 SHA。
 
 ```bash
 git fsck --lost-found
 git branch rescue <commit>
 ```
 
-更省事的是事先防範：我建議先 commit，再另外建一個分支指著要留的 commit。我用下面這行建了 `keep` 分支再按 `D`，Claude Squad 的分支被刪掉後，`keep` 還指著同一筆 commit。
+還沒 commit 就按 `D` 的話，worktree 裡的改動不在任何 commit 裡，這個方法也救不回來。所以更省事的是事先防範：我建議先 commit，再另外建一個分支指著要留的 commit。我用下面這行建了 `keep` 分支再按 `D`，Claude Squad 的分支被刪掉後，`keep` 還指著同一筆 commit。
 
 ```bash
 git branch keep <Claude Squad 的分支>
 ```
-
-## 信任提示：三個工具都留給你回答
-
-Claude Code 第一次在測試 repo 裡啟動時，會問你信不信任這個資料夾，預選的是 `No, exit`。在我的測試中，三個工具都沒有替我回答。
-
-- **herdr** 在側欄亮紅點，標成 `blocked`。
-- **Claude Squad** 一樣亮綠點 `Ready`，和做完時分不出來。這次我用的是有 `.mcp.json`（專案的 MCP server 設定）的 repo。
-- **AoE** 在同一個 repo 會先跳出自己的 `Repository Trust` 視窗，列出 `.mcp.json` 裡的 server。不論我選 `Trust & Use` 還是 `Skip`，Claude Code 的信任提示都照樣出現，AoE 標成 `Waiting`。
-
-信任這個資料夾後，Claude Code 會載入哪些設定，可以參考[打開陌生 repo 之前：Claude Code 與 Codex 會自動執行哪些專案設定](/posts/claude-code-codex-untrusted-repo/)。
 
 ## 只用 tmux：接得回對話，但看不出誰在等你
 
@@ -191,13 +195,16 @@ flowchart TD
   A{手動管理就夠？} -->|夠| T["tmux + worktree"]
   A -->|不夠| B{最需要哪個功能？}
   B -->|看誰在等回覆| H[herdr]
+  B -->|接回對話| R{可以裝 hook？}
+  R -->|可以| H
+  R -->|不行| T
   B -->|還原已刪 session| E[AoE]
   B -->|內建 diff| C{可以裝 hook？}
   C -->|可以| E
   C -->|不行| S[Claude Squad]
 ```
 
-只跑一兩個 agent、切換起來還順手時，我會用 tmux。需要在背景程序停掉後接回原本的對話，我會考慮裝了整合的 herdr，或裝了 hook 的 AoE。如果選 Claude Squad，我會先替要留的 commit 建好分支，再按 `D`。
+我平常用 herdr，因為它不用裝 hook 就標得出誰在等我回覆。只跑一兩個 agent、切換起來還順手時，我會直接用 tmux。如果選 Claude Squad，我會先替要留的 commit 建好分支，再按 `D`。
 
 ## 延伸閱讀
 

@@ -11,9 +11,9 @@ image:
 mermaid: true
 ---
 
-同时跑好几个 coding agent（会自己改文件、跑命令的 AI）时，最容易漏掉的是停下来等你允许的那一个。Claude Code 弹出写入确认时，herdr 亮起红点，Agent of Empires（AoE）显示 `Waiting`。Claude Squad 还是一个绿点，跟任务完成时没有区别。
+同时跑好几个 coding agent（会自己改文件、跑命令的 AI）时，最容易漏掉的是停下来等你允许的那一个。我让 Claude Code 停在写入文件的确认提示上，herdr 亮起红点，Agent of Empires（AoE）显示 `Waiting`。Claude Squad 还是一个绿点，跟任务完成时没有区别。
 
-我在同一台 Mac 上用 Claude Code 试了这三款工具，也比了重开后能不能恢复原来的对话、删除时会不会把分支也删掉。对照组是只用 tmux 和 Git worktree 手动管理：tmux 让终端程序在后台继续运行，worktree 是同一个仓库的另一个工作目录。
+我在同一台 Mac 上用 Claude Code 试了这三款工具。对照组是只用 tmux 和 Git worktree 手动管理：tmux 让终端程序在后台继续运行，worktree 是同一个仓库的另一个工作目录。
 
 > 我在 2026 年 12 月 9 日用 Claude Code 2.1.340 在 macOS 上测试。工具都用 Homebrew 安装，版本是 herdr 0.9.5（终端版）、Claude Squad 1.0.20、AoE 1.26.0（GitHub 上已发布 1.27.0）和 tmux 3.8。
 >
@@ -30,7 +30,9 @@ mermaid: true
 | 看 diff | 无 | 有 | 有 |
 | 删除 | 留分支 | 删分支 | 留分支 |
 
-“重开后”指后台进程全部停掉之后，再打开工具能不能恢复原来的对话。herdr 要装它的 Claude Code 集成才能恢复，AoE 则是在我同意它安装 hook 之后测的。“看 diff”指能不能在工具里直接看文件改了哪些地方。
+“重开后”指后台进程全部停掉之后，再打开工具能不能恢复原来的对话。“看 diff”指能不能在工具里直接看文件改了哪些地方。
+
+herdr 要装它的 Claude Code 集成才能恢复，AoE 则是在我同意它安装 hook 之后测的。Hook 是 Claude Code 在特定事件发生时自动执行的命令。
 
 ## 三款工具都能用 Homebrew 安装
 
@@ -44,11 +46,13 @@ brew install aoe
 - **Claude Squad** 的 README 建议为 `claude-squad` 建一个名为 `cs` 的软链接。[Codex Security](/posts/codex-security-cs-scan-repo/) 的命令也叫 `cs`，两个都装的话，我建议直接用完整的命令名 `claude-squad`。
 - **AoE** 会一并安装 tmux、`libgit2` 和 `openssl@4`。首次启动有六步引导，其中一步会询问是否发送匿名使用数据，默认不发送。根据 README 的说明，`aoe serve` 可以启动 Web 面板，在浏览器里查看 agent 的状态。
 
-Claude Squad 和 AoE 用 tmux 让 agent 在后台继续运行。三款工具也不只支持 Claude Code。Claude Squad 用 `-p` 指定启动哪个程序，`aoe agents` 可以列出 AoE 支持的 agent。
+和 herdr 不同，Claude Squad 和 AoE 都靠 tmux 让 agent 在后台继续运行。
+
+三款工具都不只支持 Claude Code：Claude Squad 用 `-p` 指定启动哪个程序，`aoe agents` 可以列出 AoE 支持的 agent。
 
 ## Claude Squad 每次都建 worktree，AoE 要自己勾选
 
-给每个 agent 单独建一个 worktree，就能避免它们同时改同一份文件。三款工具的创建方式和默认路径各不相同：
+我会给每个 agent 单独建一个 worktree，免得两个 agent 同时改同一份文件。三款工具的创建方式和默认路径各不相同：
 
 - **herdr** 需要手动建，可以运行命令，也可以按 `prefix+shift+g`。默认路径是 `~/.herdr/worktrees/<repo>/<分支>`。
 - **Claude Squad** 按 `n` 并输入名称，就会在 `~/.claude-squad/worktrees/` 下创建 worktree。新分支默认带系统用户名前缀，比如 `alice/login-page`。要改前缀，可以调整 `~/.claude-squad/config.json` 里的 `branch_prefix`。
@@ -74,7 +78,7 @@ herdr worktree create --branch login-page
 
 - **herdr** 没装集成也能识别这条提示，侧栏会亮红点。
 - **Claude Squad** 在两种情况下都亮绿点。切到 `Preview` 看终端内容，才能分清它是在等你还是已经做完了。
-- **AoE** 在我同意它安装 Claude Code hook（下一节会讲）之后，会在预览区上方的信息栏显示 `Waiting`。窗口太窄时，这一栏不会出现。
+- **AoE** 在我同意它安装 Claude Code hook 之后，会在预览区上方的信息栏显示 `Waiting`。窗口太窄时，这一栏不会出现。
 
 ![herdr 的侧栏亮起红点，Claude Code 正在等你允许写入](herdr-blocked.webp){: w="962" h="619" }
 
@@ -86,9 +90,19 @@ herdr 和 AoE 也各漏掉了一条提示。Claude Code 询问是否切换到 au
 
 [herdr 的 Agents 文档](https://herdr.dev/tui/docs/0.9.5/agents/)里提到，工具碰到识别不了的提示时可能会显示 `idle`。所以不管用哪款工具，看到 idle 都先切进去看看 Claude Code 在等什么。
 
+## 信任提示：三款工具都留给你回答
+
+Claude Code 第一次在测试仓库启动时，会询问是否信任当前目录，默认选中 `No, exit`。在我的测试中，三款工具都等我自己回答。
+
+- **herdr** 在侧栏亮红点，状态是 `blocked`。
+- **Claude Squad** 还是绿点 `Ready`，和做完时看不出区别。这次测的是带有 `.mcp.json`（项目的 MCP server 配置）的仓库。
+- **AoE** 用的是同一个仓库。它先弹出自己的 `Repository Trust` 窗口，列出 `.mcp.json` 中的服务器。无论我选 `Trust & Use` 还是 `Skip`，Claude Code 的信任提示都照样出现，AoE 显示 `Waiting`。
+
+信任目录之后会加载哪些项目配置，可以参考[打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)。
+
 ## herdr 和 AoE 会在 Claude Code 设置里加 hook
 
-Hook 是 Claude Code 在特定事件发生时自动执行的命令。herdr 用 hook 记录对话 ID，AoE 用 hook 上报状态。在这次测试中，两款工具安装 hook 时都会修改 `~/.claude/settings.json`，Claude Squad 没有改这个文件。
+herdr 用 hook 记录对话 ID，AoE 用 hook 上报状态。在我的测试中，两款工具安装 hook 时都会修改 `~/.claude/settings.json`，Claude Squad 没有改这个文件。
 
 herdr 的 Claude Code 集成需要手动安装。
 
@@ -102,7 +116,7 @@ AoE 首次创建 agent 会话时会弹出 `Agent Hooks` 确认窗口，列出要
 
 我点击 `Accept` 后，AoE 为八种事件添加了 hook，其中包括 `PreToolUse`、`Notification` 和 `Stop`。它把上报的状态写到 `/tmp/aoe-hooks-<uid>/` 下。
 
-我建议装之前先看一下工具要改哪些设置。hook 里的命令会由 Claude Code 自动运行，要注意的地方和第三方插件一样。可以参考[装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)。
+hook 里的命令会由 Claude Code 自动运行，要注意的地方和第三方插件一样，所以我建议装之前先看一下工具要改哪些设置。可以参考[装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)。
 
 ## 后台进程停掉后：AoE 恢复对话，Claude Squad 另开新对话
 
@@ -141,30 +155,20 @@ AoE 首次创建 agent 会话时会弹出 `Agent Hooks` 确认窗口，列出要
 
 ![AoE 的永久删除窗口默认勾选 Delete worktree，未勾选 Delete branch](aoe-delete.webp){: w="557" h="346" }
 
-我试过先按 `c` 提交改动，再按 `D` 删除会话。操作结束后，已经没有分支指向那条提交。如果还没提交就按 `D`，worktree 里的改动用下面的办法也找不回来。
+我试过先按 `c` 提交改动，再按 `D` 删除会话。操作结束后，已经没有分支指向那条提交。不过只要 Git 还没清理掉那条提交，就有机会找回来。
 
-只要 Git 还没清理掉那条提交，就有机会找回来。在仓库里运行第一条命令，输出中的 `dangling commit` 就是没有分支指向的提交。确认要救哪一条后，把第二条命令里的 `<commit>` 换成它的 SHA。
+在仓库里运行第一条命令，输出中的 `dangling commit` 就是没有分支指向的提交。确认要救哪一条后，把第二条命令里的 `<commit>` 换成它的 SHA。
 
 ```bash
 git fsck --lost-found
 git branch rescue <commit>
 ```
 
-更省事的是提前预防：我建议先提交，再给要保留的提交另建一个分支。我用下面的命令建了 `keep` 分支再按 `D`，Claude Squad 的分支删掉后，`keep` 仍然指向同一条提交。
+如果还没提交就按 `D`，worktree 里的改动不在任何提交里，这个办法也找不回来。所以更省事的是提前预防：我建议先提交，再给要保留的提交另建一个分支。我用下面的命令建了 `keep` 分支再按 `D`，Claude Squad 的分支删掉后，`keep` 仍然指向同一条提交。
 
 ```bash
 git branch keep <Claude Squad 的分支>
 ```
-
-## 信任提示：三款工具都留给你回答
-
-Claude Code 第一次在测试仓库启动时，会询问是否信任当前目录，默认选中 `No, exit`。在我的测试中，三款工具都等我自己回答。
-
-- **herdr** 在侧栏亮红点，状态是 `blocked`。
-- **Claude Squad** 还是绿点 `Ready`，和做完时看不出区别。这次测的是带有 `.mcp.json`（项目的 MCP server 配置）的仓库。
-- **AoE** 用的是同一个仓库。它先弹出自己的 `Repository Trust` 窗口，列出 `.mcp.json` 中的服务器。无论我选 `Trust & Use` 还是 `Skip`，Claude Code 的信任提示都照样出现，AoE 显示 `Waiting`。
-
-信任目录之后会加载哪些项目配置，可以参考[打开陌生 repo 之前：Claude Code 与 Codex 会自动执行哪些项目设置](/posts/claude-code-codex-untrusted-repo/)。
 
 ## 只用 tmux：能恢复对话，但看不出谁在等你
 
@@ -191,13 +195,16 @@ flowchart TD
   A{手动管理够用吗？} -->|够用| T["tmux + worktree"]
   A -->|不够用| B{最需要哪个功能？}
   B -->|看谁在等回复| H[herdr]
+  B -->|恢复对话| R{能安装 hook 吗？}
+  R -->|能| H
+  R -->|不能| T
   B -->|恢复已删除的会话| E[AoE]
   B -->|内置 diff| C{能安装 hook 吗？}
   C -->|能| E
   C -->|不能| S[Claude Squad]
 ```
 
-如果只跑一两个 agent，来回切换还算方便，我会用 tmux。需要在后台进程停掉后恢复原来的对话，我会考虑装了集成的 herdr，或装了 hook 的 AoE。如果用 Claude Squad，按 `D` 之前我会先给要保留的提交建个分支。
+我平时用 herdr，因为它不用装 hook 就能标出谁在等我回复。如果只跑一两个 agent，来回切换还算方便，我会直接用 tmux。用 Claude Squad 的话，按 `D` 之前我会先给要保留的提交建个分支。
 
 ## 延伸阅读
 

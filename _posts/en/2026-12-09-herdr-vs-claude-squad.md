@@ -13,7 +13,7 @@ mermaid: true
 
 When you run several coding agents (AI tools that edit files and run commands) at once, the one you're most likely to miss is the agent waiting for your approval. I stopped Claude Code at a file-write prompt: herdr showed a red dot and Agent of Empires (AoE) showed `Waiting`. Claude Squad showed a green dot, the same one it shows when a task is done.
 
-I tested all three on the same Mac with Claude Code. I also checked which ones bring the conversation back after their background processes stop, and which delete your Git branch on cleanup. As a baseline, I ran the same steps with plain tmux, which keeps terminal programs running in the background, and Git worktrees (extra working directories of the same repo).
+I tested all three on the same Mac with Claude Code. As a baseline, I ran the same steps with plain tmux, which keeps terminal programs running in the background, and Git worktrees (extra working directories of the same repo).
 
 > I ran the tests on macOS on December 9, 2026, with Claude Code 2.1.340. I installed herdr TUI 0.9.5, Claude Squad 1.0.20, AoE 1.26.0 (1.27.0 was already out on GitHub), and tmux 3.8 through Homebrew.
 >
@@ -30,7 +30,9 @@ I tested all three on the same Mac with Claude Code. I also checked which ones b
 | Diff | No | Yes | Yes |
 | Branch | Kept | Deleted | Kept |
 
-Worktree says whether a new session creates one for you, and Resume says whether the conversation comes back after every background process stops. herdr needs its Claude Code integration to resume, and I measured AoE after accepting its hooks. Diff means you can see the file changes without leaving the tool.
+Worktree says whether a new session creates one for you, and Resume says whether the conversation comes back after every background process stops. Diff means you can see the file changes without leaving the tool.
+
+herdr needs its Claude Code integration to resume, and I measured AoE after accepting its hooks. A hook is a command Claude Code runs when a particular event occurs.
 
 ## Install all three with Homebrew
 
@@ -44,7 +46,9 @@ brew install aoe
 - **Claude Squad** installs as `claude-squad`, and its README suggests making a symlink named `cs`. [Codex Security](/posts/codex-security-cs-scan-repo/) has a `cs` command of its own, so if you use both, I'd suggest sticking with `claude-squad`.
 - **AoE** pulls in tmux, `libgit2`, and `openssl@4`. The first run has six setup steps, including a prompt for anonymous usage data that defaults to off. According to the README, `aoe serve` opens a dashboard where you can check on agents from a browser.
 
-Claude Squad and AoE run each agent in a tmux session, so it keeps running in the background. All three also work with agents other than Claude Code: in Claude Squad, `-p` sets the program to launch, and `aoe agents` lists the ones AoE supports.
+Unlike herdr, Claude Squad and AoE run each agent in a tmux session, so it keeps running in the background.
+
+All three work with agents other than Claude Code: in Claude Squad, `-p` sets the program to launch, and `aoe agents` lists the ones AoE supports.
 
 ## Worktrees: always in Claude Squad, opt-in in AoE
 
@@ -74,7 +78,7 @@ I asked Claude Code to create a file. I noted what each tool showed at the write
 
 - **herdr** caught the write prompt without its integration and showed a red dot in the sidebar.
 - **Claude Squad** showed the same green dot at the prompt and after the task. I had to open `Preview` to see whether Claude Code wanted a reply.
-- **AoE** showed `Waiting` above the preview after I installed its Claude Code hooks, which the next section covers. The status sits in an info bar that disappears when the window is too narrow.
+- **AoE** showed `Waiting` above the preview after I installed its Claude Code hooks. The status sits in an info bar that disappears when the window is too narrow.
 
 ![herdr shows a red dot in the sidebar while Claude Code waits for permission to write a file](herdr-blocked.webp){: w="962" h="619" }
 
@@ -86,9 +90,19 @@ herdr and AoE each missed one prompt. When Claude Code asked to switch to auto m
 
 The [herdr Agents docs](https://herdr.dev/tui/docs/0.9.5/agents/) say prompts herdr doesn't recognize can show up as `idle`. Whichever tool you use, check the terminal before you assume an idle agent is ready for a new task.
 
+## All three leave the trust prompt to you
+
+On first launch in the test repo, Claude Code asked whether to trust the folder and preselected `No, exit`. In my tests, none of the three tools answered for me.
+
+- **herdr** lit up red and marked the session `blocked`.
+- **Claude Squad** showed its usual green `Ready` dot, which looks the same as a finished task. I ran this one in a repo with a `.mcp.json` file (the project's MCP server settings).
+- **AoE** first opened its own `Repository Trust` dialog in that same repo and listed the servers from `.mcp.json`. Whether I picked `Trust & Use` or `Skip`, Claude Code still asked whether to trust the folder, and AoE showed `Waiting`.
+
+For what Claude Code loads after you trust a folder, see [Claude Code and Codex: What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/).
+
 ## herdr and AoE add hooks to Claude Code's settings
 
-A hook is a command Claude Code runs when a particular event occurs. In my tests, herdr used a hook to record the conversation ID, and AoE used hooks to report status. Both updated `~/.claude/settings.json` when I installed their hooks, while Claude Squad left that file alone.
+In my tests, herdr used a hook to record the conversation ID, and AoE used hooks to report status. Both updated `~/.claude/settings.json` when I installed their hooks, while Claude Squad left that file alone.
 
 You install herdr's Claude Code integration yourself.
 
@@ -102,7 +116,7 @@ AoE opens an `Agent Hooks` dialog the first time you create an agent session. It
 
 After I clicked `Accept`, AoE added hooks for eight events, including `PreToolUse`, `Notification`, and `Stop`. It writes the status reports under `/tmp/aoe-hooks-<uid>/`.
 
-I'd suggest checking which settings a tool will change before you install its hooks. Claude Code runs those commands on its own, so the same caution applies as with third-party plugins. See [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/).
+Claude Code runs hook commands on its own, so the same caution applies as with third-party plugins. That's why I'd suggest checking which settings a tool will change before you install its hooks. See [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/).
 
 ## After the background processes stop, AoE resumes and Claude Squad starts over
 
@@ -141,30 +155,20 @@ Closing the interface leaves the agents running in all three tools. To simulate 
 
 ![AoE's permanent deletion dialog with Delete worktree checked and Delete branch unchecked](aoe-delete.webp){: w="557" h="346" }
 
-I tried committing with `c` and then deleting the Claude Squad session with `D`. Afterward, no branch pointed to that commit. If you press `D` before committing, the changes in the worktree are gone, and the recovery below won't bring them back.
+I tried committing with `c` and then deleting the Claude Squad session with `D`. Afterward, no branch pointed to that commit. Until Git prunes it, though, you can still recover it.
 
-Until Git prunes it, you can still recover the commit. Run the first command in the repo and look for a `dangling commit`, which is a commit no branch points to. Then replace `<commit>` in the second command with its SHA.
+Run the first command in the repo and look for a `dangling commit`, which is a commit no branch points to. Then replace `<commit>` in the second command with its SHA.
 
 ```bash
 git fsck --lost-found
 git branch rescue <commit>
 ```
 
-Preventing the loss is easier. I'd suggest committing and then creating another branch at that commit before you press `D`. In my test, I made `keep` with the command below, and it still pointed to the same commit after `D` deleted Claude Squad's branch.
+If you press `D` before committing, the changes in the worktree were never in a commit, so this won't bring them back. Preventing the loss is easier: I'd suggest committing and then creating another branch at that commit before you press `D`. In my test, I made `keep` with the command below, and it still pointed to the same commit after `D` deleted Claude Squad's branch.
 
 ```bash
 git branch keep <claude-squad-branch>
 ```
-
-## All three leave the trust prompt to you
-
-On first launch in the test repo, Claude Code asked whether to trust the folder and preselected `No, exit`. In my tests, none of the three tools answered for me.
-
-- **herdr** lit up red and marked the session `blocked`.
-- **Claude Squad** showed its usual green `Ready` dot, which looks the same as a finished task. I ran this one in a repo with a `.mcp.json` file (the project's MCP server settings).
-- **AoE** first opened its own `Repository Trust` dialog in that same repo and listed the servers from `.mcp.json`. Whether I picked `Trust & Use` or `Skip`, Claude Code still asked whether to trust the folder, and AoE showed `Waiting`.
-
-For what Claude Code loads after you trust a folder, see [Claude Code and Codex: What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/).
 
 ## Plain tmux resumes, but can't show who's waiting
 
@@ -191,13 +195,16 @@ flowchart TD
   A{Manual management enough?} -->|Yes| T["tmux + worktree"]
   A -->|No| B{Which feature matters most?}
   B -->|Spot waiting agents| H[herdr]
+  B -->|Resume conversations| R{Can you install hooks?}
+  R -->|Yes| H
+  R -->|No| T
   B -->|Restore deleted sessions| E[AoE]
   B -->|Built-in diff| C{Can you install hooks?}
   C -->|Yes| E
   C -->|No| S[Claude Squad]
 ```
 
-I stick with tmux when I'm running one or two agents and can keep up by switching sessions. If I need to resume after the background processes stop, I'd consider herdr with its integration or AoE with hooks installed. With Claude Squad, I'd keep any commit I care about on a separate branch before pressing `D`.
+I use herdr day to day because it flags the agent waiting on me without any hooks. When I'm running one or two agents and can keep up by switching sessions, I stick with tmux. With Claude Squad, I'd keep any commit I care about on a separate branch before pressing `D`.
 
 ## Further reading
 
