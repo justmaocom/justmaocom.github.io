@@ -135,6 +135,7 @@ flowchart TD
 
 - [mattpocock/skills 系列导读：这套 skill 是什么、六篇该怎么读](/posts/mattpocock-skills-series-guide/)：六篇按开发顺序排。
 - [pstack 系列导读：这套 skill 是什么、四篇该怎么读](/posts/pstack-series-guide/)：四篇按工作流程排。
+- [Superpowers 教程：v7 的安装与完整流程，对照 pstack、mattpocock/skills](/posts/superpowers-claude-code-tutorial/)：第三套 skill，装好后自动触发。
 - [自己写 Agent Skill：从 SKILL.md 结构到触发测试与维护](/posts/agent-skill-authoring-guide/)：两套都不合用时，自己写一个。
 - [装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)：装任何一套之前，先看权限与锁版本。
 - [mattpocock/skills 的 README](https://github.com/mattpocock/skills/blob/d1478fcb140db0b93c0c8df17bcfd311844749d0/README.md)：各家 AI 编程助手的安装方式（`1.3.2`）。
