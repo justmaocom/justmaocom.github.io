@@ -137,7 +137,7 @@ hook 里的命令会由 Claude Code 自动运行，要注意的地方和第三�
 
 - **Claude Squad** 的 `Diff` 标签页显示 worktree 里的改动，会话列表还会显示增减的行数。按 `c` 会把改动提交到分支、暂停会话，再移除 worktree。分支名会被复制到剪贴板，覆盖你原来复制的内容。
 - **AoE** 按 `D` 可以打开 diff，左边列出有改动的文件，右边显示与基准分支的差异。
-- **herdr** 没有内置 diff 或提交功能。我会在当前工作区另开一个窗格，用 Git 看改动。
+- **herdr** 没有内置 diff 或提交功能。我会在当前工作区另开一个窗格，用 Git 看改动。第三方 plugin reviewr 补上了 diff，装之前要注意的地方见 [herdr plugin 实测](/posts/herdr-plugins/)。
 
 ## 删除 Claude Squad 会话也会删掉它新建的分支
 

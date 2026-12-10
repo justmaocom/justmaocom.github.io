@@ -137,7 +137,7 @@ hook 裡的指令會由 Claude Code 自動執行，該小心的地方和第三�
 
 - **Claude Squad** 的 `Diff` 分頁顯示 worktree 的改動，session 清單也會標出增減行數。按 `c` 會把改動 commit 到分支、暫停 session，再移除 worktree。分支名稱會被複製到剪貼簿，蓋掉你原本複製的內容。
 - **AoE** 按 `D` 開啟 diff，左邊是改過的檔案，右邊是和基底分支比較的差異。
-- **herdr** 沒有內建 diff 或 commit 功能。我會在同一個工作區另開一個 pane，用 Git 看改動。
+- **herdr** 沒有內建 diff 或 commit 功能。我會在同一個工作區另開一個 pane，用 Git 看改動。第三方 plugin reviewr 補上了 diff，裝之前要注意的地方見 [herdr plugin 實測](/posts/herdr-plugins/)。
 
 ## 刪除 Claude Squad 的 session 也會刪掉它新建的分支
 
