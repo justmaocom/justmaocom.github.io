@@ -234,6 +234,8 @@ I'd go through this config item by item:
 - `PostToolUse` with `"matcher": "Edit|Write"` runs `format.sh` every time Claude finishes changing a file with the Edit or Write tool.
 - `${CLAUDE_PLUGIN_ROOT}` stands for the folder where the plugin lives after installation. When a command only says "run some script," open that script too, because the script does the actual work.
 
+For a real example, Superpowers uses a SessionStart hook to put the full text of a skill into every new conversation. See [Superpowers for Claude Code](/posts/superpowers-claude-code-tutorial/).
+
 If a hook does any of the following, I'd stop and find out why:
 
 - Downloading something with `curl` or `wget` and running it right away

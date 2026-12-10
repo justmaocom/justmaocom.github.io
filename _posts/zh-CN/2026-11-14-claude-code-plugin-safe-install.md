@@ -234,6 +234,8 @@ claude plugin marketplace list
 - `PostToolUse` 加上 `"matcher": "Edit|Write"`：Claude 每次用 Edit 或 Write 工具改完文件，就执行 `format.sh`。
 - `${CLAUDE_PLUGIN_ROOT}` 代表 plugin 安装后所在的文件夹。命令只写“去执行某个脚本”时，要把那个脚本也打开来看，真正做事的是它。
 
+实际的例子是 Superpowers：它的 SessionStart hook 在每次对话开头，把一份 skill 的全文塞进对话，见《[Superpowers 教程](/posts/superpowers-claude-code-tutorial/)》。
+
 hook 有下面这些行为时，我会先停下来弄清楚原因：
 
 - 用 `curl`、`wget` 下载东西后直接执行
