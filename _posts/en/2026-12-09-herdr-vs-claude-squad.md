@@ -137,7 +137,7 @@ Closing the interface leaves the agents running in all three tools. To simulate 
 
 - **Claude Squad** shows file changes in the `Diff` tab and line counts in the session list. Pressing `c` commits the changes, pauses the session, and removes the worktree. It also copies the branch name to your clipboard, replacing whatever you had copied.
 - **AoE** opens a diff view when you press `D`. Changed files are on the left, and the diff against the base branch is on the right.
-- **herdr** has no built-in diff or commit action. I open another pane in the same workspace and use Git there.
+- **herdr** has no built-in diff or commit action. I open another pane in the same workspace and use Git there. The third-party reviewr plugin adds a diff view; see [my herdr plugin test](/posts/herdr-plugins/) for what to check before you install it.
 
 ## Deleting a Claude Squad session also deletes the branch it created
 
