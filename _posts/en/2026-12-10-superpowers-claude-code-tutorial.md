@@ -15,7 +15,7 @@ I installed Superpowers in Claude Code and gave it a two-part request: add a mon
 
 I added the second part on purpose. Given only the first part, it sometimes proposes a design first, and other times decides the request is clear enough and finishes the change in 17 seconds.
 
-The feature added 23 lines of code. The run times Claude Code showed add up to about 5 minutes, and usage came to about $1.65 at API prices. Of that, $1.33 went to the subagent mode I picked, even though Superpowers had recommended a cheaper mode.
+The feature added 23 lines of code, and the run times Claude Code showed add up to about 5 minutes. Claude Code estimated the cost from token usage at API prices: about $1.65, not an actual bill. Of that, $1.33 went to the subagent mode I picked, even though Superpowers had recommended a cheaper mode.
 
 Superpowers itself is a set of 15 skills by Jesse Vincent. Once installed, it makes a coding agent (an AI that edits files and runs commands on its own) follow a fixed workflow. The agent clarifies the request, writes a plan, builds with TDD (tests first, then code), reviews the work, and finishes the branch.
 
@@ -143,7 +143,7 @@ Because this was a short design doc, it skipped the "builder check," which only 
 
 ## writing-plans: Plans Record Decisions, Not Full Code
 
-The README says each task in a plan is 2 to 5 minutes of work with complete code, but that part is out of date. v6.4.2 changed [`writing-plans`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md) so that a plan records only what the implementer can't decide alone: which file to change, function signatures, test assertions, and the values from the spec.
+The README says each task in a plan is 2 to 5 minutes of work with complete code, but that part of the README is out of date. v6.4.2 changed [`writing-plans`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md) so that a plan records only what the implementer can't decide alone: which file to change, function signatures, test assertions, and the values from the spec.
 
 Per the [RELEASE-NOTES](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/RELEASE-NOTES.md#v642-2026-09-25), the change came because some models started building the whole project halfway through writing the plan. When the author reproduced the same case with the new approach, planning took a quarter of the time.
 

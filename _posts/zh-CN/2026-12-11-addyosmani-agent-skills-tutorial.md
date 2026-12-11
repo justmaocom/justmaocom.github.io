@@ -11,7 +11,9 @@ image:
 mermaid: true
 ---
 
-我在装了 agent-skills 的 Claude Code 输入 `/spec`，得到的是 `Unknown command`，要输入 `/agent-skills:spec` 才能用。输对之后，它按流程从写规格做到上线前检查，ship 判了两次 NO-GO，第二次抓到的正是上一轮修复带进来的性能问题。但改用大白话提需求时，它两次都没有调用任何 skill，所以这套 skill 要靠你自己输入命令。
+我在装了 agent-skills 的 Claude Code 输入 `/spec`，得到的是 `Unknown command`，要输入 `/agent-skills:spec` 才能用。输对之后，它按流程从写规格一路做到上线前检查 ship。
+
+ship 的结论是 GO 或 NO-GO，NO-GO 代表不准上线。这次它判了两次 NO-GO，第二次抓到的正是上一轮修复带进来的性能问题。但改用大白话提需求时，它两次都没有调用任何 skill，所以这套 skill 要靠你自己输入命令。
 
 > 以 agent-skills [0.6.19](https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488)（2026-12-03 发布）为准，Claude Code 的 marketplace 安装的就是这个 commit。我在 2026-12-11 用 Claude Code 2.1.345 搭配 Sonnet 5.5（默认的 medium effort）实测。
 {: .prompt-info }
@@ -49,7 +51,7 @@ plugin 只装在这个 repo，但添加 marketplace 的记录写进了用户级�
 
 这个 plugin 没有注册任何 hook（在固定时机自动执行的 shell 命令）。repo 的 `hooks/` 目录仍有几个脚本，要自己写进配置才会执行。
 
-根据 [0.6.10 的 release notes](https://github.com/addyosmani/agent-skills/releases/tag/0.6.10)，它原本会在每次对话开始时塞入 `using-agent-skills`，后来去掉了。release notes 写的理由是 Claude Code 已经会根据 skill 的描述自己挑 skill，再塞一份等于叠两层路由，每次对话还多花约 3.5k token。
+根据 [0.6.10 的 release notes](https://github.com/addyosmani/agent-skills/releases/tag/0.6.10)，它原本会在每次对话开始时塞入 `using-agent-skills`，后来去掉了。release notes 写的理由是 Claude Code 已经会根据 skill 的描述自己挑 skill。`using-agent-skills` 是一份教 AI 挑 skill 的说明，再塞进来等于有两套机制在挑，每次对话还多花约 3.5k token。
 
 装之前要看哪些文件、三种安装范围各写进哪里，见《[Claude Code plugin 安全安装](/posts/claude-code-plugin-safe-install/)》。其他工具可以用 README 列的 `npx skills add` 一次装 26 个 skill，做法见《[npx skills add 教程](/posts/npx-skills-add-install-review/)》。Codex、Gemini CLI 等工具，README 另外列了各自的安装方式。
 
@@ -206,7 +208,7 @@ merge 前帮我 review 这次 --json 的改动
 ![终端实际输出：第二次 ship 判 NO-GO，blocker 是 fence 开头的 regex 有二次方时间复杂度，表格列出 2.5 万、5 万、10 万个反引号分别耗时 183、731、2,944 毫秒，修复前同样的输入是 0 毫秒](term-ship2.webp){: w="1045" h="480" }
 _第二次 ship：上一轮的修复让 regex 变慢（实际输出）_
 
-security-auditor 发现，一行里的反引号一多，处理时间会随数量的平方增长，10 万个就要 2.9 秒。主对话也承认，上一轮的检查只验证行为对不对，没有测时间。
+security-auditor 发现，一行里的反引号一多，处理时间会随反引号数量的平方增长，10 万个反引号就要 2.9 秒。主对话也承认，上一轮的检查只验证行为对不对，没有测时间。
 
 我再请它按建议全部修复。它改成线性的写法并补上性能测试，又一次自己改判 GO，同样没有重新派 persona。第三次输入 `/agent-skills:ship`，三个 persona 都没找到 Medium 以上或 Required 的问题，这次才是 GO：
 

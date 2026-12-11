@@ -47,7 +47,7 @@ The `PostToolUse` matcher is `*`, so any tool can trigger the hook. Whether clau
 
 ## Turn Off Telemetry Before Installing
 
-By default, claude-mem sends anonymous usage data through PostHog. The interactive installer asks whether to enable telemetry. A non-interactive install skips the question and uses the saved choice or the default. I ran the opt-out command before installing, then checked the status. See the [telemetry docs](https://docs.claude-mem.ai/telemetry).
+By default, claude-mem sends anonymous usage data through PostHog. The interactive installer asks whether to enable telemetry. A non-interactive install skips the question and uses the saved choice, or the default if there is none, which is telemetry on. I ran the opt-out command before installing, then checked the status. See the [telemetry docs](https://docs.claude-mem.ai/telemetry).
 
 ```bash
 npx claude-mem telemetry disable
@@ -177,7 +177,7 @@ These defaults come from the [configuration docs](https://docs.claude-mem.ai/con
 | Tools to skip | Five, including `Skill` and `TodoWrite` | Edit `CLAUDE_MEM_SKIP_TOOLS` |
 | claude-mem's own updater | On, with daily checks and installs while idle | Set `CLAUDE_MEM_AUTO_UPDATE` to `"false"` |
 
-claude-mem's updater installs only the release its author has approved for automatic updates. When I checked on the morning of December 4 (Taipei time), npm had 17.2.2 and the updater was set to install 17.2.2, one release newer than the 17.2.1 I tested.
+claude-mem's updater installs only the release its author has approved for automatic updates. When I checked on the morning of December 4 (Taipei time), npm had 17.2.2 and the updater was set to install 17.2.2, one release newer than the 17.2.1 I tested. The two version numbers differ because a newer release was already out when I checked.
 
 Claude Code can also update plugins through its marketplace. On my machine, `npx claude-mem doctor` showed that setting was on. If you want to update only by hand, disable the updater in the table and turn off auto-update for claude-mem's marketplace under **Marketplaces** in `/plugin`. See how the two settings interact in the [auto-update docs](https://docs.claude-mem.ai/auto-update).
 
@@ -258,7 +258,7 @@ A key in a `curl` response falls outside the tags in your prompt. Auto-redaction
 
 ## What Did Auto-Redaction Catch in My Test?
 
-I turned on `CLAUDE_MEM_REDACT_ENABLED`, restarted the worker, and sent the same fake key along with a test database password. The OpenAI-style key became a placeholder. The password was still visible.
+I turned on `CLAUDE_MEM_REDACT_ENABLED`, restarted the worker, and sent the same fake key along with a test database password. claude-mem replaced the OpenAI-style key with the placeholder `<redacted type='openai_key'/>`. The password was still visible.
 
 ```text
 2|Can I use this test key: <redacted type='openai_key'/>? The database password is DB_PASSWORD=hunter2hunter2
@@ -280,7 +280,7 @@ Redaction applies to new records. I checked the first prompt again and the fake 
 npx claude-mem uninstall
 ```
 
-The uninstaller checks each supported agent. It usually prints `nothing to uninstall` for agents where claude-mem isn't installed. The test home directory was empty, but the Codex CLI was still installed on the machine, and I had installed the plugin only for Claude Code. The uninstaller printed an extra error about Codex's `claude-mem-local` marketplace not being configured.
+The uninstaller checks each supported agent and usually prints `nothing to uninstall` for agents where claude-mem isn't installed. The test home directory was empty, but the Codex CLI was still installed on the machine, so the uninstaller printed an extra error about Codex's `claude-mem-local` marketplace not being configured. I had installed the plugin only for Claude Code, so you can ignore that error: the Claude Code side was still removed.
 
 ```text
 ◇  Note ────────────────────────────────────────────────╮

@@ -47,7 +47,7 @@ worker 是运行在本机的后台服务。观察模型（observer）把工具�
 
 ## 安装前先关闭遥测
 
-claude-mem 默认通过 PostHog 发送匿名使用数据，也就是遥测。交互式安装会询问是否开启遥测。非交互式安装沿用已有设置，没有设置就用默认值。安装前就能运行关闭命令，我先关闭，再查看状态。详见[遥测文档](https://docs.claude-mem.ai/telemetry)。
+claude-mem 默认通过 PostHog 发送匿名使用数据，也就是遥测。交互式安装会询问是否开启遥测。非交互式安装沿用已有设置，没有设置就按默认开启遥测。安装前就能运行关闭命令，我先关闭，再查看状态。详见[遥测文档](https://docs.claude-mem.ai/telemetry)。
 
 ```bash
 npx claude-mem telemetry disable
@@ -177,7 +177,7 @@ Azure 和 GCP 服务账号的 JSON 凭据需要另加自定义规则。可以对
 | 不记录的工具 | `Skill`、`TodoWrite` 等五个 | 修改 `CLAUDE_MEM_SKIP_TOOLS` |
 | claude-mem 自带的更新程序 | 开启，每天检查，空闲时安装 | 将 `CLAUDE_MEM_AUTO_UPDATE` 设为 `"false"` |
 
-claude-mem 自带的更新程序只安装作者指定的版本。我在 12 月 4 日上午（台北时间）核对时，npm 上的最新版是 17.2.2，作者指定用于自动更新的版本也是 17.2.2，比我实测的 17.2.1 新一个版本。
+claude-mem 自带的更新程序只安装作者指定的版本。我在 12 月 4 日上午（台北时间）核对时，npm 上的最新版是 17.2.2，作者指定用于自动更新的版本也是 17.2.2，比我实测的 17.2.1 新一个版本。两个版本号不同，是因为核对时已经有新版。
 
 Claude Code 也能自动更新 marketplace 里的插件。我用 `npx claude-mem doctor` 查过，这个开关当时是开的。如果只想手动更新，除了改表中的配置，还要到 `/plugin` 的 **Marketplaces** 里关掉 claude-mem 所在目录的自动更新。两者的关系见[自动更新文档](https://docs.claude-mem.ai/auto-update)。
 
@@ -258,7 +258,7 @@ sqlite3 ~/.claude-mem/claude-mem.db "SELECT id, prompt_text FROM user_prompts OR
 
 ## 实测自动脱敏能过滤哪些内容？
 
-我先只打开 `CLAUDE_MEM_REDACT_ENABLED`，重启 worker 后发出同一把假密钥，再加一个测试用的数据库密码。OpenAI 格式的假密钥变成了占位符，密码还是原样。
+我先只打开 `CLAUDE_MEM_REDACT_ENABLED`，重启 worker 后发出同一把假密钥，再加一个测试用的数据库密码。OpenAI 格式的假密钥被 claude-mem 换成了占位符 `<redacted type='openai_key'/>`，密码还是原样。
 
 ```text
 2|这把测试密钥是 <redacted type='openai_key'/>，可以用吗？数据库密码 DB_PASSWORD=hunter2hunter2
@@ -280,7 +280,9 @@ sqlite3 ~/.claude-mem/claude-mem.db "SELECT id, prompt_text FROM user_prompts OR
 npx claude-mem uninstall
 ```
 
-卸载命令会依次检查支持的 agent，没装过的通常会显示 `nothing to uninstall`。测试用的用户主目录虽然是空的，但这台电脑本身装了 Codex CLI，而我只给 Claude Code 装了 claude-mem。这次多报了一行错，提示 Codex 的 marketplace `claude-mem-local` 没有配置。
+卸载命令会依次检查支持的 agent，没装过的通常会显示 `nothing to uninstall`。测试用的用户主目录虽然是空的，但这台电脑本身装了 Codex CLI。
+
+所以多报了一行错，提示 Codex 的 marketplace `claude-mem-local` 没有配置。我只给 Claude Code 装了 claude-mem，这行错误可以忽略，Claude Code 这边照样卸载了。
 
 ```text
 ◇  Note ────────────────────────────────────────────────╮

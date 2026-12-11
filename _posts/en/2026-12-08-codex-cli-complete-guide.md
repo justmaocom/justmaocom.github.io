@@ -36,7 +36,7 @@ To answer that, start with the five settings that affect permissions.
 - **The sandbox** lets the operating system limit which files a command can read or write and whether it can reach the network.
 - **The approval policy** controls whether Codex can ask you to let a command run outside the sandbox.
 - **Rules** can allow, prompt for, or block specific commands.
-- **Hooks** run automatically at specific points. **MCP servers** expose tools Codex can call. Both run their own code outside the command sandbox.
+- **Hooks** are programs Codex runs automatically at specific points, and **MCP servers** expose tools Codex can call. Both run their own code outside the command sandbox, so the sandbox can't stop them.
 
 The sandbox, approvals, and rules work together to decide how a command runs. According to the docs, Codex checks rules before running a shell command. This diagram shows the flow in a session that allows interactive approvals.
 
@@ -112,7 +112,15 @@ With `guarded` active, I could still write inside the repo and read `~/.codex/co
 
 According to the docs, if a loaded config file sets the older `sandbox_mode` or you pass `--sandbox` at launch, Codex falls back to the older sandbox settings. The `deny` entries in `guarded` then stop applying.
 
-`default_permissions` also applies to `codex exec`, which is otherwise read-only by default. With `guarded`, my test could create files in the repo, so recheck any scripts that rely on that read-only default.
+To check whether this applies to you, run the command below from the repo root. It searches your personal and project config files for `sandbox_mode`.
+
+```bash
+grep -sn sandbox_mode ~/.codex/config.toml .codex/config.toml
+```
+
+If it prints nothing and you don't launch Codex with `--sandbox`, the `deny` entries in `guarded` take effect.
+
+`codex exec` is read-only by default, but `default_permissions` in your config applies to it too. After I set `default_permissions = "guarded"`, `codex exec` could create files in the repo. If a script relies on `codex exec` being read-only, recheck it after you set this profile.
 
 ## The approval policy decides whether Codex asks first
 
@@ -132,7 +140,7 @@ codex --sandbox read-only --ask-for-approval on-request
 
 If you've set `default_permissions` as in the previous section, leave out `--sandbox` so your profile's `deny` entries still apply.
 
-During an interactive session, you can also switch permissions with `/permissions`. According to the docs, setting `approvals_reviewer = "auto_review"` sends eligible approval requests to another agent for review first. The sandbox boundary stays the same, but the extra review can count toward your usage.
+During an interactive session, you can also switch permissions with `/permissions`. According to the docs, with `approvals_reviewer = "auto_review"`, another agent first reviews the approval requests that would otherwise stop and wait for you, such as a command that needs to run outside the sandbox. Actions that can already run skip the review, and the sandbox boundary stays the same, but the extra review can count toward your usage.
 
 `--dangerously-bypass-approvals-and-sandbox` (also `--yolo`) turns off the sandbox and approvals. The docs recommend using it only in an already isolated environment, such as a container or an isolated CI runner.
 
@@ -180,7 +188,7 @@ codex execpolicy check --rules ~/.codex/rules/default.rules -- git push origin m
 
 I also tested `gh pr view 12` and `rm -rf build` and got `allow` and `forbidden`, respectively. `gh pr merge 12` matched no rule. According to the docs, it falls back to the usual sandbox and approval settings.
 
-According to the docs, Codex splits simple command chains joined with operators like `&&`, checks each part, and uses the strictest result. `execpolicy check` doesn't split them, though: when I passed it a whole chain, it reported no match. Test each part separately with that tool.
+According to the docs, Codex splits simple command chains joined with operators like `&&`, checks each part, and uses the strictest result. From strictest to loosest, the order is `forbidden`, `prompt`, `allow`, so one forbidden part blocks the whole chain. `execpolicy check` doesn't split them, though: when I passed it a whole chain, it reported no match, so test each part separately with that tool.
 
 When Codex asks for approval in an interactive session, it sometimes offers to allow similar commands in the future. According to the docs, if you take that option, Codex saves the rule to `~/.codex/rules/default.rules`. Check which commands the rule would allow before accepting it, and remove any overly broad rules from that file.
 

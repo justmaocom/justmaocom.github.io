@@ -15,7 +15,7 @@ mermaid: true
 
 後半句「先跟我討論」是我特地加的，因為只說前半句時，它有時會先交設計，有時判斷需求已經夠清楚，17 秒內就直接改完。
 
-加了後半句的這次，程式新增了 23 行，Claude Code 顯示的執行時間加起來約 5 分鐘，用量換算成 API 價格約 1.65 美元。其中 1.33 美元花在子代理模式，這是我自己選的，它原本推薦的是比較省的做法。
+加了後半句的這次，程式新增了 23 行，Claude Code 顯示的執行時間加起來約 5 分鐘。費用是 Claude Code 依 token 用量、照 API 價格算的估計，約 1.65 美元，不是實際帳單。其中 1.33 美元花在子代理模式，這是我自己選的，它原本推薦的是比較省的做法。
 
 Superpowers 是 Jesse Vincent 寫的一套 skill，共 15 個。裝了之後，coding agent（會自己改檔、跑指令的 AI）會照固定流程開發：先釐清需求、寫計畫，再用 TDD（先寫測試再寫程式）實作與審查，最後收尾分支。
 
@@ -28,7 +28,9 @@ Superpowers 是 Jesse Vincent 寫的一套 skill，共 15 個。裝了之後，c
 
 它接手的方法是一個 SessionStart hook（在固定時機自動執行的 shell 指令）。依 [`hooks.json`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/hooks/hooks.json)，這個 hook 在三個時機執行：Claude Code 啟動、`/clear`，以及壓縮對話之後。每次執行，它都把 `using-superpowers` 這個 skill 的全文塞進對話。
 
-這份 skill 的規則很強硬。[`using-superpowers`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/using-superpowers/SKILL.md) 寫著，只要某個 skill 有 1% 的機會用得上，AI 就必須先叫它，連問你問題、讀檔之前都要先叫。所以你說「做一個功能」，它先叫 `brainstorming`；說「修這個 bug」，它先叫 `systematic-debugging`。
+這份 skill 的規則很強硬。[`using-superpowers`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/using-superpowers/SKILL.md) 寫著，只要某個 skill 有一點可能用得上，AI 就必須先叫它，連問你問題、讀檔之前都要先叫。原文寫成「有 1% 的機會」，是在強調門檻很低，AI 不會真的去算機率。
+
+所以你說「做一個功能」，它先叫 `brainstorming`；說「修這個 bug」，它先叫 `systematic-debugging`。
 
 這也代表裝在 user 範圍（這台電腦上的所有 repo 都生效）時，你在每個 repo 開的每個對話都會照這套流程走。不過規則裡有一個例外：你寫在 `CLAUDE.md`、`AGENTS.md` 的指示，或直接跟它說的話，優先於 skill。
 
@@ -140,7 +142,7 @@ _兩種做法、它的推薦，以及它替我定下的細節（實際輸出）_
 
 ## writing-plans：計畫寫決策，不寫完整程式碼
 
-README 說計畫的每個 task 是 2 到 5 分鐘的工作，附完整程式碼，但這段沒跟上新版。v6.4.2 改了 [`writing-plans`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md) 之後，計畫只記實作的人自己決定不了的事：改哪個檔案、函式簽名、測試的斷言、規格裡的數值。
+README 裡「計畫的每個 task 是 2 到 5 分鐘的工作，附完整程式碼」這段說明，沒跟上新版。v6.4.2 改了 [`writing-plans`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md) 之後，計畫只記實作的人自己決定不了的事：改哪個檔案、函式簽名、測試的斷言、規格裡的數值。
 
 依 [RELEASE-NOTES](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/RELEASE-NOTES.md#v642-2026-09-25)，改版的原因是有些模型寫計畫寫到一半，就動手實作整個專案。作者用新寫法重現同一個案例，寫計畫的時間降到原本的四分之一。
 
@@ -206,7 +208,7 @@ _五個子代理依序做完，只有整個分支的審查用 Opus（實際輸�
 Ruling: defer Minor 3 (missing filename → raw stack trace) — pre-existing behavior, outside the spec's scope — costs an ugly error for a bare `--by-month` with no file.
 ```
 
-留下的 3 個，它都說是改動前就有的問題。我對照原本的程式，「沒給檔名就噴出一大串錯誤」和「透過 symlink 路徑執行時什麼都不印」確實原本就有。第三個是小數金額的浮點誤差，它說出在原本的 `total()`，但新加的 `byMonth` 用同樣的加法，一樣會有。
+留下的 3 個，它都說是改動前就有的問題。我對照原本的程式，「沒給檔名就噴出一大串錯誤」和「透過 symlink 路徑執行時什麼都不印」確實原本就有。第三個是小數金額的浮點誤差。它說誤差出在原本的 `total()`，但這次新加的 `byMonth` 用同樣的加法，所以也會有同樣的誤差。
 
 整個分支審查通過後，skill 要它刪掉這次的執行紀錄。Claude Code 把這個 `rm -rf` 當成危險操作，先停下來問我，我同意了。
 

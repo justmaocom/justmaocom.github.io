@@ -36,7 +36,7 @@ codex-cli 0.174.0
 - **沙箱** 由操作系统限制命令能读写哪些文件、能不能联网。
 - **审批** 决定命令需要到沙箱外执行时，Codex 能不能先征求你的同意。
 - **rules** 可以对匹配的命令单独放行、要求审批或拦截。
-- **hook** 在指定事件发生时自动运行。**MCP server** 提供 Codex 能调用的工具，两者的程序都在命令沙箱之外运行。
+- **hook** 是 Codex 在指定时机自动运行的程序，**MCP server** 则提供 Codex 能调用的工具。两者的程序都在命令沙箱之外运行，所以沙箱拦不住它们。
 
 其中沙箱、审批和 rules 会一起决定命令怎么执行。按官方文档，Codex 运行 shell 命令前会先匹配 rules，下图展示的是允许交互式审批时的流程。
 
@@ -112,7 +112,15 @@ head: /Users/me/.codex/auth.json: Operation not permitted
 
 按官方文档，只要加载的配置文件里有旧的 `sandbox_mode`，或者启动时传入了 `--sandbox`，Codex 就会改用旧式沙箱配置。这时 `guarded` 里的 `deny` 就不会生效。
 
-`default_permissions` 对 `codex exec` 同样生效。`codex exec` 默认是只读的，但我用 `guarded` 跑的时候，它能在仓库里创建文件。如果你的脚本依赖默认的只读权限，设置这个 profile 后要重新确认。
+要确认自己是否属于这种情况，在仓库根目录运行下面这条命令，查看个人和项目的配置文件里有没有 `sandbox_mode`。
+
+```bash
+grep -sn sandbox_mode ~/.codex/config.toml .codex/config.toml
+```
+
+如果没有任何输出，启动 Codex 的命令也没有加 `--sandbox`，`guarded` 里的 `deny` 才会生效。
+
+`codex exec` 默认是只读的，但配置文件里的 `default_permissions` 对它同样生效。我设置了 `default_permissions = "guarded"` 再跑 `codex exec`，它就能在仓库里创建文件。如果你的脚本靠 `codex exec` 默认只读来保护自己，设置这个 profile 后要重新确认。
 
 ## 审批设置决定 Codex 能不能征求你的同意
 
@@ -130,9 +138,9 @@ codex --sandbox workspace-write --ask-for-approval on-request
 codex --sandbox read-only --ask-for-approval on-request
 ```
 
-如果已经按上一节设置了 `default_permissions`，启动时要去掉这里的 `--sandbox`，profile 里的 `deny` 才会生效。
+如果已经按上一节设置了 `default_permissions`，启动时要去掉这里的 `--sandbox`，profile 里的 `deny` 才会生效。进入交互会话后，也可以用 `/permissions` 切换权限。
 
-进入交互会话后，也可以用 `/permissions` 切换权限。按官方文档，设置 `approvals_reviewer = "auto_review"` 后，符合条件的审批请求会先交给另一个 agent 审核。沙箱范围不变，但会多消耗一些额度。
+按官方文档，设置 `approvals_reviewer = "auto_review"` 后，原本要停下来问你的审批请求，会先交给另一个 agent 审核。要到沙箱外运行的命令就属于这类，已经能直接运行的操作则不经过它。沙箱范围不变，但会多消耗一些额度。
 
 `--dangerously-bypass-approvals-and-sandbox`（别名 `--yolo`）会同时关闭沙箱和审批。官方仅建议在已经隔离的环境中使用，比如容器或隔离的 CI 运行环境。
 
@@ -180,7 +188,7 @@ codex execpolicy check --rules ~/.codex/rules/default.rules -- git push origin m
 
 我还测了 `gh pr view 12` 和 `rm -rf build`，分别得到 `allow` 和 `forbidden`。`gh pr merge 12` 没有匹配到任何规则，按官方文档，会照常走沙箱和审批流程。
 
-按官方文档，对于用 `&&` 等运算符串起来的简单命令，Codex 会拆开逐条匹配，采用最严格的结果。`execpolicy check` 却不会拆：我把整串命令交给它，结果没有匹配到任何规则，所以要把各段分开测试。
+按官方文档，对于用 `&&` 等运算符串起来的简单命令，Codex 会拆开逐条匹配，采用最严格的结果。严格程度依次是 `forbidden`、`prompt`、`allow`，所以只要有一段被拦下，整串都不会运行。`execpolicy check` 却不会拆：我把整串命令交给它，结果没有匹配到任何规则，所以要把各段分开测试。
 
 在交互模式下，Codex 有时会在请求审批时建议以后都允许同类命令。按官方文档，选了这个选项，规则就会写入 `~/.codex/rules/default.rules`。同意前先看清楚规则会放行哪些命令，以后也可以从这个文件里删掉范围过宽的规则。
 
