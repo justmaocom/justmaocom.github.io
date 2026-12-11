@@ -1,13 +1,13 @@
 ---
 title: "Addy Osmani's agent-skills Tutorial: From Spec to Ship"
-description: "agent-skills is Addy Osmani's pack of 26 skills and 10 commands for a full development workflow. I ran 0.6.19 in Claude Code from spec through build and review to ship, and found the commands need a prefix and plain requests didn't trigger any skill."
+description: "I ran Addy Osmani's agent-skills 0.6.19 in Claude Code from spec to ship. Commands need a prefix (/agent-skills:spec); my plain requests triggered no skill."
 date: 2026-12-11 09:00:00 +0800
 categories: [AI, skills]
 tags: [agent-skills, coding-agent, addyosmani, claude-code, workflow, code-review]
 media_subpath: /assets/img/posts/addyosmani-agent-skills-tutorial/
 image:
   path: cover.en.webp
-  alt: "agent-skills tutorial. A small feature moves like a boat through canal locks: each gate opens only when someone turns its wheel, from spec all the way to ship."
+  alt: "agent-skills spreads 26 skills over six phases from Define to Ship; commands run only when typed, and the ship command said NO-GO twice."
 mermaid: true
 ---
 
