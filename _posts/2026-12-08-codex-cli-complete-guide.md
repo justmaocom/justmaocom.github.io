@@ -36,7 +36,7 @@ codex-cli 0.174.0
 - **沙箱** 由作業系統限制指令能讀寫哪些檔案、能不能連網。
 - **核准** 決定指令需要在沙箱外執行時，Codex 能不能停下來請你同意。
 - **rules** 可以針對指定的指令放行、要求核准或擋下。
-- **hook** 會在指定時機自動執行。**MCP server** 則提供 Codex 可呼叫的工具，兩者的程式都在指令沙箱之外執行。
+- **hook** 是 Codex 在指定時機自動執行的程式，**MCP server** 則提供 Codex 可呼叫的工具。兩者的程式都在指令沙箱之外執行，所以沙箱擋不住它們。
 
 其中沙箱、核准和 rules 會一起決定指令怎麼執行。依官方說明，Codex 要執行 shell 指令時會先比對 rules，下圖以可以互動核准的工作階段為例。
 
@@ -112,7 +112,15 @@ head: /Users/me/.codex/auth.json: Operation not permitted
 
 依官方說明，只要載入的設定檔裡有舊的 `sandbox_mode`，或啟動時指定了 `--sandbox`，Codex 就會改用舊式沙箱設定。這時 `guarded` 裡的 `deny` 就不會生效。
 
-`default_permissions` 也會套用到 `codex exec`。`codex exec` 預設是唯讀的，但我用 `guarded` 跑時，它能在 repo 裡建立檔案。如果你的腳本依賴預設的唯讀權限，設了這個 profile 後要重新確認。
+要確認自己有沒有中招，在 repo 根目錄執行下面這行，找個人和專案的設定檔裡有沒有 `sandbox_mode`。
+
+```bash
+grep -sn sandbox_mode ~/.codex/config.toml .codex/config.toml
+```
+
+如果沒有任何輸出，啟動 Codex 的指令也沒加 `--sandbox`，`guarded` 的 `deny` 才會生效。
+
+`codex exec` 預設是唯讀的，但設定檔裡的 `default_permissions` 也會套用到它。我設了 `default_permissions = "guarded"` 再跑 `codex exec`，它就能在 repo 裡建立檔案。如果你的腳本靠 `codex exec` 預設唯讀來保護自己，設了這個 profile 後要重新確認。
 
 ## 核准設定決定 Codex 能不能先問你
 
@@ -130,9 +138,9 @@ codex --sandbox workspace-write --ask-for-approval on-request
 codex --sandbox read-only --ask-for-approval on-request
 ```
 
-如果已經照前一節設了 `default_permissions`，啟動時要拿掉這裡的 `--sandbox`，profile 裡的 `deny` 才會生效。
+如果已經照前一節設了 `default_permissions`，啟動時要拿掉這裡的 `--sandbox`，profile 裡的 `deny` 才會生效。工作階段開始後，也能輸入 `/permissions` 切換權限。
 
-工作階段開始後，也能輸入 `/permissions` 切換權限。依官方說明，設定 `approvals_reviewer = "auto_review"` 後，符合條件的核准請求會先交給另一個 agent 審查。沙箱範圍不變，但會多用一些額度。
+依官方說明，設定 `approvals_reviewer = "auto_review"` 後，本來要停下來問你的核准請求，會先交給另一個 agent 審查。要到沙箱外執行的指令就屬於這類，已經能直接執行的動作則不經過它。沙箱範圍不變，但會多用一些額度。
 
 `--dangerously-bypass-approvals-and-sandbox`（別名 `--yolo`）會關掉沙箱和核准。官方只建議在已經隔離的環境使用，例如容器或隔離的 CI 執行環境。
 
@@ -180,7 +188,7 @@ codex execpolicy check --rules ~/.codex/rules/default.rules -- git push origin m
 
 我也測了 `gh pr view 12` 和 `rm -rf build`，分別得到 `allow` 和 `forbidden`。`gh pr merge 12` 沒有符合的規則，依官方說明，會照一般的沙箱和核准設定處理。
 
-依官方說明，用 `&&` 等運算子串接的簡單指令，Codex 會拆開逐條比對，採用最嚴格的結果。`execpolicy check` 卻不會拆：我把整串交給它，結果沒比對到任何規則，所以要把每一段分開測。
+依官方說明，用 `&&` 等運算子串接的簡單指令，Codex 會拆開逐條比對，採用最嚴格的結果。嚴格程度依序是 `forbidden`、`prompt`、`allow`，所以只要有一段被擋下，整串都不會執行。`execpolicy check` 卻不會拆：我把整串交給它，結果沒比對到任何規則，所以要把每一段分開測。
 
 Codex 在互動模式請你核准時，有時會提議以後都允許同類指令。依官方說明，選了這個選項，規則會寫進 `~/.codex/rules/default.rules`。接受前先看它會放行哪些指令，日後也可以從這個檔案刪掉範圍過廣的規則。
 

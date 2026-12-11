@@ -11,7 +11,9 @@ image:
 mermaid: true
 ---
 
-I typed `/spec` into Claude Code with agent-skills installed and got `Unknown command`: the command only works as `/agent-skills:spec`. With the full names, the pack ran its workflow from spec to `ship`, which said NO-GO twice, the second time over a performance bug the previous round of fixes had introduced. But when I asked in plain language, Claude Code didn't call a single skill in two tries, so with this pack you drive each step yourself.
+I typed `/spec` into Claude Code with agent-skills installed and got `Unknown command`: the command only works as `/agent-skills:spec`. With the full names, the pack ran its workflow from writing a spec all the way to `ship`, its pre-launch check.
+
+`ship` ends with GO or NO-GO, and NO-GO means don't launch. It said NO-GO twice, the second time over a performance bug the previous round of fixes had introduced. But when I asked in plain language, Claude Code didn't call a single skill in two tries, so with this pack you drive each step yourself.
 
 > This post covers agent-skills [0.6.19](https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488) (released 2026-12-03), the commit Claude Code's marketplace installs. I tested it on 2026-12-11 with Claude Code 2.1.345 and Sonnet 5.5 at the default medium effort.
 {: .prompt-info }
@@ -49,7 +51,7 @@ The plugin was installed for that repo only, but the marketplace entry went into
 
 The plugin registers no hooks (shell commands that run automatically at set moments). The repo's `hooks/` folder still has a few scripts, but they only run if you wire them into your settings yourself.
 
-According to the [0.6.10 release notes](https://github.com/addyosmani/agent-skills/releases/tag/0.6.10), earlier versions injected `using-agent-skills` at the start of every session, and that was removed. The notes say Claude Code already picks skills from their descriptions, so the injection stacked a second router on top of the native one and cost about 3.5k tokens per session.
+According to the [0.6.10 release notes](https://github.com/addyosmani/agent-skills/releases/tag/0.6.10), earlier versions injected `using-agent-skills` at the start of every session, and that was removed. The notes say Claude Code already picks skills from their descriptions. `using-agent-skills` is a guide that tells the AI which skill to pick, so injecting it meant two mechanisms picking skills, and it cost about 3.5k tokens per session.
 
 "[Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/)" covers which files to read before installing and where each of the three install scopes writes. You can also install all 26 skills with the `npx skills add` command the README lists, covered in "[npx skills add Tutorial](/posts/npx-skills-add-install-review/)." For Codex, Gemini CLI, and other agents, the README gives separate install steps.
 

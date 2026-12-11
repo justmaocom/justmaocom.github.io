@@ -32,7 +32,9 @@ I tested all three on the same Mac with Claude Code. As a baseline, I ran the sa
 
 Worktree says whether a new session creates one for you, and Resume says whether the conversation comes back after every background process stops. Diff means you can see the file changes without leaving the tool.
 
-herdr needs its Claude Code integration to resume, and I measured AoE after accepting its hooks. A hook is a command Claude Code runs when a particular event occurs.
+herdr resumes only if you install its Claude Code integration first. Claude Squad can't resume and starts a new conversation.
+
+AoE resumed after I let it install its hooks. A hook is a command Claude Code runs when a particular event occurs.
 
 ## Install all three with Homebrew
 
@@ -86,7 +88,7 @@ I asked Claude Code to create a file. I noted what each tool showed at the write
 
 ![AoE shows Waiting above the preview while Claude Code waits for file-write approval](aoe-waiting.webp){: w="1106" h="638" }
 
-herdr and AoE each missed one prompt. When Claude Code asked to switch to auto mode, herdr showed `idle`. When it asked whether to enable the project's MCP server, AoE showed `Idle`.
+herdr and AoE each missed a different prompt. When Claude Code asked to switch to auto mode, herdr showed `idle`. When it asked whether to enable the project's MCP server, AoE showed `Idle`.
 
 The [herdr Agents docs](https://herdr.dev/tui/docs/0.9.5/agents/) say prompts herdr doesn't recognize can show up as `idle`. Whichever tool you use, check the terminal before you assume an idle agent is ready for a new task.
 
@@ -155,9 +157,11 @@ Closing the interface leaves the agents running in all three tools. To simulate 
 
 ![AoE's permanent deletion dialog with Delete worktree checked and Delete branch unchecked](aoe-delete.webp){: w="557" h="346" }
 
-I tried committing with `c` and then deleting the Claude Squad session with `D`. Afterward, no branch pointed to that commit. Until Git prunes it, though, you can still recover it.
+I tried committing with `c` and then deleting the Claude Squad session with `D`. Afterward, no branch pointed to that commit.
 
-Run the first command in the repo and look for a `dangling commit`, which is a commit no branch points to. Then replace `<commit>` in the second command with its SHA.
+A branch is just a name that points to a commit. Deleting it removes one way to find the commit, but the commit itself stays, so you can recover it until Git prunes it.
+
+Run `git fsck --lost-found` in the repo and look for a `dangling commit`, which is a commit no branch points to. Then replace `<commit>` in `git branch rescue <commit>` with its SHA, and a new branch named `rescue` will point to it.
 
 ```bash
 git fsck --lost-found

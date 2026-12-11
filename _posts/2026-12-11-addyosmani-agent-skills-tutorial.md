@@ -11,7 +11,9 @@ image:
 mermaid: true
 ---
 
-我在裝了 agent-skills 的 Claude Code 輸入 `/spec`，得到的是 `Unknown command`，要打成 `/agent-skills:spec` 才會動。打對之後，它照流程從寫規格做到上線前檢查，ship 判了兩次 NO-GO，第二次抓到的正是上一輪修正帶進的效能問題。但改用白話提需求時，它兩次都沒有叫出任何 skill，所以這套要靠你自己下指令。
+我在裝了 agent-skills 的 Claude Code 輸入 `/spec`，得到的是 `Unknown command`，要打成 `/agent-skills:spec` 才會動。打對之後，它照流程從寫規格一路做到上線前檢查 ship。
+
+ship 的結論是 GO 或 NO-GO，NO-GO 代表不准上線。這次它判了兩次 NO-GO，第二次抓到的正是上一輪修正帶進的效能問題。但改用白話提需求時，它兩次都沒有叫出任何 skill，所以這套要靠你自己下指令。
 
 > 以 agent-skills [0.6.19](https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488)（2026-12-03 發布）為準，Claude Code 的 marketplace 安裝的就是這個 commit。我在 2026-12-11 用 Claude Code 2.1.345 搭配 Sonnet 5.5（預設的 medium effort）實測。
 {: .prompt-info }
@@ -49,7 +51,7 @@ plugin 只裝在這個 repo，但 marketplace 的登記寫進了使用者層級�
 
 這個 plugin 沒有註冊任何 hook（在固定時機自動執行的 shell 指令）。repo 的 `hooks/` 目錄仍有幾支腳本，要自己寫進設定才會執行。
 
-依 [0.6.10 的 release notes](https://github.com/addyosmani/agent-skills/releases/tag/0.6.10)，它原本會在每次對話開始時塞入 `using-agent-skills`，後來拿掉了。release notes 寫的理由是 Claude Code 已經會依 skill 的描述自己挑 skill，再塞一份等於疊兩層路由，每次對話還多花約 3.5k token。
+依 [0.6.10 的 release notes](https://github.com/addyosmani/agent-skills/releases/tag/0.6.10)，它原本會在每次對話開始時塞入 `using-agent-skills`，後來拿掉了。release notes 寫的理由是 Claude Code 已經會依 skill 的描述自己挑 skill。`using-agent-skills` 是一份教 AI 挑 skill 的說明，再塞進來等於有兩套機制在挑，每次對話還多花約 3.5k token。
 
 裝之前要看哪些檔案、三種安裝範圍各寫進哪裡，見〈[Claude Code plugin 安全安裝](/posts/claude-code-plugin-safe-install/)〉。其他工具可以用 README 列的 `npx skills add` 一次裝 26 個 skill，做法見〈[npx skills add 教學](/posts/npx-skills-add-install-review/)〉。Codex、Gemini CLI 等工具，README 另外列了各自的安裝方式。
 
@@ -206,7 +208,7 @@ merge 前幫我 review 這次 --json 的改動
 ![終端機實際輸出：第二次 ship 判 NO-GO，blocker 是 fence 開頭的 regex 有二次方時間複雜度，表格列出 2.5 萬、5 萬、10 萬個反引號分別耗時 183、731、2,944 毫秒，修正前同樣的輸入是 0 毫秒](term-ship2.webp){: w="1045" h="480" }
 _第二次 ship：上一輪的修正讓 regex 變慢（實際輸出）_
 
-security-auditor 發現，一行裡的反引號一多，處理時間會隨數量的平方增加，10 萬個就要 2.9 秒。主對話也承認，上一輪的檢查只驗證行為對不對，沒有量時間。
+security-auditor 發現，一行裡的反引號一多，處理時間會隨反引號數量的平方增加，10 萬個反引號就要 2.9 秒。主對話也承認，上一輪的檢查只驗證行為對不對，沒有量時間。
 
 我再請它照建議全修。它改成線性的寫法並補上效能測試，又一次自己改判 GO，同樣沒有重派 persona。第三次打 `/agent-skills:ship`，三個 persona 都沒找到 Medium 以上或 Required 的問題，這次才是 GO：
 

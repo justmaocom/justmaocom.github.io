@@ -15,7 +15,7 @@ mermaid: true
 
 后半句“先跟我讨论”是我特意加的，因为只说前半句时，它有时会先交设计，有时判断需求已经够清楚，17 秒内就直接改完。
 
-加了后半句的这次，代码新增了 23 行，Claude Code 显示的执行时间加起来约 5 分钟，用量换算成 API 价格约 1.65 美元。其中 1.33 美元花在子代理模式上：它原本推荐更省的做法，是我自己选了这个模式。
+加了后半句的这次，代码新增了 23 行，Claude Code 显示的执行时间加起来约 5 分钟。费用是 Claude Code 按 token 用量、以 API 价格算出的估计，约 1.65 美元，不是实际账单。其中 1.33 美元花在子代理模式上：它原本推荐更省的做法，是我自己选了这个模式。
 
 Superpowers 是 Jesse Vincent 写的一套 skill，共 15 个。装了之后，coding agent（会自己改文件、跑命令的 AI）会按固定流程开发：先理清需求、写计划，再用 TDD（先写测试再写代码）实现与审查，最后收尾分支。
 
@@ -29,7 +29,9 @@ Superpowers 是 Jesse Vincent 写的一套 skill，共 15 个。装了之后，c
 
 它靠的是一个 SessionStart hook（在固定时机自动执行的 shell 命令）。根据 [`hooks.json`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/hooks/hooks.json)，这个 hook 在三个时机执行：Claude Code 启动、`/clear`，以及压缩对话之后。每次执行，它都把 `using-superpowers` 这个 skill 的全文塞进对话。
 
-这个 skill 的规则很强硬。[`using-superpowers`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/using-superpowers/SKILL.md) 写着，只要某个 skill 有 1% 的可能用得上，AI 就必须先调用它，连问你问题、读文件都要排在后面。所以你说“做一个功能”，它先调用 `brainstorming`；说“修这个 bug”，它先调用 `systematic-debugging`。
+这个 skill 的规则很强硬。[`using-superpowers`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/using-superpowers/SKILL.md) 写着，只要某个 skill 有一点可能用得上，AI 就必须先调用它，连问你问题、读文件都要排在后面。原文写成“有 1% 的可能”，是在强调门槛很低，AI 不会真的去算概率。
+
+所以你说“做一个功能”，它先调用 `brainstorming`；说“修这个 bug”，它先调用 `systematic-debugging`。
 
 这样一来，装在 user 范围（这台电脑上的所有 repo 都生效）时，你在每个 repo 开的每个对话都会按这套流程走。不过规则里留了一个例外：你写在 `CLAUDE.md`、`AGENTS.md` 的指示，或直接跟它说的话，优先于 skill。
 
@@ -141,7 +143,7 @@ _两种做法、它的推荐，以及它替我定下的细节（实际输出）_
 
 ## writing-plans：计划写决策，不写完整代码
 
-README 说计划的每个 task 是 2 到 5 分钟的工作量，并附上完整代码，但这段说明没跟上新版。v6.4.2 改了 [`writing-plans`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md) 之后，计划只记负责实现的人自己决定不了的事：改哪个文件、函数签名、测试的断言、规格里的数值。
+README 里“计划的每个 task 是 2 到 5 分钟的工作量，并附上完整代码”这段说明，没跟上新版。v6.4.2 改了 [`writing-plans`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md) 之后，计划只记负责实现的人自己决定不了的事：改哪个文件、函数签名、测试的断言、规格里的数值。
 
 根据 [RELEASE-NOTES](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/RELEASE-NOTES.md#v642-2026-09-25)，改版的原因是有些模型写计划写到一半，就动手实现整个项目。改用新写法后，作者复现同一个案例，写计划的时间降到原来的四分之一。
 
@@ -207,7 +209,7 @@ _五个子代理依次做完，只有整个分支的审查用 Opus（实际输�
 Ruling: defer Minor 3 (missing filename → raw stack trace) — pre-existing behavior, outside the spec's scope — costs an ugly error for a bare `--by-month` with no file.
 ```
 
-留下的 3 个，它都说是改动前就有的问题。我对照原本的代码，“没给文件名就报出一大串错误”和“通过 symlink 路径执行时什么都不打印”确实原本就有。至于小数金额的浮点误差，它说问题出在原本的 `total()`，但新加的 `byMonth` 用的是同样的加法，一样会有。
+留下的 3 个，它都说是改动前就有的问题。我对照原本的代码，“没给文件名就报出一大串错误”和“通过 symlink 路径执行时什么都不打印”确实原本就有。至于小数金额的浮点误差，它说问题出在原本的 `total()`，但这次新加的 `byMonth` 用的是同样的加法，所以也会有同样的误差。
 
 整个分支审查通过后，skill 要求它删掉这次的执行记录。Claude Code 把这条 `rm -rf` 当成危险操作，先停下来问我，我同意了。
 

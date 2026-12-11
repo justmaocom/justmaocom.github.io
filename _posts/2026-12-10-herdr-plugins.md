@@ -11,9 +11,9 @@ image:
 mermaid: true
 ---
 
-herdr 的 plugin 安裝預覽，把 reviewr（在 agent 旁邊看 diff 的 plugin）的 build 寫成一行 `bash herdr/install.sh`。我回答 `y` 之後，這一行下載了 11.8 MB 的執行檔，還連結到 `~/.local/bin`，畫面上卻只印出兩行，沒提到下載和連結。解除安裝後，這個連結還留著。
+herdr 的 plugin 安裝預覽，把 reviewr（在 agent 旁邊看檔案改動的 plugin）的 build 寫成一行 `bash herdr/install.sh`。我回答 `y` 之後，這一行下載了 11.8 MB 的執行檔，還連結到 `~/.local/bin`，畫面上卻只印出兩行，沒提到下載和連結。解除安裝後，這個連結還留著。
 
-reviewr 補上了[上一篇比較](/posts/herdr-vs-claude-squad/)提到 herdr 沒有的 diff：agent 改完檔，你在 diff 上留言，按 `s` 就送回 agent 的輸入框。但裝之前，要自己讀預覽沒有展開的 build 腳本。
+reviewr 補上了[上一篇比較](/posts/herdr-vs-claude-squad/)提到 herdr 沒有的 diff，也就是在工具裡直接看檔案改了哪些地方。agent 改完檔，你在 diff 上留言，按 `s` 就送回 agent 的輸入框。但裝之前，要自己讀預覽沒有展開的 build 腳本。
 
 > 我在 2026 年 12 月 10 日於 macOS 測試。版本是 herdr 0.9.5、reviewr 0.52.2（commit `bb71050`）和 Claude Code 2.1.341。herdr-auto-title 0.26.1 則跑到安裝預覽，回答 `n`。
 >
@@ -22,7 +22,7 @@ reviewr 補上了[上一篇比較](/posts/herdr-vs-claude-squad/)提到 herdr �
 
 ## plugin 以你的身分執行，herdr 不審查也不放進沙箱
 
-herdr 的 plugin 是一個放了 `herdr-plugin.toml` 的資料夾，通常是一個 GitHub repo。這份 manifest（plugin 的設定檔）宣告要執行哪些指令，以及什麼時候執行。
+herdr 的 plugin 是一個放了 `herdr-plugin.toml` 的資料夾，通常是一個 GitHub repo。這份 manifest（plugin 的設定檔）宣告要執行哪些指令，以及什麼時候執行。下表的 server 指 herdr 在背景跑的主程式。
 
 | 區塊 | 什麼時候執行 |
 | --- | --- |
@@ -85,7 +85,9 @@ shasum -a 256 herdr-reviewr ~/.local/state/herdr/plugins/persiyanov.reviewr/bin/
 
 `v0.52.2` 這個 tag 指向的，正是我釘住的 `bb71050`。不過執行檔是預先編好、下載來的，安裝時沒有在你的電腦上從原始碼編譯。
 
-所以我認為，你讀過腳本之後，信任的仍是 release 上的那個檔案。和執行檔放在同一個 release 的 checksum 只擋得住下載損毀，因為 release 裡的檔案如果被換掉，checksum 也可以一起換。`--ref` 釘住的是 manifest 和腳本，執行檔則是下載當下 release 上的那一份。
+所以我認為，你讀過腳本之後，信任的仍是 release 上的那個檔案。`--ref` 釘住的是 manifest 和腳本，執行檔則是下載當下 release 上的那一份。
+
+checksum 只能證明下載過程沒有損毀，不能證明 release 本身沒被換過。執行檔和 checksum 放在同一個 release，有人換掉執行檔時，也可以一起換掉 checksum。
 
 裝好之後，`herdr plugin list` 會在來源後面標出 `@bb71050…`。依官方文件，`herdr plugin update` 會重新抓安裝時記下的 ref，所以釘在 commit 上時，manifest 和腳本不會被換成新版。reviewr 的 README 則建議用解除安裝再安裝的方式更新。
 
@@ -158,7 +160,7 @@ herdr plugin uninstall persiyanov.reviewr
 - `~/.config/herdr/plugins/github-installations/` 底下的安裝目錄。
 - `~/.config/herdr/plugins/config/persiyanov.reviewr/` 設定目錄。
 
-依官方文件，解除安裝會保留安裝目錄，讓還在跑的 plugin 做完。等所有用過它的 server 都結束，下一次安裝、更新或 server 啟動時才會清掉。我平常在用的 herdr server 還鎖著這個目錄，所以測完時它還在。
+依官方文件，解除安裝會保留安裝目錄，讓還在跑的 plugin 做完。等所有用過它的 herdr server 都結束，下一次安裝、更新或 server 啟動時才會清掉。我平常在用的 herdr server 還鎖著這個目錄，所以測完時它還在。
 
 設定和 state 目錄則是刻意保留的，重裝時會沿用。
 
@@ -180,7 +182,7 @@ reviewr 只在事件發生或你觸發時執行。herdr-auto-title 不一樣，�
 
 它的 build 和 reviewr 也不同。依它的 [install.sh](https://github.com/kryptamine/herdr-auto-title/blob/32bd1b8c571b97e73287eb3c341823cfc6a826df/scripts/install.sh)，只有 checkout 正好是 release 那個 commit 時，才下載編好的執行檔。所以用 `--ref` 釘在其他 commit 上時，它會用 Go 1.27 以上，從那個 commit 的原始碼編譯。
 
-預覽第一行的 id `herdr.auto-title` 是 manifest 自己填的，開頭不必是 repo 擁有者的名稱。這個 plugin 的 `source` 其實是 `kryptamine/herdr-auto-title`。要看 plugin 從哪裡來，看 `source` 那一行，不要看 id。
+預覽第一行的 id `herdr.auto-title` 是 manifest 自己填的，開頭不必是 repo 擁有者的名稱。這個 plugin 其實放在 `kryptamine/herdr-auto-title`，寫在 `source` 那一行，id 卻是 `herdr` 開頭。所以要看 plugin 從哪裡來，看 `source`，不要看 id。
 
 ## 我裝第三方 herdr plugin 前會看這幾處
 

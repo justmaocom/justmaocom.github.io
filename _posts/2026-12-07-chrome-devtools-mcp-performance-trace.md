@@ -29,7 +29,13 @@ README 列出兩項預設開啟的功能，都可能把資料傳給 Google。
 
 改用環境變數也只能關掉一項：`CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS` 關得掉使用統計，CrUX 卻沒有對應的環境變數。
 
-所以我建議把兩項都寫進同一份全域設定檔，外掛、`mcp add` 和命令列工具都讀得到。但依官方設定說明，伺服器只採用找到的第一份設定檔。`--config` 指定的檔案和外掛專用設定都優先於全域設定，有它們在，全域設定就不會套用。
+所以我建議把兩項都寫進同一份全域設定檔，外掛、`mcp add` 和命令列工具都讀得到。但依官方設定說明，伺服器只採用找到的第一份設定檔，不會合併多份。找的順序是：
+
+1. `--config` 指定的檔案
+2. 外掛專用設定
+3. 全域設定
+
+前兩種有任何一種存在，全域設定就不會套用。
 
 在 macOS 或 Linux 上，先建立預設的設定目錄。
 
@@ -59,7 +65,7 @@ Windows 的設定檔放在 `%LOCALAPPDATA%\Google\cd4a\config.json`。macOS 和 
 > 官方設定說明提醒，別讓 agent 寫入設定檔或它所在的目錄。只要 agent 能換掉設定，就能更改 Chrome 執行檔的位置或移除網址封鎖規則。Claude Code 的寫入權限可參考〈[Claude Code 沙箱設定教學：擋住 SSH 金鑰與 token](/posts/claude-code-sandbox-setup/)〉。
 {: .prompt-warning }
 
-存好設定檔後，再啟動一次伺服器看提示訊息。順序不能反過來，因為伺服器沒讀到設定檔時，預設會啟用使用統計。
+存好設定檔後，再啟動一次伺服器看提示訊息。順序不能反過來，因為伺服器在啟動時讀設定檔，沒讀到就會照預設啟用使用統計。
 
 ```bash
 npx -y chrome-devtools-mcp@1.15.0 < /dev/null
@@ -164,7 +170,7 @@ Available insights:
 
 - **LCP**。這次的明細拆成兩段：TTFB 是從開始載入到收到第一個位元組，Render delay 是從那之後到 LCP 元素顯示出來。
 - **CLS**。版面位移的累積分數。這次是 0，表示錄製期間沒有計入分數的位移。
-- **`Metrics (field / real users)`**。這一欄顯示 CrUX 的真實使用者資料。依原始碼，關掉 CrUX 查詢時會顯示 `n/a`，因為工具直接跳過了查詢。所以後面那句 no data，不代表 CrUX 真的沒有這頁的資料。
+- **`Metrics (field / real users)`**。這一欄顯示 CrUX 的真實使用者資料。依原始碼，關掉 CrUX 查詢時會顯示 `n/a`，因為工具直接跳過了查詢。所以 `n/a` 和後面那句 no data 只代表這次沒去查，CrUX 裡可能其實有這頁的資料。
 - **`Available insights`**。這份追蹤可以再查的項目。完整輸出會附上官方說明和範例問題。
 
 要查哪些請求阻擋畫面顯示，可以用 `performance_analyze_insight`。參數是摘要裡的 insight set id `NAVIGATION_0` 和 insight 名稱 `RenderBlocking`。

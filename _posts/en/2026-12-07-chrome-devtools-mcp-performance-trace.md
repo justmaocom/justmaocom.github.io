@@ -29,7 +29,13 @@ If you launch the server directly, you can pass `--no-usage-statistics` and `--n
 
 An environment variable only covers one of them. `CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS` turns off usage statistics, but there's no equivalent for CrUX.
 
-That's why I'd suggest putting both settings in a global config file, which the plugin, a server added with `mcp add`, and the bundled CLI all read. But the configuration guide says the server uses only the first config file it finds. A file passed with `--config` or a plugin-specific config comes first, and the global file is then ignored.
+That's why I'd suggest putting both settings in a global config file, which the plugin, a server added with `mcp add`, and the bundled CLI all read. But the configuration guide says the server uses only the first config file it finds and doesn't merge them. It looks in this order:
+
+1. A file passed with `--config`
+2. The plugin-specific config
+3. The global config
+
+If either of the first two exists, the global file is ignored.
 
 On macOS or Linux, create the default config directory.
 
@@ -59,7 +65,7 @@ When I left `isolated` out, the server reused `~/.cache/chrome-devtools-mcp/chro
 > The configuration guide warns against giving the agent write access to the config file or its directory. With write access, the agent could change which Chrome executable the server uses or remove rules that block URLs. For Claude Code's write restrictions, see [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/).
 {: .prompt-warning }
 
-Save the config first, then launch the server to check its startup messages. The order matters, because usage statistics default to on if the server starts without the config.
+Save the config first, then launch the server to check its startup messages. The order matters because the server reads the config when it starts, and without one, usage statistics default to on.
 
 ```bash
 npx -y chrome-devtools-mcp@1.15.0 < /dev/null
@@ -164,7 +170,7 @@ Available insights:
 
 - **LCP.** This breakdown shows TTFB (time to first byte) and render delay. In this trace, the render delay is the time between the first byte arriving and Chrome painting the LCP element.
 - **CLS.** The cumulative layout shift score. A score of 0 means no shifts counted toward CLS during this recording.
-- **`Metrics (field / real users)`.** This section shows real-user data from CrUX. With CrUX off, the tool skips the lookup and prints `n/a`, as shown in the source code. So the "no data" that follows doesn't mean CrUX has no data for the page.
+- **`Metrics (field / real users)`.** This section shows real-user data from CrUX. With CrUX off, the tool skips the lookup and prints `n/a`, as shown in the source code. So `n/a` and the "no data" after it only mean the tool didn't look this time. CrUX may well have data for the page.
 - **`Available insights`.** The results you can inspect for this trace. The full output includes links to the docs and sample questions.
 
 To see which requests blocked rendering, pass the insight set ID `NAVIGATION_0` and the name `RenderBlocking` to `performance_analyze_insight`.

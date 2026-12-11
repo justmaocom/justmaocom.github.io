@@ -29,7 +29,13 @@ README 里提到两个默认开启的功能，都可能向 Google 发送数据�
 
 换成环境变量也只能关掉一项：`CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS` 能关闭使用统计，CrUX 却没有对应的环境变量。
 
-所以我建议安装前先把两项都写进全局配置，插件、`mcp add` 和命令行工具都能读到这份文件。但根据官方配置文档，服务只使用找到的第一份配置。`--config` 指定的文件和插件专用配置都优先于全局配置，有它们在，全局配置就不会生效。
+所以我建议安装前先把两项都写进全局配置，插件、`mcp add` 和命令行工具都能读到这份文件。但根据官方配置文档，服务只使用找到的第一份配置，不会合并多份。查找顺序是：
+
+1. `--config` 指定的文件
+2. 插件专用配置
+3. 全局配置
+
+前两种只要有一种存在，全局配置就不会生效。
 
 在 macOS 或 Linux 上，先创建默认的配置目录。
 
@@ -59,7 +65,7 @@ Windows 上的配置文件放在 `%LOCALAPPDATA%\Google\cd4a\config.json`。如�
 > 官方配置文档提醒，不要给 agent 配置文件及其所在目录的写入权限。否则，agent 可以更改 Chrome 可执行文件的路径，或者移除网址屏蔽规则。Claude Code 的写入权限可以参考《[Claude Code 沙箱设置教程：挡住 SSH 密钥与 token](/posts/claude-code-sandbox-setup/)》。
 {: .prompt-warning }
 
-保存配置后，再单独启动一次服务，看看有哪几条提示。顺序不能反过来，因为服务没读到配置时，默认会启用使用统计。
+保存配置后，再单独启动一次服务，看看有哪几条提示。顺序不能反过来，因为服务在启动时读取配置，没读到就会按默认启用使用统计。
 
 ```bash
 npx -y chrome-devtools-mcp@1.15.0 < /dev/null
@@ -164,7 +170,7 @@ Available insights:
 
 - **LCP**。这次的明细分成两段：TTFB 是从开始加载到收到第一个字节，Render delay 是从那之后到 LCP 元素渲染出来。
 - **CLS**。布局偏移的累积分数。这次是 0，说明录制期间没有计入分数的布局偏移。
-- **`Metrics (field / real users)`**。这一栏显示 CrUX 的真实用户数据。根据源码，关闭 CrUX 查询后会显示 `n/a`，因为工具直接跳过了查询。所以后面那句 no data，并不代表 CrUX 真的没有这个页面的数据。
+- **`Metrics (field / real users)`**。这一栏显示 CrUX 的真实用户数据。根据源码，关闭 CrUX 查询后会显示 `n/a`，因为工具直接跳过了查询。所以 `n/a` 和后面那句 no data 只代表这次没去查，CrUX 里可能其实有这个页面的数据。
 - **`Available insights`**。本次追踪里可以展开看的分析项。完整输出附有官方说明和示例问题。
 
 想看哪些请求阻塞了渲染，可以调用 `performance_analyze_insight`。参数是摘要里的 insight set id `NAVIGATION_0` 和 insight 名称 `RenderBlocking`。

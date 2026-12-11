@@ -26,13 +26,15 @@ mermaid: true
 | --- | --- | --- | --- |
 | worktree | 自己建 | 一律建 | 勾選才建 |
 | 等你允許 | 紅點 | 綠點 | Waiting |
-| 重開後 | 要裝整合 | 新對話 | 接回 |
+| 重開後 | 要裝整合 | 接不回 | 接得回 |
 | 看 diff | 無 | 有 | 有 |
 | 刪除 | 留分支 | 刪分支 | 留分支 |
 
 「重開後」指背景程序全部停掉，再打開工具時接不接得回原本的對話。「看 diff」指能不能在工具裡直接看檔案改了哪些地方。
 
-herdr 要裝它的 Claude Code 整合才接得回，AoE 則是在我同意它裝 hook 之後量的。Hook 是 Claude Code 在特定事件發生時自動執行的指令。
+herdr 要先裝它的 Claude Code 整合才接得回，沒裝就接不回。Claude Squad 接不回，重開後是一段新對話。
+
+AoE 在我同意它裝 hook 之後接得回。Hook 是 Claude Code 在特定事件發生時自動執行的指令。
 
 ## 三個都能用 Homebrew 安裝
 
@@ -86,7 +88,7 @@ herdr worktree create --branch login-page
 
 ![AoE 在預覽區上方顯示 Waiting，Claude Code 正在等你允許寫檔](aoe-waiting.webp){: w="1106" h="638" }
 
-herdr 和 AoE 也各漏掉了一次提示。Claude Code 問要不要切換到 auto mode 時，herdr 顯示 `idle`。問要不要啟用專案的 MCP server 時，AoE 也顯示 `Idle`。
+herdr 和 AoE 也各漏掉了一次不同的提示。Claude Code 問要不要切換到 auto mode 時，herdr 顯示 `idle`。問要不要啟用專案的 MCP server 時，AoE 也顯示 `Idle`。
 
 [herdr 的 Agents 文件](https://herdr.dev/tui/docs/0.9.5/agents/)也提到，認不出來的提示可能顯示成 `idle`。所以不論用哪個工具，看到 idle 都要切進去看一眼，才知道 agent 是在等下一個指示，還是在等你回覆。
 
@@ -155,9 +157,11 @@ hook 裡的指令會由 Claude Code 自動執行，該小心的地方和第三�
 
 ![AoE 永久刪除視窗預設勾選 Delete worktree，Delete branch 未勾選](aoe-delete.webp){: w="557" h="346" }
 
-我試過在 Claude Squad 裡先按 `c` 把改動 commit 到分支，再按 `D` 刪 session。刪完之後，就沒有任何分支指著剛才的 commit。不過只要 Git 還沒清掉那個 commit，就找得回來。
+我試過在 Claude Squad 裡先按 `c` 把改動 commit 到分支，再按 `D` 刪 session。刪完之後，就沒有任何分支指著剛才的 commit。
 
-在 repo 裡執行第一行，輸出中的 `dangling commit` 就是沒有分支指著的 commit。找到要救的那一筆後，把第二行的 `<commit>` 換成它的 SHA。
+分支只是指向某個 commit 的名字，刪掉分支只會少一個找得到 commit 的名字，commit 本身還在。所以只要 Git 還沒清掉那個 commit，就找得回來。
+
+在 repo 裡執行 `git fsck --lost-found`，輸出中的 `dangling commit` 就是沒有分支指著的 commit。找到要救的那一筆後，把 `git branch rescue <commit>` 的 `<commit>` 換成它的 SHA，就會多一個叫 `rescue` 的分支指著它。
 
 ```bash
 git fsck --lost-found

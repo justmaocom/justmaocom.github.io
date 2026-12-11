@@ -26,13 +26,15 @@ mermaid: true
 | --- | --- | --- | --- |
 | worktree | 手动建 | 一律建 | 勾选才建 |
 | 等你允许 | 红点 | 绿点 | Waiting |
-| 重开后 | 要装集成 | 新对话 | 能恢复 |
+| 重开后 | 要装集成 | 不能恢复 | 能恢复 |
 | 看 diff | 无 | 有 | 有 |
 | 删除 | 留分支 | 删分支 | 留分支 |
 
 “重开后”指后台进程全部停掉之后，再打开工具能不能恢复原来的对话。“看 diff”指能不能在工具里直接看文件改了哪些地方。
 
-herdr 要装它的 Claude Code 集成才能恢复，AoE 则是在我同意它安装 hook 之后测的。Hook 是 Claude Code 在特定事件发生时自动执行的命令。
+herdr 要先装它的 Claude Code 集成才能恢复，没装就恢复不了。Claude Squad 不能恢复，重开后是一段新对话。
+
+AoE 在我同意它安装 hook 之后能恢复。Hook 是 Claude Code 在特定事件发生时自动执行的命令。
 
 ## 三款工具都能用 Homebrew 安装
 
@@ -86,7 +88,7 @@ herdr worktree create --branch login-page
 
 ![AoE 的预览区上方显示 Waiting，Claude Code 正在等你允许写入](aoe-waiting.webp){: w="1106" h="638" }
 
-herdr 和 AoE 也各漏掉了一条提示。Claude Code 询问是否切换到 auto mode 时，herdr 显示 `idle`。询问是否启用项目的 MCP server 时，AoE 也显示 `Idle`。
+herdr 和 AoE 也各漏掉了一条不同的提示。Claude Code 询问是否切换到 auto mode 时，herdr 显示 `idle`。询问是否启用项目的 MCP server 时，AoE 也显示 `Idle`。
 
 [herdr 的 Agents 文档](https://herdr.dev/tui/docs/0.9.5/agents/)里提到，工具碰到识别不了的提示时可能会显示 `idle`。所以不管用哪款工具，看到 idle 都先切进去看看 Claude Code 在等什么。
 
@@ -155,9 +157,11 @@ hook 里的命令会由 Claude Code 自动运行，要注意的地方和第三�
 
 ![AoE 的永久删除窗口默认勾选 Delete worktree，未勾选 Delete branch](aoe-delete.webp){: w="557" h="346" }
 
-我试过先按 `c` 提交改动，再按 `D` 删除会话。操作结束后，已经没有分支指向那条提交。不过只要 Git 还没清理掉那条提交，就有机会找回来。
+我试过先按 `c` 提交改动，再按 `D` 删除会话。操作结束后，已经没有分支指向那条提交。
 
-在仓库里运行第一条命令，输出中的 `dangling commit` 就是没有分支指向的提交。确认要救哪一条后，把第二条命令里的 `<commit>` 换成它的 SHA。
+分支只是指向某条提交的名字，删掉分支只是少了一个能找到提交的名字，提交本身还在。所以只要 Git 还没清理掉那条提交，就有机会找回来。
+
+在仓库里运行 `git fsck --lost-found`，输出中的 `dangling commit` 就是没有分支指向的提交。确认要救哪一条后，把 `git branch rescue <commit>` 里的 `<commit>` 换成它的 SHA，就会多出一个叫 `rescue` 的分支指向它。
 
 ```bash
 git fsck --lost-found

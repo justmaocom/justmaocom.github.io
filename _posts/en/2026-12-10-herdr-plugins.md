@@ -11,9 +11,9 @@ image:
 mermaid: true
 ---
 
-herdr's install preview for reviewr, a plugin that shows an agent's diff in a side pane, lists the build as one line: `bash herdr/install.sh`. After I answered `y`, that line downloaded an 11.8 MB binary and linked it into `~/.local/bin`. The terminal printed two lines and said nothing about the download or the link. After I uninstalled the plugin, the link was still there.
+herdr's install preview for reviewr, a plugin that shows an agent's file changes in a side pane, lists the build as one line: `bash herdr/install.sh`. After I answered `y`, that line downloaded an 11.8 MB binary and linked it into `~/.local/bin`. The terminal printed two lines and said nothing about the download or the link. After I uninstalled the plugin, the link was still there.
 
-reviewr adds the diff view that my [earlier comparison](/posts/herdr-vs-claude-squad/) said herdr lacks. The agent edits a file, you comment on the diff, and `s` sends your comments to the agent's input box. Before you install it, though, read the build script the preview doesn't expand.
+reviewr adds the diff view that my [earlier comparison](/posts/herdr-vs-claude-squad/) said herdr lacks: a view of what changed in each file, without leaving the tool. The agent edits a file, you comment on the diff, and `s` sends your comments to the agent's input box. Before you install it, though, read the build script the preview doesn't expand.
 
 > I tested on macOS on December 10, 2026, with herdr 0.9.5, reviewr 0.52.2 (commit `bb71050`), and Claude Code 2.1.341. For herdr-auto-title 0.26.1, I ran the install up to the preview and answered `n`.
 >
@@ -22,7 +22,7 @@ reviewr adds the diff view that my [earlier comparison](/posts/herdr-vs-claude-s
 
 ## Plugins run as you, and herdr neither reviews nor sandboxes them
 
-A herdr plugin is a folder with a `herdr-plugin.toml` file, usually a GitHub repo. That manifest (the plugin's config file) declares which commands run and when.
+A herdr plugin is a folder with a `herdr-plugin.toml` file, usually a GitHub repo. That manifest (the plugin's config file) declares which commands run and when. In the table below, the server is the herdr program that runs in the background.
 
 | Block | Runs when |
 | --- | --- |
@@ -85,7 +85,9 @@ shasum -a 256 herdr-reviewr ~/.local/state/herdr/plugins/persiyanov.reviewr/bin/
 
 The `v0.52.2` tag points at `bb71050`, the commit I pinned. But the binary is a prebuilt download, not something compiled from source on your machine.
 
-So I think that after you read the script, you are still trusting the file on the release. A checksum stored in the same release as the binary only catches a corrupted download, because if someone replaces the release files, they can replace the checksum too. `--ref` pins the manifest and the script, while the binary is whatever the release holds when you download it.
+So I think that after you read the script, you are still trusting the file on the release. `--ref` pins the manifest and the script, while the binary is whatever the release holds when you download it.
+
+The checksum only proves the download wasn't corrupted. It can't prove the release itself wasn't changed: the checksum sits in the same release as the binary, so whoever replaces the binary can replace the checksum too.
 
 After the install, `herdr plugin list` shows `@bb71050…` after the source. Per the docs, `herdr plugin update` refetches the ref recorded at install, so with a commit pin, the manifest and script stay on that commit. reviewr's README suggests updating by uninstalling and installing again.
 
@@ -158,7 +160,7 @@ It printed `Uninstalled persiyanov.reviewr.`, and `herdr plugin list` went back 
 - The install folder under `~/.config/herdr/plugins/github-installations/`.
 - The config folder `~/.config/herdr/plugins/config/persiyanov.reviewr/`.
 
-Per the docs, uninstall keeps the install folder so running plugins can finish. herdr removes it at a later install, update, or server start, once every server that used it has exited. The herdr server I use every day still held a lock on the folder, so it was still there when I finished.
+Per the docs, uninstall keeps the install folder so running plugins can finish. herdr removes it at a later install, update, or server start, once every herdr server that used it has exited. The herdr server I use every day still held a lock on the folder, so it was still there when I finished.
 
 herdr keeps config and state folders on purpose, so a reinstall reuses them.
 
@@ -180,7 +182,7 @@ Per the docs, startup commands run on every server start, after the session is r
 
 Its build also differs from reviewr's. Per its [install.sh](https://github.com/kryptamine/herdr-auto-title/blob/32bd1b8c571b97e73287eb3c341823cfc6a826df/scripts/install.sh), it downloads the prebuilt binary only when the checkout is the release commit. So if you pin `--ref` to any other commit, it builds that commit's source with Go 1.27 or newer.
 
-The id on the first line, `herdr.auto-title`, comes from the manifest, and it doesn't have to start with the repo owner's name. This plugin's `source` is actually `kryptamine/herdr-auto-title`. To see where a plugin comes from, read the `source` line, not the id.
+The id on the first line, `herdr.auto-title`, comes from the manifest, and it doesn't have to start with the repo owner's name. The real origin is on the `source` line: this plugin lives at `kryptamine/herdr-auto-title` on GitHub, yet its id starts with `herdr`. So to see where a plugin comes from, read `source`, not the id.
 
 ## What I check before installing a third-party herdr plugin
 
