@@ -261,6 +261,7 @@ figure out what went wrong with superpowers in this session
 ## 延伸閱讀
 
 - [mattpocock/skills 與 pstack 比較：兩套 skill 該裝哪一套](/posts/mattpocock-skills-vs-pstack/)：另外兩套 skill 的對照。
+- [Addy Osmani 的 agent-skills 教學：從 spec 跑到 ship](/posts/addyosmani-agent-skills-tutorial/)：另一套開發流程 skill，沒有 hook，要自己下指令。
 - [pstack 系列導讀：這套 skill 是什麼、四篇該怎麼讀](/posts/pstack-series-guide/)：四篇照工作流程排。
 - [mattpocock/skills 系列導讀：這套 skill 是什麼、六篇該怎麼讀](/posts/mattpocock-skills-series-guide/)：六篇照開發順序排。
 - [Claude Code plugin 安全安裝：裝之前先看哪些檔案](/posts/claude-code-plugin-safe-install/)：hook 會在沙箱外執行。

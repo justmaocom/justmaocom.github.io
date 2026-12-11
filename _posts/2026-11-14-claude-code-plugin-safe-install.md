@@ -234,7 +234,7 @@ claude plugin marketplace list
 - `PostToolUse` 加上 `"matcher": "Edit|Write"`：Claude 每次用 Edit 或 Write 工具改完檔案，就執行 `format.sh`。
 - `${CLAUDE_PLUGIN_ROOT}` 代表 plugin 安裝後所在的資料夾。指令只寫「去執行某支腳本」時，要把那支腳本也打開來看，真正做事的是它。
 
-實際的例子是 Superpowers：它的 SessionStart hook 在每次對話開頭，把一份 skill 的全文塞進對話，見〈[Superpowers 教學](/posts/superpowers-claude-code-tutorial/)〉。
+實際的例子是 Superpowers：它的 SessionStart hook 在每次對話開頭，把一份 skill 的全文塞進對話，見〈[Superpowers 教學](/posts/superpowers-claude-code-tutorial/)〉。反過來，agent-skills 從 0.6.10 起拿掉了 SessionStart hook，裝了不會在背景跑任何東西，見〈[agent-skills 教學](/posts/addyosmani-agent-skills-tutorial/)〉。
 
 hook 有下面這些行為時，我會先停下來弄清楚原因：
 

@@ -264,6 +264,7 @@ All three can live in the same Claude Code. But with Superpowers in the user sco
 ## Further Reading
 
 - [mattpocock/skills vs pstack: Which Skill Pack to Install](/posts/mattpocock-skills-vs-pstack/): a comparison of the other two packs.
+- [Addy Osmani's agent-skills Tutorial: From Spec to Ship](/posts/addyosmani-agent-skills-tutorial/): another workflow skill pack, with no hooks, driven by commands you type.
 - [pstack Series Guide: What It Is and Where to Start](/posts/pstack-series-guide/): four parts in workflow order.
 - [mattpocock/skills Series Guide: What It Is, How to Start](/posts/mattpocock-skills-series-guide/): six parts in development order.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): hooks run outside the sandbox.
