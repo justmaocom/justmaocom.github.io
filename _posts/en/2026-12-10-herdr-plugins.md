@@ -1,6 +1,6 @@
 ---
 title: "herdr Plugins Tested: Read reviewr's Build Script First"
-description: "I tested herdr 0.9.5 plugins with reviewr. It opens beside Claude Code when you create a worktree, and s sends your line comments back. The install preview shows the build as one line, which downloads an 11.8 MB binary and links it into ~/.local/bin. Uninstall leaves the link."
+description: "I tested herdr plugins with reviewr, a diff pane for Claude Code. Its one-line build links an 11.8 MB binary into ~/.local/bin. Here is what to check first."
 date: 2026-12-10 14:00:00 +0800
 categories: [AI, Software Development]
 tags: [coding-agent, workflow, claude-code, herdr, code-review, supply-chain-security]
