@@ -1,0 +1,24 @@
+---
+# 舊網址的轉址頁（GitHub Pages 沒有伺服器端轉址，也沒裝 jekyll-redirect-from）。
+# 用法：頁面 front matter 寫 permalink（舊網址）與 redirect_to（新網址，不含語系前綴與網域）。
+# polyglot 會替每個語系各輸出一份，目標網址依當下語系補前綴。
+# 轉址頁自己 noindex、canonical 指向新網址，也不放進 sitemap。
+---
+{%- assign target_path = page.redirect_to -%}
+{%- if site.active_lang != site.default_lang -%}
+  {%- assign target_path = '/' | append: site.active_lang | append: page.redirect_to -%}
+{%- endif -%}
+{%- assign target = site.url | append: site.baseurl | append: target_path -%}
+<!DOCTYPE html>
+<html lang="{{ site.active_lang | default: site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <title>Redirecting…</title>
+  <link rel="canonical" href="{{ target }}">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url={{ target }}">
+</head>
+<body>
+  <p>This page has moved to <a href="{{ target }}">{{ target }}</a>.</p>
+</body>
+</html>

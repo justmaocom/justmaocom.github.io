@@ -123,6 +123,15 @@ config['languages'].each do |lang|
        title[s] != home_title && title[s].end_with?(" | #{ suffix }") && description[s] && description[s] != home_description &&
          s[/property="og:description" content="([^"]*)"/, 1] == description[s]
      }],
+    # 分頁網址從 /pageN/ 搬到 /blog/pageN/ 後，舊網址要轉到新網址（_layouts/redirect.html）：canonical 與 refresh 指向同一個新網址，
+    # 轉址頁自己 noindex，且新網址真的存在。語系前綴要跟著當下語系
+    ['舊分頁網址轉到 /blog/pageN/', Dir["#{ root }/page*/index.html"],
+     ->(s) {
+       num = s[%r{rel="canonical" href="[^"]*/blog/page(\d+)/"}, 1]
+       target = "#{ origin }#{ prefix }/blog/page#{ num }/"
+       num && s.include?(%(<link rel="canonical" href="#{ target }">)) && s.include?(%(<meta http-equiv="refresh" content="0; url=#{ target }">)) &&
+         s.include?('<meta name="robots" content="noindex">') && File.exist?("#{ root }/blog/page#{ num }/index.html")
+     }],
     ['文章列表分頁的標題帶頁碼', Dir["#{ root }/blog/page*/index.html"],
      ->(s) { title[s] != home_title && title[s] =~ /\d/ && title[s].end_with?(" | #{ suffix }") }],
     # 分頁原本沿用站台描述。頁碼要出現在描述裡，og:description 也要同一句，不能只改 <title>
