@@ -218,9 +218,10 @@ Each of the five features has its own post with the full setup:
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): you want to install someone else's plugin.
 - [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/): you want two AIs working separately in one repo.
 
-To run several AIs at once, or connect AI to the rest of your workflow, read these six:
+To run several AIs at once, let one run unattended, or connect AI to the rest of your workflow, read these seven:
 
 - [Claude Code Agent Teams vs Subagents vs Dynamic Workflows](/posts/claude-code-subagents-agent-teams-workflows/): you want Claude Code itself to split work across several agents.
+- [Claude Code /goal in Auto Mode: When Unattended Runs Stop](/posts/claude-code-auto-mode-goal/): you want Claude Code to run on its own, then check that it really finished.
 - [herdr Tutorial: Run Multiple AI Agents in One Terminal](/posts/herdr-run-multiple-ai-agents/): you run several AIs in a terminal and want to see which one is waiting.
 - [Herdr Desktop App: Manage AI Agents With Spaces and Tabs](/posts/herdr-app-desktop-manage-ai-agents/): you want a desktop app to manage AIs across repos.
 - [agent-browser Tutorial: Let AI Test Its Own Web Pages](/posts/agent-browser-ai-test-web-pages/): you want AI to open a browser and check its own web changes.
