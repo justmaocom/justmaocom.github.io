@@ -36,15 +36,15 @@ default_pinned = pinned[File.read("#{ site_dir }/blog/index.html")]
   checks = [
     ['og:url', html, ->(s) { head[s].scan(/property="og:url" content="([^"]*)"/).flatten }, is_local_page],
     ['JSON-LD @id', html, ->(s) { head[s].scan(/"@id":"([^"]*)"/).flatten }, is_local_page],
-    # 只取最外層的 url；author、image 的 url 不屬於本頁，BreadcrumbList 沒有 url
+    # 只取最外層的 url；author、image 的 url 不屬於本頁，BreadcrumbList 與 FAQPage 沒有 url
     ['JSON-LD url', html,
-     ->(s) { s.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).map { |(json)| JSON.parse(json) }.reject { |d| d['@type'] == 'BreadcrumbList' }.map { |d| d['url'] } },
+     ->(s) { s.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).map { |(json)| JSON.parse(json) }.reject { |d| %w(BreadcrumbList FAQPage).include?(d['@type']) }.map { |d| d['url'] } },
      is_local_page],
     ['JSON-LD 麵包屑網址', html,
      ->(s) { s.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).map { |(json)| JSON.parse(json) }.select { |d| d['@type'] == 'BreadcrumbList' }.flat_map { |d| d['itemListElement'].filter_map { |i| i['item'] } } },
      ->(url, _) { url.start_with?("#{ origin }/#{ lang }/") }],
     ['JSON-LD 作者網址', html,
-     ->(s) { s.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).flat_map { |(json)| JSON.parse(json).then { |d| [d.dig('author', 'url'), d.dig('publisher', 'url'), d.dig('mainEntity', 'url')] } }.compact },
+     ->(s) { s.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).flat_map { |(json)| JSON.parse(json).then { |d| [d.dig('author', 'url'), d.dig('publisher', 'url'), (d['mainEntity'].is_a?(Hash) ? d['mainEntity']['url'] : nil)] } }.compact },
      ->(url, _) { url.start_with?("#{ origin }/#{ lang }/") }],
     ['分享按鈕網址', html,
      ->(s) { s.scan(/#{ Regexp.escape(CGI.escape(origin)) }[\w.~%-]*/).map { |u| CGI.unescape(u) } },

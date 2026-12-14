@@ -17,6 +17,9 @@
 
   assets/js/consent.js 讀 _includes/analytics/*.html 排進 window.analyticsLoaders 的載入函式；
   主題在 analytics 迴圈之後才 include 本檔，所以載入時佇列已經排好。
+
+  page.faq（front matter 的問答清單）交給 faq-jsonld.html 輸出 FAQPage JSON-LD。它必須排在 seo-tag 與
+  _plugins/seo-hook.rb 加進去的 JSON-LD 之後。
 {% endcomment %}
 {% if page.noindex %}
   <meta name="robots" content="noindex, follow">
@@ -39,3 +42,4 @@
   data-baseurl="{{ site.baseurl }}"
 ></script>
 <script defer src="{{ site.baseurl }}/assets/js/consent.js"></script>
+{% include faq-jsonld.html %}

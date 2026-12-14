@@ -74,6 +74,39 @@ mermaid: true
 - `math: true` 才會載入並處理文章中的數學式。行內與區塊公式依官方示例使用 MathJax 語法。見 [Mathematics](https://chirpy.cotes.page/posts/write-a-new-post/#mathematics)。
 - `mermaid: true` 才會載入 Mermaid，內容放在語言標記為 `mermaid` 的 fenced code block。見 [Mermaid](https://chirpy.cotes.page/posts/write-a-new-post/#mermaid)。本站的 Mermaid 配色，以及標出成功與失敗節點的寫法，見[文章寫法](post-writing-style.md)的「圖」。
 
+## FAQ 與 FAQPage 結構化資料
+
+文章要加「常見問題」時，頁面上的段落和 FAQPage JSON-LD 用同一份文字，由兩處對應：
+
+```yaml
+---
+faq:
+  - question: "Codex 要另外付費嗎？"
+    answer: "不用。有 ChatGPT 訂閱就能用。"
+  - question: "Claude Code 和 Codex 可以共用 AGENTS.md 嗎？"
+    answer: "可以。兩邊都會讀專案根目錄的 AGENTS.md。"
+---
+```
+
+```markdown
+## 常見問題
+
+**Codex 要另外付費嗎？**
+
+不用。有 ChatGPT 訂閱就能用。
+
+**Claude Code 和 Codex 可以共用 AGENTS.md 嗎？**
+
+可以。兩邊都會讀專案根目錄的 AGENTS.md。
+```
+
+- 段落標題在繁中寫 `## 常見問題`、簡中 `## 常见问题`、英文 `## FAQ`；三個語系的檔案各放自己語系的 `faq`，建議 4 到 5 題。
+- `question` 與 `answer` 是純文字，不寫 Markdown 符號。問題用粗體段落而不是 H3，因為英文 H2/H3 要 Title Case，會和 `question` 的原句對不上。
+- `_includes/faq-jsonld.html` 由 `_includes/metadata-hook.html` 引入，只在 `page.faq` 存在時輸出 FAQPage JSON-LD；沒有 `faq` 的頁面不輸出。
+- `tools/check-seo.rb` 檢查建置成品：每篇有 `faq` 的文章剛好一段 FAQPage，題數與每題的問答逐字等於清單，頁面的 FAQ 段落依序含有每題的問與答；有 FAQ 段落卻沒有 `faq`、或沒有 `faq` 卻輸出 FAQPage，都會失敗。
+- 改頁面上的 FAQ 時要同步改 `faq`；刪掉 FAQ 段落時一併刪掉 `faq`。
+- Google 只對政府與健康網站顯示 FAQ 複合式結果，這段結構化資料主要給 AI 搜尋與其他機器讀取。
+
 ## 圖片與媒體
 
 本站文章媒體放在 `/assets/img/posts/<slug>/`。封面與插圖的配色、版面與製作流程見 [`post-images` skill](../.claude/skills/post-images/SKILL.md)。文章內有多個相同媒體路徑前綴時，可設定：

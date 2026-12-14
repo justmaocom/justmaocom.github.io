@@ -3,7 +3,8 @@
 # 檢查建置成品的 SEO 輸出：作者與署名連結、文章與首頁的結構化資料、標題後綴、tab 頁的結構化資料、標籤頁 noindex、
 # sitemap 內容、x-default 與 feed 連結、封面圖的載入方式、alt 與授權資訊、viewport、首頁的內容、
 # 首頁、文章列表（/blog/）與分類頁的標題與描述、首頁資料指到的文章有沒有三語版本、
-# llms.txt 的文章清單、llms-full.txt 的文章全文、給 agent 的 Markdown 版本與其中的圖片路徑、文章的 BreadcrumbList。
+# llms.txt 的文章清單、llms-full.txt 的文章全文、給 agent 的 Markdown 版本與其中的圖片路徑、文章的 BreadcrumbList、
+# 有 front matter faq 清單的文章的 FAQPage JSON-LD。
 #
 # _plugins/seo-hook.rb 與 _includes/metadata-hook.html 依賴主題和 jekyll-seo-tag 的輸出格式，
 # 格式一變就會靜默失效，所以這裡只看成品。語系網址的檢查在 tools/check-i18n.rb。
@@ -207,6 +208,58 @@ config['languages'].each do |lang|
     "#{ desc } #{ files.size }"
   end
   puts "#{ lang }: #{ summary.join('、') }"
+
+  # FAQPage JSON-LD（_includes/faq-jsonld.html）。front matter 的 faq 清單是唯一來源，頁面上的「## 常見問題」段落要與它逐字相同：
+  # 有 faq 的文章要有一段 FAQPage，題數與每題的問答都等於清單，頁面段落（Markdown 版本）依序含有每一題的問與答；
+  # 沒有 faq 的頁面不能輸出 FAQPage，文章也不能只有「常見問題」段落而沒有 faq（兩邊會失去同步）。
+  # 頁面段落的題數用「依序逐題都找得到」判斷：問題與答案去掉 Markdown 符號後，要是段落文字的子字串。
+  posts_dir = lang == default_lang ? '_posts' : "_posts/#{ lang }"
+  faq_ld = ->(html) { html.scan(%r{<script type="application/ld\+json">(.*?)<\/script>}m).map { |(json)| JSON.parse(json) }.select { |d| d['@type'] == 'FAQPage' } }
+  faq_plain = ->(text) { text.to_s.gsub(/!?\[([^\]]*)\]\([^)]*\)/, '\1').gsub(/[`*_]/, '').gsub(/\s+/, ' ').strip }
+  faq_heading = /^##[ \t]+(?:常見問題|常见问题|FAQ)[ \t]*$/
+  faq_expected = []
+  Dir[File.expand_path("../#{ posts_dir }/*.md", __dir__)].sort.each do |source|
+    slug = File.basename(source, '.md').sub(/\A\d{4}-\d{2}-\d{2}-/, '')
+    html_file = "#{ root }/posts/#{ slug }/index.html"
+    next unless File.exist?(html_file)
+    text = File.read(source)
+    front = text[/\A---\n(.*?)\n---\n/m, 1] or next
+    faq = YAML.safe_load(front, permitted_classes: [Date, Time])['faq'] if front.match?(/^faq:/)
+    md = File.read(html_file.sub(/html\z/, 'md'))
+    html = File.read(html_file)
+    label = "#{ posts_dir }/#{ File.basename(source) }"
+    if faq.nil?
+      failures << "#{ label }: 有「常見問題」段落但 front matter 沒有 faq 清單" if md.match?(faq_heading)
+      next
+    end
+    unless faq.is_a?(Array) && faq.any? && faq.all? { |q| q.is_a?(Hash) && q.keys.sort == %w(answer question) && q.values.all? { |v| v.is_a?(String) && !v.strip.empty? } }
+      failures << "#{ label }: faq 要是非空清單，每項只有非空字串的 question 與 answer"
+      next
+    end
+    faq_expected << html_file
+    lds = faq_ld[html]
+    entities = lds.size == 1 ? lds[0]['mainEntity'] : []
+    unless lds.size == 1 && lds[0]['@context'] == 'https://schema.org' && entities.size == faq.size &&
+           entities.zip(faq).all? { |e, q| e['@type'] == 'Question' && e['name'] == q['question'] && e.dig('acceptedAnswer', '@type') == 'Answer' && e.dig('acceptedAnswer', 'text') == q['answer'] }
+      failures << "#{ html_file }: FAQPage JSON-LD 要剛好一段，題數與問答等於 #{ label } 的 faq 清單"
+    end
+    section = md[/#{ faq_heading.source }\n(.*?)(?=^##[ \t]|\z)/m, 1]
+    pos = 0
+    visible = faq_plain[section]
+    in_order = !section.nil? && faq.all? do |q|
+      [q['question'], q['answer']].all? do |part|
+        found = visible.index(faq_plain[part], pos)
+        pos = found + faq_plain[part].size if found
+        found
+      end
+    end
+    failures << "#{ label }: 頁面「## 常見問題」段落要依序含有 faq 清單每一題的問題與答案" unless in_order
+  end
+  other_roots = (config['languages'] - [lang]).map { |other| "#{ site_dir }/#{ other }/" }
+  Dir["#{ root }/**/index.html"].sort.reject { |file| other_roots.any? { |dir| file.start_with?(dir) } }.each do |file|
+    failures << "#{ file }: 沒有 faq 清單的頁面輸出了 FAQPage JSON-LD" if !faq_expected.include?(file) && File.read(file).include?('"@type":"FAQPage"')
+  end
+  puts "#{ lang }: FAQPage JSON-LD #{ faq_expected.size }"
 end
 
 abort failures.join("\n") unless failures.empty?
