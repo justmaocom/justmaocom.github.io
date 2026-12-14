@@ -373,6 +373,8 @@ claude -p "$(cat overnight-prompt.txt)" \
 
 If `claude -p` runs with no permission mode set, actions that need approval are simply denied ([permission modes](https://code.claude.com/docs/en/permission-modes#tool-calls-denied-in-claude--p-and-agent-sdk-runs)). If the allowlist leaves out a command the task needs, the task may not finish, so in the morning I check the log to decide whether to adjust it.
 
+When actions are denied, `claude -p` still exits 0, so the exit code won't tell you. To see what was denied, add `--output-format json` and read `permission_denials` in the result. My tests, and how I check a run after it ends, are in [Claude Code /goal in Auto Mode: When Unattended Runs Stop](/posts/claude-code-auto-mode-goal/).
+
 > This example blocks only some tools and commands. That doesn't fully prevent network access, file deletion, or changes outside the working directory, because a program you allow can still do those things itself. To enforce network and file boundaries, you also need isolation such as a sandbox or a container.
 {: .prompt-warning }
 

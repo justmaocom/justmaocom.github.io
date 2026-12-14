@@ -195,6 +195,8 @@ Exit code `2` does something different on each event:
 | PostToolUse | The tool already ran, so nothing is undone; stderr goes to Claude |
 | Stop | Keeps Claude from stopping; stderr becomes the reason to continue |
 
+Claude Code's `/goal` also uses a Stop hook to keep Claude going, but a model makes the call. After each turn, another model reads the conversation, and Claude continues until your completion condition is met. For where it stops and how far its verdict holds up, see my tests in [Claude Code /goal in Auto Mode: When Unattended Runs Stop](/posts/claude-code-auto-mode-goal/).
+
 ## Re-inject rules after compaction: SessionStart
 
 When the context (what is still in front of the model) gets too long, Claude Code runs compaction. It summarizes the earlier conversation to free up space, and details can be lost. The official fix is a SessionStart hook with the matcher `compact` that writes key rules back into the context after each compaction. Plain text the command prints to stdout is added to Claude's context:

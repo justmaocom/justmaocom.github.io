@@ -373,6 +373,8 @@ claude -p "$(cat overnight-prompt.txt)" \
 
 如果 `claude -p` 没设权限模式，需要批准的动作会直接被拒绝（[权限模式说明](https://code.claude.com/docs/en/permission-modes#tool-calls-denied-in-claude--p-and-agent-sdk-runs)）。允许清单要是漏了必要的命令，任务就可能做不完，早上我会再根据记录判断要不要调整。
 
+动作被拒绝时，`claude -p` 照样返回 exit 0，从退出码看不出来。要知道哪些动作被拒，得加上 `--output-format json`，再看结果里的 `permission_denials`。实测结果与跑完后的检查方法，见 [Claude Code auto mode 与 /goal：让它自己跑，会在哪里停](/posts/claude-code-auto-mode-goal/)。
+
 > 这份示例只屏蔽了部分工具和命令，并不等于完全禁止联网、删文件或修改工作目录以外的文件，因为被允许运行的程序本身也可能做这些事。如果要强制限制网络和文件范围，还需要沙箱或容器这类隔离设置。
 {: .prompt-warning }
 

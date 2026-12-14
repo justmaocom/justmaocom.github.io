@@ -195,6 +195,8 @@ exit 0
 | PostToolUse | 工具已經執行完，無法撤回，只把 stderr 交給 Claude |
 | Stop | 不讓 Claude 停下，stderr 成為繼續工作的理由 |
 
+Claude Code 的 `/goal` 也是靠 Stop hook 不讓 Claude 停下，只是判斷交給模型。每輪結束時，另一個模型讀對話，完成條件還沒達成就讓 Claude 繼續。它會在哪裡停、判定可不可靠，實測結果見 [Claude Code auto mode 與 /goal：讓它自己跑，會在哪裡停](/posts/claude-code-auto-mode-goal/)。
+
 ## 壓縮後把規則補回來：SessionStart
 
 對話脈絡（上下文，也就是目前還留在模型眼前的內容）太長時，Claude Code 會做 compaction（壓縮）。它把先前的對話摘要成較短的內容，好騰出空間，細節可能因此遺失。
