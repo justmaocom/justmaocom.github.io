@@ -1,24 +1,22 @@
-{% assign t = site.data.home.text[include.lang] %}
-{% assign latest = site.posts | where_exp: 'item', 'item.hidden != true' | slice: 0, 6 %}
-<section>
-  <header class="index-heading">
-    <h2>{{ t.latest.title }}</h2>
-    <a href="{{ '/blog/' | relative_url }}">{{ t.latest.all | replace: ':count', site.posts.size }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+{%- assign t = site.data.home.text[include.lang].latest -%}
+<section class="hl-section hl-posts">
+  <header>
+    <h2>{{ t.title }}</h2>
   </header>
-  {% assign hub = site.data.home.hubs | first %}
-  {% assign feature = site.posts | where: 'slug', hub.slug | first %}
-  {% assign recent_feature = latest | where: 'slug', hub.slug | first %}
-  {% if feature and recent_feature == nil %}
-    <article class="index-feature">
-      <a href="{{ feature.url | relative_url }}">
-        <div class="pin"><i class="fas fa-star" aria-hidden="true"></i> <span>{{ t.featured }}</span></div>
-        <div>
-          <h3>{{ feature.title }}</h3>
-          <p>{{ hub.description[include.lang] }}</p>
-        </div>
-        <i class="fas fa-arrow-right" aria-hidden="true"></i>
-      </a>
-    </article>
-  {% endif %}
-  {% include home/entries.html posts=latest lang=include.lang %}
+  <div class="hl-body">
+    <ol class="hl-latest">
+      {%- for post in site.posts limit: 8 -%}
+        <li>
+          <time class="hl-muted" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: t.date }}</time>
+          <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+          {%- if forloop.first and post.description -%}
+            <p class="hl-muted">{{ post.description | escape }}</p>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+    <p class="hl-more">
+      <a class="hl-link" href="{{ '/blog/' | relative_url }}">{{ t.all | replace: ':count', site.posts.size }} →</a>
+    </p>
+  </div>
 </section>

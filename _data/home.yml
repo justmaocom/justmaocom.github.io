@@ -3,7 +3,7 @@
 # 指到的文章三個語系都要有檔案（tools/check-seo.rb 會檢查），否則該語系的首頁會出現繁中的標題與封面。
 # text 底下三個語系都要給，缺的字串會輸出成空白。
 
-# 「系列」最前面的完整教學，第一篇也會出現在最新文章上方作為精選。description 三個語系都要給
+# 「系列」最前面的完整教學，依序上下排。description 三個語系都要給
 hubs:
   - slug: claude-code-complete-guide
     description:
@@ -35,40 +35,25 @@ series:
 topics:
   - category: { zh-TW: skills, zh-CN: skills, en: skills }
     name: { zh-TW: Agent Skills, zh-CN: Agent Skills, en: Agent Skills }
-    description:
-      zh-TW: skill 套件實測、自己寫 skill、發佈前驗證
-      zh-CN: skill 套件实测、自己写 skill、发布前验证
-      en: Hands-on skill packs, writing and testing skills
   - category: { zh-TW: AI, zh-CN: AI, en: AI }
     name: { zh-TW: Coding Agent 工作流程, zh-CN: Coding Agent 工作流程, en: Coding Agent Workflows }
-    description:
-      zh-TW: Claude Code、Codex 設定與多 agent 協作
-      zh-CN: Claude Code、Codex 配置与多 agent 协作
-      en: Claude Code and Codex setup, multi-agent work
   - category: { zh-TW: 資訊安全, zh-CN: 信息安全, en: Security }
     name: { zh-TW: 資訊安全, zh-CN: 信息安全, en: Security }
-    description:
-      zh-TW: agent 權限、供應鏈風險、CVE 修補
-      zh-CN: agent 权限、供应链风险、CVE 修补
-      en: Agent permissions, supply-chain risk, CVE fixes
   - category: { zh-TW: 軟體開發, zh-CN: 软件开发, en: Software Development }
     name: { zh-TW: 軟體開發與專案, zh-CN: 软件开发与项目, en: Software & Projects }
-    description:
-      zh-TW: 網站搜尋、多語系部落格、小專案
-      zh-CN: 网站搜索、多语言博客、小项目
-      en: Site search, a three-language blog, side projects
 
 # :count 是篇數，:name 是系列名稱。
 text:
   zh-TW:
-    greeting: 嗨，我是 JustMao
+    greeting: 嗨，我是
     intro: 我是軟體工程師，平常做 AI 平台和 RAG。這裡分享我在專案裡使用 coding agent 的經驗，也寫資安和開源工具。
-    featured: 精選
     about: 關於我
+    search: 搜尋 :count 篇文章
     newsletter:
       name: JustMao 週報
-      pitch: 每週一封，整理上週的新文章和摘要。
-      note: 沒有新文章的那週不寄信，也不追蹤開信。
+      pitch: 每週一封，整理上週的新文章和摘要：coding agent 實測、skill 與工作流程、資安和開源工具。沒有新文章就不寄，隨時可以取消訂閱。
+      # 表單下方的小字
+      note: 週報不追蹤你有沒有開信、點了哪些連結。
     series:
       title: 系列
       lede: 照順序讀：先看完整教學，或挑一套 skill 從安裝走到合併。
@@ -85,18 +70,15 @@ text:
       # strftime 格式
       date: "%Y/%m/%d"
       all: "看全部 :count 篇文章"
-      categories: 依分類
-      tags: 依標籤
-      archives: 歸檔
   zh-CN:
-    greeting: 嗨，我是 JustMao
+    greeting: 嗨，我是
     intro: 我是软件工程师，平时做 AI 平台和 RAG。这里分享我在项目里使用 coding agent 的经验，也写信息安全和开源工具。
-    featured: 精选
     about: 关于我
+    search: 搜索 :count 篇文章
     newsletter:
       name: JustMao 周报
-      pitch: 每周一封，汇总上周的新文章和摘要。
-      note: 没有新文章的那周不寄信，也不跟踪你是否打开邮件。
+      pitch: 每周一封，汇总上周的新文章和摘要：coding agent 实测、skill 与工作流程、信息安全和开源工具。没有新文章就不发，随时可以取消订阅。
+      note: 周报不跟踪你是否打开邮件、点击了哪些链接。
     series:
       title: 系列
       lede: 按顺序读：先看完整教程，或挑一套 skill 从安装走到合并。
@@ -112,18 +94,15 @@ text:
       title: 最新文章
       date: "%Y/%m/%d"
       all: "查看全部 :count 篇文章"
-      categories: 按分类
-      tags: 按标签
-      archives: 归档
   en:
-    greeting: Hi, I’m JustMao
+    greeting: Hi, I’m
     intro: I’m a software engineer working on AI platforms and RAG. I write about using coding agents in real projects, security, and open-source tools.
-    featured: Featured
     about: About me
+    search: Search :count posts
     newsletter:
       name: JustMao Weekly
-      pitch: Get last week’s posts and a short summary of each.
-      note: No new posts, no email. No open or click tracking.
+      pitch: "Last week’s new posts with a short summary of each: coding agent tests, skills and workflows, security, and open-source tools. No new posts, no email. Unsubscribe anytime."
+      note: The newsletter doesn’t track whether you open it or which links you click.
     series:
       title: Series
       lede: "Read in order: start with a complete guide, or take one skill pack from install to merge."
@@ -139,6 +118,3 @@ text:
       title: Latest Posts
       date: "%b %-d, %Y"
       all: "See all :count posts"
-      categories: Categories
-      tags: Tags
-      archives: Archives

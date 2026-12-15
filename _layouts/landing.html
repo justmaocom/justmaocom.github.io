@@ -10,14 +10,9 @@ layout: raw
 
 <div class="home-landing">
   {% include home/hero.html lang=lang %}
-  {% include home/latest.html lang=lang %}
-  {% assign weekly = site.data.home.text[lang].newsletter %}
-  <section class="hl-subscribe">
-    <h2>{{ weekly.name }}</h2>
-    <p>{{ weekly.pitch }}</p>
-    {% include newsletter-form.html %}
-    <p class="hl-note">{{ weekly.note }}</p>
-  </section>
+  <div class="hl-columns">
+    {% include home/latest.html lang=lang %}
+    {% include home/topic-box.html lang=lang %}
+  </div>
   {% include home/series.html lang=lang %}
-  {% include home/topics.html lang=lang %}
 </div>

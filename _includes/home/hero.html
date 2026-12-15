@@ -1,8 +1,29 @@
-{% assign t = site.data.home.text[include.lang] %}
-<header class="index-hero">
+{%- assign t = site.data.home.text[include.lang] -%}
+<div class="hl-subscribe">
+  <svg viewBox="0 0 40 24" width="80" height="48" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+    <path d="M8 4h26v17H8V11h2v8h22V6H10v3H8zM2 10h12v2H2zm-2 5h6v2H0z"/>
+    <path d="M10 6h3v2h3v2h3v2h4v-2h3V8h3V6h3v2h-2v2h-3v2h-3v2h-6v-2h-3v-2h-3V8h-2zM35 1h2v2h2v2h-2v2h-2V5h-2V3h2z"/>
+  </svg>
   <div>
-    <h1>{{ t.greeting }}</h1>
-    <p>{{ t.intro }}</p>
+    <strong>{{ t.newsletter.name }}</strong>
+    <p>{{ t.newsletter.pitch }}</p>
   </div>
-  {% include home/art.html scene="desk" %}
-</header>
+  {% include newsletter-form.html %}
+  <p class="hl-note">{{ t.newsletter.note }}</p>
+</div>
+<div class="hl-shortcuts">
+  <strong>{{ t.series.title }}</strong>
+  {% for series in site.data.home.series %}
+    {%- capture url -%}/posts/{{ series.entry }}/{%- endcapture -%}
+    <a href="{{ url | relative_url }}">{{ series.name }}</a>
+  {% endfor %}
+</div>
+
+<section class="hl-hero">
+  <div>
+    <h1>{{ t.greeting }} {{ site.title }}</h1>
+    <p>{{ t.intro }}</p>
+    {% include post-search.html lang=include.lang %}
+  </div>
+  {% include home/computer.html %}
+</section>

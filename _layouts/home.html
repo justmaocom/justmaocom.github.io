@@ -81,20 +81,6 @@ layout: raw
       {% endif %}
     </div>
 
-    <nav id="topics" class="blog-topics" aria-labelledby="topics-title">
-      <h2 id="topics-title">{{ t.topics.title }}</h2>
-      <ul>
-        {% for topic in site.data.home.topics %}
-          {% assign category = topic.category[lang] %}
-          {% capture url %}/categories/{{ category | slugify | url_encode }}/{% endcapture %}
-          <li>
-            <a href="{{ url | relative_url }}">
-              <span>{{ topic.name[lang] }}</span>
-              <span class="topic-count">{{ site.categories[category] | size }}</span>
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
-    </nav>
+    {% include home/topic-box.html lang=lang id="topics" %}
   </div>
 </div>

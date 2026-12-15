@@ -116,7 +116,10 @@ config['languages'].each do |lang|
     ['首頁是 landing', ["#{ root }/index.html"],
      ->(s) {
        landing = s[%r{<div class="home-landing">.*?</main>}m]
-       landing && s.scan(/<h1[\s>]/).size == 1 && s.scan(/<form[\s>]/).size == 1 && !s.include?('class="card-title') &&
+       # 搜尋結果的 :count 由 post-search.js 在輸入後代入，其他位置仍需在建置時填好
+       landing = landing&.sub(/ data-results="[^"]*"/, '')
+       landing && landing.scan(/id="post-search-input"/).size == 1 &&
+         s.scan(/<h1[\s>]/).size == 1 && s.scan(/<form[\s>]/).size == 1 && !s.include?('class="card-title') &&
          landing !~ %r{<(h[1-3]|p|li|a|time|span)\b[^>]*>\s*</\1>} && landing !~ /:count|:name/
      }],
     ['文章列表有自己的標題與描述', ["#{ root }/blog/index.html"],
