@@ -26,7 +26,7 @@ seo:
   category_description: "“:name”分类下的 :count 篇文章，最新一篇是《:latest》。"
   # 文章列表 /blog/ 第 1 頁；第 2 頁起用 page_title 與 page_description
   blog_title: "文章列表"
-  blog_description: "JustMao 的文章列表，每篇附封面与摘要，按发布日期由新到旧排列。"
+  blog_description: "按日期浏览 JustMao 的 coding agent 实测、软件开发教程与信息安全笔记，也可以搜索文章或按主题阅读。"
   page_title: "文章列表（第 :num 页）"
   page_description: "JustMao 的文章列表第 :num 页，接在前面几页之后，同样按发布日期由新到旧排列。"
   archives_description: "JustMao 的全部 :count 篇文章，按发布日期由新到旧排列。"
@@ -35,8 +35,10 @@ seo:
   projects_title: "项目：自己开发的工具与应用，附源代码"
   projects_description: "JustMao 自己开发的工具与应用程序。每个项目都附上源代码或网站链接，写过开发过程的，也链接到介绍文章。"
 
-# _includes/footer.html 頁尾各欄的標題
+# _includes/footer.html 頁尾的標題與連結
 footer:
+  learn: 学习
+  back_to_top: 回到顶部
   explore: 浏览
   connect: 联系
 
@@ -57,13 +59,13 @@ newsletter:
     error: 验证失败，请稍后再试。
     expired: 验证已过期，请再试一次。
 
-# _layouts/home.html 置頂文章卡片上的標籤；主題的 locale 沒有這個鍵
+# _layouts/home.html 置頂文章的標籤；主題的 locale 沒有這個鍵
 post:
   pin_prompt: 置顶
 
 # _layouts/home.html 文章列表（/blog/）標題下方的說明，標題用 tabs.blog；:count 是文章總數
 blog:
-  lede: "全部 :count 篇文章，新的在前面。"
+  lede: "共 :count 篇，记录 coding agent 实测、软件开发与信息安全。"
 
 # _includes/post-search.html 文章列表搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
 search:

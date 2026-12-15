@@ -1,6 +1,6 @@
 {%- assign home = site.data.home -%}
 {%- assign t = home.text[include.lang].series -%}
-<section class="hl-section">
+<section id="series" class="hl-section">
   <header>
     <h2>{{ t.title }}</h2>
     <p class="hl-lede">{{ t.lede }}</p>
@@ -12,11 +12,7 @@
       {%- capture url -%}/posts/{{ hub.slug }}/{%- endcapture -%}
       <article class="hl-hub">
         <a class="hl-cover" href="{{ url | relative_url }}" tabindex="-1" aria-hidden="true">
-          {%- if forloop.first -%}
-            {%- include home/cover.html post=post -%}
-          {%- else -%}
-            {%- include home/cover.html post=post lazy=true -%}
-          {%- endif -%}
+          {%- include home/cover.html post=post -%}
         </a>
         <div>
           <p class="hl-kicker hl-muted">{{ t.hub_kicker }}</p>
@@ -53,7 +49,7 @@
         {%- endif -%}
         <article>
           <a class="hl-cover" href="{{ url | relative_url }}" tabindex="-1" aria-hidden="true">
-            {%- include home/cover.html post=post lazy=true -%}
+            {%- include home/cover.html post=post -%}
           </a>
           <p class="hl-kicker hl-muted">{{ kicker | replace: ':count', count }}</p>
           <h3>{{ t.name | replace: ':name', series.name }}</h3>

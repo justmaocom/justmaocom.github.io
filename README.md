@@ -14,7 +14,7 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the [Chirpy](https://
 - Multilingual output through [jekyll-polyglot](https://github.com/untra/polyglot), with Traditional Chinese at the site root, Simplified Chinese at `/zh-CN/`, and English at `/en/`
 - Self-hosted fonts and front-end libraries in `assets/lib`, with versions pinned by `package.json` and `package-lock.json`
 - PWA with an offline cache
-- A landing home page (newsletter signup, series, topics, latest posts), with the post list at `/blog/`
+- A landing home page (featured guide, latest posts, newsletter signup, series, topics), with the post list at `/blog/`
 - Post search on the post list only, with the search index downloaded on first use
 - AI search on every page through Cloudflare AI Search: a top-bar button or Ctrl/⌘+K opens a search window that loads on first use and lists only posts in the current language
 - A Newsletter page in the sidebar with a signup form that posts to a self-hosted [listmonk](https://listmonk.app/), with an [ALTCHA](https://altcha.org/) proof-of-work check that loads when a reader first focuses the form

@@ -1,8 +1,13 @@
 {%- assign t = site.data.home.text[include.lang].topics -%}
-<section class="hl-section">
+<section id="topics" class="hl-section">
   <header>
     <h2>{{ t.title }}</h2>
-    <p class="hl-lede">{{ t.lede }}</p>
+    <nav>
+      {% assign browse = site.data.home.text[include.lang].latest %}
+      <a href="{{ '/categories/' | relative_url }}">{{ browse.categories }}</a>
+      <a href="{{ '/tags/' | relative_url }}">{{ browse.tags }}</a>
+      <a href="{{ '/archives/' | relative_url }}">{{ browse.archives }}</a>
+    </nav>
   </header>
   <div class="hl-body">
     <ul class="hl-rows hl-topics">

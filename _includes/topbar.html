@@ -3,7 +3,7 @@
   覆寫自 jekyll-theme-chirpy 7.6.0 的同名檔案：拿掉主題的搜尋按鈕、搜尋框與「取消」按鈕（文章搜尋改放在文章列表頁，
   見 _includes/post-search.html），右側改放 .topbar-actions：AI 搜尋按鈕（assets/js/ai-search.js）與
   從側欄底部移過來的深淺色切換，assets/js/i18n.js 再把語系選單插在最左邊。
-  首頁的版型是 landing，文章列表（/blog/）才是 home：麵包屑與手機版標題依這兩個版型分開處理。
+  首頁與文章列表改用橫向導覽，保留主題 JS 需要的 sidebar-trigger。
   升級主題後與 gem 內的檔案比對。
 {% endcomment %}
 
@@ -12,66 +12,57 @@
     id="topbar"
     class="d-flex align-items-center justify-content-between px-lg-3 h-100"
   >
-    <nav id="breadcrumb" aria-label="Breadcrumb">
-      {% assign paths = page.url | split: '/' %}
+    {% if page.layout == 'landing' or page.layout == 'home' %}
+      {% include home/nav.html lang=include.lang %}
+    {% else %}
+      <nav id="breadcrumb" aria-label="Breadcrumb">
+        {% assign paths = page.url | split: '/' %}
 
-      {% if paths.size == 0 %}
-        <!-- index page -->
-        <span>{{ site.data.locales[include.lang].tabs.home | capitalize }}</span>
+        {% if paths.size == 0 %}
+          <!-- index page -->
+          <span>{{ site.data.locales[include.lang].tabs.home | capitalize }}</span>
 
-      {% elsif page.layout == 'home' %}
-        <!-- 文章列表與它的分頁 -->
-        <span>
-          <a href="{{ '/' | relative_url }}">
-            {{- site.data.locales[include.lang].tabs.home | capitalize -}}
-          </a>
-        </span>
-        <span>{{ site.data.locales[include.lang].tabs.blog }}</span>
+        {% else %}
+          {% for item in paths %}
+            {% if forloop.first %}
+              <span>
+                <a href="{{ '/' | relative_url }}">
+                  {{- site.data.locales[include.lang].tabs.home | capitalize -}}
+                </a>
+              </span>
 
-      {% else %}
-        {% for item in paths %}
-          {% if forloop.first %}
-            <span>
-              <a href="{{ '/' | relative_url }}">
-                {{- site.data.locales[include.lang].tabs.home | capitalize -}}
-              </a>
-            </span>
+            {% elsif forloop.last %}
+              {% if page.collection == 'tabs' %}
+                <span>{{ site.data.locales[include.lang].tabs[item] | default: page.title }}</span>
+              {% else %}
+                <span>{{ page.title }}</span>
+              {% endif %}
 
-          {% elsif forloop.last %}
-            {% if page.collection == 'tabs' %}
-              <span>{{ site.data.locales[include.lang].tabs[item] | default: page.title }}</span>
-            {% else %}
-              <span>{{ page.title }}</span>
+            {% elsif page.layout == 'category' or page.layout == 'tag' %}
+              <span>
+                <a href="{{ item | append: '/' | relative_url }}">
+                  {{- site.data.locales[include.lang].tabs[item] | default: page.title -}}
+                </a>
+              </span>
             {% endif %}
+          {% endfor %}
+        {% endif %}
+      </nav>
+      <!-- endof #breadcrumb -->
 
-          {% elsif page.layout == 'category' or page.layout == 'tag' %}
-            <span>
-              <a href="{{ item | append: '/' | relative_url }}">
-                {{- site.data.locales[include.lang].tabs[item] | default: page.title -}}
-              </a>
-            </span>
-          {% endif %}
-        {% endfor %}
-      {% endif %}
-    </nav>
-    <!-- endof #breadcrumb -->
+      <button type="button" id="sidebar-trigger" class="btn btn-link" aria-label="Sidebar">
+        <i class="fas fa-bars fa-fw"></i>
+      </button>
 
-    <button type="button" id="sidebar-trigger" class="btn btn-link" aria-label="Sidebar">
-      <i class="fas fa-bars fa-fw"></i>
-    </button>
-
-    <div id="topbar-title">
-      {% if page.layout == 'landing' %}
-        {{- site.data.locales[include.lang].title | default: site.title -}}
-      {% elsif page.layout == 'home' %}
-        {{- site.data.locales[include.lang].tabs.blog -}}
-      {% elsif page.collection == 'tabs' or page.layout == 'page' %}
-        {%- capture tab_key -%}{{ page.url | split: '/' }}{%- endcapture -%}
-        {{- site.data.locales[include.lang].tabs[tab_key] | default: page.title -}}
-      {% else %}
-        {{- site.data.locales[include.lang].layout[page.layout] | default: page.layout | capitalize -}}
-      {% endif %}
-    </div>
+      <div id="topbar-title">
+        {% if page.collection == 'tabs' or page.layout == 'page' %}
+          {%- capture tab_key -%}{{ page.url | split: '/' }}{%- endcapture -%}
+          {{- site.data.locales[include.lang].tabs[tab_key] | default: page.title -}}
+        {% else %}
+          {{- site.data.locales[include.lang].layout[page.layout] | default: page.layout | capitalize -}}
+        {% endif %}
+      </div>
+    {% endif %}
 
     {% comment %}
       主題每一頁的腳本在初始化時直接替這三個 id 綁事件、不檢查元素存不存在，少了任一個，

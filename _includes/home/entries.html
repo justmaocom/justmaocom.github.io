@@ -1,0 +1,14 @@
+{% assign date_format = site.data.home.text[include.lang].latest.date %}
+{% for entry in include.posts %}
+  <article class="index-entry">
+    <a href="{{ entry.url | relative_url }}">
+      {% if entry.pin and page.layout == 'home' %}
+        <div class="pin"><i class="fas fa-thumbtack" aria-hidden="true"></i> <span>{{ site.data.locales[include.lang].post.pin_prompt }}</span></div>
+      {% else %}
+        <time datetime="{{ entry.date | date: '%Y-%m-%d' }}">{{ entry.date | date: date_format }}</time>
+      {% endif %}
+      <h3{% if page.layout == 'home' %} class="card-title"{% endif %}>{{ entry.title }}</h3>
+      <i class="fas fa-arrow-right" aria-hidden="true"></i>
+    </a>
+  </article>
+{% endfor %}

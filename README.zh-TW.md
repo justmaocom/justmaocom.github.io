@@ -14,7 +14,7 @@
 - [jekyll-polyglot](https://github.com/untra/polyglot) 多語系，正體中文在網站根目錄，簡體中文在 `/zh-CN/`，英文在 `/en/`
 - `assets/lib` 提供自架的字型與前端套件，版本由 `package.json` 與 `package-lock.json` 鎖定
 - PWA 與離線快取
-- 首頁是 landing（週報訂閱、系列、主題、最新文章），文章列表在 `/blog/`
+- 首頁是 landing（精選教學、最新文章、週報訂閱、系列、主題），文章列表在 `/blog/`
 - 文章搜尋只在文章列表，第一次使用時才下載搜尋索引
 - 每一頁的頂欄都有 AI 搜尋，由 Cloudflare AI Search 處理：按放大鏡或 Ctrl/⌘+K 打開搜尋視窗，第一次使用時才載入，只列出目前語系的文章
 - 側邊欄「電子報」頁的訂閱表單，送到自架的 [listmonk](https://listmonk.app/)；[ALTCHA](https://altcha.org/) 工作量證明驗證在讀者第一次點進表單時才載入

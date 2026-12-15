@@ -3,13 +3,13 @@
 # 指到的文章三個語系都要有檔案（tools/check-seo.rb 會檢查），否則該語系的首頁會出現繁中的標題與封面。
 # text 底下三個語系都要給，缺的字串會輸出成空白。
 
-# 「系列」最前面的完整教學，依序上下排。description 三個語系都要給
+# 「系列」最前面的完整教學，第一篇也會出現在最新文章上方作為精選。description 三個語系都要給
 hubs:
   - slug: claude-code-complete-guide
     description:
-      zh-TW: 串起 AGENTS.md、hooks、沙箱、plugin、worktree 五篇分篇
-      zh-CN: 串起 AGENTS.md、hooks、沙箱、plugin、worktree 五篇分篇
-      en: Ties together the five posts on AGENTS.md, hooks, the sandbox, plugins, and worktrees
+      zh-TW: 從 AGENTS.md 到 worktree，弄清楚每一層設定能管什麼。
+      zh-CN: 从 AGENTS.md 到 worktree，弄清楚每一层配置能管什么。
+      en: Learn what each layer controls, from AGENTS.md to worktrees.
   - slug: codex-cli-complete-guide
     description:
       zh-TW: 實測沙箱、核准、rules 與 codex exec，附 7 篇延伸文章
@@ -58,21 +58,16 @@ topics:
       zh-CN: 网站搜索、多语言博客、小项目
       en: Site search, a three-language blog, side projects
 
-# Hero 第三項事實，三個語系相同
-languages: 繁中・简中・English
-
-# :count 是篇數或系列數，:name 是系列名稱或週報名稱（週報名稱會加粗）。H1 用 _config.yml 的 tagline。
+# :count 是篇數，:name 是系列名稱。
 text:
   zh-TW:
-    intro: 我是軟體工程師，工作上大多在處理 AI 平台、RAG 和 Agent。這裡記錄我把 coding agent 放進真實專案時遇到的問題：skill 和工作流程怎麼搭、agent 該拿多少權限、開源工具實際做了什麼。每篇都附查證版本和實測過程。
+    greeting: 嗨，我是 JustMao
+    intro: 我是軟體工程師，平常做 AI 平台和 RAG。這裡分享我在專案裡使用 coding agent 的經驗，也寫資安和開源工具。
+    featured: 精選
     about: 關於我
-    posts: ":count 篇文章"
-    series_count: ":count 個系列"
     newsletter:
       name: JustMao 週報
-      pitch: 我每週寄一封 :name，把上週的新文章和摘要整理好寄給你。
-      # 接在 pitch 後面，整句不斷行
-      how: 在下面留信箱就能收到。
+      pitch: 每週一封，整理上週的新文章和摘要。
       note: 沒有新文章的那週不寄信，也不追蹤開信。
     series:
       title: 系列
@@ -85,7 +80,6 @@ text:
       start_first: 從第 1 篇開始
     topics:
       title: 主題
-      lede: 依分類瀏覽全部文章。
     latest:
       title: 最新文章
       # strftime 格式
@@ -95,14 +89,13 @@ text:
       tags: 依標籤
       archives: 歸檔
   zh-CN:
-    intro: 我是软件工程师，工作上大多在处理 AI 平台、RAG 和 Agent。这里记录我把 coding agent 放进真实项目时遇到的问题：skill 和工作流程怎么搭、agent 该拿多少权限、开源工具实际做了什么。每篇都附核查版本和实测过程。
+    greeting: 嗨，我是 JustMao
+    intro: 我是软件工程师，平时做 AI 平台和 RAG。这里分享我在项目里使用 coding agent 的经验，也写信息安全和开源工具。
+    featured: 精选
     about: 关于我
-    posts: ":count 篇文章"
-    series_count: ":count 个系列"
     newsletter:
       name: JustMao 周报
-      pitch: 我每周寄一封 :name，把上周的新文章和摘要整理好寄给你。
-      how: 在下面留邮箱就能收到。
+      pitch: 每周一封，汇总上周的新文章和摘要。
       note: 没有新文章的那周不寄信，也不跟踪你是否打开邮件。
     series:
       title: 系列
@@ -115,7 +108,6 @@ text:
       start_first: 从第 1 篇开始
     topics:
       title: 主题
-      lede: 按分类浏览全部文章。
     latest:
       title: 最新文章
       date: "%Y/%m/%d"
@@ -124,15 +116,13 @@ text:
       tags: 按标签
       archives: 归档
   en:
-    intro: "I'm a software engineer working mostly on AI platforms, RAG, and agents. Here I write up what I run into when I put coding agents into real projects: how skills and workflows fit together, how much access an agent should get, and what open-source tools actually do. Every post notes the versions I checked and how I tested."
+    greeting: Hi, I’m JustMao
+    intro: I’m a software engineer working on AI platforms and RAG. I write about using coding agents in real projects, security, and open-source tools.
+    featured: Featured
     about: About me
-    posts: ":count posts"
-    series_count: ":count series"
     newsletter:
       name: JustMao Weekly
-      # 結尾的空白要留著，後面直接接 how
-      pitch: "I send one email a week called :name, with last week's new posts and a short summary of each. "
-      how: Subscribe below to get it.
+      pitch: Get last week’s posts and a short summary of each.
       note: No new posts, no email. No open or click tracking.
     series:
       title: Series
@@ -145,7 +135,6 @@ text:
       start_first: Start with part 1
     topics:
       title: Topics
-      lede: Browse every post by category.
     latest:
       title: Latest Posts
       date: "%b %-d, %Y"

@@ -1,32 +1,41 @@
-<!-- The Footer -->
-
-<footer
-  aria-label="Site Info"
-  class="
-    d-flex flex-column justify-content-center text-muted
-    flex-lg-row justify-content-lg-between align-items-lg-center pb-lg-3
-  "
->
+{% assign locale = site.data.locales[include.lang] %}
+{% assign home_text = site.data.home.text[include.lang] %}
+<footer class="site-footer">
   <div class="footer-links">
+    <div class="footer-identity">
+      <a class="footer-brand" href="{{ '/' | relative_url }}">
+        {% if site.avatar and site.avatar != empty %}
+          {% capture avatar_url %}{% include media-url.html src=site.avatar %}{% endcapture %}
+          <img src="{{ avatar_url | strip }}" width="34" height="34" alt="">
+        {% endif %}
+        {{ site.title }}
+      </a>
+      {% include footer-cat.html %}
+    </div>
+
+    <nav aria-labelledby="footer-learn">
+      <h2 id="footer-learn">{{ locale.footer.learn }}</h2>
+      <ul>
+        <li><a href="{{ '/blog/' | relative_url }}">{{ locale.tabs.blog }}</a></li>
+        <li><a href="{{ '/#series' | relative_url }}">{{ home_text.series.title }}</a></li>
+      </ul>
+    </nav>
+
     <nav aria-labelledby="footer-explore">
-      <h2 class="footer-heading" id="footer-explore">{{ site.data.locales[include.lang].footer.explore }}</h2>
+      <h2 id="footer-explore">{{ locale.footer.explore }}</h2>
       <ul>
         {% for tab in site.tabs %}
-          {% unless tab.footer %}{% continue %}{% endunless %}
-          {% capture tab_name %}{{ tab.url | split: '/' }}{% endcapture %}
-          <li>
-            <a href="{{ tab.url | relative_url }}">
-              <i class="fa-fw {{ tab.icon }}" aria-hidden="true"></i>
-              {{- site.data.locales[include.lang].tabs.[tab_name] | default: tab.title -}}
-            </a>
-          </li>
+          {% if tab.url == '/privacy/' or tab.sidebar == false %}{% continue %}{% endif %}
+          {% assign key = tab.url | remove: '/' %}
+          <li><a href="{{ tab.url | relative_url }}">{{ locale.tabs[key] | default: tab.title }}</a></li>
         {% endfor %}
       </ul>
     </nav>
 
-    <section aria-labelledby="footer-connect">
-      <h2 class="footer-heading" id="footer-connect">{{ site.data.locales[include.lang].footer.connect }}</h2>
+    <nav aria-labelledby="footer-connect">
+      <h2 id="footer-connect">{{ locale.footer.connect }}</h2>
       <ul>
+        <li><a href="{{ '/about/' | relative_url }}">{{ home_text.about }}</a></li>
         {% for entry in site.data.contact %}
           {%- assign url = null -%}
 
@@ -71,34 +80,43 @@
                   rel="{{ link_types }}"
                 {% endunless %}
               >
-                <i class="fa-fw {{ entry.icon }}" aria-hidden="true"></i>
                 {{- entry.name | default: entry.type -}}
               </a>
             </li>
           {% endif %}
         {% endfor %}
       </ul>
-    </section>
+    </nav>
   </div>
 
-  <p>
-    {{- '©' }}
-    <time>{{ 'now' | date: '%Y' }}</time>
-
-    {% if site.social.links %}
-      <a href="{{ site.social.links[0] }}">{{ site.social.name }}</a>.
-    {% else %}
-      <em class="fst-normal">{{ site.social.name }}</em>.
-    {% endif %}
-
-    {% if site.data.locales[include.lang].copyright.brief %}
-      <span
-        data-bs-toggle="tooltip"
-        data-bs-placement="top"
-        title="{{ site.data.locales[include.lang].copyright.verbose }}"
-      >
-        {{- site.data.locales[include.lang].copyright.brief -}}
+  <div class="footer-bottom">
+    {% comment %} consent.js 把 Cookie 設定加進頁尾第一個 p。 {% endcomment %}
+    <p>
+      <span>
+        © <time>{{ 'now' | date: '%Y' }}</time> {{ site.social.name | default: site.title }}
+        {% if locale.copyright.brief %}
+          <span data-bs-toggle="tooltip" data-bs-placement="top" title="{{ locale.copyright.verbose | escape }}">
+            {{- locale.copyright.brief -}}
+          </span>
+        {% endif %}
       </span>
-    {% endif %}
-  </p>
+      <a href="{{ '/privacy/' | relative_url }}">{{ locale.tabs.privacy }}</a>
+    </p>
+    <a class="footer-top" href="#main-wrapper">
+      {{ locale.footer.back_to_top }}
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+        <path d="M6 1h2v2h2v2h2v2h2v2h-2V7h-2V5H8v9H6V5H4v2H2v2H0V7h2V5h2V3h2z"/>
+      </svg>
+    </a>
+  </div>
 </footer>
+
+{% comment %} 頁尾已有回頂連結，避免 Chirpy 浮動按鈕遮住窄版的文字。 {% endcomment %}
+<script type="module">
+  const floatingTop = document.getElementById('back-to-top');
+  if (floatingTop && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([footer]) => {
+      floatingTop.hidden = footer.isIntersecting;
+    }).observe(document.querySelector('.site-footer'));
+  }
+</script>

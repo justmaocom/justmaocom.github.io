@@ -1,14 +1,8 @@
 ---
-layout: default
+layout: raw
 ---
 {% comment %}
-  覆寫自 jekyll-theme-chirpy 7.6.0 的同名檔案。
-  - 最前面加上頁面標題（h1，文字是 tabs.blog）與一行說明（blog.lede）。主題原檔沒有 h1；
-    寬度不到 lg 時主題會藏起 h1.dynamic-title，改由頂欄顯示標題（_includes/topbar.html）。
-  - 在 #post-list 前面加上搜尋欄（_includes/post-search.html）。
-  - 文章卡片標題用 h2。主題原檔是 h1，一頁 10 篇就會有 10 個 h1。字級由 .card-title 固定為 1.25rem，與標籤是 h1 或 h2 無關。
-  - 置頂標籤從卡片底部的 .post-meta 右側移到標題上方。主題原本的位置在 375px 寬的英文版會折行，圖釘單獨掉到文字上一行。
-  升級主題後與 gem 內的檔案比對。
+  沿用 Chirpy 7.6.0 的置頂與分頁計算。與首頁共用純文字列表，透過 raw 略過文章內容處理。
 {% endcomment %}
 
 {% include lang.html %}
@@ -55,102 +49,52 @@ layout: default
   {% endfor %}
 {% endif %}
 
-<header class="post-list-header px-xl-1">
-  <h1 class="dynamic-title">{{ site.data.locales[lang].tabs.blog }}</h1>
-  <p>{{ site.data.locales[lang].blog.lede | replace: ':count', site.posts.size }}</p>
-</header>
+{% assign t = site.data.home.text[lang] %}
+<div class="blog-index">
+  <header class="index-hero">
+    <div>
+      <h1 class="dynamic-title">{{ site.data.locales[lang].tabs.blog }}</h1>
+      <p>{{ site.data.locales[lang].blog.lede | replace: ':count', site.posts.size }}</p>
+    </div>
+    {% include home/art.html scene="books" %}
+  </header>
 
-{% include post-search.html lang=lang %}
+  {% include post-search.html lang=lang %}
 
-<div id="post-list" class="flex-grow-1 px-xl-1">
-  {% for post in posts %}
-    <article class="card-wrapper card">
-      <a href="{{ post.url | relative_url }}" class="post-preview row g-0 flex-md-row-reverse">
-        {% assign card_body_col = '12' %}
-
-        {% if post.image %}
-          {% assign src = post.image.path | default: post.image %}
-
-          {% if post.media_subpath %}
-            {% unless src contains '://' %}
-              {% assign src = post.media_subpath
-                | append: '/'
-                | append: src
-                | replace: '///', '/'
-                | replace: '//', '/'
-              %}
-            {% endunless %}
-          {% endif %}
-
-          {% if post.image.lqip %}
-            {% assign lqip = post.image.lqip %}
-
-            {% if post.media_subpath %}
-              {% unless lqip contains 'data:' %}
-                {% assign lqip = post.media_subpath
-                  | append: '/'
-                  | append: lqip
-                  | replace: '///', '/'
-                  | replace: '//', '/'
-                %}
-              {% endunless %}
+  <div class="blog-columns">
+    <div>
+      <section id="post-list">
+        <header class="index-heading">
+          <h2>
+            {% if paginator.page == 1 %}
+              {{ t.latest.title }}
+            {% else %}
+              {{ site.data.locales[lang].seo.page_title | replace: ':num', paginator.page }}
             {% endif %}
+          </h2>
+          <a class="topics-jump" href="#topics">{{ t.topics.title }} <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+        </header>
+        {% include home/entries.html posts=posts lang=lang %}
+      </section>
+      {% if paginator.total_pages > 1 %}
+        {% include post-paginator.html %}
+      {% endif %}
+    </div>
 
-            {% assign lqip_attr = 'lqip="' | append: lqip | append: '"' %}
-          {% endif %}
-
-          {% assign alt = post.image.alt | xml_escape | default: 'Preview Image' %}
-
-          <div class="col-md-5">
-            <img src="{{ src }}" alt="{{ alt }}" {{ lqip_attr }}>
-          </div>
-
-          {% assign card_body_col = '7' %}
-        {% endif %}
-
-        <div class="col-md-{{ card_body_col }}">
-          <div class="card-body d-flex flex-column">
-            {% if post.pin %}
-              <div class="pin">
-                <i class="fas fa-thumbtack fa-fw"></i>
-                <span>{{ site.data.locales[lang].post.pin_prompt }}</span>
-              </div>
-            {% endif %}
-
-            <h2 class="card-title my-2 mt-md-0">{{ post.title }}</h2>
-
-            <div class="card-text content mt-0 mb-3">
-              <p>{% include post-summary.html %}</p>
-            </div>
-
-            <div class="post-meta flex-grow-1 d-flex align-items-end">
-              <div class="me-auto">
-                <!-- posted date -->
-                <i class="far fa-calendar fa-fw me-1"></i>
-                {% include datetime.html date=post.date lang=lang %}
-
-                <!-- categories -->
-                {% if post.categories.size > 0 %}
-                  <i class="far fa-folder-open fa-fw me-1"></i>
-                  <span class="categories">
-                    {% for category in post.categories %}
-                      {{ category }}
-                      {%- unless forloop.last -%},{%- endunless -%}
-                    {% endfor %}
-                  </span>
-                {% endif %}
-              </div>
-            </div>
-            <!-- .post-meta -->
-          </div>
-          <!-- .card-body -->
-        </div>
-      </a>
-    </article>
-  {% endfor %}
+    <nav id="topics" class="blog-topics" aria-labelledby="topics-title">
+      <h2 id="topics-title">{{ t.topics.title }}</h2>
+      <ul>
+        {% for topic in site.data.home.topics %}
+          {% assign category = topic.category[lang] %}
+          {% capture url %}/categories/{{ category | slugify | url_encode }}/{% endcapture %}
+          <li>
+            <a href="{{ url | relative_url }}">
+              <span>{{ topic.name[lang] }}</span>
+              <span class="topic-count">{{ site.categories[category] | size }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
 </div>
-<!-- #post-list -->
-
-{% if paginator.total_pages > 1 %}
-  {% include post-paginator.html %}
-{% endif %}

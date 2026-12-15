@@ -14,12 +14,6 @@
 
 /* append your custom style below */
 
-/* Show the full cover in every article card, including localized post lists. */
-#post-list .post-preview img {
-  object-fit: contain;
-  background-color: var(--card-bg);
-}
-
 /* 主題的表格儲存格不換行、左右各留 1rem，360px 寬的手機上連四欄的窄表格都會把右欄擠出畫面。選擇器要比主題的 .table-wrapper > table tbody tr td 具體才蓋得過 */
 @media (max-width: 575.98px) {
   .content .table-wrapper > table :is(thead th, tbody tr td) {
@@ -488,7 +482,7 @@ body:has(.consent-banner) .lang-hint {
 .projects {
   --project-hair: color-mix(in srgb, var(--text-color) 14%, transparent);
 
-  /* 版面依主欄自己的寬度切換（@container），理由同 .home-landing */
+  /* 版面依主欄自己的寬度切換（@container） */
   container-type: inline-size;
   margin-top: 2rem;
   border-top: 2px solid var(--heading-color);
@@ -649,69 +643,166 @@ body:has(.consent-banner) .lang-hint {
   }
 }
 
-/* --- 頁尾的「瀏覽」與「聯繫」兩欄（搭配 _includes/footer.html） --- */
-
-/* 主題把頁尾高度寫死，放不下兩欄；改由內容撐開 */
-footer {
-  flex-wrap: wrap;
+/* 共用頁尾依主欄寬度排版。文章頁還有側欄與目錄，不能只看視窗寬度。 */
+.site-footer {
+  --footer-ink: var(--hl-ink, var(--heading-color));
+  --footer-blue: #2955ad;
+  container-type: inline-size;
   height: auto;
-  /* 主題在 850px 以下才有上下留白；992px 以上的下方由 pb-lg-3 決定 */
-  padding-block: 2rem 1.5rem;
+  padding: 0;
+  border-top: 2px solid var(--footer-ink);
+  color: var(--footer-ink);
+  font: 0.875rem/1.5 ui-monospace, Menlo, Consolas, monospace;
 
-  /* 主題在 992px 以下把版權列置中，改成靠左，與兩欄對齊 */
-  p {
-    text-align: start;
+  [data-bs-theme='dark'] & {
+    --footer-blue: #83a7f7;
   }
 
-  /* 寬螢幕時兩欄獨佔一列，版權列換到下一列 */
-  .footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2rem;
-    width: 100%;
-    margin-bottom: 1.5rem;
+  a {
+    color: var(--footer-blue);
+    text-decoration: none;
 
-    /* 欄寬固定，第二欄的位置不隨語系的字數改變 */
-    > * {
-      min-width: 8rem;
+    &:hover, &:focus-visible {
+      color: var(--footer-blue) !important;
+      border-bottom: 0;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
     }
   }
 
-  /* 比照右側面板「最近更新」的標題 */
-  .footer-heading {
-    margin-bottom: 0.5rem;
-    color: var(--label-color);
-    font-family: inherit;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    line-height: inherit;
+  h2 {
+    margin: 0 0 0.625rem;
+    font: inherit;
+    font-weight: 800;
     text-transform: uppercase;
+    color: inherit;
   }
 
   ul {
+    list-style: none;
     margin: 0;
     padding: 0;
-    list-style: none;
   }
 
-  /* 點擊範圍沿用側欄按鈕的 1.75rem */
   li a {
+    display: inline-block;
+    padding-block: 0.375rem;
+    overflow-wrap: anywhere;
+  }
+
+  .footer-brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 1.75rem;
-    font-size: 0.875rem;
+    gap: 0.75rem;
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
 
-    /* 主題 hover 的底線會連圖示一起畫，只留變色 */
-    &:hover {
-      border-bottom: 0;
+    img {
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+}
+
+.footer-links {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 1.5rem;
+  padding-block: 2rem;
+}
+
+.footer-identity {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.footer-cat {
+  width: min(100%, 14rem);
+  height: auto;
+}
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--hl-hair, var(--main-border-color));
+  font-size: 0.8125rem;
+  color: var(--text-muted-color);
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 0;
+    text-align: start;
+
+    > * { padding-right: 1rem; }
+
+    > a, .consent-settings {
+      padding-left: 1rem;
+      border-left: 1px solid var(--hl-hair, var(--main-border-color));
+      color: inherit;
+      font-weight: 400;
     }
   }
 
-  /* 比照側欄 tab 的圖示 */
-  li i {
-    opacity: 0.8;
+  .footer-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+}
+
+@container (max-width: 44rem) {
+  .footer-links { grid-template-columns: 1.3fr 1fr 1fr; }
+
+  .footer-identity {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: end;
+  }
+
+  .footer-cat { width: min(40%, 11rem); }
+}
+
+@container (max-width: 30rem) {
+  .footer-links {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.5rem 0.75rem;
+  }
+
+  .footer-identity {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: start;
+    justify-content: start;
+  }
+
+  .footer-cat { width: 100%; }
+
+  .site-footer .footer-brand {
+    gap: 0.4rem;
+    font-size: 1rem;
+  }
+
+  .footer-bottom p {
+    gap: 0.75rem 1rem;
+
+    > * { padding-right: 0; }
+
+    > a, .consent-settings {
+      border: 0;
+      padding-left: 0;
+    }
   }
 }
 
@@ -830,30 +921,7 @@ footer {
   display: none;
 }
 
-/* --- 文章列表頁的標題與說明（_layouts/home.html） --- */
-
-/* 標題的位置沿用主題的 h1，與「專案」等頁面相同。主題在 850px 以下藏起標題，上方間距改由這一塊補上 */
-.post-list-header {
-  @media (max-width: 849px) {
-    margin-top: 2rem;
-  }
-
-  p {
-    margin-bottom: 0;
-    color: var(--text-muted-color);
-  }
-}
-
 /* --- 文章列表頁的搜尋（搭配 _includes/post-search.html 與 assets/js/post-search.js） --- */
-
-/* 搜尋欄接在說明下方，卡片再接在搜尋欄下方 */
-#post-search {
-  margin-top: 1.5rem;
-}
-
-#post-list {
-  margin-top: 1.5rem;
-}
 
 .post-search-box {
   display: flex;
@@ -938,29 +1006,6 @@ footer {
   }
 }
 
-/* --- 文章列表置頂文章的標籤（搭配 _layouts/home.html） --- */
-
-#post-list .pin {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 0.5rem;
-  color: var(--link-color);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-
-  i {
-    font-size: 0.7rem;
-  }
-
-  /* Bootstrap 的 my-2 帶 !important */
-  + .card-title {
-    margin-top: 0 !important;
-  }
-}
-
 /* --- 側欄的頭像：回首頁的入口。人在首頁時外框換成連結色（搭配 _includes/sidebar.html 的 aria-current） --- */
 
 #sidebar #avatar {
@@ -975,64 +1020,158 @@ footer {
   }
 }
 
-/* --- 首頁（_layouts/landing.html 與 _includes/home/，內容在 _data/home.yml）
-   12 欄格線、8px 間距、單一強調色。顏色只用主題的 CSS 變數，深淺色跟著 Chirpy 走 --- */
+/* 首頁和文章列表共用橫向導覽。限制在有 .index-nav 的頁面，其餘頁面沿用 Chirpy 的側欄。 */
+body:has(.index-nav) {
+  --hl-ink: color-mix(in srgb, var(--heading-color) 45%, #19191c);
+  --hl-hair: color-mix(in srgb, var(--text-color) 17%, transparent);
+  --hl-accent: #b7400b;
+  --orange: #f77730;
+  --main-bg: #fffefa;
+  --text-color: #464644;
+  --text-muted-color: #686764;
+  font-family: system-ui, sans-serif;
 
-/* landing 不顯示右側「最近更新／熱門標籤」，主欄與頁尾佔滿 */
-@media (min-width: 1200px) {
-  main:has(> .home-landing) {
-    flex: 0 0 100%;
-    max-width: 100%;
+  [data-bs-theme='dark'] & {
+    --main-bg: #1c1c1f;
+    --hl-ink: #fcf8f1;
+    --hl-accent: #ffa975;
+    --text-color: #d7d3ce;
+    --text-muted-color: #aeaaa6;
   }
 
-  main:has(> .home-landing) + #panel-wrapper {
-    display: none;
+  #sidebar, #panel-wrapper {
+    display: none !important;
   }
 
-  .row:has(.home-landing) + .row > #tail-wrapper {
-    flex: 0 0 100%;
-    max-width: 100%;
+  #main-wrapper {
+    margin-left: 0;
+
+    > .container {
+      max-width: 77rem;
+      padding-inline: clamp(1.125rem, 5vw, 2.5rem) !important;
+    }
+
+    > .container .row > .col-lg-11 {
+      flex: 0 0 100%;
+      max-width: 100%;
+      padding: 0 !important;
+    }
+  }
+
+  #topbar-wrapper {
+    height: auto;
+    background: transparent;
+    border-bottom: 1px solid var(--hl-hair);
+  }
+
+  #topbar {
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.5rem 0 !important;
+
+    .topbar-actions {
+      padding: 0;
+      gap: 0.35rem;
+    }
+
+    :is(#lang-toggle, #ai-search-trigger, #mode-toggle) {
+      border-color: transparent;
+      color: var(--hl-ink);
+
+      &:hover, &[aria-expanded='true'] {
+        background: var(--hl-hair);
+      }
+    }
+
+    #lang-toggle {
+      padding-inline: 0.35rem;
+    }
+  }
+
+  .index-brand, .index-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--hl-ink);
+    font-weight: 750;
+  }
+
+  .index-brand {
+    font-size: 1.5rem;
+    letter-spacing: -0.045em;
+
+    img {
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+
+  .index-nav {
+    gap: clamp(1rem, 3vw, 2rem);
+    font-weight: 550;
+
+    a {
+      color: inherit;
+      padding-block: 0.4rem;
+    }
+
+    [aria-current], a:hover {
+      color: var(--hl-accent);
+      text-decoration: underline;
+      text-underline-offset: 0.5rem;
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  @media (max-width: 46rem) {
+    #topbar {
+      padding: 1rem 0 0.6rem !important;
+      gap: 0.6rem 0;
+
+      .topbar-actions { gap: 0; }
+    }
+
+    .index-brand {
+      gap: 0.4rem;
+      font-size: 1.25rem;
+
+      img { width: 34px; height: 34px; }
+    }
+
+    .index-nav {
+      order: 1;
+      width: 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      font-size: 0.9375rem;
+    }
   }
 }
 
-.home-landing {
-  --hl-ink: var(--heading-color);
-  /* 單一強調色：沿用全站的連結色，只出現在連結與訂閱按鈕 */
-  --hl-accent: var(--link-color);
-  --hl-hair: color-mix(in srgb, var(--text-color) 14%, transparent);
-  --hl-gap: 1rem;
-
-  /* 版面依主欄自己的寬度切換（@container），側欄佔掉 260px 時視窗寬度不準 */
+.home-landing, .blog-index {
   container-type: inline-size;
-  padding: 1.5rem 0 4rem;
-  color: var(--text-color);
+  overflow-wrap: anywhere;
 
-  /* :where 不加權重，後面的單一 class 規則才蓋得過 */
-  :where(h1, h2, h3, p, ul, ol) {
-    margin: 0;
-  }
-
-  :where(ul, ol) {
-    padding: 0;
-    list-style: none;
-  }
+  :where(h1, h2, h3, p, ul) { margin: 0; }
+  :where(ul) { padding: 0; list-style: none; }
 
   :where(h1, h2, h3) {
     font-family: inherit;
     color: var(--hl-ink);
   }
 
-  a {
-    color: inherit;
-    text-decoration: none;
-    transition:
-      color 0.15s ease-out,
-      background-color 0.15s ease-out,
-      text-decoration-color 0.15s ease-out;
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 750;
+    letter-spacing: -0.03em;
   }
 
-  a:hover {
-    color: var(--hl-accent);
+  a:not(.page-link) {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover { color: var(--hl-accent); }
   }
 
   a:focus-visible {
@@ -1040,104 +1179,282 @@ footer {
     outline-offset: 3px;
   }
 
-  /* 文字連結一律有底線，不只靠顏色分辨 */
-  .hl-link {
+  .hl-muted { color: var(--text-muted-color); }
+
+  .post-search-results a {
     color: var(--hl-accent);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.3em;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  a.hl-link, .index-heading a, #topics nav a {
+    color: var(--hl-accent);
+    font-weight: 600;
+    font-size: 0.9375rem;
 
     &:hover {
-      text-decoration-color: currentColor;
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
     }
   }
 
-  .hl-muted {
-    color: var(--text-muted-color);
+  .post-search-box {
+    border-radius: 0.5rem;
+    border-color: color-mix(in srgb, var(--text-color) 28%, transparent);
+
+    &:focus-within { border-color: var(--hl-accent); }
   }
+
+  #post-list { margin-top: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .home-landing a {
-    transition: none;
-  }
-}
-
-@media (min-width: 1200px) {
-  .home-landing {
-    padding-top: 3rem;
-  }
-}
-
-/* --- 開場 --- */
-
-.hl-hero {
+/* 桌機主題在左、文章在右。窄版依文件順序先讀文章，再由標題旁的連結跳到主題。 */
+.blog-columns {
   display: grid;
-  row-gap: 1.5rem;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+
+.blog-index .blog-topics {
+  --topic-blue: #2955ad;
+  --topic-edge: #858b97;
+  --topic-shadow: #a9bfea;
+  background: #f5f7fb;
+  border: 2px solid var(--topic-edge);
+  box-shadow: 4px 4px var(--topic-shadow);
+  padding: 1.5rem clamp(1rem, 2cqi, 1.5rem);
+  scroll-margin-top: 1.5rem;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+
+  [data-bs-theme='dark'] & {
+    --topic-blue: #83a7f7;
+    --topic-shadow: #41588b;
+    background: #1e2026;
+  }
+
+  h2 {
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--hl-ink);
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+
+  li + li { border-top: 1px solid var(--hl-hair); }
+
+  li a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.9rem;
+    color: var(--topic-blue);
+    font-weight: 600;
+    line-height: 1.5;
+
+    &:is(:hover, :focus-visible) {
+      color: var(--topic-blue);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  .topic-count {
+    flex: none;
+    color: var(--text-muted-color);
+    font-weight: 400;
+  }
+}
+
+@container (min-width: 55rem) {
+  .blog-columns {
+    grid-template-columns: minmax(17rem, 27%) minmax(0, 1fr);
+    column-gap: 6%;
+    align-items: start;
+  }
+
+  .blog-topics {
+    grid-area: 1 / 1;
+  }
+
+  .topics-jump { display: none; }
+}
+
+.index-hero {
+  display: grid;
+  grid-template-columns: 1fr 30%;
+  gap: 5%;
+  align-items: center;
+  margin-block: 3.25rem;
 
   h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    line-height: 1.25;
+    display: block;
+    font-size: clamp(2rem, 6.5cqi, 3.5rem);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.045em;
     text-wrap: balance;
+
+    &::after {
+      content: '';
+      display: inline-block;
+      background: var(--orange);
+      width: 0.16em;
+      height: 0.16em;
+      margin-left: 0.08em;
+    }
   }
 
-  .hl-intro {
+  p {
+    margin-top: 1rem;
     font-size: 1.125rem;
     line-height: 1.8;
-
-    /* 句尾的「關於我」整個換行，不從中間斷開 */
-    .hl-link {
-      white-space: nowrap;
-    }
-  }
-
-  /* 週報訂閱：沿用電子報頁的表單，欄位高度補到 44px。「訂閱」是這一頁唯一的實心按鈕 */
-  .hl-subscribe {
-    p {
-      line-height: 1.7;
-    }
-
-    strong {
-      color: var(--hl-ink);
-    }
-
-    .hl-nobr {
-      white-space: nowrap;
-    }
-
-    .newsletter {
-      margin-block: 1rem 0;
-    }
-
-    /* 表單下方的小字；驗證元件與送出結果出現時會排在它上面 */
-    .hl-note {
-      margin-top: 0.5rem;
-      font-size: 0.875rem;
-    }
-
-    .newsletter-fields :is(input, button) {
-      height: 2.75rem;
-    }
-  }
-
-  /* 窄版排成一行字，放在訂閱表單後面 */
-  .hl-facts {
-    display: flex;
-    flex-wrap: wrap;
-    order: 1;
-    font-size: 0.875rem;
-    color: var(--text-muted-color);
-
-    li + li::before {
-      content: '·';
-      margin-inline: 0.5rem;
-    }
+    text-wrap: pretty;
   }
 }
 
-/* --- 區塊：上方一條粗線，標題佔左邊 3 欄，內容佔右邊 9 欄 --- */
+.index-art {
+  width: 100%;
+  color: var(--text-muted-color);
+}
+
+.blog-index .index-hero {
+  margin-block: 2rem;
+  grid-template-columns: 1fr 23%;
+}
+
+.index-heading, #topics > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  i { margin-left: 0.25rem; }
+}
+
+.index-heading {
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--hl-ink);
+}
+
+#topics nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.index-feature, .index-entry {
+  border-bottom: 1px solid var(--hl-hair);
+
+  > a {
+    display: grid;
+    grid-template-columns: 7.25rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1.1rem 0.5rem 1.1rem 0;
+
+    > i {
+      font-size: 0.875rem;
+      color: var(--text-muted-color);
+    }
+
+    &:is(:hover, :focus-visible) :is(h3, i) { color: var(--hl-accent); }
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: -0.015em;
+  }
+
+  time {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted-color);
+  }
+
+  .pin {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--hl-accent);
+
+    i { margin-right: 0.25rem; }
+  }
+}
+
+.index-feature, .index-entry:has(.pin) {
+  background: color-mix(in srgb, var(--orange) 8%, transparent);
+  box-shadow: inset 3px 0 var(--orange);
+
+  @container (width > 38rem) {
+    .pin { padding-left: 1rem; }
+  }
+}
+
+.index-feature {
+  h3 { font-weight: 700; }
+
+  p {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+}
+
+.hl-subscribe {
+  margin-top: 3rem;
+  padding: 1.75rem;
+  background: color-mix(in srgb, var(--orange) 8%, transparent);
+
+  p { margin-top: 0.5rem; }
+  .newsletter { margin-block: 1rem 0; max-width: none; }
+  .newsletter-fields :is(input, button) { height: 2.75rem; }
+
+  .newsletter-fields button {
+    background: var(--hl-ink);
+    color: var(--main-bg);
+    border-color: transparent;
+
+    &:hover { background: var(--hl-accent); }
+  }
+
+  .hl-note {
+    font-size: 0.875rem;
+    color: var(--text-muted-color);
+  }
+}
+
+@container (max-width: 38rem) {
+  .index-hero, .blog-index .index-hero {
+    grid-template-columns: 1fr 26%;
+    gap: 0.65rem;
+    margin-block: 2rem;
+
+    > div { display: contents; }
+    .index-art { grid-area: 1 / 2; }
+    h1 { font-size: clamp(1.5rem, 8cqi, 2.5rem); }
+    p { grid-column: 1 / -1; font-size: 1rem; margin: 0; }
+  }
+
+  .index-entry, .index-feature {
+    > a {
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 0.5rem;
+      padding-block: 0.875rem;
+
+      > i { grid-area: 1 / 2; }
+    }
+
+    h3 { font-size: 1.0625rem; }
+    a > :nth-child(2) { grid-column: 1 / -1; }
+    &:has(.pin) > a { padding-inline: 0.875rem; }
+  }
+
+  .blog-index .index-hero h1 { font-size: 2.25rem; }
+  .hl-subscribe { padding: 1.125rem; }
+}
+
+/* --- 系列與主題 --- */
 
 .hl-section {
   margin-top: 3rem;
@@ -1221,8 +1538,7 @@ footer {
 }
 
 /* 整列都是連結的點擊範圍，連結文字仍只有標題 */
-.hl-topics > li,
-.hl-latest > li {
+.hl-topics > li {
   position: relative;
 
   h3 a::after {
@@ -1283,55 +1599,6 @@ footer {
   line-height: 1.6;
 }
 
-/* --- 最新文章 --- */
-
-.hl-latest > li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.25rem 0.75rem;
-  align-items: baseline;
-
-  /* 窄版：標題一行，日期與分類在下一行 */
-  .hl-entry {
-    display: contents;
-  }
-
-  time,
-  .hl-cat {
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  h3 {
-    grid-row: 1;
-    grid-column: 1 / -1;
-    font-size: 1.0625rem;
-    font-weight: 400;
-    text-wrap: pretty;
-  }
-
-  /* 窄版只列 6 篇 */
-  &:nth-child(n + 7) {
-    display: none;
-  }
-}
-
-.hl-more {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--hl-hair);
-
-  > a {
-    font-weight: 700;
-  }
-}
-
 /* --- 主欄夠寬時的排法 --- */
 
 @container (min-width: 34rem) {
@@ -1343,180 +1610,12 @@ footer {
 @container (min-width: 42rem) {
   .hl-topics > li {
     display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-columns: 16rem minmax(0, 1fr);
     column-gap: 1.5rem;
     align-items: baseline;
 
     p {
       margin-top: 0;
-    }
-  }
-
-  .hl-latest > li {
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: 0 1rem;
-
-    .hl-entry {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1.5rem;
-    }
-
-    h3 {
-      grid-row: auto;
-      grid-column: auto;
-    }
-
-    &:nth-child(n + 7) {
-      display: grid;
-    }
-  }
-}
-
-/* 12 欄格線：每個區塊的子元素都用 subgrid 對齊同一組欄線 */
-@container (min-width: 58rem) {
-  .hl-hero,
-  .hl-section {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--hl-gap);
-    align-items: baseline;
-  }
-
-  .hl-hero {
-    row-gap: 2rem;
-
-    h1 {
-      grid-column: 1 / span 9;
-      font-size: 3rem;
-      line-height: 1.2;
-    }
-
-    .hl-intro {
-      grid-column: 1 / span 7;
-      font-size: 1.25rem;
-      line-height: 1.7;
-    }
-
-    /* 右邊 3 欄：一行一項，和介紹文字的第一行對齊 */
-    .hl-facts {
-      display: block;
-      order: 0;
-      grid-column: 10 / -1;
-
-      li {
-        padding: 0.5rem 0;
-        border-top: 1px solid var(--hl-hair);
-
-        &:first-child {
-          padding-top: 0;
-          border-top: 0;
-        }
-
-      }
-
-      li + li::before {
-        content: none;
-      }
-    }
-
-    /* 說明和介紹文字同寬，表單佔 5 欄 */
-    .hl-subscribe {
-      display: grid;
-      grid-column: 1 / span 7;
-      grid-template-columns: subgrid;
-
-      > * {
-        grid-column: 1 / -1;
-      }
-
-      .newsletter {
-        grid-column: 1 / span 5;
-        max-width: none;
-      }
-    }
-  }
-
-  .hl-section {
-    row-gap: 1.5rem;
-    margin-top: 4rem;
-    padding-top: 1.5rem;
-
-    > header {
-      display: contents;
-
-      h2 {
-        grid-column: 1 / span 3;
-        font-size: 1.5rem;
-        line-height: 1.3;
-      }
-
-      .hl-lede {
-        grid-column: 4 / -1;
-        margin-top: 0;
-        font-size: 1rem;
-      }
-    }
-  }
-
-  /* 內容佔第 4–12 欄，裡面再分成 9 欄 */
-  .hl-body {
-    display: grid;
-    grid-column: 4 / -1;
-    grid-template-columns: subgrid;
-    align-items: start;
-
-    > * {
-      grid-column: 1 / -1;
-    }
-  }
-
-  .hl-rows,
-  .hl-rows > li,
-  .hl-hub,
-  .hl-series {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    column-gap: var(--hl-gap);
-  }
-
-  .hl-rows > li {
-    align-items: baseline;
-  }
-
-  .hl-hub {
-    .hl-cover {
-      grid-column: 1 / span 5;
-    }
-
-    > div {
-      grid-column: 6 / -1;
-    }
-  }
-
-  .hl-series > article {
-    grid-column: span 3;
-  }
-
-  .hl-topics > li {
-    h3 {
-      grid-column: 1 / span 4;
-    }
-
-    p {
-      grid-column: 5 / -1;
-    }
-  }
-
-  .hl-latest > li {
-    time {
-      grid-column: 1 / span 2;
-    }
-
-    .hl-entry {
-      grid-column: 3 / -1;
     }
   }
 }
