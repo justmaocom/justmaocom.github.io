@@ -1,0 +1,198 @@
+// 導覽分頁：關於、隱私、電子報、分類、標籤、封存。由 assets/css/jekyll-theme-chirpy.scss 依序載入，順序即層疊順序。
+
+/* 導覽分頁。保留 Chirpy 的 Markdown 內文與錨點，標題與列表跟文章列表共用。 */
+.tab-page {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+
+  :is(h1, h2, h3, strong) {
+    font-family: inherit;
+    color: var(--hl-ink);
+  }
+
+  h2 {
+    font-weight: 750;
+    letter-spacing: -0.03em;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 3px;
+  }
+
+  > .content { margin-top: 0; }
+}
+
+.tab-about, .tab-privacy {
+  max-width: 56rem;
+  margin-inline: auto;
+
+  > .content {
+    border-top: 2px solid var(--hl-ink);
+    padding-block: 1.5rem;
+    line-height: 1.9;
+  }
+
+  li { margin-bottom: 1rem; }
+  li::marker { color: var(--hl-accent); }
+}
+
+.tab-about > .content > p:first-child {
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--orange);
+  background: var(--hl-panel);
+}
+
+.tab-privacy > .content > p:first-child {
+  color: var(--text-muted-color);
+  font-size: 0.875rem;
+}
+
+.tab-newsletter {
+  .newsletter {
+    margin: 0;
+    max-width: none;
+    padding: clamp(1rem, 3cqi, 2rem);
+    background: var(--hl-panel);
+  }
+
+  .newsletter-form {
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+
+  h2 {
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--hl-ink);
+  }
+
+  .content > ul {
+    display: grid;
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 2rem;
+
+    @container (min-width: 54rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    li {
+      margin: 0;
+      line-height: 1.8;
+    }
+
+    strong {
+      display: block;
+      margin-bottom: 0.375rem;
+      text-wrap: balance;
+    }
+  }
+
+  .content > p {
+    margin-block: 0.375rem;
+    font-size: 0.9375rem;
+    color: var(--text-muted-color);
+  }
+}
+
+.tab-categories {
+  .categories {
+    border: 1px solid var(--hl-hair);
+    border-top: 2px solid var(--hl-ink);
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    margin-bottom: 1.5rem;
+
+    .card-header {
+      background: var(--hl-panel);
+      border-radius: 0;
+      align-items: center;
+      a { font-weight: 700; }
+    }
+
+    .category-trigger { flex-shrink: 0; }
+    .small { display: inline-block; }
+    .list-group { border-radius: 0; }
+
+    .list-group-item {
+      background: transparent;
+      border-color: var(--hl-hair);
+      padding-left: clamp(1rem, 5cqi, 3rem);
+    }
+
+    i { color: var(--hl-accent); }
+  }
+}
+
+.tab-tags #tags {
+  gap: 0.75rem;
+  margin-inline: 0 !important;
+  justify-content: flex-start !important;
+
+  .tag {
+    display: inline-flex;
+    align-items: baseline;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0;
+    background: var(--hl-panel);
+    box-shadow: none;
+    font-family: ui-monospace, monospace;
+    line-height: 1.5;
+    --tag-border: var(--hl-hair);
+
+    span { font: inherit; font-size: 0.8125rem; }
+
+    &:is(:hover, :focus-visible) {
+      --tag-border: var(--hl-accent);
+      box-shadow: 3px 3px var(--orange);
+    }
+  }
+}
+
+.tab-archives {
+  section + section { margin-top: 2.5rem; }
+  h2, h3 { margin: 0; }
+  .index-entry a { border: 0; }
+}
+
+.tab-list {
+  padding-top: 2rem;
+
+  > a { font-weight: 600; }
+
+  :is(#page-category, #page-tag) {
+    h1 {
+      margin: 1rem 0 0;
+      font-size: clamp(2rem, 5cqi, 3rem);
+      font-weight: 800;
+      padding: 0 0 1rem !important;
+      border-bottom: 2px solid var(--hl-ink);
+    }
+
+    ul { margin-top: 0; }
+
+    li {
+      padding: 1rem 0 !important;
+      align-items: baseline;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--hl-hair);
+
+      &::before, .dash { display: none; }
+
+      > a {
+        white-space: normal;
+        font-weight: 600;
+        color: var(--hl-ink);
+        &:hover { color: var(--hl-accent); }
+      }
+
+      @container (max-width: 38rem) {
+        flex-direction: column-reverse;
+        gap: 0.25rem;
+      }
+    }
+  }
+}

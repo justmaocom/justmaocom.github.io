@@ -1,0 +1,196 @@
+// 文章內文：表格、標題、FAQ 與 Mermaid 放大檢視。由 assets/css/jekyll-theme-chirpy.scss 依序載入，順序即層疊順序。
+@use 'breakpoints' as bp;
+@use 'abstracts/variables';
+
+/* 主題的表格儲存格不換行、左右各留 1rem，360px 寬的手機上連四欄的窄表格都會把右欄擠出畫面。選擇器要比主題的 .table-wrapper > table tbody tr td 具體才蓋得過 */
+@include bp.below(bp.$sm) {
+  .content .table-wrapper > table :is(thead th, tbody tr td) {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+}
+
+.content > :is(h2, h3, h4, h5) {
+  font-family: variables.$font-family-base;
+  font-weight: 700;
+}
+
+.content > h2 {
+  margin-top: 3rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--main-border-color);
+}
+
+/* --- 文章的常見問題（docs/chirpy-post-authoring.md 的「FAQ」）：問題前加 Q 標記、題與題之間一條細線，答案縮排在 Q 底下的直線右邊，
+   讀者才分得出這段不是內文。範圍是 id 為 常見問題／常见问题／faq 的 H2 到下一個 H2，id 由 kramdown 依標題文字產生，
+   tools/check-seo.rb 只認這三種標題。不支援 :has() 的瀏覽器兩條規則都會整條略過，照內文樣式顯示 --- */
+
+$faq: ':is(#常見問題, #常见问题, #faq)';
+
+.content > h2#{$faq} ~ p:not(h2#{$faq} ~ h2 ~ *) {
+  --faq-hair: color-mix(in srgb, var(--text-color) 14%, transparent);
+
+  /* shortcut: 整段只有粗體的段落才算問題，答案若整段粗體會被當成問題；FAQ 格式改了再換判斷方式 */
+  &:has(> strong:only-child) {
+    margin: 1rem 0 0.5rem;
+    padding-left: 2rem;
+    text-indent: -2rem;
+    font-size: 1.05em;
+    color: var(--heading-color);
+
+    &::before {
+      content: 'Q';
+      content: 'Q' / '';
+      display: inline-block;
+      width: 1.5rem;
+      margin-right: 0.5rem;
+      border-radius: 50%;
+      background: var(--link-color);
+      color: var(--main-bg);
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.5rem;
+      text-align: center;
+      text-indent: 0;
+      vertical-align: 0.1em;
+    }
+
+    /* 第一題緊接在標題的底線下，從第二題起才加分隔線 */
+    &:not(h2 + *) {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--faq-hair);
+    }
+  }
+
+  &:not(:has(> strong:only-child)) {
+    margin-left: calc(0.75rem - 1px);
+    padding-left: calc(1.25rem - 1px);
+    border-left: 2px solid var(--faq-hair);
+  }
+}
+
+/* --- Mermaid 圖表放大檢視（搭配 assets/js/mermaid-zoom.js） --- */
+
+pre.mermaid[data-zoomable] {
+  position: relative;
+  cursor: zoom-in;
+
+  &::after {
+    content: '點擊放大';
+    position: absolute;
+    top: 0.25rem;
+    right: 0.5rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--btn-border-color);
+    border-radius: 0.75rem;
+    background: var(--card-bg);
+    color: var(--text-muted-color);
+    font-family: var(--bs-body-font-family, sans-serif);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+    pointer-events: none;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+  }
+}
+
+html:lang(zh-CN) pre.mermaid[data-zoomable]::after {
+  content: '点击放大';
+}
+
+html:lang(en) pre.mermaid[data-zoomable]::after {
+  content: 'Click to zoom';
+}
+
+/* 觸控裝置沒有 hover，提示直接留著 */
+@media (hover: none) {
+  pre.mermaid[data-zoomable]::after {
+    opacity: 0.7;
+  }
+}
+
+html.mermaid-zoom-open {
+  overflow: hidden;
+}
+
+.mermaid-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  background: var(--main-bg);
+  opacity: 0;
+  transition: opacity 0.15s ease-in-out;
+
+  &.is-open {
+    opacity: 1;
+  }
+
+  &__stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+
+    &.is-grabbing {
+      cursor: grabbing;
+    }
+  }
+
+  &__canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+
+    svg {
+      display: block;
+    }
+  }
+
+  &__toolbar {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--btn-border-color);
+    border-radius: 2rem;
+    background: var(--card-bg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+    button {
+      min-width: 2.25rem;
+      height: 2.25rem;
+      padding: 0 0.5rem;
+      border: 0;
+      border-radius: 1.5rem;
+      background: transparent;
+      color: var(--text-color);
+      font-size: 1rem;
+      line-height: 1;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--btn-border-color);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mermaid-zoom,
+  pre.mermaid[data-zoomable]::after {
+    transition: none;
+  }
+}

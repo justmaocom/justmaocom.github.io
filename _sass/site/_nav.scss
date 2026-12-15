@@ -1,0 +1,148 @@
+// 側欄頭像與有 .index-nav 頁面的橫向導覽外框。由 assets/css/jekyll-theme-chirpy.scss 依序載入，順序即層疊順序。
+@use 'breakpoints' as bp;
+
+/* --- 側欄的頭像：回首頁的入口。人在首頁時外框換成連結色（搭配 _includes/sidebar.html 的 aria-current） --- */
+
+#sidebar #avatar {
+  &:hover,
+  &[aria-current] {
+    box-shadow: var(--link-color) 0 0 0 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--link-color);
+    outline-offset: 4px;
+  }
+}
+
+/* 首頁、文章、列表與導覽分頁共用橫向導覽。限制在有 .index-nav 的頁面，其餘頁面沿用 Chirpy 的側欄。 */
+body:has(.index-nav) {
+  --hl-ink: color-mix(in srgb, var(--heading-color) 45%, #19191c);
+  --hl-hair: color-mix(in srgb, var(--text-color) 17%, transparent);
+  --hl-accent: #b7400b;
+  --orange: #f77730;
+  --main-bg: #fffefa;
+  --text-color: #464644;
+  --text-muted-color: #686764;
+  font-family: system-ui, sans-serif;
+  --hl-panel: color-mix(in srgb, var(--orange) 8%, var(--main-bg));
+  --link-color: var(--hl-accent);
+  background: var(--main-bg);
+
+  [data-bs-theme='dark'] & {
+    --main-bg: #1c1c1f;
+    --hl-ink: #fcf8f1;
+    --hl-accent: #ffa975;
+    --text-color: #d7d3ce;
+    --text-muted-color: #aeaaa6;
+  }
+
+  #sidebar, #panel-wrapper {
+    display: none !important;
+  }
+
+  #main-wrapper {
+    margin-left: 0;
+
+    > .container {
+      max-width: 77rem;
+      padding-inline: clamp(1.125rem, 5vw, 2.5rem) !important;
+    }
+
+    > .container .row > .col-lg-11 {
+      flex: 0 0 100%;
+      max-width: 100%;
+      padding: 0 !important;
+    }
+  }
+
+  #topbar-wrapper {
+    height: auto;
+    background: transparent;
+    border-bottom: 1px solid var(--hl-hair);
+  }
+
+  #topbar {
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.5rem 0 !important;
+
+    .topbar-actions {
+      padding: 0;
+      gap: 0.35rem;
+    }
+
+    :is(#lang-toggle, #ai-search-trigger, #mode-toggle) {
+      border-color: transparent;
+      color: var(--hl-ink);
+
+      &:hover, &[aria-expanded='true'] {
+        background: var(--hl-hair);
+      }
+    }
+
+    #lang-toggle {
+      padding-inline: 0.35rem;
+    }
+  }
+
+  .index-brand, .index-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--hl-ink);
+    font-weight: 750;
+  }
+
+  .index-brand {
+    font-size: 1.5rem;
+    letter-spacing: -0.045em;
+
+    img {
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+
+  .index-nav {
+    gap: clamp(1rem, 3vw, 2rem);
+    font-weight: 550;
+
+    a {
+      color: inherit;
+      padding-block: 0.4rem;
+    }
+
+    [aria-current], a:hover {
+      color: var(--hl-accent);
+      text-decoration: underline;
+      text-underline-offset: 0.5rem;
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  @include bp.below(bp.$nav) {
+    #topbar {
+      padding: 1rem 0 0.6rem !important;
+      gap: 0.6rem 0;
+
+      .topbar-actions { gap: 0; }
+    }
+
+    .index-brand {
+      gap: 0.4rem;
+      font-size: 1.25rem;
+
+      img { width: 34px; height: 34px; }
+    }
+
+    .index-nav {
+      order: 1;
+      width: 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      font-size: 0.9375rem;
+    }
+  }
+}
