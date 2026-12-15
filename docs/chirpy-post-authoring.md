@@ -105,6 +105,7 @@ faq:
 - `_includes/faq-jsonld.html` 由 `_includes/metadata-hook.html` 引入，只在 `page.faq` 存在時輸出 FAQPage JSON-LD；沒有 `faq` 的頁面不輸出。
 - `tools/check-seo.rb` 檢查建置成品：每篇有 `faq` 的文章剛好一段 FAQPage，題數與每題的問答逐字等於清單，頁面的 FAQ 段落依序含有每題的問與答；有 FAQ 段落卻沒有 `faq`、或沒有 `faq` 卻輸出 FAQPage，都會失敗。
 - 改頁面上的 FAQ 時要同步改 `faq`；刪掉 FAQ 段落時一併刪掉 `faq`。
+- 頁面上的樣式（問題前的 Q 標記、題與題之間的細線、答案左側的直線）寫在 `assets/css/jekyll-theme-chirpy.scss`，靠上面三種段落標題產生的 H2 id 找到範圍，並把整段只有粗體的段落當成問題，所以標題與問題的寫法都要照上面的範例。
 - Google 只對政府與健康網站顯示 FAQ 複合式結果，這段結構化資料主要給 AI 搜尋與其他機器讀取。
 
 ## 圖片與媒體
