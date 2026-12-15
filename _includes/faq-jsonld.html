@@ -1,0 +1,25 @@
+{% comment %}
+  FAQPage 結構化資料。文章 front matter 有 faq 清單時，輸出一段與頁面「常見問題」段落內容相同的 FAQPage JSON-LD；
+  沒有 faq 的頁面什麼都不輸出。由 _includes/metadata-hook.html 引入，所以排在 seo-tag 與麵包屑的 JSON-LD 之後
+  （tools/check-seo.rb 讀第一段 JSON-LD 當文章資料，順序不能前移）。
+
+  front matter：
+
+    faq:
+      - question: "問題文字"
+        answer: "答案文字（純文字，不寫 Markdown 符號）"
+
+  - 每個語系的文章各自放自己語系的 faq，polyglot 建置時各讀各的檔案。
+  - question 與 answer 要和頁面上的「## 常見問題」（英文 ## FAQ）段落逐字相同；tools/check-seo.rb 會比對。
+  - jsonify 負責跳脫引號與換行；'</' 換成 '<\/'，答案裡出現 <\/script> 時才不會提早結束這段 script
+    （與 _plugins/seo-hook.rb 輸出其他 JSON-LD 的做法一致）。
+  - Google 只對政府與健康網站顯示 FAQ 複合式結果，這段主要給 AI 搜尋與其他機器讀取。
+{% endcomment %}
+{%- if page.faq and page.faq.size > 0 -%}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{%- for item in page.faq -%}
+{"@type":"Question","name":{{ item.question | jsonify | replace: '</', '<\/' }},"acceptedAnswer":{"@type":"Answer","text":{{ item.answer | jsonify | replace: '</', '<\/' }} } }
+{%- unless forloop.last %},{% endunless -%}
+{%- endfor -%}
+]}</script>
+{%- endif -%}
