@@ -67,6 +67,8 @@ newsletter:
 # _layouts/home.html 置頂文章的標籤；主題的 locale 沒有這個鍵
 post:
   pin_prompt: Pinned
+  # _layouts/post.html 頁首分類路徑 <nav> 的 aria-label
+  breadcrumb: Breadcrumb
 
 # _layouts/home.html 文章列表（/blog/）標題下方的說明，標題用 tabs.blog；:count 是文章總數
 blog:

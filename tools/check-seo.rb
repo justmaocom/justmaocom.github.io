@@ -194,7 +194,7 @@ config['languages'].each do |lang|
        items = breadcrumbs[s].then { |lists| lists.size == 1 ? lists[0]['itemListElement'] : [] }
        categories = items[1...-1].to_a
        # 只看文章頁首 .post-path 的分類連結，內文也可能連到分類頁
-       links = s[%r{class="post-path">.*?</div>}m].to_s.scan(%r{href="(#{ config['baseurl'] }#{ prefix }/categories/[^"]+)"}).flatten.map { |href| "#{ config['url'] }#{ href }" }
+       links = s[%r{class="post-path">.*?</nav>}m].to_s.scan(%r{href="(#{ config['baseurl'] }#{ prefix }/categories/[^"]+)"}).flatten.map { |href| "#{ config['url'] }#{ href }" }
        items.size >= 2 && items.map { |i| i['position'] } == (1..items.size).to_a &&
          items[0]['item'] == "#{ origin }#{ prefix }/" && categories.map { |i| i['item'] } == links &&
          categories.all? { |i| File.exist?("#{ root }#{ URI.decode_uri_component(i['item'].delete_prefix("#{ origin }#{ prefix }")) }index.html") } &&

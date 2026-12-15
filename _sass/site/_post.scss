@@ -55,6 +55,15 @@
     font: 600 0.875rem/1.6 ui-monospace, monospace;
 
     a:hover { text-decoration: underline; }
+
+    /* 手機上連結至少 28px 高，好點按 */
+    @include bp.below(bp.$sm) {
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 1.75rem;
+      }
+    }
   }
 
   h1 {
