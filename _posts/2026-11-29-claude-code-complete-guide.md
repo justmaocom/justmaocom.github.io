@@ -228,7 +228,7 @@ hook 也要注意路徑。依官方說明，Claude 在對話中途進入 worktre
 - [Herdr 桌面 App 入門：用 space 與分頁管理多個 AI](/posts/herdr-app-desktop-manage-ai-agents/)：想用桌面 App 管理多個 repo 的 AI。
 - [agent-browser 入門：讓 AI 自己打開瀏覽器檢查成果](/posts/agent-browser-ai-test-web-pages/)：想讓 AI 改完網頁後自己打開瀏覽器驗收。
 - [用 GitHub Actions 加 AI Agent 自動化審查：以本站 PR 為例](/posts/github-actions-ai-agent-pr-review/)：想在 PR 上加 AI 審查。
-- [Claude Code /eval-builder 實測：hono 的 11 個舊 bug，/code-review 抓到 10 個](/posts/claude-code-eval-builder/)：想知道 `/code-review` 在自己的 repo 抓不抓得到 bug。
+- [Claude Code /eval-builder 實測：11 個舊 bug 抓到 10 個](/posts/claude-code-eval-builder/)：想知道 `/code-review` 在自己的 repo 抓不抓得到 bug。
 - [AI 寫程式變快了，產品為什麼還是交不出去？我怎麼理解 AI 原生開發流程](/posts/ai-native-sdlc-playbook/)：想先看懂整個 AI 開發流程，再決定要設哪些。
 
 ## 結論
