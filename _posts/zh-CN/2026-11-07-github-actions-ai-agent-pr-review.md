@@ -139,6 +139,8 @@ bash tools/test.sh
 
 要求 Agent 指出具体的文件、段落、依据与影响，会比一句“帮我全面审查”更容易验证。
 
+AI 审查抓不抓得到这个 repo 会出的 bug，可以拿过去的 PR 来量。Claude Code 的做法见 [Claude Code /eval-builder 实测](/posts/claude-code-eval-builder/)。
+
 **引用、语气与发布决定由人负责。** 尤其是“我实测过”“本站目前已启用”这类句子，要有实际执行记录或配置支持。AI 提出的建议，也要回到来源核对。
 
 没有 findings 只表示这次审查没有提出问题，不能取代编辑校对、事实核查或合并批准。

@@ -139,6 +139,8 @@ It rebuilds the production site and checks localized URLs, SEO output, and inter
 
 Ask the agent for the file, passage, evidence, and impact of each finding. A finding with those details is easier to verify than the reply to an open-ended “review everything.”
 
+To see whether AI review catches the bugs this repo actually ships, measure it on past PRs. For Claude Code, see [Claude Code /eval-builder: /code-review Caught 10 of 11 Old Hono Bugs](/posts/claude-code-eval-builder/).
+
 **Keep sources, voice, and publishing decisions with a human.** Statements such as “I tested this” or “this site has it enabled” need execution records or configuration to support them. Check AI suggestions against their sources too.
 
 No findings means only that the review reported no issues. It does not replace editing, fact-checking, or approval to merge.

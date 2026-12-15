@@ -218,7 +218,7 @@ Each of the five features has its own post with the full setup:
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): you want to install someone else's plugin.
 - [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/): you want two AIs working separately in one repo.
 
-To run several AIs at once, let one run unattended, or connect AI to the rest of your workflow, read these seven:
+To run several AIs at once, let one run unattended, or connect AI to the rest of your workflow, read these eight:
 
 - [Claude Code Agent Teams vs Subagents vs Dynamic Workflows](/posts/claude-code-subagents-agent-teams-workflows/): you want Claude Code itself to split work across several agents.
 - [Claude Code /goal in Auto Mode: When Unattended Runs Stop](/posts/claude-code-auto-mode-goal/): you want Claude Code to run on its own, then check that it really finished.
@@ -226,6 +226,7 @@ To run several AIs at once, let one run unattended, or connect AI to the rest of
 - [Herdr Desktop App: Manage AI Agents With Spaces and Tabs](/posts/herdr-app-desktop-manage-ai-agents/): you want a desktop app to manage AIs across repos.
 - [agent-browser Tutorial: Let AI Test Its Own Web Pages](/posts/agent-browser-ai-test-web-pages/): you want AI to open a browser and check its own web changes.
 - [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/): you want AI review on your PRs.
+- [Claude Code /eval-builder: /code-review Caught 10 of 11 Old Hono Bugs](/posts/claude-code-eval-builder/): you want to know whether `/code-review` catches the bugs in your own repo.
 - [Anthropic's AI-Native SDLC Playbook, With a Worked Example](/posts/ai-native-sdlc-playbook/): you want the whole AI development flow before choosing what to set up.
 
 ## Conclusion

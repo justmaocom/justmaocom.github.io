@@ -220,7 +220,7 @@ hook 也要注意路径。依官方说明，Claude 在对话中途进入 worktre
 - [Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)：想装别人写的 plugin。
 - [git worktree 教程：让两个 AI 在同一个 repo 分开工作](/posts/git-worktree-parallel-ai-agents/)：想让两个 AI 在同一个 repo 各做各的。
 
-想同时跑好几个 AI、让它无人值守地跑，或把整个开发流程接上 AI，看这七篇：
+想同时跑好几个 AI、让它无人值守地跑，或把整个开发流程接上 AI，看这八篇：
 
 - [Claude Code 子代理、Agent Teams、动态工作流怎么选](/posts/claude-code-subagents-agent-teams-workflows/)：想让 Claude Code 自己派好几个 agent 分工。
 - [Claude Code auto mode 与 /goal：让它自己跑，会在哪里停](/posts/claude-code-auto-mode-goal/)：想让 Claude Code 自己跑完，再确认它真的做完。
@@ -228,6 +228,7 @@ hook 也要注意路径。依官方说明，Claude 在对话中途进入 worktre
 - [Herdr 桌面 App 入门：用 space 与标签页管理多个 AI](/posts/herdr-app-desktop-manage-ai-agents/)：想用桌面 App 管理多个 repo 的 AI。
 - [agent-browser 入门：让 AI 自己打开浏览器检查成果](/posts/agent-browser-ai-test-web-pages/)：想让 AI 改完网页后自己打开浏览器验收。
 - [用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)：想在 PR 上加 AI 审查。
+- [Claude Code /eval-builder 实测：hono 的 11 个旧 bug，/code-review 抓到 10 个](/posts/claude-code-eval-builder/)：想知道 `/code-review` 在自己的 repo 抓不抓得到 bug。
 - [AI 写代码更快了，产品为什么还是交付不了？我如何理解 AI 原生开发流程](/posts/ai-native-sdlc-playbook/)：想先看懂整个 AI 开发流程，再决定要设哪些。
 
 ## 结论
