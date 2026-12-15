@@ -22,23 +22,23 @@ faq:
     answer: "If the PR was merged into a branch that has since been deleted, such as v5 or next, find cannot locate it. Create a local branch that points to the second parent of that merge, and have find search that branch instead."
 ---
 
-I used `/eval-builder` to test `/code-review` on 11 old bugs from Hono, and it caught 10. The hard part was building the test set: about 70 leads left only 11 bugs that a reviewer could spot in the diff, and most of the rest already existed before the PR in question. The docs recommend 20 bug PRs before you start tuning `REVIEW.md`, so I'm still 9 short.
+I used `/eval-builder` to test `/code-review` on 11 old bugs from Hono, and it caught 10. The hard part was building the test set: about 70 leads yielded only 11 bugs a reviewer could spot in the diff, and most of the rest predated the PR in question. The docs recommend at least 20 bug PRs before you tune `REVIEW.md`, and I'm 9 short.
 
 > I tested Claude Code 2.1.347 on macOS on 2026-12-15 (Taipei time), with Opus 5.5 running both the reviews and the scoring. The test repo was honojs/hono, a TypeScript web framework (main at `aa9467bc`). The dollar amounts are the CLI's API-price equivalents; the actual charge came out of my plan usage.
 {: .prompt-info }
 
 ## What /eval-builder Measures
 
-`/eval-builder` tests `/code-review` on a repo's past PRs to see whether the review would have caught bugs that were fixed later. Per the docs, it's in public beta. The goal is to find the bugs the review misses, then help you write `REVIEW.md` rules to cover them.
+`/eval-builder` tests `/code-review` on a repo's past PRs to see whether the review would have caught bugs that were fixed later. Per the docs, it's a public beta meant to find the bugs the review misses, then help you write `REVIEW.md` rules to cover them. `REVIEW.md` is a rules file for reviews only, while `CLAUDE.md` holds project instructions that are read for every task.
 
-The test set holds two kinds of PR. A bug PR introduced a bug that was fixed later, and each bug becomes one expected finding. A healthy PR is close to a bug PR in size, the code it touches, and timing, but has no known bug, so it measures whether the review flags problems that aren't there.
+The test set holds two kinds of PR. A bug PR introduced a bug that was fixed later, and each bug becomes one expected finding. A healthy PR is similar to a bug PR in size, the code it touches, and timing, but has no known bug, so it measures whether the review flags problems that aren't there.
 
-`/code-review` reviews the code as it was when the PR merged, three times per PR by default, at high effort. A scoring model (the judge) then matches the comments against the expected findings; by default it's the same model as the review. That gives two numbers:
+`/code-review` reviews each PR's code as it was at merge time, by default three times at high effort. Then a scoring model, the judge, matches the comments against the expected findings, and it defaults to the same model that ran the review. That gives two numbers:
 
 - Recall: how many expected findings were caught. A finding counts as caught only if more than half of the three reviews raise it as important.
 - Noise: the average number of comments per review of a healthy PR. Comments you label as real bugs don't count.
 
-Recall only counts important findings. Per the docs, Opus 5.5 hides nits and pre-existing bugs by default at any effort below `max`.
+Recall counts only important findings, not nits. Per the docs, at any effort below `max`, Opus 5.5 doesn't even show nits or pre-existing bugs.
 
 ## Requirements
 
@@ -50,7 +50,7 @@ Recall only counts important findings. Per the docs, Opus 5.5 hides nits and pre
 | Repo | Full clone with fixes or reverts |
 | Model | Not Opus 5; Opus 5.5 works |
 
-If `ANTHROPIC_API_KEY` is set, remove it before you start Claude Code. Variables that turn off telemetry, such as `DISABLE_TELEMETRY`, also turn off `/eval-builder`. Organizations on a subscription with HIPAA enabled can't use it either.
+If `ANTHROPIC_API_KEY` is set, remove it before you start Claude Code. Do the same for variables that turn off telemetry, such as `DISABLE_TELEMETRY`, because they also turn off `/eval-builder`. Organizations on a subscription with HIPAA enabled can't use it either.
 
 ## Start With /eval-builder
 
@@ -62,11 +62,11 @@ Start Claude Code in the repo, trust the folder if it's your first time there, a
 
 Claude first asks where you record incidents: PagerDuty, ServiceNow, files, or Git history alone. Hono has no public incident records, so I chose Git history alone.
 
-From then on, each step is a menu question: save the test set or not, run it or not, label or not. Only after you choose does Claude run the matching `claude code-review eval` command. The commands below are the ones it runs behind the scenes, and you can also run them yourself to check things.
+From then on, each step is a menu question: whether to save the test set, whether to run it, whether to label. Claude runs the matching `claude code-review eval` command only after you choose. The commands below are the ones it runs behind the scenes, and you can run them yourself if you want to check something.
 
 ## The Four Steps
 
-The docs split the process into four stages: build a test set, run an eval, grow the set, and tune `REVIEW.md`. The first round finds at most three bug PRs, paired with similar healthy PRs.
+The docs split the process into four stages: build a test set, run an eval, grow the set, and tune `REVIEW.md`. The first round finds at most three bug PRs and pairs each with a similar healthy PR.
 
 ```mermaid
 flowchart TD
@@ -78,30 +78,28 @@ flowchart TD
   class E pass
 ```
 
-The docs recommend at least 20 bug PRs, plus as many healthy PRs. Once you reach 20, the eval keeps about a third of the set as a final check, and you only see total scores for that part.
+The docs recommend at least 20 bug PRs, plus as many healthy PRs. Once you reach 20, the eval holds back about a third of the set as a final check, and you only see total scores for that part.
 
-Before you change `REVIEW.md`, run the eval twice to see how much the score moves with the same settings. In later comparisons, Claude says whether the scores changed by "more than chance" and recommends whether to keep the rule. Per the docs, turn off auto-updates during this period, and keep the same model and test set.
+Before you change `REVIEW.md`, run the eval twice to see how much the score moves with the same settings. In later comparisons, Claude says whether the scores changed by "more than chance" and recommends whether to keep the rule. Per the docs, turn off auto-updates while you tune rules, and keep the same model and test set.
 
 ## Finding Leads Is Easy, Proving Bugs Is Hard
 
-Behind the scenes, `/eval-builder` calls `claude code-review eval find`. With no arguments, it lists the reverts and fixes in Git history, along with the earlier change each one points back to:
+To build the test set, `/eval-builder` calls `claude code-review eval find`. With no arguments, it lists the reverts and fixes in Git history, along with the earlier change each one points back to:
 
 ```bash
 claude code-review eval find
 ```
 
-To trace which PR introduced the bug behind a fix, and to get the base and head to review:
+To trace a fix back to the PR that introduced its bug, or to get the base and head to review, use these two:
 
 ```bash
 claude code-review eval find --trace <fix PR number or commit>
 claude code-review eval find --resolve <PR number>
 ```
 
-I only took bugs fixed after 2026-06-01. Older fixes may already be in the model's training data, which would push the score up.
+The PRs `find` points to are just leads. I stuck to bugs fixed after 2026-06-01, because older fixes may already be in the model's training data, which would push the score up. Over three rounds I checked about 70 leads and kept only 11 bug PRs.
 
-The PRs `find` points to are only leads. Over three rounds I checked about 70 and kept just 11 bug PRs. For each one I had to show that the bug is in the PR's head but not its base, and that users would actually hit it.
-
-There was one more bar: a reviewer had to be able to spot the bug from the diff. #5556 did introduce a regression, but it's a 149-line router rewrite with no single line where the problem shows, so I left it out. The Recall in this post only measures this kind of visible bug.
+Each lead had to pass three gates: the bug is in the PR's head but not its base, users actually hit it, and a reviewer can spot it in the diff. #5556, for example, did introduce a regression, but it's a 149-line router rewrite with no single line where the problem shows, so I left it out. This means the Recall in this post measures bugs that are visible in the diff.
 
 ```mermaid
 flowchart TD
@@ -117,15 +115,15 @@ flowchart TD
   class X,Y,Z fail
 ```
 
-The most common reason to drop a lead was that the bug predated the suspect PR. Among the leads I first listed with `git blame`, the fix in #5732 pointed to #5541. When I dug in, the condition was already there before #5541, which only added a branch next to it and moved it to a new line.
+The most common failure was the first gate: the bug predated the suspect PR. For example, among the leads I first listed with `git blame`, the fix in #5732 pointed to #5541. When I dug in, the condition was already there before #5541; that PR only added a branch next to it and moved it to a new line, which is why blame pointed to it.
 
-To find healthy PRs, use `--controls-for`. It lists PRs of similar size and date that no later fix or revert points to:
+Once the bug PRs are in, each one needs a healthy PR, which you find with `--controls-for`. It lists PRs of similar size and date that no later fix or revert points to:
 
 ```bash
 claude code-review eval find --controls-for <bug PR number>
 ```
 
-On Hono, most candidates were merges of chores, tests, or security fixes, so I read each diff before picking. One candidate, #3413, turned out to return 500 on every request under a certain setting. #5147 fixed it later, so I made it a bug PR instead.
+On Hono, most candidates were merges of chores, tests, or security fixes, so I read each diff before picking. Reading diffs can also turn up bugs. Candidate #3413 returned 500 on every request under a certain setting, and since #5147 fixed it later, I made it a bug PR instead.
 
 ## When a PR Merges Into Another Branch, find Can't Trace It
 
@@ -142,11 +140,11 @@ git branch eval-v5 <merge commit>^2
 claude code-review eval find --branch eval-v5 --resolve <PR number>
 ```
 
-The branch stays local; there's no need to push it. That's how I got the base and head for both #5657 and #4291.
+The branch stays local; there's no need to push it. That's how I got the base and head for #5657, which comes up later.
 
 ## First Run: One Review per PR
 
-The first round saved 3 bug PRs and 3 healthy PRs. `run --sample 6` reviews just 6 cases, so you can see the cost per review first.
+The first round saved 3 bug PRs and 3 healthy PRs. With a larger set, you can start with `run --sample 6` to review just 6 cases and see what one review costs.
 
 My set only had 6 PRs anyway, so `show` suggested reviewing each PR once instead. To do that, change this line in `.claude/code-review/eval/config.yaml`:
 
@@ -164,7 +162,7 @@ Cost        $1.59 for 6 reviews on claude-opus-5-5
 Reviews     one per PR. For steadier scores, set reps: 3 in config.yaml
 ```
 
-With only 3 findings, Recall could be anywhere from 44% to 100%, so this run only showed that the process works. After I set the review count back to 3, the next run opened with a warning that the two runs used different settings:
+The Margin line says that with only 3 findings, Recall could be anywhere from 44% to 100%, so this run only showed the process works. After I set the review count back to 3, the next run opened with a warning that the two runs used different settings:
 
 ```text
 Unlike the run that it will be compared with in: reps. The two can't show what REVIEW.md does.
@@ -185,9 +183,9 @@ Cost        $25.45 for 66 reviews on claude-opus-5-5
 REVIEW.md   none in this repo, so the reviews ran without one
 ```
 
-The catches included serve-static not checking the path after it is rewritten, and CORS echoing back any Origin. I spot-checked the first one: all three reviews raised it as important, with the same reason as the expected finding.
+The catches included serve-static not checking the path after it is rewritten, and CORS echoing back any Origin. I spot-checked how the judge matched the first one: all three reviews raised it as important, giving the same reason as the expected finding.
 
-The miss was #5657, which adds `hono/jsx/signal` across 12 files and 2607 lines. On the server, a signal created outside a component is one object shared by every request, so a value written during rendering carries over to the next request. Here is that case in `show`:
+The miss was #5657, which adds `hono/jsx/signal` and touches 12 files and 2607 lines. Its bug: on the server, a signal created outside a component is one object shared by every request, so a value written during rendering carries over to the next request. Here is that case in `show`:
 
 ```bash
 claude code-review eval show pr-5657
@@ -197,11 +195,11 @@ claude code-review eval show pr-5657
 Raised in 0 of 3 reviews, as important in 0. To count as caught, it must be raised as important in 2 of 3.
 ```
 
-Each of the three reviews left 6 to 8 comments, all about how signals are implemented, and none mentioned shared state. Yet #4662, a bug of the same kind, was caught: it let concurrent SSR requests read each other's context. I suspect the PR was too big, and the review never stepped back to look at shared state on the server.
+Each of the three reviews left 6 to 8 comments, all about how signals are implemented, and none mentioned shared state. Yet #4662, a bug of the same kind, was caught: it let concurrent SSR requests read each other's context. I suspect the PR was so big that the review never stepped back to look at shared state on the server.
 
 ## Labeling Noise: Comments Not Worth Raising Still Count
 
-An important comment on a healthy PR that matches no expected finding is what the eval calls an extra. It could be a real bug nobody recorded, or just noise, and you label which:
+An important comment on a healthy PR that matches no expected finding is what the eval calls an extra. It could be a real bug nobody recorded, or just noise, and you label which one it is:
 
 ```bash
 claude code-review eval show --extras
@@ -209,9 +207,9 @@ claude code-review eval label real <id>
 claude code-review eval label not_worth_raising <id>
 ```
 
-This run had 34 unlabeled important comments, and the same comment could count 3 times because each PR was reviewed 3 times. Claude grouped them by claim and gave its view on each. I followed its view for the first batch and judged the second batch myself. In the end, I labeled 2 claims (4 comments) real and 30 comments not worth raising.
+This run had 34 unlabeled important comments, and the same comment could count 3 times because each PR was reviewed 3 times. Claude grouped comments that made the same point and gave its view on each. I went with its view on the first batch and judged the second batch myself. In the end, I labeled 2 points (4 comments) real and 30 comments not worth raising.
 
-One I labeled real: when the cache's `vary` is an array and one item contains a comma, the review said every GET returns 500. Most of the ones not worth raising were documented design choices, rare settings, or user misuse, plus intentional breaking changes in v5.
+One I labeled real: when the cache's `vary` is an array and one item contains a comma, the review said every GET would return 500. Most of the ones not worth raising were documented design choices, rare settings, or user misuse, plus intentional breaking changes in v5.
 
 Noise after labeling:
 
@@ -219,11 +217,11 @@ Noise after labeling:
 Noise       4.5 comments per review of a healthy PR, 0.9 of them important (4 marked real and not counted, 30 marked not worth raising)
 ```
 
-Only comments labeled real come out of Noise. Labeling a comment not worth raising doesn't make the number look better; it just confirms that the comment is noise.
+Only comments labeled real come out of Noise, so important comments per review barely moved, from 1.0 to 0.9. Labeling a comment not worth raising doesn't make the number look better; it just confirms that the comment is noise.
 
 ## Margin and Chance: When You Can Tune REVIEW.md
 
-With 11 findings, the Margin line says Recall could be anywhere from 62% to 98%. If a rule moves Recall by one or two findings, you can't tell whether the rule worked or it was luck.
+Back to the second run: with 11 findings, the Margin line says Recall could be anywhere from 62% to 98%. At that point, even if a new rule catches one or two more, you can't tell whether the rule worked or you got lucky.
 
 The comparison output also has a Chance line, which only gets a number after two eval runs with nothing changed. Until then, it says it hasn't been measured:
 
@@ -231,13 +229,13 @@ The comparison output also has a Chance line, which only gets a number after two
 Chance      not measured for these cases. Two runs with nothing changed measure it
 ```
 
-Whenever you add cases to the set, you have to redo those two runs. I've mostly worked through Hono's fixes since 2026-06, so reaching 20 means going back to older fixes and accepting that the score may run high.
+Whenever you add cases to the set, you have to redo those two runs. And I've already worked through most of Hono's fixes since 2026-06, so reaching 20 means going back to older fixes and accepting that the score may run high.
 
-Once a rule is written, the docs tell you to add it to `REVIEW.md` at the repo root and rerun the eval. For `/code-review` to follow the rule, `REVIEW.md` also has to be merged into the default branch.
+## REVIEW.md Takes Effect Only on the Default Branch
 
-Since v2.1.333, local `/code-review` reads `REVIEW.md` from origin's default branch, as of the last fetch. The managed Code Review service also reads the copy on the base or default branch, not the one the PR edits.
+Once the set is big enough and a rule is written, the docs tell you to add the rule to `REVIEW.md` at the repo root and rerun the eval. But for `/code-review` to follow it, `REVIEW.md` has to be merged into the default branch.
 
-The Code Review service runs its own review, so the eval scores only speak for the `/code-review` command. Also, `CLAUDE.md` is read for every task, while `REVIEW.md` is only for reviews.
+The reason is that since v2.1.333, local `/code-review` reads `REVIEW.md` from origin's default branch, as of the last fetch. The managed Code Review service also reads the copy on the base or default branch, not the one the PR edits. That service runs its own review, though, so the eval scores only speak for the `/code-review` command.
 
 ## What It Cost
 
@@ -246,9 +244,9 @@ The Code Review service runs its own review, so the eval scores only speak for t
 | First | 6 | 6 | $1.59 |
 | Second | 22 | 66 | $25.45 |
 
-The second run did 4 reviews at a time and finished in about 23 minutes. From the first run's $0.27 per review, `show` estimated about $17.50, but the actual cost was $0.39 per review. The new cases included big PRs; #5657 alone is 2607 lines.
+The second run did 4 reviews in parallel and finished in about 23 minutes. `show` used the first run's $0.27 per review to estimate about $17.50, but the actual rate was $0.39. The difference came from big PRs among the new cases; #5657 alone is 2607 lines.
 
-The CLI's dollar amounts are what the runs would cost at API prices, while a subscription is charged in usage:
+The CLI's dollar amounts are what the runs would cost at API prices. On a subscription, the runs count toward your plan usage instead:
 
 ```text
 With a Claude subscription, eval runs count toward your plan's usage, then toward usage credits if you have them on. The dollar amounts are what they would cost at API prices.
