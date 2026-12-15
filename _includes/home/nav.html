@@ -7,12 +7,12 @@
   {{ site.title }}
 </a>
 <nav class="index-nav">
-  <a href="{{ '/blog/' | relative_url }}"{% if page.layout == 'home' %} aria-current="page"{% endif %}>{{ labels.blog }}</a>
+  <a href="{{ '/blog/' | relative_url }}"{% if page.layout == 'home' %} aria-current="page"{% elsif page.layout == 'post' %} aria-current="true"{% endif %}>{{ labels.blog }}</a>
   {% for tab in site.tabs %}
     {% if tab.footer or tab.sidebar == false %}{% continue %}{% endif %}
     {% assign key = tab.url | remove: '/' %}
-    <a href="{{ tab.url | relative_url }}">{{ labels[key] | default: tab.title }}</a>
+    <a href="{{ tab.url | relative_url }}"{% if page.url == tab.url %} aria-current="page"{% endif %}>{{ labels[key] | default: tab.title }}</a>
   {% endfor %}
-  <a href="{{ '/about/' | relative_url }}">{{ site.data.home.text[include.lang].about }}</a>
+  <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>{{ site.data.home.text[include.lang].about }}</a>
 </nav>
 <span hidden id="sidebar-trigger"></span>

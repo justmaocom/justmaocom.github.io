@@ -7,6 +7,11 @@ tabs:
   # 側欄第一項，連到文章列表 /blog/
   blog: 文章
 
+# _layouts/post.html 的桌機與手機目錄
+panel:
+  toc: 文章目录
+  close_toc: 关闭目录
+
 # _includes/sidebar.html 頭像連結的 aria-label
 sidebar:
   home: 回到首页

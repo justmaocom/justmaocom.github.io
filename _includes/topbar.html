@@ -3,7 +3,7 @@
   覆寫自 jekyll-theme-chirpy 7.6.0 的同名檔案：拿掉主題的搜尋按鈕、搜尋框與「取消」按鈕（文章搜尋改放在首頁與文章列表頁，
   見 _includes/post-search.html），右側改放 .topbar-actions：AI 搜尋按鈕（assets/js/ai-search.js）與
   從側欄底部移過來的深淺色切換，assets/js/i18n.js 再把語系選單插在最左邊。
-  首頁與文章列表改用橫向導覽，保留主題 JS 需要的 sidebar-trigger。
+  首頁、導覽分頁、文章與列表共用橫向導覽，保留主題 JS 需要的 sidebar-trigger。
   升級主題後與 gem 內的檔案比對。
 {% endcomment %}
 
@@ -12,41 +12,14 @@
     id="topbar"
     class="d-flex align-items-center justify-content-between px-lg-3 h-100"
   >
-    {% if page.layout == 'landing' or page.layout == 'home' %}
+    {% if page.layout == 'landing' or page.layout == 'home' or page.layout == 'post' or page.collection == 'tabs' or page.layout == 'category' or page.layout == 'tag' %}
       {% include home/nav.html lang=include.lang %}
     {% else %}
       <nav id="breadcrumb" aria-label="Breadcrumb">
-        {% assign paths = page.url | split: '/' %}
-
-        {% if paths.size == 0 %}
-          <!-- index page -->
-          <span>{{ site.data.locales[include.lang].tabs.home | capitalize }}</span>
-
-        {% else %}
-          {% for item in paths %}
-            {% if forloop.first %}
-              <span>
-                <a href="{{ '/' | relative_url }}">
-                  {{- site.data.locales[include.lang].tabs.home | capitalize -}}
-                </a>
-              </span>
-
-            {% elsif forloop.last %}
-              {% if page.collection == 'tabs' %}
-                <span>{{ site.data.locales[include.lang].tabs[item] | default: page.title }}</span>
-              {% else %}
-                <span>{{ page.title }}</span>
-              {% endif %}
-
-            {% elsif page.layout == 'category' or page.layout == 'tag' %}
-              <span>
-                <a href="{{ item | append: '/' | relative_url }}">
-                  {{- site.data.locales[include.lang].tabs[item] | default: page.title -}}
-                </a>
-              </span>
-            {% endif %}
-          {% endfor %}
-        {% endif %}
+        <span>
+          <a href="{{ '/' | relative_url }}">{{ site.data.locales[include.lang].tabs.home | capitalize }}</a>
+        </span>
+        <span>{{ page.title }}</span>
       </nav>
       <!-- endof #breadcrumb -->
 
@@ -55,7 +28,7 @@
       </button>
 
       <div id="topbar-title">
-        {% if page.collection == 'tabs' or page.layout == 'page' %}
+        {% if page.layout == 'page' %}
           {%- capture tab_key -%}{{ page.url | split: '/' }}{%- endcapture -%}
           {{- site.data.locales[include.lang].tabs[tab_key] | default: page.title -}}
         {% else %}
