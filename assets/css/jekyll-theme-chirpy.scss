@@ -39,6 +39,55 @@
   border-bottom: 1px solid var(--main-border-color);
 }
 
+/* --- 文章的常見問題（docs/chirpy-post-authoring.md 的「FAQ」）：問題前加 Q 標記、題與題之間一條細線，答案縮排在 Q 底下的直線右邊，
+   讀者才分得出這段不是內文。範圍是 id 為 常見問題／常见问题／faq 的 H2 到下一個 H2，id 由 kramdown 依標題文字產生，
+   tools/check-seo.rb 只認這三種標題。不支援 :has() 的瀏覽器兩條規則都會整條略過，照內文樣式顯示 --- */
+
+$faq: ':is(#常見問題, #常见问题, #faq)';
+
+.content > h2#{$faq} ~ p:not(h2#{$faq} ~ h2 ~ *) {
+  --faq-hair: color-mix(in srgb, var(--text-color) 14%, transparent);
+
+  /* shortcut: 整段只有粗體的段落才算問題，答案若整段粗體會被當成問題；FAQ 格式改了再換判斷方式 */
+  &:has(> strong:only-child) {
+    margin: 1rem 0 0.5rem;
+    padding-left: 2rem;
+    text-indent: -2rem;
+    font-size: 1.05em;
+    color: var(--heading-color);
+
+    &::before {
+      content: 'Q';
+      content: 'Q' / '';
+      display: inline-block;
+      width: 1.5rem;
+      margin-right: 0.5rem;
+      border-radius: 50%;
+      background: var(--link-color);
+      color: var(--main-bg);
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.5rem;
+      text-align: center;
+      text-indent: 0;
+      vertical-align: 0.1em;
+    }
+
+    /* 第一題緊接在標題的底線下，從第二題起才加分隔線 */
+    &:not(h2 + *) {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--faq-hair);
+    }
+  }
+
+  &:not(:has(> strong:only-child)) {
+    margin-left: calc(0.75rem - 1px);
+    padding-left: calc(1.25rem - 1px);
+    border-left: 2px solid var(--faq-hair);
+  }
+}
+
 /* --- Mermaid 圖表放大檢視（搭配 assets/js/mermaid-zoom.js） --- */
 
 pre.mermaid[data-zoomable] {
