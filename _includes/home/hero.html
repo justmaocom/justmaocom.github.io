@@ -11,14 +11,6 @@
   {% include newsletter-form.html %}
   <p class="hl-note">{{ t.newsletter.note }}</p>
 </div>
-<div class="hl-shortcuts">
-  <strong>{{ t.series.title }}</strong>
-  {% for series in site.data.home.series %}
-    {%- capture url -%}/posts/{{ series.entry }}/{%- endcapture -%}
-    <a href="{{ url | relative_url }}">{{ series.name }}</a>
-  {% endfor %}
-</div>
-
 <section class="hl-hero">
   <div>
     <h1>{{ t.greeting }} {{ site.title }}</h1>
