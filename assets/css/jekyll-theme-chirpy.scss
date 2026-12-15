@@ -1596,6 +1596,10 @@ body:has(.index-nav) {
     text-wrap: pretty;
   }
 
+  #post-search {
+    margin-top: 1.25rem;
+  }
+
   .post-search-results {
     max-height: 20rem;
     overflow-y: auto;
