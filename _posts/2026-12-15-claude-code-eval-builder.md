@@ -1,19 +1,19 @@
 ---
 title: "Claude Code /eval-builder 實測：11 個舊 bug 抓到 10 個"
-description: "/eval-builder 用 repo 過去的 PR 測試 /code-review。我在 hono 查了約 70 條線索，收進 11 個 bug PR，審查抓到 10 個。整理建測試集卡住的地方、雜訊怎麼標、花了多少，以及 REVIEW.md 為什麼還不能調。"
+description: "/eval-builder 用 repo 過去的 PR 測試 /code-review。我在 Hono 查了約 70 條線索，收進 11 個 bug PR，審查抓到 10 個。整理建測試集卡住的地方、雜訊怎麼標、花了多少，以及 REVIEW.md 為什麼還不能調。"
 date: 2026-12-15 09:00:00 +0800
 categories: [AI, 軟體開發]
-tags: [claude-code, coding-agent, code-review, testing]
+tags: [claude-code, coding-agent, code-review, eval-builder, testing]
 media_subpath: /assets/img/posts/claude-code-eval-builder/
 image:
   path: cover.webp
-  alt: "一排舊包裹裡的蟲都被放大鏡找出來罩住，只有最大的那個包裹沒被檢查到，一隻蟲從角落溜走。"
+  alt: "拿 Hono 的 11 個舊 bug 考 /code-review，抓到 10 個，建測試集最費工。"
 mermaid: true
 faq:
   - question: "/eval-builder 怎麼計費？"
     answer: "要有 Claude 訂閱，不支援 API key。建測試集和執行 eval 都算進方案用量，用完後若有開啟額外用量，會接著扣。CLI 列的金額是換算成 API 價格的數字。"
   - question: "測試集要多大才能開始調 REVIEW.md？"
-    answer: "官方建議至少 20 個引入 bug 的 PR，加上一樣多的健康 PR。我在 hono 收進 11 個時，CLI 估的 Recall 範圍是 62% 到 98%，還分不出規則的效果。"
+    answer: "官方建議至少 20 個引入 bug 的 PR，加上一樣多的健康 PR。我在 Hono 收進 11 個時，CLI 估的 Recall 範圍是 62% 到 98%，還分不出規則的效果。"
   - question: "跑一次 eval 要多久、花多少？"
     answer: "我的測試集有 22 個 PR，各審 3 次共 66 次審查，跑了約 23 分鐘，CLI 列的花費是 $25.45。單價隨 PR 大小變動，這次每次審查約 $0.39。"
   - question: "改了 REVIEW.md，為什麼 /code-review 沒有照做？"
@@ -22,7 +22,7 @@ faq:
     answer: "PR 若合進已刪除的 v5、next 這類分支，find 會找不到。在本機建一個分支指到那次 merge 的第二個 parent，再讓 find 改查這個分支。"
 ---
 
-我用 `/eval-builder` 拿 hono 的 11 個舊 bug 考 `/code-review`，它抓到 10 個。真正費工的是建測試集：約 70 條線索只留下 11 個看 diff 就找得到的 bug，其他多半早在線索指向的 PR 之前就存在。官方建議至少 20 個 bug PR 再開始調 `REVIEW.md`，我還差 9 個。
+我用 `/eval-builder` 拿 Hono 的 11 個舊 bug 考 `/code-review`，它抓到 10 個。真正費工的是建測試集：約 70 條線索只留下 11 個看 diff 就找得到的 bug，其他多半早在線索指向的 PR 之前就存在。官方建議至少 20 個 bug PR 再開始調 `REVIEW.md`，我還差 9 個。
 
 > 我在 2026-12-15（台北時間）用 macOS 上的 Claude Code 2.1.347 實測，審查與評分都用 Opus 5.5。測試的是 TypeScript Web 框架 honojs/hono（main 在 `aa9467bc`）。金額是 CLI 換算的 API 價格，實際扣的是方案用量。
 {: .prompt-info }
@@ -33,12 +33,12 @@ faq:
 
 測試集裡有兩種 PR。bug PR 當初引入的 bug 後來被修掉了，每個 bug 寫成一筆預期發現。健康 PR 的大小、改動區域與時間都和 bug PR 相近，但沒有已知的 bug，用來量審查會不會亂報。
 
-`/code-review` 照 PR 合併當時的程式碼審查，預設每個 PR 用 high effort 審三次。接著由評分模型（judge）比對留言和預期發現，這個模型預設和審查用的相同。最後算出兩個數字：
+`/code-review` 照 PR 合併當時的程式碼審查，預設每個 PR 用 high effort（讓模型多花功夫思考的設定，從 low 到 max 分幾檔）審三次。接著由評分模型（judge）比對留言和預期發現，這個模型預設和審查用的相同。最後算出兩個數字：
 
-- Recall：預期發現抓到幾個。三次審查裡超過一半把它列為 important，才算抓到。
+- Recall：預期發現抓到幾個。三次審查裡超過一半把它列為 important（審查留言的嚴重度之一，表示值得處理的問題），才算抓到。
 - Noise：審查一個健康 PR 平均留幾則留言。你標成真 bug 的留言不算在內。
 
-Recall 只認 important，nit 不算。依官方文件，Opus 5.5 在 `max` 以下的 effort，本來就不顯示 nit 與改動前就有的 bug。
+Recall 只認 important，nit（無傷大雅的小問題）不算。依官方文件，Opus 5.5 在 `max` 以下的 effort，本來就不顯示 nit 與改動前就有的 bug。
 
 ## 使用條件
 
@@ -47,7 +47,7 @@ Recall 只認 important，nit 不算。依官方文件，Opus 5.5 在 `max` 以�
 | 方案 | Claude 訂閱，不支援 API key |
 | 版本 | Claude Code v2.1.346 以上 |
 | 遙測 | 保持開啟 |
-| repo | 完整 clone，歷史裡有修正或 revert |
+| repo | 完整 clone，歷史裡有修正或 revert（撤回先前改動的 commit） |
 | 模型 | Opus 5 以外，例如 Opus 5.5 |
 
 設了 `ANTHROPIC_API_KEY` 的話，要先拿掉再啟動 Claude Code。`DISABLE_TELEMETRY` 這類關閉遙測的變數也要拿掉，否則 `/eval-builder` 無法使用。訂閱方案的組織若啟用了 HIPAA，也不能用。
@@ -60,7 +60,7 @@ Recall 只認 important，nit 不算。依官方文件，Opus 5.5 在 `max` 以�
 /eval-builder
 ```
 
-Claude 會先問事故紀錄放在哪裡，可以選 PagerDuty、ServiceNow、檔案，或只用 git。hono 沒有對外的事故紀錄，我選只用 git。
+Claude 會先問事故紀錄放在哪裡，可以選 PagerDuty、ServiceNow、檔案，或只用 git。Hono 沒有對外的事故紀錄，我選只用 git。
 
 之後每一步都用選單問你：存不存測試集、要不要執行、要不要標註。你選了之後，Claude 才去跑對應的 `claude code-review eval` 指令。下文列的指令都是它在背後跑的，想自己查也可以直接執行。
 
@@ -70,7 +70,7 @@ Claude 會先問事故紀錄放在哪裡，可以選 PagerDuty、ServiceNow、�
 
 ```mermaid
 flowchart TD
-  A["建測試集：最多 3 個 bug PR"] --> B["執行 eval"]
+  A["建測試集"] --> B["執行 eval"]
   B --> C{"bug PR 有 20 個?"}
   C -->|還沒| D["擴大測試集"]
   D --> B
@@ -90,7 +90,7 @@ flowchart TD
 claude code-review eval find
 ```
 
-要追某個修正修掉的 bug 是哪個 PR 引入的，再取得那個 PR 要審查的 base 與 head，用這兩個：
+要追查某個修正修掉的 bug 是哪個 PR 引入的，或取得該 PR 審查時用的 base（改動前的程式碼）與 head（改動後的程式碼），用這兩個指令：
 
 ```bash
 claude code-review eval find --trace <修正的 PR 號碼或 commit>
@@ -99,15 +99,15 @@ claude code-review eval find --resolve <PR 號碼>
 
 `find` 指出的 PR 只是線索。我只看 2026-06-01 之後才修掉的 bug，因為更早的修正可能已在模型的訓練資料裡，分數會偏高。三輪下來查了約 70 條線索，只收進 11 個 bug PR。
 
-每條線索要過三關：bug 在 PR 的 head 有、base 沒有；使用者真的會碰到；審查者看 diff 就找得到。像 #5556 確實引入了回歸，但它是 149 行的 router 重寫，找不到看得出問題的那一行，所以不收。這也表示，這篇的 Recall 量的是看得出來的 bug。
+每條線索要過三關：bug 在 PR 的 head 有、base 沒有；使用者真的會碰到；審查者看 diff 就找得到。像 #5556 確實引入了回歸（原本正常的功能壞掉），但它是 149 行的 router 重寫，找不到看得出問題的那一行，所以不收。這也表示，這篇的 Recall 量的是看得出來的 bug。
 
 ```mermaid
 flowchart TD
-  A["修正或 revert"] --> B["find --trace 指出疑似 PR"]
-  B --> C{"base 沒有、head 有?"}
+  A["修正或 revert"] --> B["find --trace 找疑似 PR"]
+  B --> C{"base 無、head 有?"}
   C -->|否| X["剔除：之前就存在"]
   C -->|是| D{"使用者會碰到?"}
-  D -->|否| Y["剔除：只影響型別、建置或太罕見"]
+  D -->|否| Y["剔除：影響太小"]
   D -->|是| F{"看 diff 找得到?"}
   F -->|否| Z["剔除：審查者看不出來"]
   F -->|是| E["收進測試集"]
@@ -115,7 +115,7 @@ flowchart TD
   class X,Y,Z fail
 ```
 
-最常見的是第一關沒過：bug 在疑似 PR 之前就存在。例如我一開始用 `git blame` 列的線索裡，#5732 的修正指向 #5541。查下去，那個條件在 #5541 之前就有，#5541 只是在旁邊加了一個分支、換了行，blame 才指到它。
+最常見的是第一關沒過：bug 在疑似 PR 之前就存在。例如我一開始用 `git blame`（查每一行最後是誰改的）列的線索裡，#5732 的修正指向 #5541。查下去，那個條件在 #5541 之前就有，#5541 只是在旁邊加了一個分支、換了行，blame 才指到它。
 
 bug PR 收好之後，每個都要配一個健康 PR，用 `--controls-for` 找。它列出大小與時間相近、之後沒被修正或 revert 指到的 PR：
 
@@ -123,11 +123,11 @@ bug PR 收好之後，每個都要配一個健康 PR，用 `--controls-for` 找�
 claude code-review eval find --controls-for <bug PR 的號碼>
 ```
 
-在 hono 上，候選多半是 chore、測試或安全修正的 merge，要一個個看 diff 再挑。看 diff 時也可能挖到 bug。候選 #3413 在特定設定下每個請求都回 500，後來由 #5147 修掉，我就改把它列成 bug PR。
+在 Hono 上，候選多半是 chore、測試或安全修正的 merge，要一個個看 diff 再挑。看 diff 時也可能挖到 bug。候選 #3413 在特定設定下每個請求都回 500，後來由 #5147 修掉，我就改把它列成 bug PR。
 
 ## PR 合進其他分支時，find 追不到
 
-hono 的大改動先合進 `v5`、`next` 這類分支，再整批合進 main，之後分支就刪了。這時 `find --resolve` 找不到 PR：
+Hono 的大改動先合進 `v5`、`next` 這類分支，再整批合進 main，之後分支就刪了。這時 `find --resolve` 找不到 PR：
 
 ```text
 No commit on origin/main names pull request 4291. It may have been merged by rebase (give FIRST..LAST), or into another branch (name it with --branch, or give one of its commits if it later merged here).
@@ -146,7 +146,7 @@ claude code-review eval find --branch eval-v5 --resolve <PR 號碼>
 
 第一輪存了 3 個 bug PR 和 3 個健康 PR。測試集大的時候，可以先用 `run --sample 6` 只審 6 個案例，看一次審查要花多少。
 
-我的測試集本來就只有 6 個 PR，所以 `show` 改建議每個 PR 只審 1 次。做法是在 `.claude/code-review/eval/config.yaml` 改這一行：
+我的測試集本來就只有 6 個 PR，所以 `show` 建議每個 PR 只審 1 次。做法是在 `.claude/code-review/eval/config.yaml` 改這一行：
 
 ```yaml
 reps: 1
@@ -195,7 +195,7 @@ claude code-review eval show pr-5657
 Raised in 0 of 3 reviews, as important in 0. To count as caught, it must be raised as important in 2 of 3.
 ```
 
-三次審查各提了 6 到 8 則意見，都在講 signal 的實作細節，沒有一則提到共用狀態。同類的 #4662 卻被抓到了，它讓同時進行的 SSR 請求讀到彼此的 context。我推測是 PR 太大，審查沒退一步看伺服器上的共用狀態。
+三次審查各提了 6 到 8 則意見，都在講 signal 的實作細節，沒有一則提到共用狀態。同類的 #4662 卻被抓到了，它讓同時進行的 SSR（伺服器端渲染）請求讀到彼此的 context。我推測是 PR 太大，審查沒退一步看伺服器上的共用狀態。
 
 ## 標註雜訊：不值得提的照樣算雜訊
 
@@ -229,11 +229,11 @@ Noise       4.5 comments per review of a healthy PR, 0.9 of them important (4 ma
 Chance      not measured for these cases. Two runs with nothing changed measure it
 ```
 
-測試集只要加了案例，這兩次就得重跑。而 hono 在 2026-06 之後的修正已經大致查完，要湊到 20 個，只能放寬到更早的修正，接受分數可能偏高。
+測試集只要加了案例，這兩次就得重跑。而 Hono 在 2026-06 之後的修正已經大致查完，要湊到 20 個，只能放寬到更早的修正，接受分數可能偏高。
 
 ## REVIEW.md 要合併進預設分支才生效
 
-等測試集夠大、規則也寫好了，官方文件要你加進 repo 根目錄的 `REVIEW.md`，再重跑 eval。但要讓 `/code-review` 照著做，還得合併進預設分支。
+等測試集夠大、規則也寫好了，官方文件的步驟是把規則加進 repo 根目錄的 `REVIEW.md`，再重跑 eval。但這份步驟到最後一步才提到：要讓 `/code-review` 照著做，得把 `REVIEW.md` 合併進預設分支。
 
 原因是本地 `/code-review` 從 v2.1.333 起，讀的是 origin 預設分支上的 `REVIEW.md`，以最後一次 fetch 為準。託管的 Code Review 服務也讀 base 或預設分支上的版本，不讀 PR 自己改的那份。不過它跑的是自己的審查，eval 的分數只代表 `/code-review` 指令。
 
@@ -262,7 +262,7 @@ With a Claude subscription, eval runs count toward your plan's usage, then towar
 
 **測試集要多大才能開始調 REVIEW.md？**
 
-官方建議至少 20 個引入 bug 的 PR，加上一樣多的健康 PR。我在 hono 收進 11 個時，CLI 估的 Recall 範圍是 62% 到 98%，還分不出規則的效果。
+官方建議至少 20 個引入 bug 的 PR，加上一樣多的健康 PR。我在 Hono 收進 11 個時，CLI 估的 Recall 範圍是 62% 到 98%，還分不出規則的效果。
 
 **跑一次 eval 要多久、花多少？**
 
@@ -282,5 +282,5 @@ PR 若合進已刪除的 v5、next 這類分支，find 會找不到。在本機�
 - [Review locally with /code-review](https://code.claude.com/docs/en/code-review-local)：本地審查讀哪一份 `REVIEW.md`，以及嚴重度的分級。
 - [Customize Code Review](https://code.claude.com/docs/en/code-review-customize)：`REVIEW.md` 與 `CLAUDE.md` 的分工。
 - [honojs/hono](https://github.com/honojs/hono)：這次測試用的 repo。
-- [用 GitHub Actions 加 AI Agent 自動化審查](/posts/github-actions-ai-agent-pr-review/)：CI 上的固定規則、AI 推理與人工核准怎麼分工。
-- [Claude Code 完整教學](/posts/claude-code-complete-guide/)：hooks、沙箱、plugin 與 worktree。
+- [用 GitHub Actions 加 AI Agent 自動化審查：以本站 PR 為例](/posts/github-actions-ai-agent-pr-review/)：CI 上的固定規則、AI 推理與人工核准怎麼分工。
+- [Claude Code 完整教學：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：hooks、沙箱、plugin 與 worktree。

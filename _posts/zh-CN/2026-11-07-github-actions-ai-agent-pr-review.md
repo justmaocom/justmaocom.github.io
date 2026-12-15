@@ -139,8 +139,6 @@ bash tools/test.sh
 
 要求 Agent 指出具体的文件、段落、依据与影响，会比一句“帮我全面审查”更容易验证。
 
-AI 审查抓不抓得到这个 repo 会出的 bug，可以拿过去的 PR 来量。Claude Code 的做法见 [Claude Code /eval-builder 实测](/posts/claude-code-eval-builder/)。
-
 **引用、语气与发布决定由人负责。** 尤其是“我实测过”“本站目前已启用”这类句子，要有实际执行记录或配置支持。AI 提出的建议，也要回到来源核对。
 
 没有 findings 只表示这次审查没有提出问题，不能取代编辑校对、事实核查或合并批准。
@@ -359,5 +357,6 @@ README 的示例用 `env` 把报告交给发评论步骤，安全文档也要求
 - [装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)：为什么读取文件、运行命令与持有凭据要分开考虑。
 - [Claude Code hooks 教程：自动排版、跑测试与敏感文件提醒](/posts/claude-code-hooks-automate-checks/)：提交 PR 之前，先在 Claude Code 的会话里自动排版、跑测试。
 - [Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：提交 PR 之前，Claude Code 本地的规则、hooks、沙箱与 worktree 怎么设置。
+- [Claude Code /eval-builder 实测：11 个旧 bug 抓到 10 个](/posts/claude-code-eval-builder/)：想衡量 AI 审查在自己的 repo 抓不抓得到 bug，可以拿过去的 PR 当测试集。
 - [Codex CLI 完整教程：沙箱、审批、rules、codex exec](/posts/codex-cli-complete-guide/)：在本地或脚本里运行 Codex 时，沙箱、审批与 `codex exec` 的默认权限。
 - [AI 写代码更快了，产品为什么还是交付不了？我如何理解 AI 原生开发流程](/posts/ai-native-sdlc-playbook/)：从需求到上线的六个阶段里，PR 评审的前后各接着什么。

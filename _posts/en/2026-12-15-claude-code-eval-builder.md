@@ -3,11 +3,11 @@ title: "Claude Code /eval-builder Hands-On: 10 of 11 Bugs Caught"
 description: "/eval-builder tests /code-review on past PRs. In Hono, about 70 leads gave me 11 bug PRs and the review caught 10. Noise, cost, and why REVIEW.md must wait."
 date: 2026-12-15 09:00:00 +0800
 categories: [AI, Software Development]
-tags: [claude-code, coding-agent, code-review, testing]
+tags: [claude-code, coding-agent, code-review, eval-builder, testing]
 media_subpath: /assets/img/posts/claude-code-eval-builder/
 image:
   path: cover.webp
-  alt: "A magnifying glass finds and traps the bug in each small parcel on a shelf, but misses the biggest parcel, where one bug crawls out of a corner."
+  alt: "I tested /code-review on 11 old Hono bugs: it caught 10, and building the test set was the hard part."
 mermaid: true
 faq:
   - question: "How is /eval-builder billed?"
@@ -33,12 +33,12 @@ I used `/eval-builder` to test `/code-review` on 11 old bugs from Hono, and it c
 
 The test set holds two kinds of PR. A bug PR introduced a bug that was fixed later, and each bug becomes one expected finding. A healthy PR is similar to a bug PR in size, the code it touches, and timing, but has no known bug, so it measures whether the review flags problems that aren't there.
 
-`/code-review` reviews each PR's code as it was at merge time, by default three times at high effort. Then a scoring model, the judge, matches the comments against the expected findings, and it defaults to the same model that ran the review. That gives two numbers:
+`/code-review` reviews each PR's code as it was at merge time, by default three times at high effort, a setting for how much thinking the model does, from low up to `max`. Then a scoring model, the judge, matches the comments against the expected findings, and it defaults to the same model that ran the review. That gives two numbers:
 
-- Recall: how many expected findings were caught. A finding counts as caught only if more than half of the three reviews raise it as important.
+- Recall: how many expected findings were caught. A finding counts as caught only if more than half of the three reviews raise it as important, a severity level for problems worth fixing.
 - Noise: the average number of comments per review of a healthy PR. Comments you label as real bugs don't count.
 
-Recall counts only important findings, not nits. Per the docs, at any effort below `max`, Opus 5.5 doesn't even show nits or pre-existing bugs.
+Recall counts only important findings, not nits (minor issues that harm nobody). Per the docs, at any effort below `max`, Opus 5.5 doesn't even show nits or pre-existing bugs.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Recall counts only important findings, not nits. Per the docs, at any effort bel
 | Plan | Subscription, no API key |
 | Version | v2.1.346 or later |
 | Telemetry | Left on |
-| Repo | Full clone with fixes or reverts |
+| Repo | Full clone with fixes or reverts (commits that undo earlier changes) |
 | Model | Not Opus 5; Opus 5.5 works |
 
 If `ANTHROPIC_API_KEY` is set, remove it before you start Claude Code. Do the same for variables that turn off telemetry, such as `DISABLE_TELEMETRY`, because they also turn off `/eval-builder`. Organizations on a subscription with HIPAA enabled can't use it either.
@@ -70,7 +70,7 @@ The docs split the process into four stages: build a test set, run an eval, grow
 
 ```mermaid
 flowchart TD
-  A["Build set: up to 3 bug PRs"] --> B["Run eval"]
+  A["Build set"] --> B["Run eval"]
   B --> C{"20 bug PRs?"}
   C -->|Not yet| D["Grow the set"]
   D --> B
@@ -90,7 +90,7 @@ To build the test set, `/eval-builder` calls `claude code-review eval find`. Wit
 claude code-review eval find
 ```
 
-To trace a fix back to the PR that introduced its bug, or to get the base and head to review, use these two:
+To trace a fix back to the PR that introduced its bug, or to get the PR's base (the code before the change) and head (the code after it) to review, use these two:
 
 ```bash
 claude code-review eval find --trace <fix PR number or commit>
@@ -99,7 +99,7 @@ claude code-review eval find --resolve <PR number>
 
 The PRs `find` points to are just leads. I stuck to bugs fixed after 2026-06-01, because older fixes may already be in the model's training data, which would push the score up. Over three rounds I checked about 70 leads and kept only 11 bug PRs.
 
-Each lead had to pass three gates: the bug is in the PR's head but not its base, users actually hit it, and a reviewer can spot it in the diff. #5556, for example, did introduce a regression, but it's a 149-line router rewrite with no single line where the problem shows, so I left it out. This means the Recall in this post measures bugs that are visible in the diff.
+Each lead had to pass three gates: the bug is in the PR's head but not its base, users actually hit it, and a reviewer can spot it in the diff. #5556, for example, did introduce a regression (something that used to work broke), but it's a 149-line router rewrite with no single line where the problem shows, so I left it out. This means the Recall in this post measures bugs that are visible in the diff.
 
 ```mermaid
 flowchart TD
@@ -107,7 +107,7 @@ flowchart TD
   B --> C{"In head, not base?"}
   C -->|No| X["Drop: existed before"]
   C -->|Yes| D{"Users hit it?"}
-  D -->|No| Y["Drop: types, build, rare"]
+  D -->|No| Y["Drop: low impact"]
   D -->|Yes| F{"Visible in diff?"}
   F -->|No| Z["Drop: reviewer can't see"]
   F -->|Yes| E["Add to test set"]
@@ -115,7 +115,7 @@ flowchart TD
   class X,Y,Z fail
 ```
 
-The most common failure was the first gate: the bug predated the suspect PR. For example, among the leads I first listed with `git blame`, the fix in #5732 pointed to #5541. When I dug in, the condition was already there before #5541; that PR only added a branch next to it and moved it to a new line, which is why blame pointed to it.
+The most common failure was the first gate: the bug predated the suspect PR. For example, among the leads I first listed with `git blame` (which shows who last changed each line), the fix in #5732 pointed to #5541. When I dug in, the condition was already there before #5541; that PR only added a branch next to it and moved it to a new line, which is why blame pointed to it.
 
 Once the bug PRs are in, each one needs a healthy PR, which you find with `--controls-for`. It lists PRs of similar size and date that no later fix or revert points to:
 
@@ -123,7 +123,7 @@ Once the bug PRs are in, each one needs a healthy PR, which you find with `--con
 claude code-review eval find --controls-for <bug PR number>
 ```
 
-On Hono, most candidates were merges of chores, tests, or security fixes, so I read each diff before picking. Reading diffs can also turn up bugs. Candidate #3413 returned 500 on every request under a certain setting, and since #5147 fixed it later, I made it a bug PR instead.
+On Hono, most candidates were merges of chores, tests, or security fixes, so I read each diff before picking. Reading diffs can also turn up bugs. With a certain setting, candidate #3413 made every request return 500. #5147 fixed it later, so I made it a bug PR instead.
 
 ## When a PR Merges Into Another Branch, find Can't Trace It
 
@@ -195,7 +195,7 @@ claude code-review eval show pr-5657
 Raised in 0 of 3 reviews, as important in 0. To count as caught, it must be raised as important in 2 of 3.
 ```
 
-Each of the three reviews left 6 to 8 comments, all about how signals are implemented, and none mentioned shared state. Yet #4662, a bug of the same kind, was caught: it let concurrent SSR requests read each other's context. I suspect the PR was so big that the review never stepped back to look at shared state on the server.
+Each of the three reviews left 6 to 8 comments, all about how signals are implemented, and none mentioned shared state. Yet #4662, a bug of the same kind, was caught: it let concurrent SSR (server-side rendering) requests read each other's context. I suspect the PR was so big that the review never stepped back to look at shared state on the server.
 
 ## Labeling Noise: Comments Not Worth Raising Still Count
 
@@ -209,7 +209,7 @@ claude code-review eval label not_worth_raising <id>
 
 This run had 34 unlabeled important comments, and the same comment could count 3 times because each PR was reviewed 3 times. Claude grouped comments that made the same point and gave its view on each. I went with its view on the first batch and judged the second batch myself. In the end, I labeled 2 points (4 comments) real and 30 comments not worth raising.
 
-One I labeled real: when the cache's `vary` is an array and one item contains a comma, the review said every GET would return 500. Most of the ones not worth raising were documented design choices, rare settings, or user misuse, plus intentional breaking changes in v5.
+One example I labeled real: when the cache's `vary` is an array and one item contains a comma, the review said every GET would return 500. Most of the ones not worth raising were documented design choices, rare settings, or user misuse, plus intentional breaking changes in v5.
 
 Noise after labeling:
 
@@ -233,7 +233,7 @@ Whenever you add cases to the set, you have to redo those two runs. And I've alr
 
 ## REVIEW.md Takes Effect Only on the Default Branch
 
-Once the set is big enough and a rule is written, the docs tell you to add the rule to `REVIEW.md` at the repo root and rerun the eval. But for `/code-review` to follow it, `REVIEW.md` has to be merged into the default branch.
+Once the set is big enough and a rule is written, the docs tell you to add the rule to `REVIEW.md` at the repo root and rerun the eval. But the docs mention only in the last step that `REVIEW.md` has to be merged into the default branch before `/code-review` follows it.
 
 The reason is that since v2.1.333, local `/code-review` reads `REVIEW.md` from origin's default branch, as of the last fetch. The managed Code Review service also reads the copy on the base or default branch, not the one the PR edits. That service runs its own review, though, so the eval scores only speak for the `/code-review` command.
 

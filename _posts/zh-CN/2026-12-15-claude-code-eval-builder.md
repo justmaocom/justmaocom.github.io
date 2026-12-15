@@ -1,19 +1,19 @@
 ---
 title: "Claude Code /eval-builder 实测：11 个旧 bug 抓到 10 个"
-description: "/eval-builder 用 repo 过去的 PR 测试 /code-review。我在 hono 查了约 70 条线索，收进 11 个 bug PR，审查抓到 10 个。整理建测试集卡住的地方、噪音怎么标、花了多少，以及 REVIEW.md 为什么还不能调。"
+description: "/eval-builder 用 repo 过去的 PR 测试 /code-review。我在 Hono 查了约 70 条线索，收进 11 个 bug PR，审查抓到 10 个。整理建测试集卡住的地方、噪音怎么标、花了多少，以及 REVIEW.md 为什么还不能调。"
 date: 2026-12-15 09:00:00 +0800
 categories: [AI, 软件开发]
-tags: [claude-code, coding-agent, code-review, testing]
+tags: [claude-code, coding-agent, code-review, eval-builder, testing]
 media_subpath: /assets/img/posts/claude-code-eval-builder/
 image:
   path: cover.webp
-  alt: "一排旧包裹里的虫都被放大镜找出来罩住，只有最大的那个包裹没被检查到，一只虫从角落溜走。"
+  alt: "拿 Hono 的 11 个旧 bug 考 /code-review，抓到 10 个，建测试集最费工。"
 mermaid: true
 faq:
   - question: "/eval-builder 怎么计费？"
     answer: "要有 Claude 订阅，不支持 API key。建测试集和运行 eval 都计入套餐用量，用完后如果开启了额外用量，会接着扣。CLI 列的金额是换算成 API 价格的数字。"
   - question: "测试集要多大才能开始调 REVIEW.md？"
-    answer: "官方建议至少 20 个引入 bug 的 PR，加上同样数量的健康 PR。我在 hono 收进 11 个时，CLI 估的 Recall 范围是 62% 到 98%，还分不出规则的效果。"
+    answer: "官方建议至少 20 个引入 bug 的 PR，加上同样数量的健康 PR。我在 Hono 收进 11 个时，CLI 估的 Recall 范围是 62% 到 98%，还分不出规则的效果。"
   - question: "跑一次 eval 要多久、花多少？"
     answer: "我的测试集有 22 个 PR，各审 3 次共 66 次审查，跑了约 23 分钟，CLI 列的花费是 $25.45。单价随 PR 大小变动，这次每次审查约 $0.39。"
   - question: "改了 REVIEW.md，为什么 /code-review 没有照做？"
@@ -22,7 +22,7 @@ faq:
     answer: "PR 若合进已删除的 v5、next 这类分支，find 会找不到。在本地建一个分支指向那次 merge 的第二个 parent，再让 find 改查这个分支。"
 ---
 
-我用 `/eval-builder` 拿 hono 的 11 个旧 bug 考 `/code-review`，它抓到 10 个。真正费工夫的是建测试集：约 70 条线索只留下 11 个看 diff 就找得到的 bug，其余多半早在线索指向的 PR 之前就存在。官方建议至少 20 个 bug PR 再开始调 `REVIEW.md`，我还差 9 个。
+我用 `/eval-builder` 拿 Hono 的 11 个旧 bug 考 `/code-review`，它抓到 10 个。真正费工夫的是建测试集：约 70 条线索只留下 11 个看 diff 就找得到的 bug，其余多半早在线索指向的 PR 之前就存在。官方建议至少 20 个 bug PR 再开始调 `REVIEW.md`，我还差 9 个。
 
 > 我在 2026-12-15（台北时间）用 macOS 上的 Claude Code 2.1.347 实测，审查与评分都用 Opus 5.5。测试的是 TypeScript Web 框架 honojs/hono（main 在 `aa9467bc`）。金额是 CLI 换算的 API 价格，实际扣的是套餐用量。
 {: .prompt-info }
@@ -33,12 +33,12 @@ faq:
 
 测试集里有两种 PR。bug PR 当初引入的 bug 后来被修掉了，每个 bug 写成一条预期发现。健康 PR 的大小、改动区域与时间都和 bug PR 相近，但没有已知的 bug，用来衡量审查会不会乱报。
 
-`/code-review` 按 PR 合并当时的代码来审查，默认每个 PR 用 high effort 审三次。接着由评分模型（judge）比对评论和预期发现，这个模型默认和审查用的相同。最后算出两个数字：
+`/code-review` 按 PR 合并当时的代码来审查，默认每个 PR 用 high effort（让模型多花功夫思考的设置，从 low 到 max 分几档）审三次。接着由评分模型（judge）比对评论和预期发现，这个模型默认和审查用的相同。最后算出两个数字：
 
-- Recall：预期发现抓到几个。三次审查里超过一半把它列为 important，才算抓到。
+- Recall：预期发现抓到几个。三次审查里超过一半把它列为 important（评论的严重度之一，表示值得处理的问题），才算抓到。
 - Noise：审查一个健康 PR 平均留几条评论。你标成真 bug 的评论不算在内。
 
-Recall 只认 important，nit 不算。依官方文档，Opus 5.5 在 `max` 以下的 effort，本来就不显示 nit 与改动前就有的 bug。
+Recall 只认 important，nit（无伤大雅的小问题）不算。依官方文档，Opus 5.5 在 `max` 以下的 effort，本来就不显示 nit 与改动前就有的 bug。
 
 ## 使用条件
 
@@ -47,7 +47,7 @@ Recall 只认 important，nit 不算。依官方文档，Opus 5.5 在 `max` 以�
 | 套餐 | Claude 订阅，不支持 API key |
 | 版本 | Claude Code v2.1.346 以上 |
 | 遥测 | 保持开启 |
-| repo | 完整 clone，历史里有修复或 revert |
+| repo | 完整 clone，历史里有修复或 revert（撤回之前改动的 commit） |
 | 模型 | Opus 5 以外，例如 Opus 5.5 |
 
 设了 `ANTHROPIC_API_KEY` 的话，要先移除它再启动 Claude Code。`DISABLE_TELEMETRY` 这类关闭遥测的变量也要移除，否则 `/eval-builder` 无法使用。订阅套餐的组织如果启用了 HIPAA，也不能用。
@@ -60,7 +60,7 @@ Recall 只认 important，nit 不算。依官方文档，Opus 5.5 在 `max` 以�
 /eval-builder
 ```
 
-Claude 会先问事故记录放在哪里，可以选 PagerDuty、ServiceNow、文件，或只用 git。hono 没有对外的事故记录，我选只用 git。
+Claude 会先问事故记录放在哪里，可以选 PagerDuty、ServiceNow、文件，或只用 git。Hono 没有对外的事故记录，我选只用 git。
 
 之后每一步都用菜单问你：要不要保存测试集、要不要运行、要不要标注。你选了之后，Claude 才去跑对应的 `claude code-review eval` 命令。下文列的命令都是它在背后运行的，想自己查也可以直接执行。
 
@@ -70,7 +70,7 @@ Claude 会先问事故记录放在哪里，可以选 PagerDuty、ServiceNow、�
 
 ```mermaid
 flowchart TD
-  A["建测试集：最多 3 个 bug PR"] --> B["运行 eval"]
+  A["建测试集"] --> B["运行 eval"]
   B --> C{"bug PR 有 20 个?"}
   C -->|还没| D["扩大测试集"]
   D --> B
@@ -84,13 +84,13 @@ flowchart TD
 
 ## 找线索容易，证明 bug 难
 
-找线索时，`/eval-builder` 背后调用的是 `claude code-review eval find`。不带参数时，它列出 git 历史里的 revert 与修复，以及各自指回的较早改动：
+建测试集时，`/eval-builder` 背后调用的是 `claude code-review eval find`。不带参数时，它列出 git 历史里的 revert 与修复，以及各自指回的较早改动：
 
 ```bash
 claude code-review eval find
 ```
 
-要追查某个修复所修的 bug 是哪个 PR 引入的，再获取那个 PR 要审查的 base 与 head：
+要追查某个修复所修的 bug 是哪个 PR 引入的，或获取该 PR 审查时用的 base（改动前的代码）与 head（改动后的代码），用这两个命令：
 
 ```bash
 claude code-review eval find --trace <修复的 PR 编号或 commit>
@@ -99,15 +99,15 @@ claude code-review eval find --resolve <PR 编号>
 
 `find` 指出的 PR 只是线索。我只看 2026-06-01 之后才修掉的 bug，因为更早的修复可能已经在模型的训练数据里，分数会偏高。三轮下来查了约 70 条线索，只收进 11 个 bug PR。
 
-每条线索要过三关：bug 在 PR 的 head 有、base 没有；用户真的会遇到；审查者看 diff 就找得到。像 #5556 确实引入了回归，但它是 149 行的 router 重写，找不到看得出问题的那一行，所以不收。这也表示，这篇的 Recall 衡量的是看得出来的 bug。
+每条线索要过三关：bug 在 PR 的 head 有、base 没有；用户真的会遇到；审查者看 diff 就找得到。像 #5556 确实引入了回归（原本正常的功能出了问题），但它是 149 行的 router 重写，找不到看得出问题的那一行，所以不收。这也表示，这篇的 Recall 衡量的是看得出来的 bug。
 
 ```mermaid
 flowchart TD
-  A["修复或 revert"] --> B["find --trace 指出疑似 PR"]
-  B --> C{"base 没有、head 有?"}
+  A["修复或 revert"] --> B["find --trace 找疑似 PR"]
+  B --> C{"base 无、head 有?"}
   C -->|否| X["剔除：之前就存在"]
   C -->|是| D{"用户会遇到?"}
-  D -->|否| Y["剔除：只影响类型、构建或太罕见"]
+  D -->|否| Y["剔除：影响太小"]
   D -->|是| F{"看 diff 找得到?"}
   F -->|否| Z["剔除：审查者看不出来"]
   F -->|是| E["收进测试集"]
@@ -115,7 +115,7 @@ flowchart TD
   class X,Y,Z fail
 ```
 
-最常见的是第一关没过：bug 在疑似 PR 之前就存在。例如我一开始用 `git blame` 列出的线索里，#5732 的修复指向 #5541。一查才发现，那个条件在 #5541 之前就有，#5541 只是在旁边加了一个分支、调整了换行，blame 才指到它。
+最常见的是第一关没过：bug 在疑似 PR 之前就存在。例如我一开始用 `git blame`（查看每一行最后是谁改的）列出的线索里，#5732 的修复指向 #5541。一查才发现，那个条件在 #5541 之前就有，#5541 只是在旁边加了一个分支、调整了换行，blame 才指到它。
 
 bug PR 收好之后，每个都要配一个健康 PR，用 `--controls-for` 找。它列出大小与时间相近、之后没被修复或 revert 指到的 PR：
 
@@ -123,11 +123,11 @@ bug PR 收好之后，每个都要配一个健康 PR，用 `--controls-for` 找�
 claude code-review eval find --controls-for <bug PR 的编号>
 ```
 
-在 hono 上，候选多半是 chore、测试或安全修复的 merge，要一个个看 diff 再挑。看 diff 时也可能挖到 bug。候选 #3413 在特定设置下每个请求都返回 500，后来由 #5147 修掉，我就把它改列为 bug PR。
+在 Hono 上，候选多半是 chore、测试或安全修复的 merge，要一个个看 diff 再挑。看 diff 时也可能挖到 bug。候选 #3413 在特定设置下每个请求都返回 500，后来由 #5147 修掉，我就把它改列为 bug PR。
 
 ## PR 合进其他分支时，find 追不到
 
-hono 的大改动先合进 `v5`、`next` 这类分支，再整批合进 main，之后分支就删了。这时 `find --resolve` 找不到 PR：
+Hono 的大改动先合进 `v5`、`next` 这类分支，再整批合进 main，之后分支就删了。这时 `find --resolve` 找不到 PR：
 
 ```text
 No commit on origin/main names pull request 4291. It may have been merged by rebase (give FIRST..LAST), or into another branch (name it with --branch, or give one of its commits if it later merged here).
@@ -195,7 +195,7 @@ claude code-review eval show pr-5657
 Raised in 0 of 3 reviews, as important in 0. To count as caught, it must be raised as important in 2 of 3.
 ```
 
-三次审查各提了 6 到 8 条意见，都在讲 signal 的实现细节，没有一条提到共享状态。同类的 #4662 却被抓到了，它让并发的 SSR 请求读到彼此的 context。我推测是 PR 太大，审查没有退一步去看服务器上的共享状态。
+三次审查各提了 6 到 8 条意见，都在讲 signal 的实现细节，没有一条提到共享状态。同类的 #4662 却被抓到了，它让并发的 SSR（服务器端渲染）请求读到彼此的 context。我推测是 PR 太大，审查没有退一步去看服务器上的共享状态。
 
 ## 标注噪音：不值得提的照样算噪音
 
@@ -229,11 +229,11 @@ Noise       4.5 comments per review of a healthy PR, 0.9 of them important (4 ma
 Chance      not measured for these cases. Two runs with nothing changed measure it
 ```
 
-测试集只要加了案例，这两次就得重跑。而 hono 在 2026-06 之后的修复已经大致查完，要凑到 20 个，只能放宽到更早的修复，接受分数可能偏高。
+测试集只要加了案例，这两次就得重跑。而 Hono 在 2026-06 之后的修复已经大致查完，要凑到 20 个，只能放宽到更早的修复，接受分数可能偏高。
 
 ## REVIEW.md 要合并进默认分支才生效
 
-等测试集够大、规则也写好了，官方文档让你把规则加进 repo 根目录的 `REVIEW.md`，再重跑 eval。但要让 `/code-review` 照着做，还得合并进默认分支。
+等测试集够大、规则也写好了，官方文档的步骤是把规则加进 repo 根目录的 `REVIEW.md`，再重跑 eval。但这份步骤到最后一步才提到：要让 `/code-review` 照着做，得把 `REVIEW.md` 合并进默认分支。
 
 原因是本地 `/code-review` 从 v2.1.333 起，读的是 origin 默认分支上的 `REVIEW.md`，以最后一次 fetch 为准。托管的 Code Review 服务也读 base 或默认分支上的版本，不读 PR 自己改的那份。不过它跑的是自己的审查，eval 的分数只代表 `/code-review` 命令。
 
@@ -262,7 +262,7 @@ With a Claude subscription, eval runs count toward your plan's usage, then towar
 
 **测试集要多大才能开始调 REVIEW.md？**
 
-官方建议至少 20 个引入 bug 的 PR，加上同样数量的健康 PR。我在 hono 收进 11 个时，CLI 估的 Recall 范围是 62% 到 98%，还分不出规则的效果。
+官方建议至少 20 个引入 bug 的 PR，加上同样数量的健康 PR。我在 Hono 收进 11 个时，CLI 估的 Recall 范围是 62% 到 98%，还分不出规则的效果。
 
 **跑一次 eval 要多久、花多少？**
 
@@ -282,5 +282,5 @@ PR 若合进已删除的 v5、next 这类分支，find 会找不到。在本地�
 - [Review locally with /code-review](https://code.claude.com/docs/en/code-review-local)：本地审查读取哪一份 `REVIEW.md`，以及严重程度的分级。
 - [Customize Code Review](https://code.claude.com/docs/en/code-review-customize)：`REVIEW.md` 与 `CLAUDE.md` 的分工。
 - [honojs/hono](https://github.com/honojs/hono)：这次测试用的 repo。
-- [用 GitHub Actions 加 AI Agent 自动化审查](/posts/github-actions-ai-agent-pr-review/)：CI 上的固定规则、AI 推理与人工批准怎么分工。
-- [Claude Code 完整教程](/posts/claude-code-complete-guide/)：hooks、沙箱、plugin 与 worktree。
+- [用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)：CI 上的固定规则、AI 推理与人工批准怎么分工。
+- [Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：hooks、沙箱、plugin 与 worktree。
