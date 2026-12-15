@@ -143,7 +143,7 @@
       '<i class="fa-solid fa-chevron-down lang-caret"></i>';
 
     const menu = document.createElement('ul');
-    menu.className = 'dropdown-menu dropdown-menu-end rounded-3 mt-1 p-1';
+    menu.className = 'dropdown-menu dropdown-menu-end mt-1 p-1';
 
     Object.keys(LANGS).forEach((lang) => {
       const item = document.createElement('a');

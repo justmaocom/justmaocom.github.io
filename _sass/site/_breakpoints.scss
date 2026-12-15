@@ -1,0 +1,28 @@
+// 自訂樣式的斷點。below() 與 from() 用 media query 的 range 語法，同一個值的兩側互補：
+// 不會兩邊都套用，也不會在 959.5px 這類小數寬度留下兩邊都不套用的縫。
+// 主題自己的 bp.lt() 仍是 max-width: calc(值 - 1px)，只在覆寫主題規則時才需要對照。
+
+$xs: 360px;   // 極窄手機：頂欄按鈕只留圖示
+$sm: 576px;   // 手機：表格內距、文章頁的窄版細節
+$nav: 46rem;  // 橫向導覽改成兩列（品牌與按鈕一列、分頁一列）
+$wide: 960px; // 文章頁首的標題與封面並排
+$lg: 992px;   // 與 Bootstrap 的 lg 相同：頂欄右側內距、語系選單
+$xl: 1200px;  // 與 post.min.js 初始化桌機目錄的寬度相同
+
+@mixin below($bp) {
+  @media (width < #{$bp}) {
+    @content;
+  }
+}
+
+@mixin from($bp) {
+  @media (width >= #{$bp}) {
+    @content;
+  }
+}
+
+@mixin between($min, $max) {
+  @media (#{$min} <= width < #{$max}) {
+    @content;
+  }
+}

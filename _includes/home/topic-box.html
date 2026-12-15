@@ -1,0 +1,17 @@
+{%- comment -%} 主題方框，首頁（最新文章右側）與文章列表共用。id 只給文章列表的「主題」跳轉連結用 {%- endcomment -%}
+{%- assign topic_box_title = site.data.home.text[include.lang].topics.title -%}
+<nav{% if include.id %} id="{{ include.id }}"{% endif %} class="blog-topics" aria-label="{{ topic_box_title }}">
+  <h2>{{ topic_box_title }}</h2>
+  <ul>
+    {% for topic in site.data.home.topics %}
+      {% assign category = topic.category[include.lang] %}
+      {% capture url %}/categories/{{ category | slugify | url_encode }}/{% endcapture %}
+      <li>
+        <a href="{{ url | relative_url }}">
+          <span>{{ topic.name[include.lang] }}</span>
+          <span class="topic-count">{{ site.categories[category] | size }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>

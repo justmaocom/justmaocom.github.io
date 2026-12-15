@@ -2,7 +2,7 @@
 layout: raw
 ---
 {% comment %}
-  首頁。內容與文字在 _data/home.yml，樣式在 assets/css/jekyll-theme-chirpy.scss 的 .home-landing。
+  首頁。內容與文字在 _data/home.yml，樣式在 _sass/site/_home.scss 的 .home-landing。
   文章列表與分頁在 /blog/（blog/index.html，版型是 home）。
 {% endcomment %}
 
@@ -10,7 +10,9 @@ layout: raw
 
 <div class="home-landing">
   {% include home/hero.html lang=lang %}
+  <div class="hl-columns">
+    {% include home/latest.html lang=lang %}
+    {% include home/topic-box.html lang=lang %}
+  </div>
   {% include home/series.html lang=lang %}
-  {% include home/topics.html lang=lang %}
-  {% include home/latest.html lang=lang %}
 </div>

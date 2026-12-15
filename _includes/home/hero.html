@@ -1,19 +1,21 @@
 {%- assign t = site.data.home.text[include.lang] -%}
-<section class="hl-hero">
-  <h1>{{ site.tagline }}</h1>
-  <p class="hl-intro">
-    {{- t.intro }} <a class="hl-link" href="{{ '/about/' | relative_url }}">{{ t.about }}</a>
-  </p>
-  <ul class="hl-facts">
-    <li>{{ t.posts | replace: ':count', site.posts.size }}</li>
-    <li>{{ t.series_count | replace: ':count', site.data.home.series.size }}</li>
-    <li>{{ site.data.home.languages }}</li>
-  </ul>
-  {%- comment -%} 整頁只放這一份訂閱表單：include 自帶 script 與驗證元件 {%- endcomment -%}
-  <div class="hl-subscribe">
-    {%- capture name -%}<strong>{{ t.newsletter.name }}</strong>{%- endcapture -%}
-    <p>{{ t.newsletter.pitch | replace: ':name', name }}<span class="hl-nobr">{{ t.newsletter.how }}</span></p>
-    {% include newsletter-form.html %}
-    <p class="hl-note hl-muted">{{ t.newsletter.note }}</p>
+<div class="hl-subscribe">
+  <svg viewBox="0 0 40 24" width="80" height="48" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+    <path d="M8 4h26v17H8V11h2v8h22V6H10v3H8zM2 10h12v2H2zm-2 5h6v2H0z"/>
+    <path d="M10 6h3v2h3v2h3v2h4v-2h3V8h3V6h3v2h-2v2h-3v2h-3v2h-6v-2h-3v-2h-3V8h-2zM35 1h2v2h2v2h-2v2h-2V5h-2V3h2z"/>
+  </svg>
+  <div>
+    <strong>{{ t.newsletter.name }}</strong>
+    <p>{{ t.newsletter.pitch }}</p>
   </div>
+  {% include newsletter-form.html %}
+  <p class="hl-note">{{ t.newsletter.note }}</p>
+</div>
+<section class="hl-hero">
+  <div>
+    <h1>{{ t.greeting }} {{ site.title }}</h1>
+    <p>{{ t.intro }}</p>
+    {% include post-search.html lang=include.lang %}
+  </div>
+  {% include home/computer.html %}
 </section>

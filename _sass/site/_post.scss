@@ -1,0 +1,318 @@
+// 文章頁（_layouts/post.html）。由 assets/css/jekyll-theme-chirpy.scss 依序載入，順序即層疊順序。
+@use 'breakpoints' as bp;
+
+/* 文章頁（_layouts/post.html）。頁首與頁尾沿用網站寬度，內文另外限制行長。 */
+.post-page {
+  --heading-color: var(--hl-ink);
+  --toc-highlight: var(--hl-accent);
+  --main-border-color: var(--hl-hair);
+  --link-underline-color: color-mix(in srgb, var(--hl-accent) 45%, transparent);
+  overflow-wrap: anywhere;
+
+  :is(h1, h2, h3, h4, h5, .post-desc) {
+    font-family: inherit;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 3px;
+  }
+
+  .post-tail-wrapper {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--hl-hair);
+    border-bottom: 0;
+  }
+
+  .post-tag {
+    color: var(--hl-accent);
+    background: var(--hl-panel);
+    border: 1px solid var(--hl-hair);
+    border-radius: 0;
+    font-family: ui-monospace, monospace;
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--hl-accent);
+      color: var(--hl-accent);
+      background: var(--main-bg);
+    }
+  }
+}
+
+.post-hero {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  padding-block: clamp(1.5rem, 3.5vw, 3rem);
+  border-bottom: 2px solid var(--hl-ink);
+
+  .post-path {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    color: var(--text-muted-color);
+    font: 600 0.875rem/1.6 ui-monospace, monospace;
+
+    a:hover { text-decoration: underline; }
+
+    /* 手機上連結至少 28px 高，好點按 */
+    @include bp.below(bp.$sm) {
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 1.75rem;
+      }
+    }
+  }
+
+  h1 {
+    margin: 0.875rem 0 0;
+    font-size: clamp(1.75rem, 3.3vw, 2.75rem);
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+
+  .post-desc {
+    margin: 1rem 0 0;
+    color: var(--text-color);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.125rem;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--text-muted-color);
+
+    span + span::before { content: none; }
+    em, time { font-style: normal; color: var(--hl-ink); }
+    a:hover { text-decoration: underline; }
+  }
+
+  .post-cover {
+    margin: 0;
+
+    .preview-img {
+      display: block;
+      height: auto;
+      border: 2px solid var(--hl-ink);
+      border-radius: 0;
+      box-shadow: 5px 5px var(--orange);
+
+      img {
+        display: block;
+        width: 100%;
+        object-fit: contain;
+        border-radius: 0;
+      }
+    }
+
+    figcaption {
+      margin-top: 1rem;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: var(--text-muted-color);
+    }
+  }
+
+  @include bp.from(bp.$wide) {
+    &:has(.post-cover) {
+      grid-template-columns: minmax(0, 1fr) 42%;
+      gap: 5%;
+    }
+  }
+}
+
+.post-reading {
+  > .content {
+    min-width: 0;
+    margin-top: 0;
+    font-size: 1.0625rem;
+    line-height: 1.85;
+
+    > h2 {
+      font-size: clamp(1.375rem, 2.25vw, 1.625rem);
+      line-height: 1.45;
+      letter-spacing: -0.02em;
+      border-color: var(--hl-hair);
+    }
+
+    > h3 { line-height: 1.5; }
+    > :first-child { margin-top: 0; }
+
+    > blockquote.prompt-info {
+      background: var(--hl-panel);
+      border-radius: 0;
+      border-left: 4px solid var(--orange);
+
+      &::before { color: var(--hl-accent); }
+    }
+  }
+}
+
+/* 斷點與 post.min.js 的 tocbot 一致，兩種尺寸只會初始化其中一份目錄。 */
+.post-page #toc-wrapper {
+  display: none;
+  position: sticky;
+  top: 1.5rem;
+  max-height: calc(100vh - 3rem);
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 1.25rem;
+  color: var(--hl-ink);
+
+  &:not(.invisible) { animation: none; }
+  &::before, &::after, ul .toc-link::before { display: none; }
+  > * { border-left: 0; }
+
+  h2 {
+    font-size: 1.25rem;
+    line-height: 1.4;
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+
+  ul {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    font-size: 0.9375rem;
+
+    .toc-link {
+      padding: 0.5rem 0;
+      white-space: normal;
+      line-height: 1.5;
+      color: var(--topic-blue);
+    }
+
+    .is-active-link { box-shadow: inset 3px 0 var(--orange); padding-left: 0.75rem; }
+  }
+}
+
+@include bp.from(bp.$xl) {
+  .post-reading {
+    margin-top: 2.5rem;
+
+    &:has(#toc-wrapper) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 28%;
+      gap: 6%;
+      align-items: start;
+    }
+  }
+
+  .post-page #toc-wrapper { display: block; }
+}
+
+.post-page[data-toc='false'] .post-reading {
+  max-width: 49rem;
+  margin: 2rem auto 0;
+}
+
+@include bp.below(bp.$xl) {
+  .post-reading, .post-page .post-tail-wrapper {
+    max-width: 49rem;
+    margin-inline: auto;
+  }
+
+  @include bp.below(bp.$wide) {
+    .post-page { max-width: 49rem; margin-inline: auto; }
+  }
+
+  .post-page #toc-bar {
+    margin: 0 0 -1.5rem;
+    border-bottom-color: var(--hl-hair);
+    color: var(--hl-ink);
+  }
+
+  .post-page #toc-solo-trigger {
+    color: var(--hl-accent);
+    background: var(--hl-panel);
+    border-color: var(--hl-hair);
+    border-radius: 0;
+    min-height: 2.75rem;
+    margin: 0 0 1.5rem max(0px, (100% - 49rem) / 2);
+    .label { font-family: inherit; font-weight: 650; }
+  }
+
+  .post-page #toc-popup {
+    left: 0;
+    width: min(32rem, 94vw);
+    min-width: 0;
+    border-radius: 0;
+    --card-bg: var(--main-bg);
+
+    .header .label, #toc-popup-content { font-family: inherit; }
+  }
+}
+
+/* 延伸閱讀與上、下一篇 */
+body:has(.post-page) {
+  #related-posts {
+    #related-label {
+      font: 750 1.5rem/1.4 system-ui, sans-serif;
+      color: var(--hl-ink);
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--hl-ink);
+    }
+
+    .post-preview {
+      background: var(--hl-panel);
+      box-shadow: none;
+      border-radius: 0;
+
+      &::before { display: none; }
+
+      h4 {
+        font: 700 1.125rem/1.5 system-ui, sans-serif;
+        color: var(--hl-ink);
+        display: block;
+        overflow-wrap: anywhere;
+      }
+
+      &:is(:hover, :focus-visible) h4 { color: var(--hl-accent); }
+    }
+  }
+
+  .post-navigation {
+    margin-inline: 0;
+    gap: 1rem;
+
+    .btn {
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--hl-hair);
+      border-radius: 0;
+      text-align: start;
+      padding: 1rem 0;
+      left: auto;
+      right: auto;
+
+      &:last-child { text-align: end; }
+      &::before { color: var(--text-muted-color); font-size: 0.8125rem; }
+      &:hover, &:hover:not(.disabled)::before { color: var(--hl-accent); }
+      &:hover p { text-decoration: underline; }
+      &.disabled { visibility: hidden; }
+    }
+
+    p {
+      font-size: 1rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    @include bp.below(bp.$sm) {
+      flex-direction: column;
+      gap: 0;
+      .btn { width: 100%; }
+      .btn.disabled { display: none; }
+    }
+  }
+}

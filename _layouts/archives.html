@@ -1,0 +1,12 @@
+---
+layout: page
+---
+{% comment %} 覆寫 Chirpy 7.6.0 的時間軸，依年份分組並沿用文章列表。 {% endcomment %}
+{% include lang.html %}
+{% assign years = site.posts | group_by_exp: 'post', "post.date | date: '%Y'" %}
+{% for year in years %}
+  <section>
+    <header class="index-heading"><h2>{{ year.name }}</h2></header>
+    {% include home/entries.html posts=year.items lang=lang %}
+  </section>
+{% endfor %}

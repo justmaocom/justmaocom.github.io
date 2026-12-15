@@ -7,6 +7,11 @@ tabs:
   # 側欄第一項，連到文章列表 /blog/
   blog: Blog
 
+# _layouts/post.html 的桌機與手機目錄
+panel:
+  toc: Contents
+  close_toc: Close contents
+
 # _includes/sidebar.html 頭像連結的 aria-label
 sidebar:
   home: Back to home
@@ -26,7 +31,7 @@ seo:
   category_description: "Posts filed under :name (:count in total). Latest: :latest"
   # 文章列表 /blog/ 第 1 頁；第 2 頁起用 page_title 與 page_description
   blog_title: "All Posts"
-  blog_description: "Every post on JustMao with its cover and summary, newest first."
+  blog_description: "Browse JustMao’s coding agent experiments, software tutorials, and security notes by date or topic, or search the full archive."
   page_title: "All Posts (Page :num)"
   page_description: "Page :num of all posts on JustMao, continuing the list, newest first."
   archives_description: "All :count posts on JustMao, newest first."
@@ -35,8 +40,10 @@ seo:
   projects_title: "Projects: Apps and Tools With Source Code"
   projects_description: "Software tools and web apps I've built myself. Each project links to its source code or live site, and to a write-up on how I built it when there is one."
 
-# _includes/footer.html 頁尾各欄的標題
+# _includes/footer.html 頁尾的標題與連結
 footer:
+  learn: Learn
+  back_to_top: Back to top
   explore: Explore
   connect: Connect
 
@@ -57,13 +64,15 @@ newsletter:
     error: Verification failed. Try again later.
     expired: Verification expired. Try again.
 
-# _layouts/home.html 置頂文章卡片上的標籤；主題的 locale 沒有這個鍵
+# _layouts/home.html 置頂文章的標籤；主題的 locale 沒有這個鍵
 post:
   pin_prompt: Pinned
+  # _layouts/post.html 頁首分類路徑 <nav> 的 aria-label
+  breadcrumb: Breadcrumb
 
 # _layouts/home.html 文章列表（/blog/）標題下方的說明，標題用 tabs.blog；:count 是文章總數
 blog:
-  lede: "All :count posts, newest first."
+  lede: ":count posts on coding agents, software development, and security."
 
 # _includes/post-search.html 文章列表搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
 search:

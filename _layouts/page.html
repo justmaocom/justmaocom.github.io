@@ -1,0 +1,52 @@
+---
+layout: default
+---
+{% comment %} 覆寫 Chirpy 7.6.0。導覽分頁沿用文章列表的標題區，Markdown 頁面直接取第一段作為簡介。 {% endcomment %}
+{% include lang.html %}
+{% assign tabs = site.data.locales[lang].tabs %}
+
+{% if page.collection == 'tabs' %}
+  {% assign key = page.url | remove: '/' %}
+  {% assign title = tabs[key] | default: page.title %}
+  {% assign scene = key %}
+  {% if key == 'about' %}
+    {% assign title = site.data.home.text[lang].about %}
+    {% assign scene = 'desk' %}
+  {% endif %}
+
+  {% assign body = content | strip %}
+  {% assign opening = body | slice: 0, 3 %}
+  {% if opening == '<p>' %}
+    {% assign intro = body | split: '</p>' | first | append: '</p>' %}
+    {% assign body = body | remove_first: intro %}
+  {% endif %}
+
+  <article class="tab-page tab-{{ key }}">
+    <header class="index-hero">
+      <div>
+        <h1>{{ title }}</h1>
+        {{ intro }}
+      </div>
+      {% include home/art.html scene=scene %}
+    </header>
+    <div class="content">{{ body }}</div>
+  </article>
+{% elsif page.layout == 'category' or page.layout == 'tag' %}
+  {% assign parent = page.url | split: '/' | shift | first %}
+  <article class="tab-page tab-list">
+    <a href="{{ parent | prepend: '/' | append: '/' | relative_url }}">
+      <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ tabs[parent] }}
+    </a>
+    {{ content }}
+  </article>
+{% else %}
+  <article class="px-1">
+    {% if page.layout == 'page' %}
+      {% assign tab_key = page.title | downcase %}
+      <h1 class="dynamic-title">{{ tabs[tab_key] | default: page.title }}</h1>
+      <div class="content">{{ content }}</div>
+    {% else %}
+      {{ content }}
+    {% endif %}
+  </article>
+{% endif %}

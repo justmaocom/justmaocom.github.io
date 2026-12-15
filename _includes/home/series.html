@@ -1,66 +1,56 @@
 {%- assign home = site.data.home -%}
 {%- assign t = home.text[include.lang].series -%}
-<section class="hl-section">
+<section id="series" class="hl-section">
   <header>
     <h2>{{ t.title }}</h2>
-    <p class="hl-lede">{{ t.lede }}</p>
+    <p class="hl-muted">{{ t.summary | replace: ':hubs', home.hubs.size | replace: ':series', home.series.size }}</p>
   </header>
-  <div class="hl-body">
-    {%- comment -%} 連結由 slug 組出，不取 post.url：slug 寫錯時才會是壞連結，而不是悄悄連回首頁 {%- endcomment -%}
-    {%- for hub in home.hubs -%}
-      {%- assign post = site.posts | where: 'slug', hub.slug | first -%}
-      {%- capture url -%}/posts/{{ hub.slug }}/{%- endcapture -%}
-      <article class="hl-hub">
-        <a class="hl-cover" href="{{ url | relative_url }}" tabindex="-1" aria-hidden="true">
-          {%- if forloop.first -%}
-            {%- include home/cover.html post=post -%}
-          {%- else -%}
-            {%- include home/cover.html post=post lazy=true -%}
-          {%- endif -%}
-        </a>
-        <div>
-          <p class="hl-kicker hl-muted">{{ t.hub_kicker }}</p>
-          <h3><a href="{{ url | relative_url }}">{{ post.title }}</a></h3>
-          <p class="hl-desc hl-muted">{{ hub.description[include.lang] }}</p>
-        </div>
-      </article>
-    {%- endfor -%}
-    <div class="hl-series">
-      {%- for series in home.series -%}
-        {%- assign post = site.posts | where: 'slug', series.entry | first -%}
-        {%- capture url -%}/posts/{{ series.entry }}/{%- endcapture -%}
 
-        {%- assign count = 0 -%}
-        {%- for item in site.tags[series.tag] -%}
-          {%- assign own = true -%}
-          {%- for other in home.series -%}
-            {%- if other.tag != series.tag and item.tags contains other.tag -%}
-              {%- assign own = false -%}
-            {%- endif -%}
-          {%- endfor -%}
-          {%- if own -%}
-            {%- assign count = count | plus: 1 -%}
+  <div class="hl-guides">
+    {%- for hub in home.hubs -%}
+      {%- capture url -%}/posts/{{ hub.slug }}/{%- endcapture -%}
+      <a class="hl-hub" href="{{ url | relative_url }}">
+        <img src="{{ '/assets/img/home/' | append: hub.icon | relative_url }}" alt="" width="86" height="72" loading="lazy">
+        <p class="hl-kicker">{{ t.hub_kicker }}</p>
+        <h3>{{ hub.name }}</h3>
+        <p class="hl-desc">{{ hub.description[include.lang] }}</p>
+        <span>{{ t.read }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+      </a>
+    {%- endfor -%}
+  </div>
+
+  <ul class="hl-series">
+    {%- for series in home.series -%}
+      {%- capture url -%}/posts/{{ series.entry }}/{%- endcapture -%}
+      {%- comment -%} 排除跨系列比較文和導讀本身。 {%- endcomment -%}
+      {%- assign count = 0 -%}
+      {%- for item in site.tags[series.tag] -%}
+        {%- assign own = true -%}
+        {%- for other in home.series -%}
+          {%- if other.tag != series.tag and item.tags contains other.tag -%}
+            {%- assign own = false -%}
           {%- endif -%}
         {%- endfor -%}
-
-        {%- if series.guide -%}
-          {%- assign count = count | minus: 1 -%}
-          {%- assign kicker = t.count_guide -%}
-          {%- assign start = t.start_guide -%}
-        {%- else -%}
-          {%- assign kicker = t.count -%}
-          {%- assign start = t.start_first -%}
+        {%- if own -%}
+          {%- assign count = count | plus: 1 -%}
         {%- endif -%}
-        <article>
-          <a class="hl-cover" href="{{ url | relative_url }}" tabindex="-1" aria-hidden="true">
-            {%- include home/cover.html post=post lazy=true -%}
-          </a>
-          <p class="hl-kicker hl-muted">{{ kicker | replace: ':count', count }}</p>
-          <h3>{{ t.name | replace: ':name', series.name }}</h3>
-          <p class="hl-desc hl-muted">{{ post.title }}</p>
-          <a class="hl-link" href="{{ url | relative_url }}">{{ start }}</a>
-        </article>
       {%- endfor -%}
-    </div>
-  </div>
+
+      {%- if series.guide -%}
+        {%- assign count = count | minus: 1 -%}
+        {%- assign count_label = t.count_guide -%}
+      {%- else -%}
+        {%- assign count_label = t.count -%}
+      {%- endif -%}
+      <li>
+        <a href="{{ url | relative_url }}">
+          <span class="hl-number" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+          <h3>{{ series.name }}</h3>
+          <p>{{ series.description[include.lang] }}</p>
+          <span class="hl-muted">{{ count_label | replace: ':count', count }}</span>
+          <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
 </section>
