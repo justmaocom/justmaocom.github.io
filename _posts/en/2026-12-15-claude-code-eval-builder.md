@@ -1,5 +1,5 @@
 ---
-title: "Claude Code /eval-builder: /code-review Caught 10 of 11 Old Hono Bugs"
+title: "Claude Code /eval-builder Hands-On: 10 of 11 Bugs Caught"
 description: "/eval-builder tests /code-review on past PRs. In Hono, about 70 leads gave me 11 bug PRs and the review caught 10. Noise, cost, and why REVIEW.md must wait."
 date: 2026-12-15 09:00:00 +0800
 categories: [AI, Software Development]
@@ -161,6 +161,7 @@ Recall      3 of 3 findings caught
 Noise       5.0 comments per review of a healthy PR, 1.3 of them important (4 important not labelled yet: see "show --extras", then "label")
 Margin      recall could be 44% to 100% with 3 findings. About 20 bug PRs is a good size to tune on
 Cost        $1.59 for 6 reviews on claude-opus-5-5
+Reviews     one per PR. For steadier scores, set reps: 3 in config.yaml
 ```
 
 With only 3 findings, Recall could be anywhere from 44% to 100%, so this run only showed that the process works. After I set the review count back to 3, the next run opened with a warning that the two runs used different settings:

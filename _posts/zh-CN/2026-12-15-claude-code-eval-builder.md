@@ -1,5 +1,5 @@
 ---
-title: "Claude Code /eval-builder 实测：hono 的 11 个旧 bug，/code-review 抓到 10 个"
+title: "Claude Code /eval-builder 实测：11 个旧 bug 抓到 10 个"
 description: "/eval-builder 用 repo 过去的 PR 测试 /code-review。我在 hono 查了约 70 条线索，收进 11 个 bug PR，审查抓到 10 个。整理建测试集卡住的地方、噪音怎么标、花了多少，以及 REVIEW.md 为什么还不能调。"
 date: 2026-12-15 09:00:00 +0800
 categories: [AI, 软件开发]
@@ -161,6 +161,7 @@ Recall      3 of 3 findings caught
 Noise       5.0 comments per review of a healthy PR, 1.3 of them important (4 important not labelled yet: see "show --extras", then "label")
 Margin      recall could be 44% to 100% with 3 findings. About 20 bug PRs is a good size to tune on
 Cost        $1.59 for 6 reviews on claude-opus-5-5
+Reviews     one per PR. For steadier scores, set reps: 3 in config.yaml
 ```
 
 只有 3 个发现时，Recall 的范围是 44% 到 100%，这次只能确认流程跑得通。把审查次数改回 3 之后，下一次运行开头会提醒两次的设置不同：
