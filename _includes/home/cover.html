@@ -1,8 +1,0 @@
-{%- comment -%} 系列封面只作裝飾，連結文字在旁邊的標題 {%- endcomment -%}
-{%- assign src = include.post.image.path | default: include.post.image -%}
-{%- if include.post.media_subpath -%}
-  {%- unless src contains '://' -%}
-    {%- assign src = include.post.media_subpath | append: '/' | append: src | replace: '//', '/' -%}
-  {%- endunless -%}
-{%- endif -%}
-<img src="{{ src | relative_url }}" alt="" width="1200" height="630" loading="lazy">

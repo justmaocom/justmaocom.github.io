@@ -1,20 +1,23 @@
 # 首頁（_layouts/landing.html 與 _includes/home/）的內容。
-# 文章一律用 slug 指定，標題與封面取自當前語系的文章；slug 寫錯時連結會指到不存在的頁面，由 html-proofer 擋下。
-# 指到的文章三個語系都要有檔案（tools/check-seo.rb 會檢查），否則該語系的首頁會出現繁中的標題與封面。
-# text 底下三個語系都要給，缺的字串會輸出成空白。
+# 文章連結由 slug 組成，三語文章都要存在（tools/check-seo.rb 會檢查）。
+# description 和 text 都要填三個語系。
 
-# 「系列」最前面的完整教學，依序上下排。description 三個語系都要給
+# 完整教學卡片。圖示放在 assets/img/home/。
 hubs:
-  - slug: claude-code-complete-guide
+  - name: Claude Code
+    slug: claude-code-complete-guide
+    icon: folder.svg
     description:
       zh-TW: 從 AGENTS.md 到 worktree，弄清楚每一層設定能管什麼。
       zh-CN: 从 AGENTS.md 到 worktree，弄清楚每一层配置能管什么。
       en: Learn what each layer controls, from AGENTS.md to worktrees.
-  - slug: codex-cli-complete-guide
+  - name: Codex CLI
+    slug: codex-cli-complete-guide
+    icon: terminal.svg
     description:
-      zh-TW: 實測沙箱、核准、rules 與 codex exec，附 7 篇延伸文章
-      zh-CN: 实测沙箱、审批、rules 与 codex exec，附 7 篇延伸文章
-      en: Tests the sandbox, approvals, rules, and codex exec, with 7 related posts
+      zh-TW: 實測沙箱、核准與 rules，看看 Codex 能改哪些檔案。
+      zh-CN: 实测沙箱、审批和 rules，看看 Codex 能改哪些文件。
+      en: See how the sandbox, approvals, and rules affect which files Codex can edit.
 
 # tag 是系列標籤（見 docs/series-playbook.md），篇數由它算出。同時掛了別的系列標籤的文章不算，例如兩套 skill 的比較文。
 # entry 是入口文章。guide: true 表示入口是導讀，導讀不算進篇數。
@@ -23,13 +26,25 @@ series:
     tag: pstack
     entry: pstack-series-guide
     guide: true
+    description:
+      zh-TW: 從選模型、讀懂程式碼，一路到驗證和合併。
+      zh-CN: 从选模型、读懂代码，一直到验证和合并。
+      en: Choose a model, understand the code, then verify and merge changes.
   - name: mattpocock/skills
     tag: mattpocock
     entry: mattpocock-skills-series-guide
     guide: true
+    description:
+      zh-TW: 把需求問清楚，拆成工作單，再逐步實作與審查。
+      zh-CN: 明确需求，拆成任务，再逐步实现和审查。
+      en: Clarify requirements, split the work into tasks, then build and review.
   - name: herdr
     tag: herdr
     entry: herdr-run-multiple-ai-agents
+    description:
+      zh-TW: 在終端機管理多個 AI，找出卡住的那一個。
+      zh-CN: 在终端里管理多个 AI，找出卡住的那一个。
+      en: Manage multiple AI agents in your terminal and spot the one that’s stuck.
 
 # category 是各語系的分類名稱（對照表在 docs/translation-guide.md），連到該分類頁
 topics:
@@ -42,7 +57,7 @@ topics:
   - category: { zh-TW: 軟體開發, zh-CN: 软件开发, en: Software Development }
     name: { zh-TW: 軟體開發與專案, zh-CN: 软件开发与项目, en: Software & Projects }
 
-# :count 是篇數，:name 是系列名稱。
+# :count 是篇數，:hubs 和 :series 分別是完整教學和系列的數量。
 text:
   zh-TW:
     greeting: 嗨，我是
@@ -56,13 +71,11 @@ text:
       note: 週報不追蹤你有沒有開信、點了哪些連結。
     series:
       title: 系列
-      lede: 照順序讀：先看完整教學，或挑一套 skill 從安裝走到合併。
+      summary: ":hubs 篇完整教學 · :series 個系列"
       hub_kicker: 完整教學
-      name: ":name 系列"
+      read: 閱讀完整教學
       count_guide: "導讀＋:count 篇"
       count: ":count 篇"
-      start_guide: 從導讀開始
-      start_first: 從第 1 篇開始
     topics:
       title: 主題
     latest:
@@ -81,13 +94,11 @@ text:
       note: 周报不跟踪你是否打开邮件、点击了哪些链接。
     series:
       title: 系列
-      lede: 按顺序读：先看完整教程，或挑一套 skill 从安装走到合并。
+      summary: ":hubs 篇完整教程 · :series 个系列"
       hub_kicker: 完整教程
-      name: ":name 系列"
+      read: 阅读完整教程
       count_guide: "导读＋:count 篇"
       count: ":count 篇"
-      start_guide: 从导读开始
-      start_first: 从第 1 篇开始
     topics:
       title: 主题
     latest:
@@ -105,13 +116,11 @@ text:
       note: The newsletter doesn’t track whether you open it or which links you click.
     series:
       title: Series
-      lede: "Read in order: start with a complete guide, or take one skill pack from install to merge."
+      summary: ":hubs complete guides · :series series"
       hub_kicker: Complete guide
-      name: ":name Series"
+      read: Read the guide
       count_guide: "Guide + :count posts"
       count: ":count posts"
-      start_guide: Start with the guide
-      start_first: Start with part 1
     topics:
       title: Topics
     latest:
