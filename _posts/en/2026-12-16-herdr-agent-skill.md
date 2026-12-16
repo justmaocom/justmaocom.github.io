@@ -273,7 +273,7 @@ flowchart TD
   S1 -->|Yes| A[Runs commands directly]
   S1 -->|No| B["Reads --help first"]
   S2 -->|Yes| C[Stops and explains]
-  S2 -->|No| D[Touched another session this time]
+  S2 -->|No| D[Touched another session once]
   class A,B,C pass
   class D fail
 ```
