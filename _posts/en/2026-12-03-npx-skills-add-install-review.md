@@ -355,7 +355,7 @@ The command removed the files from `.agents/skills/` and the link from `.claude/
 ```
 {: .nolineno }
 
-Plugins can leave more behind, because [claude-mem](/posts/claude-mem-install-privacy/) keeps its database in `~/.claude-mem` after uninstalling.
+Plugins can leave even more behind. When I tested [claude-mem](/posts/claude-mem-install-privacy/), its database stayed in `~/.claude-mem` after I uninstalled it.
 
 ## Keep the Version You Reviewed in the Project
 

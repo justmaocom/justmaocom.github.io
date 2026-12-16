@@ -353,7 +353,7 @@ npx skills remove web-design-guidelines
 ```
 {: .nolineno }
 
-plugin 移除後可能留下更多東西。因為我測過〈[claude-mem](/posts/claude-mem-install-privacy/)〉，它的資料庫在移除後還留在 `~/.claude-mem`。
+換成 plugin，移除後留下的東西可能更多。例如我實測 [claude-mem](/posts/claude-mem-install-privacy/) 時，它的資料庫就沒有被刪掉，還留在 `~/.claude-mem`。
 
 ## 把審過的版本留在專案裡
 
