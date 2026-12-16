@@ -395,6 +395,8 @@ There is also an official skill that lets an agent operate herdr. The line below
 herdr --skill
 ```
 
+For how Claude Code behaves with and without this skill, see [herdr Agent Skill Tested](/posts/herdr-agent-skill/).
+
 I recommend reading any third-party skill before you install it; [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/) explains why.
 
 If you run Claude Code in each pane, see [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/) for setting up its rules, hooks, sandbox, and worktrees.

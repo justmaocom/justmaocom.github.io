@@ -395,6 +395,8 @@ herdr server stop
 herdr --skill
 ```
 
+装与不装这份 skill，Claude Code 的做法差在哪里，见[herdr agent skill 实测](/posts/herdr-agent-skill/)。
+
 装任何第三方 skill 之前，我建议先读过内容，原因见[装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)。
 
 在每个 pane 里跑 Claude Code 时，规则、hooks、沙箱与 worktree 怎么设置，见[Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)。
