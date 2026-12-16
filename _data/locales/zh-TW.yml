@@ -12,10 +12,6 @@ panel:
   toc: 文章目錄
   close_toc: 關閉目錄
 
-# _includes/sidebar.html 頭像連結的 aria-label
-sidebar:
-  home: 回到首頁
-
 # _includes/projects.html 的連結文字
 projects:
   website: 開啟網站

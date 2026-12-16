@@ -138,7 +138,7 @@ pageviews:
 #
 # Note: Keep empty will follow the system prefer color by default,
 # and there will be a toggle to switch the theme between dark and light
-# on the bottom left of the sidebar.
+# in the top bar.
 #
 # Available options:
 #
@@ -154,7 +154,7 @@ theme_mode: # [light | dark]
 # e.g. 'https://cdn.com'
 cdn:
 
-# the avatar on sidebar, support local or CORS resources
+# the avatar in the top bar and footer, support local or CORS resources
 avatar: /assets/img/avatar.svg
 
 # The URL of the site-wide social preview image used in SEO `og:image` meta tag.

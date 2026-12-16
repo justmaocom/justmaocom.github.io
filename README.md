@@ -17,7 +17,7 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the [Chirpy](https://
 - A landing home page (featured guide, latest posts, newsletter signup, series, topics), with the post list at `/blog/`
 - Post search on the post list only, with the search index downloaded on first use
 - AI search on every page through Cloudflare AI Search: a top-bar button or Ctrl/⌘+K opens a search window that loads on first use and lists only posts in the current language
-- A Newsletter page in the sidebar with a signup form that posts to a self-hosted [listmonk](https://listmonk.app/), with an [ALTCHA](https://altcha.org/) proof-of-work check that loads when a reader first focuses the form
+- A Newsletter page in the top navigation with a signup form that posts to a self-hosted [listmonk](https://listmonk.app/), with an [ALTCHA](https://altcha.org/) proof-of-work check that loads when a reader first focuses the form
 - Google Analytics and Microsoft Clarity in production, loaded only after consent for visitors in European time zones
 - An `llms.txt` post index, an `llms-full.txt` with the full text of every post, and Markdown versions of posts for requests that send `Accept: text/markdown`
 - The custom domain `justmao.com`, served through Cloudflare
@@ -58,7 +58,7 @@ The script builds the site in production mode. It then checks the language prefi
 ```text
 _posts/          Posts, with Simplified Chinese and English translations in zh-CN/ and en/
 _drafts/         Drafts, created when needed
-_tabs/           Sidebar and footer pages
+_tabs/           Navigation and footer pages
 _includes/       Theme partials that this site overrides or adds
 _layouts/        Theme layouts that this site overrides
 _plugins/        Custom Jekyll plugins, such as localized URL rewriting and SEO fixes
