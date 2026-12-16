@@ -4,7 +4,7 @@
 # sitemap 內容、x-default 與 feed 連結、封面圖的載入方式、alt 與授權資訊、viewport、首頁的內容、
 # 首頁、文章列表（/blog/）與分類頁的標題與描述、首頁資料指到的文章有沒有三語版本、
 # llms.txt 的文章清單、llms-full.txt 的文章全文、給 agent 的 Markdown 版本、其中的圖片路徑與「關於」頁的標題、文章的 BreadcrumbList、
-# 有 front matter faq 清單的文章的 FAQPage JSON-LD。
+# 有 front matter faq 清單的文章的 FAQPage JSON-LD、404 頁的版型。
 #
 # _plugins/seo-hook.rb 與 _includes/metadata-hook.html 依賴主題和 jekyll-seo-tag 的輸出格式，
 # 格式一變就會靜默失效，所以這裡只看成品。語系網址的檢查在 tools/check-i18n.rb。
@@ -164,6 +164,9 @@ config['languages'].each do |lang|
     # 標題不能只是「專案 | 後綴」，描述不能是內文開頭的泛稱
     ['「專案」頁有自己的標題與描述', ["#{ root }/projects/index.html"],
      ->(s) { title[s] != "#{ CGI.unescapeHTML(s[/property="og:title" content="([^"]*)"/, 1]) } | #{ suffix }" && title[s].end_with?(" | #{ suffix }") && description[s] && description[s] != home_description && !description[s].start_with?('These are projects', '這裡收錄', '这里收录') }],
+    # 主題的 404 頁不在導覽分頁的 collection 裡，改版時被漏掉過。gem 的 <p class="lead"> 要換成一般段落才會進標題區
+    ['404 頁沿用導覽分頁的版型', ["#{ root }/404.html"],
+     ->(s) { s.include?('class="index-nav"') && s.match?(%r{<header class="index-hero"><div><h1>[^<]*\S[^<]*</h1><p>[^<]*\S[^<]*</p></div>}) }],
     # 沒有封面的文章不會有 preview-img；有的話第一張要立即載入，其餘維持 lazy
     ['第一張封面圖優先載入', Dir["#{ root }/{blog/,posts/*/}index.html"],
      ->(s) { s[/class="[^"]*\bpreview-img\b[^>]*>\s*<img\b[^>]*>/].then { |cover| cover ? cover.include?('fetchpriority="high"') && cover !~ /shimmer|loading="lazy"/ : !s.include?('preview-img') } }],
