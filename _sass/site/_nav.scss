@@ -15,7 +15,7 @@
   }
 }
 
-/* 首頁、文章、列表與導覽分頁共用橫向導覽。限制在有 .index-nav 的頁面，其餘頁面沿用 Chirpy 的側欄。 */
+/* 每一頁的頂欄都是橫向導覽（_includes/topbar.html），以 .index-nav 為範圍藏起 Chirpy 的側欄與右側欄。 */
 body:has(.index-nav) {
   --hl-ink: color-mix(in srgb, var(--heading-color) 45%, #19191c);
   --hl-hair: color-mix(in srgb, var(--text-color) 17%, transparent);
