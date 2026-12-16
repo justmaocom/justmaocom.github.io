@@ -372,6 +372,8 @@ claude plugin details <plugin 名称>
 ![安装前的四项检查：确认来源、看详细信息、读会运行程序的文件、用 plugin details 核对 hook、MCP 和 LSP，最后从最小范围安装](review-steps.zh-CN.webp){: w="1600" h="900" }
 _概念图：四项检查都在安装之前完成。第三项只看得到你打开的文件，第四项用组件清单核对 hook、MCP 和 LSP server；monitor、`bin/` 和 mod 仍要自己看。_
 
+实际的例子可以看我实测 [claude-mem](/posts/claude-mem-install-privacy/) 的过程：它默认开启遥测，所以我在安装前先关掉。
+
 ## 步骤 3：从最小的安装范围开始
 
 在详细信息面板按下安装时，要选择安装范围（scope）：
@@ -537,6 +539,8 @@ claude plugin uninstall <plugin 名称>@<市场名称> --scope <当初的范围>
 {: .nolineno }
 
 从这个市场安装的所有 plugin 会一起被卸载。
+
+卸载 plugin 不一定会清掉它的数据。例如我实测 [claude-mem](/posts/claude-mem-install-privacy/) 时，卸载后数据库、配置和日志都还留在 `~/.claude-mem`。
 
 ## 把检查清单放进团队规则
 

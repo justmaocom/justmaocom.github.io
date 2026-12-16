@@ -353,6 +353,8 @@ npx skills remove web-design-guidelines
 ```
 {: .nolineno }
 
+換成 plugin，移除後留下的東西可能更多。例如我實測 [claude-mem](/posts/claude-mem-install-privacy/) 時，它的資料庫就沒有被刪掉，還留在 `~/.claude-mem`。
+
 ## 把審過的版本留在專案裡
 
 替團隊裝 skill 時，我會指定自己讀過的 commit，把 `skills-lock.json` 跟專案一起提交。遇到會執行腳本或讀取憑證的 skill，我會再對照〈[裝了第三方 skill 和 MCP 之後，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)〉裡的檢查清單。
