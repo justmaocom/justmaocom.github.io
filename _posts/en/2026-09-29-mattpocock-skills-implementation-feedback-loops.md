@@ -266,6 +266,8 @@ The first version recomputes `expected` with `reduce`. The test calculates the s
 
 Still, both rules are just instructions written in Markdown, with no code enforcing them. I looked through [the `tdd` folder](https://github.com/mattpocock/skills/tree/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/tdd), and it has no checking scripts at all. It contains only `SKILL.md`, `tests.md`, `mocking.md`, and an `agents/openai.yaml`.
 
+No code enforcing them doesn't mean you can't measure them. I later used `claude plugin eval` to compare runs with and without `tdd`. When the prompt didn't say what to test, all 3 runs with the skill listed seams and asked for confirmation first, and all 3 without it went straight to writing tests. Details are in [Claude Plugin Eval: A TDD Skill vs a No-Plugin Baseline](/posts/claude-code-plugin-eval/).
+
 If you approve the AI's list of seams without looking closely, the first rule does nothing. So in my view, whether the tests count comes down to two things you have to check yourself: the list of seams you confirmed, and whether each expected value traces back to the spec.
 
 ![On the left, an exam where the AI writes the questions, answers them, and grades them; the answer key column says "Calculate it the same way as the answer," stamped with a score of 100; on the right, an exam whose questions come from seams you confirmed, with the answer key reading "15, from the spec," graded by node --test; at the bottom: "Writing your own questions, answering them, and grading yourself"](tautological-test-exam.webp){: width="800" height="450" }
