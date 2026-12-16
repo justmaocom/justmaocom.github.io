@@ -17,7 +17,7 @@
 - 首頁是 landing（精選教學、最新文章、週報訂閱、系列、主題），文章列表在 `/blog/`
 - 文章搜尋只在文章列表，第一次使用時才下載搜尋索引
 - 每一頁的頂欄都有 AI 搜尋，由 Cloudflare AI Search 處理：按放大鏡或 Ctrl/⌘+K 打開搜尋視窗，第一次使用時才載入，只列出目前語系的文章
-- 側邊欄「電子報」頁的訂閱表單，送到自架的 [listmonk](https://listmonk.app/)；[ALTCHA](https://altcha.org/) 工作量證明驗證在讀者第一次點進表單時才載入
+- 頂欄導覽「電子報」頁的訂閱表單，送到自架的 [listmonk](https://listmonk.app/)；[ALTCHA](https://altcha.org/) 工作量證明驗證在讀者第一次點進表單時才載入
 - production 啟用 Google Analytics 與 Microsoft Clarity，歐洲時區的訪客同意後才載入
 - `llms.txt` 文章索引、收錄每篇文章全文的 `llms-full.txt`，以及請求帶 `Accept: text/markdown` 時回傳的 Markdown 版文章
 - 自訂網域 `justmao.com`，前面經過 Cloudflare
@@ -58,7 +58,7 @@ bash tools/test.sh
 ```text
 _posts/          正式文章，簡體中文與英文譯文在 zh-CN/ 與 en/ 子目錄
 _drafts/         草稿，需要時再建立
-_tabs/           側邊欄與頁尾頁面
+_tabs/           導覽與頁尾頁面
 _includes/       覆寫或新增的主題片段
 _layouts/        覆寫的主題 layout
 _plugins/        自訂 Jekyll plugin，例如多語系網址改寫與 SEO 修正

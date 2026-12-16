@@ -12,10 +12,6 @@ panel:
   toc: Contents
   close_toc: Close contents
 
-# _includes/sidebar.html 頭像連結的 aria-label
-sidebar:
-  home: Back to home
-
 # _includes/projects.html 的連結文字
 projects:
   website: Visit site

@@ -1,21 +1,7 @@
-// 側欄頭像與有 .index-nav 頁面的橫向導覽外框。由 assets/css/jekyll-theme-chirpy.scss 依序載入，順序即層疊順序。
+// 每一頁頂欄的橫向導覽與外框。由 assets/css/jekyll-theme-chirpy.scss 依序載入，順序即層疊順序。
 @use 'breakpoints' as bp;
 
-/* --- 側欄的頭像：回首頁的入口。人在首頁時外框換成連結色（搭配 _includes/sidebar.html 的 aria-current） --- */
-
-#sidebar #avatar {
-  &:hover,
-  &[aria-current] {
-    box-shadow: var(--link-color) 0 0 0 2px;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--link-color);
-    outline-offset: 4px;
-  }
-}
-
-/* 每一頁的頂欄都是橫向導覽（_includes/topbar.html），以 .index-nav 為範圍藏起 Chirpy 的側欄與右側欄。 */
+/* 每一頁的頂欄都是橫向導覽（_includes/topbar.html），樣式以 .index-nav 為範圍。 */
 body:has(.index-nav) {
   --hl-ink: color-mix(in srgb, var(--heading-color) 45%, #19191c);
   --hl-hair: color-mix(in srgb, var(--text-color) 17%, transparent);
@@ -37,7 +23,8 @@ body:has(.index-nav) {
     --text-muted-color: #aeaaa6;
   }
 
-  #sidebar, #panel-wrapper {
+  /* 側欄已不輸出（_includes/sidebar.html 留空）。右側欄的內容也留空，外框寫在主題的 default.html，帶 col-xl-3 的寬度 */
+  #panel-wrapper {
     display: none !important;
   }
 

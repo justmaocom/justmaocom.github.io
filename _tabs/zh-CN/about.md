@@ -2,7 +2,7 @@
 # the default layout is 'page'
 icon: fas fa-info-circle
 order: 5
-# 不列在側欄，從首頁的「關於我」進來（見 _includes/sidebar.html）
+# 不列在導覽與頁尾「瀏覽」的分頁迴圈裡，_includes/home/nav.html 與 _includes/footer.html 另外放「關於我」的連結
 sidebar: false
 ---
 
