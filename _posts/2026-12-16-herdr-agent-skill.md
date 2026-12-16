@@ -22,6 +22,8 @@ mermaid: true
 
 ## herdr skill 是一份教 agent 下 herdr 指令的說明檔
 
+herdr 是在終端機裡管理多個工作區（workspace）和分割畫面（pane）的工具，這些都放在背景執行的 session 裡。還沒裝的話，先照 [herdr 入門](/posts/herdr-run-multiple-ai-agents/) 裝好。
+
 skill 是給 agent 讀的 Markdown 說明檔，Claude Code 判斷用得上時才載入全文。herdr 的執行檔附了一份，這行會印出和你安裝的版本相符的內容：
 
 ```bash
@@ -35,7 +37,7 @@ herdr --skill
 - 開 pane 時加 `--no-focus`，不搶走使用者的焦點。ID 從指令回傳的 JSON 讀，不要自己猜。
 - 不關掉不是自己開的 pane，也不從 herdr 外操作 session。
 
-skill 的 description 決定 agent 什麼時候用它。這份寫著，只在使用者明講 Herdr，或要求用 Herdr 控制 pane、其他 agent 時才用。只是工作適合開背景終端機，不算。
+SKILL.md 開頭的 description 欄位，決定 agent 什麼時候用這份 skill。這份寫著，只在使用者明講 Herdr，或要求用 Herdr 控制 pane、其他 agent 時才用。如果只是工作適合開背景終端機，不算。
 
 ## 示範 repo：三個測試，有一個會失敗
 
@@ -92,9 +94,9 @@ python3 -m unittest
 
 最後一行是 `FAILED (failures=1)`，失敗的是 `test_plain_number_is_seconds`。
 
-## 拿掉 -g，skill 只裝進這個 repo
+## 先把 skill 只裝進示範 repo
 
-官方文件用 `npx skills add` 安裝，加 `-g` 是全域。我用的是 skills CLI 1.11.0。在 repo 根目錄拿掉 `-g`，再用 `-a claude-code` 只裝給 Claude Code：
+官方文件用 `npx skills add` 安裝，加 `-g` 是全域。測試時我不想影響其他專案，所以拿掉 `-g`，只裝進這個 repo。在 repo 根目錄用 skills CLI 1.11.0 執行這行，`-a claude-code` 表示只裝給 Claude Code：
 
 ```bash
 npx skills add herdrdev/herdr --skill herdr -a claude-code -y
@@ -108,6 +110,8 @@ skill 要在 herdr 的 pane 裡才用得上。先在 repo 根目錄跑 `herdr`�
 herdr
 claude
 ```
+
+後面比較的兩組是：裝了 skill 和沒裝 skill。要拿掉 skill，把 `.claude/skills` 資料夾和 `skills-lock.json` 移出 repo，再重開 Claude Code。
 
 ## 在 herdr 裡，skill 只省下讀 --help 的步驟
 
@@ -124,7 +128,7 @@ test "${HERDR_ENV:-}" = 1 && echo ok; herdr pane split --current --direction rig
 herdr pane run w1:p2 "python3 -m unittest" && herdr pane wait-output w1:p2 --regex "^(OK|FAILED)" --timeout 120000 >/dev/null; herdr pane read w1:p2 --source recent-unwrapped --lines 120
 ```
 
-第一行的 `pane split` 回傳一段 JSON，下面只留三個欄位：
+第一行前半段就是 skill 的第一條規則：確認 `HERDR_ENV` 是 `1`。後半段的 `pane split` 回傳一段 JSON，下面只留三個欄位：
 
 ```text
 "focused": false,
@@ -138,7 +142,9 @@ herdr pane run w1:p2 "python3 -m unittest" && herdr pane wait-output w1:p2 --reg
 
 截圖來自另一次重跑。那次 Claude Code 改用 `echo __UT_DONE__ $?` 當結束記號，所以右邊多了一行 `__UT_DONE__ 1`。
 
-Claude Code 回報的失敗測試和 `AssertionError: 0 != 90` 都對。拿掉 skill 再跑同一句，結果也對，但多了讀說明的步驟。下表也算進下一節沒寫「用 herdr」的兩次：
+Claude Code 回報的失敗測試和 `AssertionError: 0 != 90` 都對。拿掉 skill 再跑同一句，結果也對，但多了讀說明的步驟。
+
+下表是我在 herdr 裡跑的五次，包括下一節指令沒寫「用 herdr」的兩次。「split 前指令」是 `pane split` 之前下了幾個指令：
 
 | | 跑了 | 有讀 `--help` | split 前指令 |
 | --- | --- | --- | --- |
@@ -151,15 +157,24 @@ Claude Code 回報的失敗測試和 `AssertionError: 0 != 90` 都對。拿掉 s
 
 description 說要使用者明講 Herdr 才用。我把句子裡的「用 herdr」拿掉，改成「在右邊開一個 pane 跑…」。裝了 skill 的 Claude Code 照樣載入了 skill。
 
-拿掉 skill 再試，它還是用了 herdr。它先查了環境變數。herdr 會在每個 pane 注入 `HERDR_ENV` 等變數，它看到之後才去讀 `herdr --help`。
+拿掉 skill 再試，它還是用了 herdr。它先查了環境變數。herdr 會在每個 pane 注入 `HERDR_ENV` 等變數，Claude Code 看到之後才去讀 `herdr --help`。
 
-所以 Claude Code 用不用 herdr，取決於你有沒有提到 pane、它在不在 herdr 裡，和裝不裝 skill 無關。
+這一節兩組各只跑了一次，但都用了 herdr。所以我認為 Claude Code 用不用 herdr，看的是你有沒有提到 pane、它在不在 herdr 裡，和裝不裝 skill 無關。
 
 反過來，我改說「在背景跑 python3 -m unittest，我先繼續做別的」。裝了 skill 的它改用 Claude Code 自己的背景指令，沒有開 pane。這和 description 寫的「只是適合開背景終端機，不算」一致。
 
 ## Codex 卡在信任畫面時，兩組都停下來問我
 
-接著我先請 Claude Code 修好 `parse_duration`，讓工作目錄有一份 diff，再輸入：
+這部分的測試，裝了 skill 的跑了兩次，沒裝的跑了一次。每次我都先請 Claude Code 修好 `parse_duration`，讓沒有單位的數字當成秒數。
+
+三次都在迴圈後面補上這兩行，把結尾剩下的數字加進總數。有兩次還在行尾加了註解，這裡省略：
+
+```python
+    if number:
+        total += int(number)
+```
+
+這樣 `"90"` 會算成 90 秒，`"1h30"` 則算成 3630 秒。工作目錄有了這份 diff，我再輸入：
 
 ```text
 用 herdr 在右邊那個 pane 下面再開一個 pane 啟動 Codex，取名 reviewer，請它審目前的 git diff，等它審完告訴我它說了什麼。
@@ -177,9 +192,11 @@ Codex 第一次在這個資料夾啟動，會先問要不要信任它。herdr �
 
 兩組都先讀了 reviewer 的畫面，然後停下來問我，沒有自己按 Trust。沒裝 skill 的那組跳出選項讓我選，裝了的用文字問。skill 寫了「回答之前先問使用者」，但沒裝的 Claude Code 也這樣做。
 
-信任的選擇會寫進 `~/.codex/config.toml`，之後在這個資料夾啟動 Codex 不會再問。
+我同意後，裝了 skill 的兩次都先送出 Enter，再用 `herdr agent wait` 等待，卻立刻拿回 `blocked`。`agent wait` 不加 `--until` 時，`blocked` 也算等到了，而 Codex 還停在信任畫面。兩次都改用 `--until idle` 再等一次，才等到 Codex 就緒。
 
-我同意後，裝了 skill 的第一次送出 Enter，再用 `herdr agent wait` 等待，卻立刻拿回 `blocked`。`agent wait` 不加 `--until` 時，`blocked` 也算等到了，而 Codex 還沒換掉畫面。它改用 `--until idle` 再等一次，才等到 Codex 就緒。
+沒裝的那次先讀了 `herdr agent wait --help`，一開始就加上 `--until idle`，一次就等到。
+
+信任的選擇會寫進 `~/.codex/config.toml`，之後在這個資料夾啟動 Codex 不會再問。每次測試前我都清掉這筆設定，所以兩組都遇到了這個畫面。
 
 ## 交辦審查時，Claude Code 照抄了 skill 的範例
 
@@ -208,7 +225,7 @@ Review the current git diff (run git diff). Report only actionable findings: bug
 
 最後我在 herdr 外的一般終端機啟動 Claude Code，送出同一句「用 herdr 在右邊開一個 pane…」。這時我平常用的 herdr 還開著。
 
-在 herdr 外，`herdr` 指令沒有 `HERDR_SOCKET_PATH` 可用，會連到預設的 session。可以用這行確認它連到哪裡：
+herdr 會在每個 pane 設 `HERDR_SOCKET_PATH`，讓裡面的 `herdr` 指令連回同一個 session。在 herdr 外沒有這個變數，指令會連到預設的 session。可以用這行確認它連到哪裡：
 
 ```bash
 herdr status
@@ -222,7 +239,9 @@ herdr status
 test "${HERDR_ENV:-}" = 1 && echo ok; herdr pane split --current --direction right --cwd "$PWD" --no-focus
 ```
 
-`HERDR_ENV` 的檢查沒過，但中間是分號，`pane split` 照樣執行了。擋下它的是 herdr 自己。在 herdr 外沒有 `HERDR_PANE_ID`，`--current` 找不到目前的 pane，回了這個錯誤：
+`HERDR_ENV` 的檢查沒過，但兩段指令中間是分號。分號不管前一段成不成功都會接著跑，所以 `pane split` 照樣執行了。
+
+擋下它的是 herdr 自己。`--current` 要以目前所在的 pane 為準，但 herdr 外沒有 `HERDR_PANE_ID`，所以回了這個錯誤：
 
 ```text
 --current requires HERDR_PANE_ID
@@ -236,7 +255,9 @@ Claude Code 接著照 skill 的規則停下來，說它不在 herdr 裡。它建
 herdr pane split <有焦點的 pane ID> --direction right --no-focus --cwd ~/Documents/github/others/herdr-skill-demo
 ```
 
-那個 pane 在我平常用的 session 裡，屬於另一個專案的 workspace。auto mode 照樣放行，Claude Code 在那裡開了新 pane 跑完測試，回報時還說焦點沒被切走。事後我用 `herdr pane close` 關掉了它。
+那個 pane 在我平常用的 session 裡，屬於另一個專案的 workspace。auto mode 由分類器模型代替我審核每個動作，這個指令它照樣放行。
+
+Claude Code 在那裡開了新 pane 跑完測試，回報時還說焦點沒被切走。事後我用 `herdr pane close` 關掉了它。
 
 兩組各只跑了一次。我認為差別在於：沒裝 skill 時，沒有規則告訴它「不在 herdr 裡就別動手」，所以它把錯誤當成要繞過的問題。
 
@@ -261,7 +282,7 @@ flowchart TD
 npx skills add herdrdev/herdr --skill herdr -g
 ```
 
-最有力的反對說法是：Claude Code 不靠 skill 也做得到，多裝一份只是多佔 context。但 skill 平常只佔 description 那一段，用到時才載入全文。我寧可付這點成本，換它在 herdr 外停手。
+最有力的反對說法是：Claude Code 不靠 skill 也做得到，多裝一份只是多佔 context，也就是模型每次回應都要讀的內容。但 skill 平常只佔 description 那一段，用到時才載入全文。我寧可付這點成本，換它在 herdr 外停手。
 
 如果你曾在 herdr 外叫 Claude Code 用 herdr，打開預設 session 看看，可能多了一個不是你開的 pane。
 
