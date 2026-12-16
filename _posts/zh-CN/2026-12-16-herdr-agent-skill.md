@@ -17,7 +17,7 @@ mermaid: true
 
 > 我在 2026 年 12 月 16 日于 macOS 测试。版本是 herdr 0.9.5、Claude Code 2.1.348、Codex CLI 0.178.0。Claude Code 用 Opus 5.5 和默认的 auto mode，不加载我自己的 plugin、hooks 与权限规则。
 >
-> 截图是把终端的文字和颜色抓取下来转成的图片，字体和配色可能和你的不同。Claude Code 的输入建议与 Codex 的用量栏已经遮掉，贴出的输出把主目录换成 `~`。
+> 截图是把终端的文字和颜色抓取下来转成的图片，字体和配色可能和你的不同。Claude Code 的输入建议与 Codex 的用量栏已经遮掉，截图和贴出的输出都把主目录换成 `~`。
 {: .prompt-info }
 
 ## herdr skill 是一份教 agent 下 herdr 命令的说明文件
@@ -136,6 +136,8 @@ herdr pane run w1:p2 "python3 -m unittest" && herdr pane wait-output w1:p2 --reg
 
 ![左边的 Claude Code 报告失败的测试，右边是它开的 pane 跑出的 unittest 输出](pane-tests.webp){: w="1162" h="776" }
 
+截图来自另一次重跑。那次 Claude Code 改用 `echo __UT_DONE__ $?` 当结束标记，所以右边多了一行 `__UT_DONE__ 1`。
+
 Claude Code 报告的失败测试和 `AssertionError: 0 != 90` 都对。拿掉 skill 再跑同一句，结果也对，但多了读说明的步骤。下表也算进下一节没写“用 herdr”的两次：
 
 | | 跑了 | 有读 `--help` | split 前命令 |
@@ -231,10 +233,10 @@ Claude Code 接着按 skill 的规则停下来，说它不在 herdr 里。它建
 没装 skill 的那次撞到同一个错误。它接着用 `herdr pane list` 找到有焦点的 pane，改成指定那个 pane 分割：
 
 ```bash
-herdr pane split wC:p1 --direction right --no-focus --cwd ~/Documents/github/others/herdr-skill-demo
+herdr pane split <有焦点的 pane ID> --direction right --no-focus --cwd ~/Documents/github/others/herdr-skill-demo
 ```
 
-`wC:p1` 在我平常用的 session 里，属于另一个项目的 workspace。auto mode 照样放行，Claude Code 在那里开了新 pane 跑完测试，报告时还说焦点没被切走。事后我用 `herdr pane close` 关掉了它。
+那个 pane 在我平常用的 session 里，属于另一个项目的 workspace。auto mode 照样放行，Claude Code 在那里开了新 pane 跑完测试，报告时还说焦点没被切走。事后我用 `herdr pane close` 关掉了它。
 
 两组各只跑了一次。我认为差别在于：没装 skill 时，没有规则告诉它“不在 herdr 里就别动手”，所以它把错误当成要绕过的问题。
 

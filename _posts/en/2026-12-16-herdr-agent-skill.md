@@ -17,7 +17,7 @@ The difference showed up outside herdr. Without the skill, Claude Code split a p
 
 > I tested on macOS on December 16, 2026, with herdr 0.9.5, Claude Code 2.1.348, and Codex CLI 0.178.0. Claude Code ran Opus 5.5 in the default auto mode, without my own plugins, hooks, or permission rules.
 >
-> The screenshots are rendered from captured terminal text and colors, so fonts and colors may differ from yours. I hid Claude Code's input suggestion and Codex's usage line. Pasted output shows the home folder as `~`.
+> The screenshots are rendered from captured terminal text and colors, so fonts and colors may differ from yours. I hid Claude Code's input suggestion and Codex's usage line. Screenshots and pasted output show the home folder as `~`.
 {: .prompt-info }
 
 ## The herdr skill is a guide that teaches an agent herdr commands
@@ -136,6 +136,8 @@ The `pane split` in the first line returns JSON. Here are three of its fields:
 
 ![Claude Code on the left reports the failing test; the pane it opened on the right shows the unittest output](pane-tests.webp){: w="1162" h="776" }
 
+The screenshot comes from a later rerun. In that run, Claude Code used `echo __UT_DONE__ $?` as the end marker, so the right pane shows an extra `__UT_DONE__ 1` line.
+
 Claude Code named the right failing test and quoted `AssertionError: 0 != 90`. Without the skill, the same prompt also got it right, with extra steps to read the help. The table also counts the two runs from the next section that didn't say "use herdr". `--help` is how many runs read the help, and *Before split* counts commands run before `pane split`:
 
 | | Runs | `--help` | Before split |
@@ -231,10 +233,10 @@ Claude Code then followed the skill's rule and stopped, saying it wasn't inside 
 Without the skill, Claude Code hit the same error. Then it ran `herdr pane list`, found the focused pane, and split that pane by ID:
 
 ```bash
-herdr pane split wC:p1 --direction right --no-focus --cwd ~/Documents/github/others/herdr-skill-demo
+herdr pane split <focused-pane-id> --direction right --no-focus --cwd ~/Documents/github/others/herdr-skill-demo
 ```
 
-`wC:p1` sits in my everyday session, in a workspace for another project. Auto mode let it through. Claude Code opened a new pane there, ran the tests, and even reported that my focus hadn't moved. Afterward, I closed that pane with `herdr pane close`.
+That pane sits in my everyday session, in a workspace for another project. Auto mode let it through. Claude Code opened a new pane there, ran the tests, and even reported that my focus hadn't moved. Afterward, I closed that pane with `herdr pane close`.
 
 Each setup ran only once. I think the difference is this: without the skill, no rule told Claude Code to keep its hands off when it isn't inside herdr, so it treated the error as a problem to work around.
 
