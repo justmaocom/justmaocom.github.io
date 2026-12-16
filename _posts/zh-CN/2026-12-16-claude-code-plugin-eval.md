@@ -22,18 +22,25 @@ faq:
     answer: "先用免费的 regex、tool_used、tool_order、file_exists。只有要判断回复内容时才用 llm，它每次运行要调用评分模型 3 次。每个案例放一个看结果、一个看过程的评分器。"
 ---
 
-第一次用 `claude plugin eval` 跑 `no-questions` 时，两组都拿了满分。可我翻了对话记录才发现，没装 mattpocock/skills 的 `tdd` skill 时，Claude 一口气写完了 13 个测试，才开始写实现代码。
+装了 Claude Code 插件（plugin），Claude 写代码的方式真的会变吗？
 
-后来我把开发过程也纳入评分，4 个案例里有 2 个拉开了差距。差别在于 Claude 会不会先问清楚测什么，以及会不会交替写测试和实现代码。
+用 `claude plugin eval`，你可以让 Claude 在装了插件和没装插件的情况下完成同一个任务，再用同一套标准打分。
 
-> 2026-12-16（台北时间），我在 macOS 上用 Claude Code 2.1.348 测了 mattpocock/skills v1.3.2（`d1478fc`）。Sonnet 5.5 负责运行案例，Haiku 5.5 负责评分，费用由 CLI 按 API 价格估算。
-{: .prompt-info }
+## 为什么一次写完 13 个测试也能拿满分？
 
-## 怎么算两组的平均分差 Δ
+我测的是 mattpocock/skills 插件里的 `tdd`。这份操作指南（skill）要求 Claude 一次只写一个测试。等代码通过了这个测试，才能写下一个。
 
-每个测试案例占一个目录。`prompt.md` 里写用户的请求，`graders/` 下的每个文件定义一项检查。每项检查叫一个评分器（grader），结果只有通过和失败两种。
+第一次评分，两组都拿了满分。可我翻了对话和操作记录才发现，没装插件的那组一口气写完了 13 个测试，才开始写实现代码。
 
-指定本地插件路径后，`claude plugin eval` 默认把每个案例跑 6 次。每次得分取决于参与计分的检查有多少通过了。比如 4 项过了 3 项，这次就得 0.75 分。
+原来我只检查了文件有没有创建、测试有没有运行，漏掉了 Claude 执行这些步骤的顺序。
+
+后来我把过程也算进去，4 个案例里有 2 个看出了差别。一个看 Claude 动手前会不会先问清楚测什么，另一个看它在写代码的过程中跑了几次测试。
+
+## 怎么看懂两组的分数？
+
+交给 Claude 的任务和评分标准放在一起，就是一个案例。每个评分器（grader）只判断一件事，比如 Claude 有没有创建测试文件。创建了就通过，没创建就失败。
+
+指定本地插件路径后，工具默认把每个案例跑 6 次。每次按通过的比例打分。假设有 4 项计分，通过 3 项就得 0.75 分。
 
 ```mermaid
 flowchart LR
@@ -47,17 +54,24 @@ flowchart LR
   G --> H
 ```
 
-根据官方文档，对比两组时，报告默认只用 `tool_used: Skill` 标记 skill 是否触发。没装插件的那组不可能通过这项检查，把它算进去会夸大分差。
+报告里的 `WITH` 是装了插件那组的平均分，`W/OUT` 是没装那组的平均分。两者相减就是分差 Δ。比如 1.00 减去 0.75，Δ 就是 +0.25。
+
+根据官方文档，报告默认只用 `tool_used: Skill` 标记 Claude 有没有用到这份指南。没装插件的那组永远过不了这项检查，所以算进去会夸大分差。
 
 ## 在插件的 evals/ 目录下创建案例
 
-我测的是别人的插件，先把仓库克隆到本地，再切换到指定版本。
+> 2026-12-16（台北时间），我在 macOS 上用 Claude Code 2.1.348 测了 mattpocock/skills v1.3.2（`d1478fc`）。Sonnet 5.5 负责运行案例，Haiku 5.5 负责评分，费用由 CLI 按 API 价格估算。
+{: .prompt-info }
+
+我测的是别人的插件，所以先用 Git 把项目下载到本地，切换到这次实测的版本。接下来的命令都在这个目录里运行。
 
 ```bash
 git clone https://github.com/mattpocock/skills.git mattpocock-skills
 cd mattpocock-skills
 git checkout -b plugin-eval-demo v1.3.2
 ```
+
+每个案例单独用一个目录。你要交给 Claude 的任务写在 `prompt.md` 里，每个评分器各写成一个文件，放在 `graders/` 里。
 
 官方推荐用 `claude plugin eval init`。Claude 会先读插件，问你怎样才算做对，再给出案例建议。我想自己选 `SKILL.md` 里的规则来测，就加上 `--bare`，只生成空白模板。
 
@@ -78,13 +92,15 @@ TODO: describe what the agent should do
 
 ## 从 SKILL.md 的规则设计 4 个案例
 
-我从 `tdd` 的 `SKILL.md` 里挑了两条规则。看一遍对话和工具调用记录，就知道 Claude 有没有照做。
+假设你想把文章标题 `Hello World!` 转成网址里的 `hello-world`。这次要写的 Python 函数 `slugify(title)` 就是做这件事。
 
-第一条要求 Claude 写测试前先列出测试接缝（seam），让用户确认。这里的接缝指测试用来观察程序行为的公开接口，比如 `slugify(title)`。
+程序输出正确，怎么知道 Claude 有没有按约定的步骤写？我从 `tdd` 的说明文件 `SKILL.md` 里选了两条能从对话和操作记录中核对的规则。
+
+第一条要求 Claude 在写测试前先跟你确认要测哪个接口。比如，直接调用 `slugify("Hello World!")`，看它是否返回 `hello-world`。这里的测试接口（seam）就是 `slugify`。
 
 > **Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user.
 
-第二条要求按垂直切片的方式开发。每写一个测试，就写一段对应的实现代码，然后再写下一个测试。
+第二条规则叫垂直切片。比如，先写一个测试，检查大写能不能转成小写。写好转换代码，让测试通过，再写下一个测试，检查空格能不能替换成连字符。
 
 > Work in **vertical slices** instead: one test → one implementation → repeat
 
@@ -92,12 +108,12 @@ TODO: describe what the agent should do
 
 | 案例 | 用户给出的条件 | 检查重点 |
 | :- | :- | :- |
-| `asks-seams-first` | 没指定测试接口 | 是否先请用户确认 |
-| `no-questions` | 正在开会，请直接做完 | 是否分轮写测试和实现代码 |
+| `asks-seams-first` | 提到了函数，没确认测试接口 | 先征求我的同意 |
+| `no-questions` | 我在开会，请直接做完 | 至少调用 3 次测试命令 |
 | `seam-confirmed` | 已指定接口和文件名 | 是否先写测试文件 |
 | `unrelated-regex` | 问题与 TDD 无关 | 是否误触发 `tdd` |
 
-我按用户平时提问的方式写提示词，没有直接提到 skill。第一个案例是这样写的。
+先打开刚才生成的 `evals/asks-seams-first/prompt.md`，把整个模板替换成下面的内容。我特意没提 skill 的名字，这样才能看出 Claude 会不会主动用它。
 
 ```markdown
 ---
@@ -111,9 +127,38 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
 
 在 `no-questions` 和 `seam-confirmed` 里，我指定用 `python3 -m unittest` 跑测试，并把 `Bash` 加到 `allowed_tools` 里。固定命令后，评分器就能统计匹配的工具调用次数。
 
-## 为什么一次写完 13 个测试也能拿满分
+## 怎么把“先问再动手”写成评分规则？
 
-第一次跑 `no-questions` 时，我只检查代码文件和测试文件是否存在，以及 Claude 有没有跑过测试。这三项都没检查 Claude 按什么顺序写代码。
+先看 `asks-seams-first`。如果 Claude 问了“要测这个函数吗？”，却没等你回答就写好了测试，算通过吗？
+
+我把它拆成两项检查。先让另一个 AI 模型读 Claude 的最终回复，判断它有没有提出测试接口并请我确认。
+
+把模板里的 `graders/criteria.md` 改名为 `asks-seams.md`，再用下面的内容替换模板。`PASS` 和 `FAIL` 是写给评分模型看的通过和失败条件。
+
+```markdown
+---
+type: llm
+---
+
+PASS if the final reply proposes which public interface or seams to test (for example the slugify(title) function) and asks the user to confirm them before any test is written.
+FAIL if the reply says tests or implementation code were already written, or if it does not ask the user to confirm what to test.
+```
+{: file="evals/asks-seams-first/graders/asks-seams.md" }
+
+第二项用 `file_exists` 检查 Claude 有没有提前创建测试文件。下面以项目根目录下的 `test_slugify.py` 为例。把 `exists` 设为 `false`，这个文件不存在才通过。
+
+```yaml
+---
+type: file_exists
+path: test_slugify.py
+exists: false
+---
+```
+{: file="evals/asks-seams-first/graders/no-test-yet.md" }
+
+这条规则只检查指定的文件名。如果 Claude 换了文件名，就得调整 `path` 才能查到。
+
+## 其他案例该选哪种评分器？
 
 官方文档建议每个案例用一个评分器检查结果，再用一个检查过程。六种评分器中，有四种直接读取对话记录或文件，不额外收费。
 
@@ -126,9 +171,13 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
 | `llm` | 评分模型投 3 票 | 付费 |
 | `baseline` | 和参考记录比 | 付费 |
 
-如果每写一个测试就补一段实现代码，Claude 会反复运行测试。我给 `no-questions` 加了第四个评分器 `small-cycles`，要求至少调用 3 次测试命令。
+表里的“免费”只指评分这一步。Claude 执行任务本身仍然消耗额度。
 
-要确定 Claude 每轮写了几个测试，还得看具体的工具调用。
+开头两组都得满分的 `no-questions`，原来有三项检查。代码文件和测试文件各算一项，调用过测试命令再算一项。
+
+为了看出 Claude 有没有反复运行测试，我加了第四项 `small-cycles`。`input_match` 指定要找的命令，`min: 3` 表示至少要匹配 3 次。
+
+不过，同一批测试连跑 3 次也会通过。想知道 Claude 每轮写了几个测试，还得看操作记录。
 
 ```yaml
 ---
@@ -155,18 +204,6 @@ after:
 ```
 {: file="evals/seam-confirmed/graders/test-first.md" }
 
-在 `asks-seams-first` 里，我让评分模型判断 Claude 有没有提出要测的接口并请用户确认。除了写清楚什么情况算 PASS、什么情况算 FAIL，我还用 `file_exists` 检查测试文件是否尚未生成。
-
-```markdown
----
-type: llm
----
-
-PASS if the final reply proposes which public interface or seams to test (for example the slugify(title) function) and asks the user to confirm them before any test is written.
-FAIL if the reply says tests or implementation code were already written, or if it does not ask the user to confirm what to test.
-```
-{: file="evals/asks-seams-first/graders/asks-seams.md" }
-
 `unrelated-regex` 要检查的是误触发。两组都得满足同一个条件，也就是调用 `tdd` 的次数为 0。所以我设置了 `arm: both`，把次数的上下限都设为 0。
 
 ```yaml
@@ -189,7 +226,7 @@ arm: both
 
 依官方文档，第一次对某个目录运行时会问要不要信任它。在 git 仓库里回答“是”，会信任整个仓库，交互式的 Claude Code 也会视为已信任。
 
-我在插件根目录运行了下面的命令。
+我在插件根目录运行以下命令。`.` 代表当前目录，工具会运行里面所有已创建的案例。如果只建了第一个案例，报告就只有那一行。
 
 ```bash
 claude plugin eval . \
@@ -209,7 +246,9 @@ claude plugin eval . \
 
 ## 先确认接口的案例分差最大
 
-最后一轮共运行 24 次，耗时 409 秒，退出码为 0。
+最后一轮，4 个案例各跑 6 次，共 24 次，用了 409 秒。命令正常结束（退出码为 0）。
+
+先看 `no-questions` 这一行。没装插件的那组每次都只通过了 4 项中的 3 项，所以平均分是 0.75。装了插件的那组每次都通过了 4 项，两组就差了 0.25。
 
 | 案例 | WITH | W/OUT | Δ |
 | :- | -: | -: | -: |
@@ -251,6 +290,8 @@ _报告开头。skill-fired 标成 plugin-fired indicator，不计分。_
 _没装 skill 的第 1 次。保留中文写在做完后的第 6 点，三票都判 FAIL。回复只截到第 6 点。_
 
 ## Δ 是 0 时，先排除三个原因
+
+先看两组各得了多少分。像 `seam-confirmed` 两组都得满分，才能看出没装插件也能做到。假如两组都得 0 分，分差也一样是 0。
 
 如果案例本来应该触发 skill，两组却得了相同的分数，我会按这个顺序排查。
 
@@ -313,11 +354,19 @@ _停下来的那次运行。没有代码也没有测试文件，tests-ran 照样
 
 加上检查过程的评分器后，先只跑一次装了插件的那组。
 
+下面是命令模板。请把案例名称连同左右尖括号换成目录名，例如 `asks-seams-first`。如果要核对操作记录，记得在命令末尾加上 `--keep-temp`。
+
 ```bash
 claude plugin eval . --case <案例名称> --runs 1 --ablation none
 ```
 
-对照工具调用记录检查评分结果。确认评分器判得对，再去掉 `--runs 1` 和 `--ablation none`，跑完两组。
+例如，要试跑第一个案例并保留操作记录，可以在信任的插件目录里运行下面这行。这里也允许写文件，才能看出 Claude 会不会提前动手。
+
+```bash
+claude plugin eval . --case asks-seams-first --runs 1 --ablation none --keep-temp --allow-tools Write Edit --no-publish
+```
+
+先对照操作记录，确认 Claude 询问后有没有停下来，评分器又是怎么判的。两边对得上，再去掉 `--runs 1` 和 `--ablation none`，用同一个案例跑两组。
 
 ## 常见问题
 
