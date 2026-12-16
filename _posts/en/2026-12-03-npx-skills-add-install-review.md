@@ -355,6 +355,8 @@ The command removed the files from `.agents/skills/` and the link from `.claude/
 ```
 {: .nolineno }
 
+Plugins can leave more behind, because [claude-mem](/posts/claude-mem-install-privacy/) keeps its database in `~/.claude-mem` after uninstalling.
+
 ## Keep the Version You Reviewed in the Project
 
 When I install a skill for a team, I pin the commit I've read and commit `skills-lock.json` with the project. If the skill runs scripts or reads credentials, I also go through the checklist in [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/).

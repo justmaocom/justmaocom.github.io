@@ -353,6 +353,8 @@ npx skills remove web-design-guidelines
 ```
 {: .nolineno }
 
+plugin 卸载后可能留下更多东西。因为我测过《[claude-mem](/posts/claude-mem-install-privacy/)》，它的数据库在卸载后还留在 `~/.claude-mem`。
+
 ## 把审过的版本留在项目里
 
 给团队安装 skill 时，我会指定自己读过的 commit，再把 `skills-lock.json` 和项目代码一起提交。如果 skill 要执行脚本或读取凭据，我会再对照《[装了第三方 skill 和 MCP 之后，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)》里的检查清单。

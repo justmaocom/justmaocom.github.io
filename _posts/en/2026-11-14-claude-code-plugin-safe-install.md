@@ -372,6 +372,8 @@ I've turned the checks above into a checklist you can paste straight into your n
 ![Four checks: confirm the source, read the details, read what runs, check hooks, MCP, and LSP in plugin details. Then use the smallest scope.](review-steps.en.webp){: w="1600" h="900" }
 _A concept illustration. You finish all four checks before installing. Check 3 only covers the files you open, and check 4 cross-checks hooks, MCP servers, and LSP servers against the component list. You still need to read monitors, `bin/`, and mods yourself._
 
+For a real example, my [claude-mem](/posts/claude-mem-install-privacy/) test shows a plugin that turns telemetry on by default, and what to switch off before you install it.
+
 ## Step 3: Start with the smallest install scope
 
 When you choose to install in the details panel, you pick an install scope:
@@ -537,6 +539,8 @@ Type this in the input box:
 {: .nolineno }
 
 This also removes every plugin you installed from that marketplace.
+
+Removing a plugin may not remove its data, because [claude-mem](/posts/claude-mem-install-privacy/)'s uninstaller keeps the database, settings, and logs in `~/.claude-mem`.
 
 ## Put the checklist into your team's rules
 
