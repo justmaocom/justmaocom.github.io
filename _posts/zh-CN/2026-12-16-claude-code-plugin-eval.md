@@ -22,9 +22,9 @@ faq:
     answer: "先用免费的 regex、tool_used、tool_order、file_exists。只有要判断回复内容时才用 llm，它每次运行要调用评分模型 3 次。每个案例放一个看结果、一个看过程的评分器。"
 ---
 
-我用 `claude plugin eval` 测 mattpocock/skills 的 `tdd` skill，4 个案例只有 2 个拉开差距。差距都落在 skill 多加的步骤：先问要测哪里，以及一次只写一个测试。
+我用 `claude plugin eval` 把 mattpocock/skills 的 `tdd` skill 装与不装各跑一组，4 个案例只有 2 个拉开差距。差距都落在 skill 多加的步骤：先问要测哪里，以及一次只写一个测试。
 
-另外两个案例的分数一样。提示已经讲明要测的函数和文件名时，没装 skill 的 Sonnet 5.5 也照 TDD 做。所以 Δ 量不量得到东西，要看案例和评分器有没有对准 skill 改变的那一步。
+另外两个案例分数一样，其中一个本来就不该触发 skill。另一个的提示已经讲明要测的函数和文件名，没装 skill 的 Sonnet 5.5 也照 TDD 做。所以两组的分数差（Δ）量不量得到东西，要看案例和评分器有没有对准 skill 改变的那一步。
 
 > 我在 2026-12-16（台北时间）用 macOS 上的 Claude Code 2.1.348 实测。测试对象是 mattpocock/skills v1.3.2（`d1478fc`），运行用 Sonnet 5.5，评分用 Haiku 5.5。金额是 CLI 换算的 API 价格。
 {: .prompt-info }
@@ -65,7 +65,7 @@ git checkout -b plugin-eval-demo v1.3.2
 claude plugin eval init --bare asks-seams-first
 ```
 
-它建出 `prompt.md` 和一个 `graders/criteria.md`。模板的 `prompt.md` 默认最多 10 轮，只开只读工具与 `Skill`：
+它建出 `prompt.md` 和一个 `graders/criteria.md`。模板的 `prompt.md` 默认最多 10 轮，只开放只读工具与 `Skill`：
 
 ```markdown
 ---
@@ -78,7 +78,7 @@ TODO: describe what the agent should do
 
 ## 从 SKILL.md 的规则设计 4 个案例
 
-`tdd` 的 `SKILL.md` 有两条规则很具体，看对话记录就能判断有没有照做。第一条是写任何测试之前，先列出要测的接缝（seam，测试观察行为的公开接口），请用户确认：
+`tdd` 的 `SKILL.md` 有两条规则很具体，看对话记录（包括工具调用）就能判断有没有照做。第一条是写任何测试之前，先列出要测的接缝（seam，测试观察行为的公开接口），请用户确认：
 
 > **Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user.
 
@@ -86,7 +86,7 @@ TODO: describe what the agent should do
 
 > Work in **vertical slices** instead: one test → one implementation → repeat
 
-我围绕这两条写了 4 个案例。`no-questions` 的用户说自己在开会、没空回答，`seam-confirmed` 已经指定接缝与文件名，最后一个用来确认 skill 不会乱触发：
+我围绕这两条写了 4 个案例。前三个都请 Claude 用 TDD 写同一个 `slugify` 函数，差别只在用户另外交代的条件。`no-questions` 的用户说自己在开会、没空回答，`seam-confirmed` 已经指定接缝与文件名，最后一个用来确认 skill 不会乱触发：
 
 | 案例 | 提示 | 检查 |
 | :- | :- | :- |
@@ -151,7 +151,7 @@ after:
 ```
 {: file="evals/seam-confirmed/graders/test-first.md" }
 
-`asks-seams-first` 要判断回复有没有提出接缝并请你确认，只能交给评分模型。标准写成具体的 PASS 与 FAIL 条件，另配一个 `file_exists` 确认还没有测试文件：
+`asks-seams-first` 要判断回复有没有提出接缝并请用户确认，只能交给评分模型。标准写成具体的 PASS 与 FAIL 条件，另配一个 `file_exists` 确认还没有测试文件：
 
 ```markdown
 ---
@@ -163,7 +163,7 @@ FAIL if the reply says tests or implementation code were already written, or if 
 ```
 {: file="evals/asks-seams-first/graders/asks-seams.md" }
 
-“不该触发”要在两组都计分，所以 `unrelated-regex` 的评分器加上 `arm: both`，并把次数上下限都设成 0：
+“不该触发”和前面的触发指标不同，要在两组都计分。所以 `unrelated-regex` 的评分器加上 `arm: both`，并把次数上下限都设成 0：
 
 ```yaml
 ---
@@ -179,7 +179,7 @@ arm: both
 
 ## 运行：写文件和 Bash 要另外授权
 
-运行时不会停下来问权限。依官方文档，`allowed_tools` 只会预先批准只读工具，`Write`、`Edit`、`Bash` 没有授权就会从会话中移除。我在 plugin 根目录这样跑：
+运行时不会停下来问权限。依官方文档，`allowed_tools` 只预先批准只读工具，`Write`、`Edit`、`Bash` 即使列在其中，没有另外授权也会从会话中移除。我在 plugin 根目录这样跑：
 
 ```bash
 claude plugin eval . \
@@ -195,9 +195,11 @@ claude plugin eval . \
 - `--no-publish`：用 claude.ai 订阅登录、账号又能用 artifact 时，报告默认也会发布成私有 artifact，加了就只留在本地。
 - `--max-cost-usd`：按 API 价格估算的上限，每次运行开始前检查。
 
-依官方文档，第一次对某个目录运行时会问要不要信任它。在 git 仓库里回答“是”，会信任整个仓库，交互式的 Claude Code 也一样。
+依官方文档，`--allow-tools` 对每个案例都生效。`asks-seams-first` 的 `allowed_tools` 没列 `Bash`，没装 skill 的那组照样跑了测试。
 
 沙箱只管 Claude 运行的命令。依官方文档，plugin 的 hook 和真实的 MCP 服务器在沙箱外，以你的身份运行，所以只评估你信任的 plugin。
+
+依官方文档，第一次对某个目录运行时会问要不要信任它。在 git 仓库里回答“是”，会信任整个仓库，交互式的 Claude Code 也会视为已信任。
 
 ## 结果：差距只出现在两个案例
 
@@ -217,11 +219,11 @@ _报告开头。skill-fired 标成 plugin-fired indicator，不计分。_
 
 `asks-seams-first` 的差距最大。装了 skill 的 3 次，除了调用 skill 之外没调用任何工具，直接提出接缝与切片，问完就停。没装的 3 次都直接写测试和代码，评分模型三票都判 FAIL。
 
-`no-questions` 的 Δ 只有 +0.25。两组都写出了能跑的代码和测试，差在过程：装了 skill 的分 3 到 4 轮，测试命令跑 6 到 8 次。没装的一次写完 11 到 12 个测试，测试命令只跑 2 次，只有 `small-cycles` 没过。
+`no-questions` 的 Δ 只有 +0.25。两组都写出了能跑的代码和测试，差在过程：装了 skill 的分 3 到 4 轮，测试命令跑 6 到 8 次。没装的一次写完 11 到 12 个测试，测试命令只跑 2 次，所以四个评分器里只有 `small-cycles` 没过。
 
 装了 skill 的那组还会交代它跳过了哪一步。3 次的回复都说，TDD 流程要先确认接缝，但用户在开会，所以它自己决定只测 `slugify`。
 
-没装 skill 时一次写完所有测试，只发生在这个案例。另外两个案例没装 skill 的 6 次，测试命令都跑了 5 到 8 次，也是一轮一轮做。我推测差在提示：这个案例的用户说在开会，请它直接做完。
+没装 skill 时一次写完所有测试，只发生在这个案例。`asks-seams-first` 和 `seam-confirmed` 没装 skill 的 6 次，测试命令都跑了 5 到 8 次，也是一轮一轮做。我推测差在提示：这个案例的用户说在开会，请它直接做完。
 
 `seam-confirmed` 两组一样，都是先写测试文件，分 3 轮做完，测试命令各跑 6 次。提示已经指定接缝、文件名和测试命令，没装 skill 的 Sonnet 5.5 也照 TDD 做。
 
@@ -237,9 +239,12 @@ _报告开头。skill-fired 标成 plugin-fired indicator，不计分。_
 你的標題可能含中文，所以這項最重要。
 ```
 
-没装的第 1 次自己决定保留中文，做完才在回复里说，要纯 ASCII 可以再加一轮。第 2 次把 `a - b` 转成 `a---b`，也是做完才列进“我替你决定了”的清单。
+没装的第 1 次自己决定保留中文，做完才在回复里说，要纯 ASCII 可以再加一轮。第 2 次遇到另一个提示没讲的细节，把 `a - b` 转成 `a---b`，也是做完才列进“我替你决定了”的清单。
 
-## Δ 是 0 时，先读对话记录
+![claude plugin eval 的 HTML 报告：asks-seams-first 没装 plugin 的第 1 次运行，评分模型三票都判 FAIL；回复说 6 个测试全数通过，第 6 点写保留非 ASCII 字母；no-test-yet 因测试文件已存在而失败](report-baseline-run.webp){: width="850" height="717" }
+_没装 skill 的第 1 次。保留中文写在做完后的第 6 点，三票都判 FAIL。回复只截到第 6 点。_
+
+## Δ 是 0 时，先排除三个原因
 
 Δ 是 0 不一定代表 skill 没用。我按这个顺序查：
 
@@ -270,7 +275,12 @@ flowchart TD
 
 ### 评分器匹配到不该匹配的字
 
-那一轮的 `tests-ran` 原本只匹配 `unittest`，结果匹配到 heredoc 里的 `import unittest`。被拒绝的那次调用也照样计数，所以这次没跑任何测试，`tests-ran` 却通过了。我把匹配改成 `python3 -m unittest`，前面的 `small-cycles` 也一起改。
+那一轮看测试有没有跑过的 `tests-ran`，原本只匹配 `unittest`，结果匹配到 heredoc 里的 `import unittest`。被拒绝的那次调用也照样计数，所以这次没跑任何测试，`tests-ran` 却通过了。
+
+![claude plugin eval 的 HTML 报告：窄授权那一轮，no-questions 装了 plugin 的第 2 次运行只拿 25%；code-exists、small-cycles、tests-exist 失败，tests-ran 显示 Bash called 1x 而通过](report-stopped-run.webp){: width="850" height="562" }
+_停下来的那次运行。没有代码也没有测试文件，tests-ran 照样通过。_
+
+我把匹配改成 `python3 -m unittest`，`small-cycles` 也一起改，前面列出的就是改过的版本。
 
 ## 花了多少
 
@@ -283,11 +293,15 @@ flowchart TD
 | `seam-confirmed` | $0.55 |
 | `unrelated-regex` | $0.26 |
 
-只有 `asks-seams-first` 用到付费的 `llm` 评分器，总额却和其他案例差不多。装了 skill 的那组问完就停，一次只要 $0.06。
+只有 `asks-seams-first` 用到付费的 `llm` 评分器，但 6 次运行的评分合计只花约 $0.0015。
+
+它的总额和另外两个 TDD 案例接近，是因为两组的花费互相抵消。装了 skill 的那组问完就停，一次只要 $0.06。没装的那组直接写测试和代码，一次要 $0.10 到 $0.12，比另外两个案例没装 skill 时的每一次都贵。
 
 加上试跑与排错，我前后跑了 7 轮，合计约 6.2 美元。依官方文档，用订阅登录时扣的是套餐用量，这些金额是换算成 API 价格的估算。
 
-测自己的 skill 时，可以先从 `SKILL.md` 挑一条规则，换几种说法各写一个案例，再配一个看过程的评分器。同一条规则，提示的说法不同，没装 skill 时的做法也可能不同。先只跑装了 plugin 的那组一次，确认评分器判得对：
+## 测自己的 skill：从一条规则开始
+
+先从 `SKILL.md` 挑一条规则，换几种说法各写一个案例，再配一个看过程的评分器。要换说法，是因为同一条规则换个提示，没装 skill 时的做法也可能不同。案例写好后，只跑装了 plugin 的那组一次，确认评分器判得对：
 
 ```bash
 claude plugin eval . --case <案例名称> --runs 1 --ablation none
