@@ -67,3 +67,7 @@ bd14699a0621e47040c4a75231f1af91f15b5df7 # docs(posts): 兩篇舊文連到 claud
 173b7174a2414711f90ae4288f3abd5902090e1a # docs(posts): 用實例改寫 claude plugin eval 三語教學，補齊初次試跑步驟
 7b31a3e2b2f9acbf28bb114c26244912b2725ee3 # docs(posts): 從 plugin 與 skills 文連到同語系 claude-mem
 98ebc444dc54e34948f05e9ddc3eb35f51dd13eb # docs(posts): 修順 claude-mem 內部連結的三語措辭
+5f0548cc79ef52202b35ba8ebdff555982f58c1c # docs(posts): herdr 入門的 skill 段落連到 agent skill 實測
+81fb22767b63d0beb2293c5cbe3787ff75242618 # docs(posts): herdr agent skill 實測的截圖改用 ~ 顯示家目錄，pane ID 改成占位字
+6b11f0d3717d274b94ab0991f1b94d39f24cb7c6 # docs(posts): herdr agent skill 實測補上新手需要的名詞解釋與測試方法
+bb1be0d9ddff1aed6f8c9741666285834114ff14 # docs(posts): herdr agent skill 實測軟化 herdr 外的說法，補上英、簡中譯文截圖
