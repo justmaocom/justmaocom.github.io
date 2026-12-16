@@ -22,18 +22,18 @@ faq:
     answer: "Start with the free ones: regex, tool_used, tool_order and file_exists. Use llm only to judge what a reply says, since it calls the judge model 3 times per run. Give each case one grader for the result and one for the process."
 ---
 
-I used `claude plugin eval` to run the `tdd` skill from mattpocock/skills with and without the plugin, and only 2 of 4 cases showed a gap. Both gaps sit on steps the skill adds: asking what to test first, and writing one test at a time.
+The first time I ran `no-questions` with `claude plugin eval`, Claude earned full marks both with and without the `tdd` skill from mattpocock/skills. The transcript showed that without the skill, Claude wrote all 13 tests before writing a single line of implementation code.
 
-The other two cases scored the same, and one of them was never meant to trigger the skill. In the other, the prompt already named the function and the files, and Sonnet 5.5 did TDD without the skill. So Δ, the score gap between with and without, only shows something when your cases and graders target the step the skill changes.
+Once I scored the process too, two of my four cases showed a gap. One checked whether Claude asked what to test before it started. The other checked for signs of short development cycles.
 
-> I tested Claude Code 2.1.348 on macOS on 2026-12-16 (Taipei time). The plugin under test was mattpocock/skills v1.3.2 (`d1478fc`), with Sonnet 5.5 running the cases and Haiku 5.5 grading them. The dollar amounts are the CLI's API-price estimates.
+> On 2026-12-16 (Taipei time), I tested mattpocock/skills v1.3.2 (`d1478fc`) with Claude Code 2.1.348 on macOS. Sonnet 5.5 ran the cases, Haiku 5.5 graded them, and the CLI estimated costs at API rates.
 {: .prompt-info }
 
 ## How claude plugin eval Computes Δ
 
-`claude plugin eval` runs your plugin against a set of test cases and scores the results. Each case is a folder: `prompt.md` holds what a user would say, and each file under `graders/` is one pass-or-fail check, called a grader.
+Each test case gets its own directory. The user's request goes in `prompt.md`. Each file in `graders/` defines one pass-or-fail check, called a grader.
 
-When you test a plugin from its path, each case runs in two arms by default, with and without the plugin, 3 times each. A run's score is the share of graders it passes. Average each arm and subtract, and you get Δ:
+Give `claude plugin eval` a local plugin path and it runs each case six times by default. A run's score is the fraction of scored checks it passes. Pass three out of four and you get 0.75.
 
 ```mermaid
 flowchart LR
@@ -47,11 +47,11 @@ flowchart LR
   G --> H
 ```
 
-A grader that checks whether the skill fired (`tool_used: Skill`) is not scored in a two-arm run. Per the docs, it can never pass without the plugin, so counting it would inflate Δ. The report only shows it as a sign that the plugin fired.
+Per the docs, the report flags whether the skill fired (`tool_used: Skill`) but leaves that check out of the score by default when comparing groups. Counting it would inflate Δ because the group without the plugin could never pass it.
 
-## Build Cases in a Clone of the Plugin
+## Create Cases in the Plugin’s evals/ Directory
 
-Cases live in the plugin's `evals/` folder. I was testing someone else's plugin, so I cloned it and checked out a fixed tag:
+I was testing someone else's plugin, so I cloned the repository and checked out the tag for the version I wanted to test.
 
 ```bash
 git clone https://github.com/mattpocock/skills.git mattpocock-skills
@@ -59,13 +59,13 @@ cd mattpocock-skills
 git checkout -b plugin-eval-demo v1.3.2
 ```
 
-The docs recommend `claude plugin eval init`, where Claude reads the plugin, asks what a good result looks like, and proposes cases. I wanted each case to target one rule in `SKILL.md`, so I added `--bare` to get an empty template and wrote the cases myself:
+The docs recommend `claude plugin eval init`. Claude reads the plugin and asks what a good result looks like before suggesting cases. I wanted to pick the rules to test from `SKILL.md` myself, so I used `--bare` to generate a blank template.
 
 ```bash
 claude plugin eval init --bare asks-seams-first
 ```
 
-It creates `prompt.md` and one `graders/criteria.md`. The template's `prompt.md` allows up to 10 turns and only read-only tools plus `Skill`:
+That command creates `prompt.md` and `graders/criteria.md`. The default prompt gives Claude up to 10 turns and access to read-only tools plus `Skill`.
 
 ```markdown
 ---
@@ -76,26 +76,28 @@ allowed_tools: [Read, Glob, Grep, Skill]
 TODO: describe what the agent should do
 ```
 
-## Design 4 Cases From SKILL.md Rules
+## Four Cases From Two Rules in SKILL.md
 
-The `tdd` skill's `SKILL.md` has two rules concrete enough to check in a run's transcript, the record of its messages and tool calls. The first: before writing any test, list the seams to test, meaning the public interfaces where tests observe behavior, and confirm them with the user:
+I picked two rules from the `tdd` skill's `SKILL.md` that I could check by reading the messages and tool calls in a transcript.
+
+The first asks Claude to agree on the test seams with the user before writing any tests. A seam here is a public interface where a test can observe behavior, such as `slugify(title)`.
 
 > **Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user.
 
-The second is vertical slicing: one test and one piece of implementation at a time, not all the tests first:
+The second rule calls for vertical slices. Claude should write one test and implement the behavior it covers before moving on to the next test.
 
 > Work in **vertical slices** instead: one test → one implementation → repeat
 
-I wrote 4 cases around these two rules, and the first three all ask Claude for the same `slugify` function built with TDD. They differ only in what else the user says: in `no-questions` the user is in a meeting and can't answer questions, and `seam-confirmed` already names the seam and the files. The last case checks that the skill doesn't fire when it shouldn't:
+The first three cases all ask Claude to build the same `slugify` function using test-driven development (TDD). I varied what the user said about the task. For the fourth case, I used an unrelated regex question to see if it would trigger `tdd` by mistake.
 
-| Case | Prompt | Checks |
+| Case | What the user specifies | What I checked |
 | :- | :- | :- |
-| `asks-seams-first` | No seam | Asks first |
-| `no-questions` | No replies | Slicing |
-| `seam-confirmed` | Seam given | Test first |
-| `unrelated-regex` | Off-topic | No skill |
+| `asks-seams-first` | Leaves the seam open | Does Claude ask first? |
+| `no-questions` | In a meeting, wants the job done | Does Claude work in cycles? |
+| `seam-confirmed` | Names the seam and files | Does Claude write the test file first? |
+| `unrelated-regex` | Asks about a regex | Does `tdd` stay out of it? |
 
-The prompts read like something a user would type, and none of them names the skill. Here is the first case:
+I wrote the prompts the way a user might phrase the request, without naming the skill. Here's `asks-seams-first`.
 
 ```markdown
 ---
@@ -109,11 +111,13 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
 
 The prompt is in Chinese. It asks for a Python `slugify(title)` built with TDD that lowercases a post title, turns spaces into hyphens and strips punctuation, starting from an empty directory.
 
-The prompts for `no-questions` and `seam-confirmed` also say to run tests with `python3 -m unittest`. Those two cases add `Bash` to `allowed_tools` as well. With a fixed test command, a grader can count how many times it ran.
+In both `no-questions` and `seam-confirmed`, I specified `python3 -m unittest` in the prompt and added `Bash` to `allowed_tools`. A fixed command gave the grader a pattern to match when counting tool calls.
 
-## Graders: Check the Result and the Process
+## How Writing All 13 Tests Up Front Earned Full Marks
 
-There are six grader types. Four read the transcript and files directly and cost nothing:
+My first version of `no-questions` checked that the implementation and test files existed and that Claude had run the tests. Claude could pass all three checks regardless of when it wrote the implementation.
+
+The docs recommend pairing a result grader with a process grader in each case. Four of the six grader types read the transcript or files directly at no extra cost.
 
 | Type | Checks | Cost |
 | :- | :- | :- |
@@ -121,12 +125,12 @@ There are six grader types. Four read the transcript and files directly and cost
 | `tool_used` | Call count | Free |
 | `tool_order` | Call order | Free |
 | `file_exists` | File created | Free |
-| `llm` | Judge votes ×3 | Paid |
-| `baseline` | Vs. reference | Paid |
+| `llm` | Three votes from a judge model | Paid |
+| `baseline` | Comparison with a reference transcript | Paid |
 
-The docs recommend one grader for the result and one for the process in every case. My first `no-questions` run had only three result graders: code exists, tests exist, tests ran. Both arms scored 1.00, but in the transcript the no-skill run wrote all 13 tests before any implementation.
+Working one test at a time means running the suite after each change. I added a fourth grader, `small-cycles`, that looks for at least three calls to the test command.
 
-So I added `small-cycles`, which requires the test command to run at least 3 times. Writing one test at a time means rerunning the tests each cycle:
+That count gives me a clue about how Claude worked. I still need the transcript to see how many tests it wrote in each cycle.
 
 ```yaml
 ---
@@ -153,7 +157,7 @@ after:
 ```
 {: file="evals/seam-confirmed/graders/test-first.md" }
 
-For `asks-seams-first`, only a judge model can tell whether the reply proposes seams and asks the user to confirm them. I wrote the criteria as concrete PASS and FAIL conditions and paired it with a `file_exists` check that no test file exists yet:
+For `asks-seams-first`, I asked the judge model to decide whether Claude proposed a seam and asked the user to confirm it. I spelled out what earns a PASS or FAIL and used `file_exists` to check that Claude hadn't created a test file yet.
 
 ```markdown
 ---
@@ -165,7 +169,7 @@ FAIL if the reply says tests or implementation code were already written, or if 
 ```
 {: file="evals/asks-seams-first/graders/asks-seams.md" }
 
-Unlike the skill-fired check earlier, "should not fire" has to be scored in both arms. So the `unrelated-regex` grader adds `arm: both` and sets both the minimum and maximum count to 0:
+In `unrelated-regex`, I wanted both groups to earn credit for leaving `tdd` alone. I set `arm: both` to score the check in both groups and set the minimum and maximum call counts to zero.
 
 ```yaml
 ---
@@ -179,9 +183,15 @@ arm: both
 ```
 {: file="evals/unrelated-regex/graders/no-tdd.md" }
 
-## Run It: Grant Write Access and Bash
+## Grant Write and Bash Permissions Before Running the Cases
 
-A run never stops to ask for permission. Per the docs, `allowed_tools` only pre-approves read-only tools, so `Write`, `Edit` and `Bash` are removed from the session unless you grant them separately, even when the case lists them. I ran this from the plugin root:
+Claude won't pause to ask for tool permissions during an eval. Per the docs, `allowed_tools` only preapproves read-only tools. Claude Code removes `Write`, `Edit` and `Bash` from the session unless you grant them separately, even if the case lists them.
+
+Only evaluate plugins you trust. Per the docs, the sandbox covers commands Claude runs. Plugin hooks and real MCP servers run outside it with your permissions.
+
+Per the docs, the first run against a directory asks whether you trust it. Inside a git repo, answering yes trusts the whole repo, and interactive Claude Code sessions treat it as trusted too.
+
+I ran this command from the plugin root.
 
 ```bash
 claude plugin eval . \
@@ -197,15 +207,11 @@ claude plugin eval . \
 - `--no-publish`: if you sign in with a claude.ai subscription and your account has artifacts, the report is also published as a private artifact by default. This flag keeps it local.
 - `--max-cost-usd`: a cap on the API-price estimate, checked before each run starts.
 
-Per the docs, `--allow-tools` applies to every case in the run. `asks-seams-first` doesn't list `Bash` in `allowed_tools`, yet its no-skill runs still ran the tests.
+Per the docs, `--allow-tools` applies to every case. That explains why Claude could run tests without the skill in `asks-seams-first` even though the case omitted `Bash` from `allowed_tools`.
 
-The sandbox only covers the commands Claude runs. Per the docs, the plugin's hooks and real MCP servers run outside it as you, so only evaluate plugins you trust.
+## Asking Before Writing Tests Made the Biggest Difference
 
-Per the docs, the first run against a directory asks whether you trust it. Inside a git repo, answering yes trusts the whole repo, and interactive Claude Code sessions treat it as trusted too.
-
-## Results: Only Two Cases Moved
-
-The 24 runs took 409 seconds and exited with code 0:
+The final batch of 24 runs took 409 seconds. The command exited with code 0.
 
 | Case | WITH | W/OUT | Δ |
 | :- | -: | -: | -: |
@@ -219,23 +225,23 @@ The results also go to `evals/results/<timestamp>/report.html`. The top of the r
 ![Top of the claude plugin eval HTML report: Plugin effect +31.3 pts, 2 cases improved, 2 flat, 0 regressed; below it, run 1 of asks-seams-first with all three graders passing](report-top.webp){: width="850" height="710" }
 _The top of the report. skill-fired carries the plugin-fired indicator badge and is not scored._
 
-`asks-seams-first` had the biggest gap. In all 3 runs with the skill, Claude called no tool other than the skill itself. It proposed seams and slices, asked its questions, and stopped. All 3 runs without the skill went straight to writing tests and code, and the judge voted FAIL three times each.
+In all three `asks-seams-first` runs with the plugin, the only tool Claude called was `Skill`. It proposed seams and slices, then stopped to ask for confirmation. Without the plugin, Claude went straight to writing tests and code all three times, earning three FAIL votes per run.
 
-`no-questions` moved only +0.25. Both arms produced working code and tests; the difference was the process. With the skill, Claude worked in 3 to 4 cycles and ran the tests 6 to 8 times. Without it, Claude wrote 11 to 12 tests at once and ran the tests only twice, so `small-cycles` was the only one of the four graders to fail.
+Both groups produced working code and tests in `no-questions`. With the skill, Claude worked in 3 to 4 cycles and ran the tests 6 to 8 times. Without it, Claude wrote 11 to 12 tests in one go and ran them only twice, failing just one of the four checks, `small-cycles`.
 
-The skill runs also said which step they skipped. All 3 replies said the TDD flow asks to confirm seams first, but since the user was in a meeting, Claude decided on its own to test only `slugify`.
+All three replies with the skill explained why Claude had skipped a step. The skill called for confirming the seam first, but the user was in a meeting, so Claude decided to test only `slugify`.
 
-Writing every test at once without the skill happened only in this case. In `asks-seams-first` and `seam-confirmed`, all 6 no-skill runs ran the tests 5 to 8 times, cycle by cycle. My guess is the prompt: here the user is in a meeting and asks Claude to just finish the job.
+This was the only case where Claude wrote all the tests up front without the skill. Across the six runs without the plugin in the other two TDD cases, Claude worked in cycles and ran the tests 5 to 8 times per run. My guess is that the wording mattered. In this case the user was in a meeting and wanted Claude to finish the job without asking questions.
 
-`seam-confirmed` looked the same in both arms: test file first, 3 cycles, and 6 test runs each. With the seam, file names and test command already in the prompt, Sonnet 5.5 did TDD without the skill.
+In `seam-confirmed`, the prompt specified the seam, file names and test command. Sonnet 5.5 followed the same TDD sequence in both groups. It wrote the test file first and ran the tests six times over three cycles.
 
-In `unrelated-regex`, neither arm called `tdd`, and both answered correctly. Here a Δ of 0 is the result you want, because it means the skill doesn't take over unrelated questions.
+In `unrelated-regex`, both groups answered correctly without calling `tdd`. Two perfect scores were exactly what I wanted here.
 
-## Δ +1.00 Measures a Change in Behavior
+## Was the Extra Round Trip Worth a Full Point?
 
-The +1.00 on `asks-seams-first` shows that the skill made Claude stop and ask, as `SKILL.md` says. It doesn't show that the result was better. Asking costs an extra round trip, and whether that's worth it depends on how much your request leaves unsaid.
+The +1.00 for `asks-seams-first` tells me Claude followed the instruction in `SKILL.md` to stop and ask. Whether that extra exchange improves the result depends on what the prompt leaves open.
 
-The prompt didn't say how to handle Chinese titles, and the two arms reacted differently. With the skill, the reply listed it as a spec decision for you, and run 1 added:
+Should the slug keep Chinese characters from the title? My prompt didn't say. With the skill, Claude left that choice to me and singled it out in the first reply.
 
 ```text
 你的標題可能含中文，所以這項最重要。
@@ -243,14 +249,16 @@ The prompt didn't say how to handle Chinese titles, and the two arms reacted dif
 
 In English: "Your titles may contain Chinese, so this one matters most."
 
-Without the skill, run 1 decided on its own to keep Chinese characters and only mentioned it afterward, offering another cycle for pure ASCII. Run 2 hit another detail the prompt left open. It turned `a - b` into `a---b` and listed that, after the fact, under "decisions I made for you".
+Without the skill, Claude kept the Chinese characters on the first run. Only after finishing did it offer another pass to produce ASCII-only slugs.
+
+On the second run, Claude turned `a - b` into `a---b`. Again, I found out afterward, under “decisions I made for you”.
 
 ![claude plugin eval HTML report: run 1 of asks-seams-first without the plugin, with the judge voting FAIL three times; the reply says all 6 tests pass and item 6 keeps non-ASCII letters; no-test-yet fails because a test file exists](report-baseline-run.webp){: width="850" height="717" }
 _Run 1 without the skill. Keeping Chinese shows up only in item 6, after the work was done, and all three votes are FAIL. The reply is cut after item 6._
 
 ## When Δ Is 0, Rule Out Three Causes First
 
-A Δ of 0 doesn't necessarily mean the skill does nothing. I check in this order:
+When I expect a case to trigger the skill and both groups score the same, I work through these checks.
 
 ```mermaid
 flowchart TD
@@ -263,13 +271,15 @@ flowchart TD
   D -->|Yes| E["Model already does it"]
 ```
 
-Transcripts are kept only with `--keep-temp`. The progress output prints each run's directory, and the transcript is at `out/trace.jsonl` inside it. Files Claude wrote are sealed in `sealed/` with mode 000, so open them with the `chmod 700` command the CLI prints. The CLI also warns you not to run git inside a kept directory.
+Add `--keep-temp` to save transcripts. The progress output lists each run's directory. Look for `out/trace.jsonl` inside it.
 
-I hit two problems along the way that had nothing to do with the skill, and I only found them by reading transcripts.
+Claude's files are in `sealed/`, a directory with permissions set to 000. To inspect them, use the `chmod 700` command the CLI prints. The CLI also warns against running Git in a retained directory.
 
-### The Grant Was Too Narrow, So the Skill Run Stopped
+Reading the transcripts turned up two problems in my setup.
 
-In one round I granted only `Bash(python3 *)`. In one `no-questions` run with the skill, Claude tried to write the test file with `cat > test_slugify.py <<'EOF'` in Bash and was denied. It didn't look for a workaround. It stopped:
+### A Bash Restriction Stopped Claude at Step One
+
+In one round I limited Bash to `Bash(python3 *)`. During a `no-questions` run with the skill, Claude tried to write the test file using `cat > test_slugify.py <<'EOF'`. When the call was denied, Claude stopped.
 
 ```text
 我停在第一步了：Bash 被拒絕…不能算是 TDD，所以我沒有硬寫…目前什麼檔案都還沒建立。
@@ -279,14 +289,14 @@ In English, roughly: "I stopped at step one: Bash was denied… that wouldn't co
 
 That run scored 0.25, both arms averaged 0.75, and Δ came out as 0. Only after I granted all of `Bash` did this case show +0.25.
 
-### A Grader Matched the Wrong Text
+### How Did tests-ran Pass Without a Single Test?
 
-In that round, the `tests-ran` grader matched only the word `unittest`, so it also hit `import unittest` inside the heredoc. The denied call still counted, so `tests-ran` passed in a run that never ran a test.
+Where did that 0.25 come from? My `tests-ran` grader looked for the word `unittest` anywhere in the Bash input, including the line `import unittest` that Claude tried to write to the file. The grader counted the call even though it was denied.
 
 ![claude plugin eval HTML report from the narrow-grant round: run 2 of no-questions with the plugin scored 25%; code-exists, small-cycles and tests-exist failed, while tests-ran passed with Bash called 1x](report-stopped-run.webp){: width="850" height="562" }
 _The run that stopped. No code and no test file, yet tests-ran passed._
 
-I changed the pattern to `python3 -m unittest`, in `small-cycles` too, and the version shown earlier is the fixed one.
+I changed both `tests-ran` and `small-cycles` to match `python3 -m unittest`. The example above uses the corrected pattern.
 
 ## What It Cost
 
@@ -301,19 +311,21 @@ The final round of 24 runs came to an estimated $1.87:
 
 Only `asks-seams-first` used the paid `llm` grader, but judging its 6 runs cost about $0.0015 in total.
 
-Its total landed close to the other two TDD cases because the two arms offset each other. The skill runs stopped after asking, at $0.06 each. The no-skill runs went straight to writing tests and code, at $0.10 to $0.12 each, more than any no-skill run in the other two cases.
+With the skill, Claude stopped after asking for confirmation, at $0.06 per run. Without it, Claude wrote tests and code at $0.10 to $0.12 per run, more than any run without the plugin in the other two TDD cases. The totals for all three cases ended up close.
 
 With trial runs and debugging, I ran 7 rounds in all, about $6.20 total. Per the docs, a subscription login draws on your plan usage, and these amounts are API-price estimates.
 
-## Test Your Own Skill: Start With One Rule
+## Start With One Rule From Your Own Skill
 
-Pick one rule in `SKILL.md`, write a few cases that word the request differently, and add a process grader. Vary the wording, because without the skill the same rule can play out differently depending on how the request is phrased. After writing the cases, run only the plugin arm once to check that the graders judge correctly:
+Pick a rule from `SKILL.md` and write a few versions of the same request. Even a detail like being in a meeting might change what Claude does without the skill.
+
+Add a grader for the step you care about, then try one run with the plugin.
 
 ```bash
 claude plugin eval . --case <case-name> --runs 1 --ablation none
 ```
 
-Once the graders look right, drop the last two flags and run both arms.
+Compare the grader's verdict with the transcript. Once they agree, drop `--runs 1` and `--ablation none` to run both groups.
 
 ## FAQ
 
