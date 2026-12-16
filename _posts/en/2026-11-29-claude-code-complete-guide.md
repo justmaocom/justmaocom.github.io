@@ -12,28 +12,30 @@ mermaid: true
 pin: true
 ---
 
-I've written a separate tutorial for each of AGENTS.md, hooks, the sandbox, plugins, and worktrees. But once they share one project, the problems show up between them: Claude may skip a rule, the sandbox doesn't cover hooks, and a plugin brings in new hooks. This post puts the five side by side: what each one does, what it can't reach, and which file each setting belongs in.
+In a new Git worktree, Claude couldn’t read my original CLAUDE.md. Yet when I asked Claude to create a file outside that working directory, the sandbox blocked the write. Neither CLAUDE.md nor the sandbox settings file, `settings.local.json`, had been copied because both were listed in `.gitignore`.
 
-It is for people who already have Claude Code installed and have used it a few times. For installing and first launch, see the official [Quickstart](https://code.claude.com/docs/en/quickstart).
+For installation and your first session, see the official [Quickstart](https://code.claude.com/docs/en/quickstart).
 
 > Based on the official [Worktrees](https://code.claude.com/docs/en/worktrees), [Settings](https://code.claude.com/docs/en/settings), [Sandboxing](https://code.claude.com/docs/en/sandboxing), [Memory](https://code.claude.com/docs/en/memory), [Plugin components](https://code.claude.com/docs/en/plugins/components), and [CLI reference](https://code.claude.com/docs/en/cli-reference) docs as of 2026-11-29 (Taipei time). I tested with Claude Code 2.1.332 on macOS. Each linked post states the version it was checked against.
 {: .prompt-info }
 
-## Five Features, Five Layers
+## What Each Feature Controls
 
-This table shows who does what. It runs from the layers you'll use daily to the ones you add only when needed, and I'd suggest setting them up in that order.
+Claude Code looked for CLAUDE.md in the new worktree but read `settings.local.json` from the main one. To find the right file to check, start with the feature that controls the behavior you expected.
+
+I've written a guide to each of the five below. I'd suggest starting with the first three and adding plugins and worktrees as you need them.
 
 | Feature | What it does | What it can't reach | Post |
 | --- | --- | --- | --- |
 | AGENTS.md | Gives Claude your project rules | Claude may read a rule and still skip it | [What Is AGENTS.md?](/posts/agents-md-project-rules-for-coding-agents/) |
-| hooks | Runs commands at fixed points, such as formatting or tests | Matchers check tool names only, so a hook on Edit or Write misses edits Claude makes through Bash | [Claude Code Hooks](/posts/claude-code-hooks-automate-checks/) |
+| Hooks | Format code or run tests at specific points | A hook matching only Edit and Write misses changes made through Bash | [Claude Code Hooks](/posts/claude-code-hooks-automate-checks/) |
 | Sandbox | The OS limits what Claude's commands can read, write, and reach | Built-in tools such as Read; hooks; MCP servers | [Claude Code Sandbox Setup](/posts/claude-code-sandbox-setup/) |
 | Plugins | Install skills, hooks, MCP servers, and more in one go | The hooks and MCP servers they bring run outside the sandbox | [Claude Code Plugins](/posts/claude-code-plugin-safe-install/) |
-| Worktrees | Give each session (one conversation) its own working directory | Gitignored files don't come along | [git worktree for AI Agents](/posts/git-worktree-parallel-ai-agents/) |
+| Worktrees | Give each session (one conversation) its own working directory | Gitignored files stay behind by default | [git worktree for AI Agents](/posts/git-worktree-parallel-ai-agents/) |
 
 An MCP server is a program that connects Claude to an outside service. A gitignored file is one listed in `.gitignore`, so it stays out of version control.
 
-Each time Claude acts, the first three layers apply in order:
+With the sandbox enabled, follow a successful tool call through the diagram. PreToolUse hooks run before the tool starts and PostToolUse hooks run after it succeeds.
 
 ```mermaid
 flowchart TD
@@ -48,36 +50,38 @@ flowchart TD
   class X fail
 ```
 
-PreToolUse and PostToolUse are the two hook trigger points, just before and just after a tool runs. Plugins add hooks and MCP servers to this picture, and worktrees decide which folder all of it happens in. The sections below cover where the features meet and where they leave gaps.
+A plugin can add hooks and MCP servers. Which copy of your code a test hook checks depends on how it finds the worktree.
 
 ## Put Rules in AGENTS.md and Must-Run Steps in Hooks
 
-AGENTS.md is guidance Claude reads. A hook is a command that runs at a set point, every time. So I split them like this: things Claude can occasionally forget, like naming and style, go in AGENTS.md; things that must happen every time, like formatting and tests, become hooks.
+First check whether Claude can see AGENTS.md. By default, Claude Code skips it if the working directory or any parent directory contains CLAUDE.md or CLAUDE.local.md.
+
+I put `@AGENTS.md` on the first line of CLAUDE.md to import it. See [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/).
+
+Even if Claude reads “run the tests before you finish,” it can still skip that step. I keep naming and style preferences in AGENTS.md. I use hooks for formatting and tests that need to run every time.
 
 ![Claude may skip an AGENTS.md rule, while hooks run at set points such as PreToolUse, PostToolUse, and Stop, and failed tests go back to Claude](hook-timing.en.webp){: w="800" h="450" }
 
-Even if AGENTS.md says "run the tests before you finish," Claude can still skip it. Make it a Stop hook (a hook that fires when Claude finishes a reply), and the tests run every time Claude ends a reply. Failures go back to Claude so it keeps fixing them. See [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/).
-
-There is one trap when wiring up AGENTS.md: Claude Code skips AGENTS.md by default if there is a CLAUDE.md or CLAUDE.local.md in your working directory or above it. I put `@AGENTS.md` on the first line of CLAUDE.md to pull it in. Details are in [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/).
+In [Claude Code Hooks: Format, Test, and Flag Sensitive Files](/posts/claude-code-hooks-automate-checks/), I use a Stop hook (a hook that fires when Claude finishes a reply) to run the tests. If they fail, that hook sends the errors back to Claude so it can keep working.
 
 ## The Sandbox Wraps Commands, but Hooks and MCP Servers Run Outside It
 
-Per the docs, the sandbox only covers commands run by the Bash, PowerShell, and Monitor tools, plus the programs those commands start. What runs outside it falls into two groups, each with its own fix:
+Per the docs, the sandbox only covers commands run by the Bash, PowerShell, and Monitor tools, plus the programs those commands start. The tools and programs outside the sandbox fall into two groups.
 
-| Outside the sandbox | Governed by | Fix |
+| Outside the sandbox | What permissions apply? | What to check |
 | --- | --- | --- |
-| Built-in tools like Read, Edit, Write, and WebFetch | Permission rules | Add deny rules such as `Read(~/.ssh/**)` |
-| Hooks, local MCP servers, plugin monitors and LSP servers | Nothing limits them; they run with your full permissions | Read the command before you add it to settings |
+| Built-in tools like Read, Edit, Write, and WebFetch | Claude Code’s permission rules | Add deny rules such as `Read(~/.ssh/**)` |
+| Hooks, local MCP servers, plugin monitors and LSP servers | Your full user permissions | Read the commands before enabling them |
 
 A monitor is a command that keeps running in the background. An LSP server is a background program that powers code navigation and error hints.
 
-The hooks post says hooks are not a security boundary. The sandbox post says the sandbox doesn't cover hooks. My takeaway: treat every hook, whether you wrote it or a plugin brought it, as a command you typed into your own terminal.
+I treat every hook as a command I’m about to run in my own terminal, including hooks that come with plugins. I wouldn’t rely on a hook as a security boundary.
 
-For turning on the sandbox, blocking keys and tokens, and my test of the Read tool bypassing it, see [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/).
+[Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/) shows how to enable the sandbox and restrict access to keys and tokens. It also shows what happened when I tested whether the Read tool could bypass the sandbox.
 
-## Plugins Bring In Hooks and MCP Servers All at Once
+## Check What a Plugin Runs Before Installing It
 
-A plugin is a packaged extension. Per the docs on plugin components, one plugin can bring several kinds of components. I sort them into two groups:
+Per the docs, a plugin can bundle several components into one extension. I group them by what they do.
 
 - For Claude to read: skills, subagents (helpers Claude sends off on subtasks)
 - Running their own programs: hooks, MCP servers, LSP servers, monitors
@@ -86,7 +90,7 @@ Everything in the second group runs outside the sandbox.
 
 ![A plugin brings two kinds of components: skills and subagents for Claude to read, and hooks, MCP servers, LSP servers, and monitors that run outside the sandbox with your full permissions](plugin-parts.en.webp){: w="800" h="450" }
 
-So installing a plugin adds code you haven't read to the second row of the table in the previous section. Before I install one, I always open `hooks/hooks.json` and `.mcp.json`. For a full checklist, see [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/).
+Before installing a plugin, I always open `hooks/hooks.json` and `.mcp.json` to see which commands it runs and which services it starts. For the full checklist, see [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/).
 
 claude-mem uses hooks to capture tool activity and saves your prompts as written in a local database by default. For the settings to change before you install or start it, see [claude-mem Install Guide: Privacy, Telemetry, Uninstall](/posts/claude-mem-install-privacy/).
 
@@ -98,11 +102,13 @@ claude --safe-mode
 
 Per the docs, this mode skips customizations like CLAUDE.md, skills, plugins, hooks, and MCP servers, while organization-managed settings still apply.
 
-I ran both modes in the same folder: normal mode loaded my `~/.claude/rules/` files and auto memory, and safe mode loaded neither. If the problem goes away in safe mode, it is in your customizations. Go back to normal mode and disable plugins, hooks, and the rest one at a time to find it.
+I tried both modes in the same directory. Normal mode loaded my rules from `~/.claude/rules/` and my auto memory. Safe mode loaded neither.
 
-## Worktrees Split the Files, but Personal Settings May Not Follow
+If the problem disappears in safe mode, check your customizations. Switch back to normal mode and disable one plugin or hook at a time until you can tell which one caused it.
 
-A worktree is another working directory for the same repo, holding only committed files. The folder you originally cloned is the main worktree. This site's repo lists CLAUDE.md in `.gitignore`, so a worktree I open by hand doesn't have it:
+## Which Instructions and Sandbox Settings Does a Worktree Use?
+
+The main worktree is the directory you originally cloned. When I created another worktree by hand, Git checked out the files committed at that revision. This site’s repo ignores CLAUDE.md, so the new directory had no copy.
 
 ```text
 $ ls CLAUDE.md
@@ -124,9 +130,11 @@ To bring gitignored files along, put a `.worktreeinclude` in the repo root. It u
 .env.local
 ```
 
-Per the docs, `.worktreeinclude` only applies to worktrees Claude Code creates itself, such as `claude -w` and subagent worktrees.
+If Git also ignores CLAUDE.md and you want Claude Code to copy it, add `CLAUDE.md` on its own line below `.env.local`. Per the docs, `.worktreeinclude` applies only to worktrees Claude Code creates, including those created with `claude -w` or for subagents.
 
-I set up a few test repos that gitignore CLAUDE.md, CLAUDE.local.md, `.env`, and `.claude/settings.local.json`, and turned on the sandbox in `settings.local.json`.
+### Testing Which Instructions Claude Read
+
+I set up a few test repos, added all four files in the table to `.gitignore`, and enabled the sandbox in the main worktree’s `.claude/settings.local.json`.
 
 CLAUDE.md and CLAUDE.local.md each held a different passphrase. I opened two kinds of worktree and asked `claude -p` for the passphrase in each; a correct answer means the file was read:
 
@@ -137,15 +145,19 @@ CLAUDE.md and CLAUDE.local.md each held a different passphrase. I opened two kin
 | `.claude/settings.local.json` | Not copied, sandbox still on | Not copied, sandbox still on |
 | `.env` | `claude -w` copies it only if `.worktreeinclude` lists it | Missing |
 
-The CLAUDE.md row matters most. What I saw: even a worktree under `.claude/worktrees/` doesn't read the main worktree's CLAUDE.md, only its own copy.
+In my tests, Claude read only the new worktree’s own CLAUDE.md. Even under `.claude/worktrees/`, it couldn’t give me the passphrase from the main worktree’s CLAUDE.md.
 
-If CLAUDE.md is committed, both copies match, so it makes no difference. If you gitignore it like this site does, sessions in a worktree don't see your project rules. I tested listing CLAUDE.md in `.worktreeinclude`, and `claude -w` worktrees then read it; I'd suggest doing that, or just committing it.
+Once I listed CLAUDE.md in `.worktreeinclude` and opened a new worktree with `claude -w`, Claude got the passphrase right. I’d suggest committing a shared CLAUDE.md so each branch has its own copy. If you keep it out of Git as I do here, list it in `.worktreeinclude`.
 
-The CLAUDE.local.md result differs a bit from the docs. The docs say a gitignored CLAUDE.local.md only exists in the worktree where you created it. I found it was read under `.claude/worktrees/` but not outside the repo.
+The docs say a gitignored CLAUDE.local.md exists only in the worktree where you created it. In my tests, Claude could still give me its passphrase under `.claude/worktrees/` even though the file hadn’t been copied. Outside the repo, it couldn’t.
 
 To have every worktree read your personal instructions reliably, I'd follow the docs: in CLAUDE.md, import a file from your home directory, such as `@~/.claude/my-project-instructions.md`. That only works if CLAUDE.md itself reaches the worktree: committed, or listed in `.worktreeinclude`.
 
-Per the docs, sessions in a worktree always use the main worktree's `settings.local.json`. So the sandbox you turned on in the `/sandbox` panel, and the commands you approved with "don't ask again", follow you into every worktree. I tested the sandbox part:
+### Testing Whether the Sandbox Blocked Writes
+
+Per the docs, sessions in a worktree always use the main worktree's `settings.local.json`. So the sandbox you turned on in the `/sandbox` panel, and the commands you approved with "don't ask again", follow you into every worktree.
+
+I tested only the sandbox. I asked Claude to create a file outside each working directory. Only the control repo, which had no sandbox settings, allowed the write.
 
 ```text
 # Asked Claude to run: touch <file outside working dir> && echo created
@@ -170,7 +182,7 @@ Per the docs, a session is isolated to its worktree in two cases: it started wit
 
 These checks look only at paths and command text, not at which files a command actually writes. The docs give `cp` and shell redirection (using `>` to write output to a file) as examples. They can write straight into the main worktree without being blocked, so permission rules and the sandbox have to stop them.
 
-The test in the previous section shows this. A `claude -w` worktree lives in `.claude/worktrees/<name>/`, so `../../../probe-wt.txt` lands in the main worktree. The isolation check let that `touch` run, and the sandbox is what blocked it.
+Look at the second `touch` error. From `.claude/worktrees/<name>/`, the path `../../../probe-wt.txt` points three levels up, into the main worktree. The isolation check let `touch` run. The sandbox blocked the write.
 
 ![Running touch ../../../probe-wt.txt in a claude -w worktree: the isolation check only looks at paths and lets it through, the sandbox returns Operation not permitted, and the main worktree is not written](isolation-vs-sandbox.en.webp){: w="800" h="450" }
 
@@ -178,13 +190,15 @@ It works the other way too: the sandbox affects worktrees. As the sandbox post n
 
 So with the sandbox on, I start with `claude -w` or create worktrees myself in a terminal. Per the docs, `blockWritesOutsideWorkingDirectories` from the sandbox post also removes Claude's tools for entering and leaving worktrees, which leaves only those two ways.
 
-Hooks need care with paths, too. Per the docs, after Claude enters a worktree mid-conversation, `${CLAUDE_PROJECT_DIR}` in hooks still points to the main worktree. To get the worktree path, read the `cwd` field in the hook's input JSON.
+### Which Code Does the Stop Hook Test After a Switch?
 
-Going by the docs, the Stop hook in the hooks post, which uses `CLAUDE_PROJECT_DIR` to run tests, would test the main worktree's code in that case.
+Per the docs, when Claude enters a worktree mid-conversation, `${CLAUDE_PROJECT_DIR}` in a hook still points to the main worktree.
+
+That means the Stop hook in my hooks guide would test the main worktree’s code because it changes directories to `CLAUDE_PROJECT_DIR`. To test the code Claude just edited, have the hook change to the directory in its JSON input’s `cwd` field before running the tests.
 
 ## Which File Each Setting Goes In
 
-Pulling the earlier sections together, here is where I'd suggest each thing goes. For a committed file, a worktree uses that branch's copy. For uncommitted files, the last column comes from my tests and the docs in the last two sections:
+I’d suggest keeping shared rules separate from personal settings. The last column shows which copy Claude Code uses in a worktree, based on the docs and my tests.
 
 | File | What goes in it | Committed | In a worktree |
 | --- | --- | --- | --- |
@@ -196,7 +210,7 @@ Pulling the earlier sections together, here is where I'd suggest each thing goes
 | `.worktreeinclude` | Gitignored files to copy into worktrees | Yes | Used when Claude Code creates a worktree |
 | `~/.claude/settings.json` | Defaults for all projects, such as the sandbox | Not in the repo | Applies as usual |
 
-These settings files have a precedence order. Per the docs, from highest to lowest:
+Which sandbox setting wins if you set it in several places? Per the docs, Claude Code gives these sources priority in descending order.
 
 1. Managed settings
 2. Files passed with `--settings`
@@ -208,7 +222,11 @@ Project settings rank above user settings, so a repo's `.claude/settings.json` c
 
 ![Settings precedence from highest to lowest: managed settings, files passed with --settings, .claude/settings.local.json, .claude/settings.json, ~/.claude/settings.json; a repo's settings can loosen your user-level sandbox](settings-precedence.en.webp){: w="800" h="450" }
 
-## Pick a Post by Where You're Stuck
+## Check the Hook’s Command and Working Directory
+
+Before adding a hook or installing a plugin, read the commands it will run outside the sandbox with your permissions. For a Stop hook that runs tests, check the working directory too. After a mid-session switch, every test could pass on the wrong copy of your code.
+
+## Which Guide Should You Read Next?
 
 Each of the five features has its own post with the full setup:
 
@@ -228,10 +246,6 @@ To run several AIs at once, let one run unattended, or connect AI to the rest of
 - [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/): you want AI review on your PRs.
 - [Claude Code /eval-builder Hands-On: 10 of 11 Bugs Caught](/posts/claude-code-eval-builder/): you want to know whether `/code-review` catches the bugs in your own repo.
 - [Anthropic's AI-Native SDLC Playbook, With a Worked Example](/posts/ai-native-sdlc-playbook/): you want the whole AI development flow before choosing what to set up.
-
-## Conclusion
-
-If you remember one thing: hooks, MCP servers, and plugin code all run outside the sandbox with your full permissions. Before you add a hook or install a plugin, read the commands it runs.
 
 ## Further Reading
 
