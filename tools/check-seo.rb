@@ -3,7 +3,7 @@
 # 檢查建置成品的 SEO 輸出：作者與署名連結、文章與首頁的結構化資料、標題後綴、tab 頁的結構化資料、標籤頁 noindex、
 # sitemap 內容、x-default 與 feed 連結、封面圖的載入方式、alt 與授權資訊、viewport、首頁的內容、
 # 首頁、文章列表（/blog/）與分類頁的標題與描述、首頁資料指到的文章有沒有三語版本、
-# llms.txt 的文章清單、llms-full.txt 的文章全文、給 agent 的 Markdown 版本與其中的圖片路徑、文章的 BreadcrumbList、
+# llms.txt 的文章清單、llms-full.txt 的文章全文、給 agent 的 Markdown 版本、其中的圖片路徑與「關於」頁的標題、文章的 BreadcrumbList、
 # 有 front matter faq 清單的文章的 FAQPage JSON-LD。
 #
 # _plugins/seo-hook.rb 與 _includes/metadata-hook.html 依賴主題和 jekyll-seo-tag 的輸出格式，
@@ -187,6 +187,9 @@ config['languages'].each do |lang|
     ['Markdown 版本的圖片都存在', Dir["#{ root }/{posts/*,about}/index.md"],
      ->(s) { markdown_without_closed_fences(s).scan(/!\[.*?\]\(([^)\s]+)/).flatten.reject { |src| src =~ %r{\A[a-z][a-z0-9+.-]*:}i }.all? { |src| File.exist?("#{ site_dir }#{ src.delete_prefix(config['baseurl'].to_s) }") } }],
     ['首頁的 Markdown 版本是 llms.txt', ["#{ root }/index.md"], ->(s) { s == File.read("#{ root }/llms.txt") }],
+    # 「關於」頁沒寫 title，Jekyll 依檔名補成 About；標題要與 og:title 同樣是主題 locale 的譯名
+    ['「關於」頁 Markdown 版本的標題是該語系的譯名', ["#{ root }/about/index.md"],
+     ->(s) { s.lines.first.to_s.chomp == "# #{ CGI.unescapeHTML(File.read("#{ root }/about/index.html")[/property="og:title" content="([^"]*)"/, 1].to_s) }" }],
     # 首頁 → 分類 → 文章。分類網址要與頁面上的分類連結相同、指向已建置的分類頁；
     # 最後一項沒有 item，名稱與 <title> 相同（seo-tag 的 headline 會把 ' 換成 ’，不能拿來比）
     ['文章的 BreadcrumbList', Dir["#{ root }/posts/*/index.html"],
