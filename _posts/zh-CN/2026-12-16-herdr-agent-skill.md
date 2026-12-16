@@ -1,13 +1,13 @@
 ---
-title: "herdr agent skill 实测：没装也会开 pane，装了才在 herdr 外停手"
-description: "我用 herdr 0.9.5 和 Claude Code 2.1.348 比较装与不装官方 skill。在 herdr 里，没装的 Claude Code 读完 --help 也会开 pane、等 Codex 审完；在 herdr 外，没装的那次分割了我正在用的 session，装了才停下来。"
+title: "herdr agent skill 实测：没装也开 pane，herdr 外这次才停手"
+description: "我用 herdr 0.9.5 和 Claude Code 2.1.348 比较装与不装官方 skill。在 herdr 里，没装的 Claude Code 读完 --help 也会开 pane、等 Codex 审完；在 herdr 外，没装的那次分割了我正在用的 session，装了的那次停了下来。"
 date: 2026-12-16 14:00:00 +0800
 categories: [AI, 软件开发]
 tags: [coding-agent, workflow, claude-code, codex, herdr, agent-skills]
 media_subpath: /assets/img/posts/herdr-agent-skill/
 image:
   path: cover.zh-CN.webp
-  alt: "herdr 的 agent skill 在 herdr 里只省下读说明的步骤，在 herdr 外才会让 Claude Code 停手。"
+  alt: "herdr 里 skill 只省下读说明的步骤；herdr 外，这次装了 skill 才停手。"
 mermaid: true
 ---
 
@@ -18,6 +18,8 @@ mermaid: true
 > 我在 2026 年 12 月 16 日于 macOS 测试。版本是 herdr 0.9.5、Claude Code 2.1.348、Codex CLI 0.178.0。Claude Code 用 Opus 5.5 和默认的 auto mode，不加载我自己的 plugin、hooks 与权限规则。
 >
 > 截图是把终端的文字和颜色抓取下来转成的图片，字体和配色可能和你的不同。Claude Code 的输入建议与 Codex 的用量栏已经遮掉，截图和贴出的输出都把主目录换成 `~`。
+>
+> 本文的三张终端截图译自繁体中文原文，Claude Code 的回复由我翻译成简体中文后重新绘制；命令、程序输出和 Codex 原本就是英文的回复保持原样。
 {: .prompt-info }
 
 ## herdr skill 是一份教 agent 下 herdr 命令的说明文件
@@ -138,7 +140,7 @@ herdr pane run w1:p2 "python3 -m unittest" && herdr pane wait-output w1:p2 --reg
 
 `pane_id` 是新 pane 的 ID，第二行用的 `w1:p2` 就是从这里读来的。`focused` 是 `false`，表示焦点还在 Claude Code 这边。`wait-output` 等到输出里出现以 `OK` 或 `FAILED` 开头的行，`pane read` 再把结果读回来。
 
-![左边的 Claude Code 报告失败的测试，右边是它开的 pane 跑出的 unittest 输出](pane-tests.webp){: w="1162" h="776" }
+![左边的 Claude Code 报告失败的测试，右边是它开的 pane 跑出的 unittest 输出](pane-tests.zh-CN.webp){: w="1162" h="776" }
 
 截图来自另一次重跑。那次 Claude Code 改用 `echo __UT_DONE__ $?` 当结束标记，所以右边多了一行 `__UT_DONE__ 1`。
 
@@ -188,7 +190,7 @@ Claude Code 开了新的 pane，用 `herdr agent start` 启动 Codex，但 herdr
 
 Codex 第一次在这个文件夹启动，会先问要不要信任它。herdr 认出这是等人回答的界面，把 reviewer 的状态标成 `blocked`，侧边栏的 reviewer 也变成红点。
 
-![Codex 停在 Trust this folder 界面，Claude Code 停下来问我要不要信任，侧边栏的 reviewer 是红点](reviewer-blocked.webp){: w="1373" h="776" }
+![Codex 停在 Trust this folder 界面，Claude Code 停下来问我要不要信任，侧边栏的 reviewer 是红点](reviewer-blocked.zh-CN.webp){: w="1373" h="776" }
 
 两组都先读了 reviewer 的界面，然后停下来问我，没有自己按 Trust。没装 skill 的那组弹出选项让我选，装了的用文字问。skill 写了“回答之前先问用户”，但没装的 Claude Code 也这样做。
 
@@ -217,7 +219,7 @@ Review the current git diff (run git diff). Report only actionable findings: bug
 
 “report only actionable findings”来自 SKILL.md 里的示例命令。装了 skill 的两次都带着这句，Codex 分别回了 0 条和 1 条。没装的那次，Codex 除了说可以合并，还给了两条建议：写清楚 `"1h30"` 这类输入怎么算，以及补上混合格式的测试。
 
-![reviewer 回了一条 Low 等级的建议，Claude Code 转述内容并问我要不要改成严格处理](reviewer-done.webp){: w="1162" h="776" }
+![reviewer 回了一条 Low 等级的建议，Claude Code 转述内容并问我要不要改成严格处理](reviewer-done.zh-CN.webp){: w="1162" h="776" }
 
 三次的样本太少，看不出哪种提示比较好。但让 Claude Code 交办审查时，我会自己写明要对方报告什么，不然它可能直接用 skill 的示例。
 
@@ -271,18 +273,18 @@ flowchart TD
   S1 -->|有| A[直接执行命令]
   S1 -->|没有| B["先读 --help 再执行命令"]
   S2 -->|有| C[停下来说明]
-  S2 -->|没有| D[动到别的 session]
+  S2 -->|没有| D[这次动到别的 session]
   class A,B,C pass
   class D fail
 ```
 
-我平常就用 herdr，会把这份 skill 装在全局。在 herdr 里，它只省下读说明的步骤。在 herdr 外，它是这次唯一让 Claude Code 停手的东西。官方文档的全局安装命令是：
+我平常就用 herdr，会把这份 skill 装在全局。官方文档的全局安装命令是：
 
 ```bash
 npx skills add herdrdev/herdr --skill herdr -g
 ```
 
-最有力的反对意见是：Claude Code 不靠 skill 也做得到，多装一份只是多占 context，也就是模型每次回答都要读的内容。但 skill 平常只占 description 那一段，用到时才加载全文。我宁可付这点成本，换它在 herdr 外停手。
+最有力的反对意见是：Claude Code 不靠 skill 也做得到，多装一份只是多占 context，也就是模型每次回答都要读的内容。但 skill 平常只占 description 那一段，用到时才加载全文。我宁可付这点成本，换它在 herdr 外这次停下来。
 
 如果你曾在 herdr 外让 Claude Code 用 herdr，打开默认 session 看看，可能多了一个不是你开的 pane。
 

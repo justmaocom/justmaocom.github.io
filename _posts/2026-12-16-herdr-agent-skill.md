@@ -1,13 +1,13 @@
 ---
-title: "herdr agent skill 實測：沒裝也會開 pane，裝了才在 herdr 外停手"
-description: "我用 herdr 0.9.5 和 Claude Code 2.1.348 比較裝與不裝官方 skill。在 herdr 裡，沒裝的 Claude Code 讀完 --help 也會開 pane、等 Codex 審完；在 herdr 外，沒裝的那次分割了我正在用的 session，裝了才停下來。"
+title: "herdr agent skill 實測：沒裝也開 pane，herdr 外這次才停手"
+description: "我用 herdr 0.9.5 和 Claude Code 2.1.348 比較裝與不裝官方 skill。在 herdr 裡，沒裝的 Claude Code 讀完 --help 也會開 pane、等 Codex 審完；在 herdr 外，沒裝的那次分割了我正在用的 session，裝了的那次停了下來。"
 date: 2026-12-16 14:00:00 +0800
 categories: [AI, 軟體開發]
 tags: [coding-agent, workflow, claude-code, codex, herdr, agent-skills]
 media_subpath: /assets/img/posts/herdr-agent-skill/
 image:
   path: cover.webp
-  alt: "herdr 的 agent skill 在 herdr 裡只省下讀說明的步驟，在 herdr 外才會讓 Claude Code 停手。"
+  alt: "herdr 裡 skill 只省下讀說明的步驟；herdr 外，這次裝了 skill 才停手。"
 mermaid: true
 ---
 
@@ -271,18 +271,18 @@ flowchart TD
   S1 -->|有| A[直接下指令]
   S1 -->|沒有| B["先讀 --help 再下指令"]
   S2 -->|有| C[停下來說明]
-  S2 -->|沒有| D[動到別的 session]
+  S2 -->|沒有| D[這次動到別的 session]
   class A,B,C pass
   class D fail
 ```
 
-我平常就用 herdr，會把這份 skill 裝在全域。在 herdr 裡，它只省下讀說明的步驟。在 herdr 外，它是這次唯一讓 Claude Code 停手的東西。官方文件的全域安裝指令是：
+我平常就用 herdr，會把這份 skill 裝在全域。官方文件的全域安裝指令是：
 
 ```bash
 npx skills add herdrdev/herdr --skill herdr -g
 ```
 
-最有力的反對說法是：Claude Code 不靠 skill 也做得到，多裝一份只是多佔 context，也就是模型每次回應都要讀的內容。但 skill 平常只佔 description 那一段，用到時才載入全文。我寧可付這點成本，換它在 herdr 外停手。
+最有力的反對說法是：Claude Code 不靠 skill 也做得到，多裝一份只是多佔 context，也就是模型每次回應都要讀的內容。但 skill 平常只佔 description 那一段，用到時才載入全文。我寧可付這點成本，換它在 herdr 外這次停下來。
 
 如果你曾在 herdr 外叫 Claude Code 用 herdr，打開預設 session 看看，可能多了一個不是你開的 pane。
 

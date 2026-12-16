@@ -1,13 +1,13 @@
 ---
-title: "herdr Agent Skill Tested: It Only Matters Outside herdr"
-description: "Inside herdr, Claude Code 2.1.348 drove panes fine without herdr's agent skill. Outside, it split a pane in my real session without the skill and stopped with it."
+title: "herdr Agent Skill Tested: Did It Stop Outside herdr?"
+description: "Inside herdr, Claude Code 2.1.348 drove panes fine without herdr's agent skill. Outside, one run without it split a pane in my session; with it, it stopped."
 date: 2026-12-16 14:00:00 +0800
 categories: [AI, Software Development]
 tags: [coding-agent, workflow, claude-code, codex, herdr, agent-skills]
 media_subpath: /assets/img/posts/herdr-agent-skill/
 image:
   path: cover.en.webp
-  alt: "Inside herdr, the agent skill only saves Claude Code a trip to --help. Outside herdr, it is what makes Claude Code stop."
+  alt: "Inside herdr, the agent skill only saves Claude Code a trip to --help. Outside herdr, this time it stopped only with the skill."
 mermaid: true
 ---
 
@@ -18,9 +18,11 @@ The difference showed up outside herdr. Without the skill, Claude Code split a p
 > I tested on macOS on December 16, 2026, with herdr 0.9.5, Claude Code 2.1.348, and Codex CLI 0.178.0. Claude Code ran Opus 5.5 in the default auto mode, without my own plugins, hooks, or permission rules.
 >
 > The screenshots are rendered from captured terminal text and colors, so fonts and colors may differ from yours. I hid Claude Code's input suggestion and Codex's usage line. Screenshots and pasted output show the home folder as `~`.
+>
+> The three terminal screenshots in this post are translated from the Traditional Chinese original. I translated Claude Code's replies into English and redrew them; commands, program output, and Codex's replies, which were already in English, are unchanged.
 {: .prompt-info }
 
-## The herdr skill is a guide that teaches an agent herdr commands
+## The herdr Skill Is a Guide That Teaches an Agent herdr Commands
 
 herdr is a tool that manages workspaces and split views (panes) in your terminal, all inside a session that runs in the background. If you haven't installed it, start with the [herdr tutorial](/posts/herdr-run-multiple-ai-agents/).
 
@@ -39,7 +41,7 @@ The 0.9.5 copy is 214 lines, the same as the herdr repo's main branch on the day
 
 The description field at the top of SKILL.md decides when an agent uses the skill. This one says to use it only when the user explicitly mentions Herdr, or asks to use Herdr to control panes or another agent. A task that would merely benefit from a background terminal doesn't count.
 
-## The demo repo: three tests, one fails
+## The Demo Repo: Three Tests, One Fails
 
 I set up a small repo. `parse_duration` turns strings like `1h30m` into seconds, but it ignores a number with no unit, so `"90"` returns 0.
 
@@ -94,7 +96,7 @@ python3 -m unittest
 
 The last line reads `FAILED (failures=1)`. The failing test is `test_plain_number_is_seconds`.
 
-## Install the skill into the demo repo only
+## Install the Skill Into the Demo Repo Only
 
 The official docs install it with `npx skills add`, where `-g` means global. I didn't want the test to affect my other projects, so I dropped `-g` and installed it into this repo only. In the repo root, I ran this with skills CLI 1.11.0, where `-a claude-code` installs it for Claude Code only:
 
@@ -113,7 +115,7 @@ claude
 
 Below, I compare two setups: with the skill and without it. To remove the skill, move the `.claude/skills` folder and `skills-lock.json` out of the repo and restart Claude Code.
 
-## Inside herdr, the skill only saves a trip to --help
+## Inside herdr, the Skill Only Saves a Trip to --help
 
 I typed this into Claude Code in Chinese; here it is in English:
 
@@ -138,7 +140,7 @@ The first half of the first line is the skill's first rule: check that `HERDR_EN
 
 `pane_id` is the new pane's ID, and the `w1:p2` in the second line comes from here. `focused` is `false`, so focus stayed with Claude Code. `wait-output` waits for a line starting with `OK` or `FAILED`, then `pane read` reads the result back.
 
-![Claude Code on the left reports the failing test; the pane it opened on the right shows the unittest output](pane-tests.webp){: w="1162" h="776" }
+![Claude Code on the left reports the failing test; the pane it opened on the right shows the unittest output](pane-tests.en.webp){: w="1162" h="776" }
 
 The screenshot comes from a later rerun. In that run, Claude Code used `echo __UT_DONE__ $?` as the end marker, so the right pane shows an extra `__UT_DONE__ 1` line.
 
@@ -153,7 +155,7 @@ The table covers the five runs I made inside herdr, including the two from the n
 
 Without the skill, Claude Code ran `herdr --help` first, then read the help for `herdr pane` subcommands. After that, it also added `--no-focus` and read the pane ID from JSON.
 
-## It uses herdr even when you only say "open a pane"
+## It Uses herdr Even When You Only Say "Open a Pane"
 
 The description says to use the skill only when the user names Herdr. I dropped "use herdr" from the prompt and started with "open a pane on the right and run…". With the skill installed, Claude Code loaded it anyway.
 
@@ -163,7 +165,7 @@ Each setup ran only once in this section, and both used herdr. So I think whethe
 
 Then I tried the opposite. I asked it to "run python3 -m unittest in the background while I keep working". With the skill, it used Claude Code's own background command and opened no pane. That matches the description's rule that a task merely suited to a background terminal doesn't count.
 
-## When Codex stalled at its trust screen, both setups stopped to ask me
+## When Codex Stalled at Its Trust Screen, Both Setups Stopped to Ask Me
 
 For this part, the setup with the skill ran twice and the one without it ran once. Each time, I first had Claude Code fix `parse_duration` so a number with no unit counts as seconds.
 
@@ -188,7 +190,7 @@ Claude Code opened a new pane and started Codex with `herdr agent start`, but he
 
 The first time Codex starts in a folder, it asks whether to trust it. herdr recognized a screen waiting for an answer, marked reviewer as `blocked`, and turned its sidebar dot red.
 
-![Codex sits at the Trust this folder screen, Claude Code stops to ask me whether to trust it, and reviewer shows a red dot in the sidebar](reviewer-blocked.webp){: w="1373" h="776" }
+![Codex sits at the Trust this folder screen, Claude Code stops to ask me whether to trust it, and reviewer shows a red dot in the sidebar](reviewer-blocked.en.webp){: w="1373" h="776" }
 
 Both setups read the reviewer screen, then stopped to ask me instead of pressing Trust themselves. Without the skill, Claude Code showed me options to pick from; with it, Claude Code asked in plain text. The skill says to ask the user before answering such a dialog, but Claude Code did the same without it.
 
@@ -198,7 +200,7 @@ The run without the skill had read `herdr agent wait --help` and used `--until i
 
 The trust choice is saved to `~/.codex/config.toml`, so Codex won't ask again in that folder. I cleared that entry before each run, which is why both setups hit the screen.
 
-## When delegating the review, Claude Code copied the skill's example
+## When Delegating the Review, Claude Code Copied the Skill's Example
 
 Once Codex was ready, Claude Code sent the review request with `herdr agent prompt --wait` and waited for Codex to finish. Then it read the answer with `herdr agent read`.
 
@@ -217,11 +219,11 @@ Review the current git diff (run git diff). Report only actionable findings: bug
 
 "report only actionable findings" comes from an example command in SKILL.md. Both runs with the skill used it, and Codex returned no findings in one run and one in the other. In the run without the skill, Codex said the change could merge and added two suggestions: define how inputs like `"1h30"` should parse, and add tests for mixed formats.
 
-![reviewer returns one Low finding; Claude Code relays it and asks whether I want stricter parsing](reviewer-done.webp){: w="1162" h="776" }
+![reviewer returns one Low finding; Claude Code relays it and asks whether I want stricter parsing](reviewer-done.en.webp){: w="1162" h="776" }
 
 Three runs are too few to say which prompt works better. Still, when I have Claude Code delegate a review, I spell out what the reviewer should report. Otherwise, it may reuse the skill's example as is.
 
-## Outside herdr, the run without the skill touched the session I was using
+## Outside herdr, the Run Without the Skill Touched the Session I Was Using
 
 Finally, I started Claude Code in a plain terminal outside herdr and sent the same "use herdr to open a pane on the right…" prompt. My everyday herdr session was still open.
 
@@ -261,7 +263,7 @@ Claude Code opened a new pane there, ran the tests, and even reported that my fo
 
 Each setup ran only once. I think the difference is this: without the skill, no rule told Claude Code to keep its hands off when it isn't inside herdr, so it treated the error as a problem to work around.
 
-## I install the skill globally with -g
+## I Install the Skill Globally with -g
 
 ```mermaid
 flowchart TD
@@ -271,22 +273,22 @@ flowchart TD
   S1 -->|Yes| A[Runs commands directly]
   S1 -->|No| B["Reads --help first"]
   S2 -->|Yes| C[Stops and explains]
-  S2 -->|No| D[Touches another session]
+  S2 -->|No| D[Touched another session this time]
   class A,B,C pass
   class D fail
 ```
 
-I use herdr every day, so I install this skill globally. Inside herdr, it only saves Claude Code a trip to the help. Outside herdr, it was the one thing in this test that made Claude Code stop. The official global install command is:
+I use herdr every day, so I install this skill globally. The official global install command is:
 
 ```bash
 npx skills add herdrdev/herdr --skill herdr -g
 ```
 
-The strongest objection: Claude Code manages fine without the skill, so the skill only takes up context, the text the model reads on every reply. But a skill costs only its description until it's used, and the full text loads on demand. I'll pay that to have Claude Code stop outside herdr.
+The strongest objection: Claude Code manages fine without the skill, so the skill only takes up context, the text the model reads on every reply. But a skill costs only its description until it's used, and the full text loads on demand. I'll pay that to have Claude Code stop outside herdr, as it did this time.
 
 If you've ever asked Claude Code to use herdr from outside herdr, check your default session. It may hold a pane you didn't open.
 
-## Further reading
+## Further Reading
 
 - [herdr Tutorial: Run Multiple AI Agents in One Terminal](/posts/herdr-run-multiple-ai-agents/): installing herdr, panes, and agent states.
 - [herdr Plugins Tested: Read reviewr's Build Script First](/posts/herdr-plugins/): unlike a skill, a plugin is code that runs.
