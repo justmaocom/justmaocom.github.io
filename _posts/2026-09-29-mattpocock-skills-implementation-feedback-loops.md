@@ -266,6 +266,8 @@ test("calculateTotal sums line items", () => {
 
 不過，這兩條規則都只是寫在 Markdown 裡的指令，沒有程式強制執行。我看過 [`tdd` 資料夾](https://github.com/mattpocock/skills/tree/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/tdd)，裡面沒有任何檢查腳本。整個資料夾只有 `SKILL.md`、`tests.md`、`mocking.md` 與一份 `agents/openai.yaml`。
 
+沒有程式強制，不代表量不到。我後來用 `claude plugin eval` 比較裝與不裝 `tdd` 的過程：提示沒說要測哪裡時，裝了 skill 的 3 次都先列出接點、請使用者確認，沒裝的都直接寫測試。細節見〈[claude plugin eval 教學：拿 tdd skill 跑對照組，4 個案例有 2 個拉開差距](/posts/claude-code-plugin-eval/)〉。
+
 AI 列出接點時，你若沒細看就按同意，第一條規則等於沒有作用。所以我認為，測試算不算數，要你自己看兩樣東西：你確認過的接點清單，以及每個預期值能不能在規格裡找到出處。
 
 ![左側考卷的出題、作答、批改都是 AI，標準答案欄寫著「照作答算一遍」，蓋著 100 分；右側考卷由你確認的接點出題，標準答案寫著「15，出自規格」，由 node --test 批改；底部寫著「自己出題、自己作答、自己打分數」](tautological-test-exam.webp){: width="800" height="450" }

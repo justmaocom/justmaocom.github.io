@@ -824,6 +824,7 @@ Related posts on this site:
 - [Agent Skill and MCP Security Risks: 5 Cases, a Checklist](/posts/coding-agent-supply-chain-permission-risks/): user-side risks and a checklist
 - [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/): how to write project rules that load in every conversation
 - [Modern Web Guidance Hands-On: Agents Fix Legacy Web Code](/posts/modern-web-guidance-coding-agent/): installing and using a ready-made agent skill
+- [Claude Plugin Eval: A TDD Skill vs a No-Plugin Baseline](/posts/claude-code-plugin-eval/): when the skill ships in a Claude Code plugin, run the with/without comparison automatically
 
 ## Appendix: Example A's Full Files
 

@@ -814,6 +814,7 @@ flowchart TD
 - [裝了第三方 skill 和 MCP 之後，你的 Coding Agent 多了哪些破口？](/posts/coding-agent-supply-chain-permission-risks/)：使用者端的風險與檢查清單
 - [AGENTS.md 怎麼寫：讓 Coding Agent 讀懂你的專案規則](/posts/agents-md-project-rules-for-coding-agents/)：每次對話都會載入的專案規則該怎麼寫
 - [Modern Web Guidance 實測：讓 coding agent 跟上網頁新寫法](/posts/modern-web-guidance-coding-agent/)：安裝並實際使用一套現成 agent skill 的過程
+- [claude plugin eval 教學：拿 tdd skill 跑對照組，4 個案例有 2 個拉開差距](/posts/claude-code-plugin-eval/)：skill 包在 Claude Code plugin 裡時，自動跑有無 skill 的對照
 
 ## 附錄：範例 A 的完整檔案
 
