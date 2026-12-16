@@ -71,3 +71,4 @@ bd14699a0621e47040c4a75231f1af91f15b5df7 # docs(posts): 兩篇舊文連到 claud
 81fb22767b63d0beb2293c5cbe3787ff75242618 # docs(posts): herdr agent skill 實測的截圖改用 ~ 顯示家目錄，pane ID 改成占位字
 6b11f0d3717d274b94ab0991f1b94d39f24cb7c6 # docs(posts): herdr agent skill 實測補上新手需要的名詞解釋與測試方法
 bb1be0d9ddff1aed6f8c9741666285834114ff14 # docs(posts): herdr agent skill 實測軟化 herdr 外的說法，補上英、簡中譯文截圖
+372ecf8339c1ad18f4f9b03ac6b45a6625d83f84 # fix(posts): herdr agent skill 實測的英文 Mermaid 節點縮到 4 個字，簡中截圖重排換行
