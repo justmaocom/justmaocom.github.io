@@ -61,3 +61,6 @@ bcf58178605835c578341e8537239cc8179387e4 # docs(posts): herdr 比較文的 diff 
 a5f2cbced723ec3ad34d7255f01b659bf9de2307 # docs(posts): 讓完整教學與 GitHub Actions 審查文連到 /eval-builder 實測
 0b9e1b379b3e5d4b3d2690da194f3f17e61ab620 # docs(posts): 舊文連到 /eval-builder 實測的連結文字改用新標題
 535850ac2292b062ceddb36c5274cb155481921b # docs(posts): 校訂 eval-builder 實測三語（舊文只搬動連結；新文另有其他 commit 決定 lastmod）
+bd14699a0621e47040c4a75231f1af91f15b5df7 # docs(posts): 兩篇舊文連到 claude plugin eval 教學
+751847980cebd5667fbd15830d7372624d84e432 # docs(posts): 潤飾 claude plugin eval 教學三語，補兩張報告截圖
+7270b6d9176906fc5443f647b9a6103e4bc86b1f # docs(posts): 改寫 claude plugin eval 三語教學，釐清評分器的判讀限制
