@@ -47,7 +47,10 @@ module MarkdownHook
         end
       end
       bodies[doc] = body.strip
-      title = doc.data['title'] ? "# #{ doc.data['title'] }\n\n" : ''
+      title = doc.data['title']
+      # 沒寫 title 的 tab 只有 Jekyll 依檔名補的 About，HTML 的標題由主題 locale 翻譯，這裡照 seo-hook 的 fix_tab 取同一個字串
+      title = site.data.dig('locales', site.config['lang'], 'tabs', title.downcase) || title if title && doc.collection.label == 'tabs'
+      title = title ? "# #{ title }\n\n" : ''
       File.write(site.in_dest_dir(doc.url, 'index.md'), "#{ title }#{ bodies[doc] }\n")
     end
 
