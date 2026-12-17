@@ -64,7 +64,7 @@ mermaid: true
 
 - `toc` 控制右側目錄。本站全域與 posts defaults 都是 `true`，單篇可用 `false` 關閉。見 [Table of Contents](https://chirpy.cotes.page/posts/write-a-new-post/#table-of-contents)。
 - `pin: true` 把文章置頂在文章列表（`/blog/`），多篇置頂文章按發布日期由新到舊排列。欄位名稱是 `pin`，不是 `pinned`。三個語系的檔案（`_posts/`、`_posts/zh-CN/`、`_posts/en/`）都要設，各語系的文章列表只讀自己那份，`tools/check-i18n.rb` 會檢查三邊置頂的文章相同。卡片上的「置頂」標籤文字在 `_data/locales/<lang>.yml` 的 `post.pin_prompt`。見 [Pinned Posts](https://chirpy.cotes.page/posts/write-a-new-post/#pinned-posts)。
-- 本站已移除 MathJax（#262），`math: true` 不會有作用。要寫數學式時，從 Chirpy v7.6.0 取回 `assets/js/data/mathjax.js` 與 `_includes/js-selector.html` 的 `page.math` 分支，並把 `mathjax` 加回 `package.json`、`tools/sync-lib.mjs` 與 `_data/origin/`。見 [Mathematics](https://chirpy.cotes.page/posts/write-a-new-post/#mathematics)。
+- 本站已移除 MathJax（#262），`math: true` 不會有作用。要寫數學式時，從 Chirpy v7.6.0 取回 `assets/js/data/mathjax.js`、`_includes/js-selector.html` 的 `page.math` 分支與 `_sass/base/_base.scss` 的 `mjx-container` 樣式，並把 `mathjax` 加回 `package.json`、`tools/sync-lib.mjs` 與 `_data/origin/`。見 [Mathematics](https://chirpy.cotes.page/posts/write-a-new-post/#mathematics)。
 - `mermaid: true` 才會載入 Mermaid，內容放在語言標記為 `mermaid` 的 fenced code block。見 [Mermaid](https://chirpy.cotes.page/posts/write-a-new-post/#mermaid)。本站的 Mermaid 配色，以及標出成功與失敗節點的寫法，見[文章寫法](post-writing-style.md)的「圖」。
 
 ## FAQ 與 FAQPage 結構化資料

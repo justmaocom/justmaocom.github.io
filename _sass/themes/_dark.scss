@@ -43,10 +43,8 @@
 
   /* Topbar */
   --topbar-bg: rgb(27 27 30 / 64%);
-  --input-focus-border-color: rgb(112 114 115);
 
   /* Home page */
-  --post-list-text-color: rgb(175 176 177);
   --btn-patinator-text-color: var(--text-color);
   --btn-paginator-hover-color: #2e2e2e;
 
@@ -90,7 +88,6 @@
   /* Archive */
   --timeline-node-bg: rgb(150 152 156);
   --timeline-color: rgb(63 65 68);
-  --timeline-year-dot-color: var(--timeline-color);
 
   /* Code highlight colors */
   --language-border-color: #2d2d2d;
@@ -141,11 +138,6 @@
       rgb(39 39 45),
       rgb(26 26 30)
     );
-  }
-
-  /* stylelint-disable-next-line selector-id-pattern */
-  #disqus_thread {
-    color-scheme: none;
   }
 
   /* --- Syntax highlight theme from `rougify style base16.dark` --- */

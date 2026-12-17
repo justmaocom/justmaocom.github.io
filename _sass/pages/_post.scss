@@ -319,12 +319,6 @@ header {
     }
   }
 
-  @at-root .toc-border-cover {
-    @extend %top-cover;
-
-    margin-bottom: -4rem;
-  }
-
   &::before {
     @extend %top-cover;
   }
@@ -467,16 +461,6 @@ header {
       @extend %text-clip;
     }
   }
-}
-
-/* stylelint-disable-next-line selector-id-pattern */
-#disqus_thread {
-  min-height: 8.5rem;
-}
-
-.utterances {
-  max-width: 100%;
-  min-height: 269px;
 }
 
 %btn-share-hover {

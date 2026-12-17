@@ -9,16 +9,6 @@
     margin-top: 2.5rem;
   }
 
-  .card-wrapper {
-    &:hover {
-      text-decoration: none;
-    }
-
-    &:not(:last-child) {
-      margin-bottom: 1.25rem;
-    }
-  }
-
   .card {
     border: 0;
     background: none;
@@ -56,23 +46,6 @@
 
       %muted {
         color: var(--text-muted-color) !important;
-      }
-
-      .card-text {
-        @include bp.md {
-          display: inherit !important;
-        }
-
-        &.content {
-          @extend %muted;
-
-          p {
-            @extend %text-clip;
-
-            line-height: 1.5;
-            margin: 0;
-          }
-        }
       }
 
       .post-meta {

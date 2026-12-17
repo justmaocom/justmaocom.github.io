@@ -300,10 +300,6 @@ main {
 
   @extend %rounded;
 
-  &.twitch {
-    aspect-ratio: 310 / 189;
-  }
-
   &.file {
     display: block;
     width: auto;
@@ -322,10 +318,6 @@ main {
 
   &.file {
     display: block;
-  }
-
-  &.spotify {
-    border-radius: 14px;
   }
 
   @extend %img-caption;
@@ -370,15 +362,6 @@ main {
   border-bottom: none !important;
 }
 
-.input-focus {
-  box-shadow: none;
-  border-color: var(--input-focus-border-color) !important;
-  background: center !important;
-  transition:
-    background-color 0.15s ease-in-out,
-    border-color 0.15s ease-in-out;
-}
-
 .left {
   float: left;
   margin: 0.75rem 1rem 1rem 0;
@@ -394,13 +377,6 @@ main {
 /* mermaid */
 .mermaid {
   text-align: center;
-}
-
-/* MathJax */
-mjx-container {
-  a {
-    display: inline-block;
-  }
 }
 
 @media (hover: hover) {
