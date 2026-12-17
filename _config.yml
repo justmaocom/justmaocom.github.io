@@ -25,6 +25,7 @@ exclude_from_localization:
   - assets/js/consent.js
   - assets/js/post-search.js
   - assets/js/post.js
+  - assets/js/categories.js
   - assets/js/newsletter.js
   - assets/js/ai-search.js
   - assets/js/sw-unregister.js

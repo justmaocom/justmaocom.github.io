@@ -1,5 +1,5 @@
 /**
- * 每一頁共用的互動，取代 Chirpy 7.6.0 主題 bundle 的深淺色選單、下拉選單、tooltip、分類收合、回到頂端與圖片載入動畫。
+ * 每一頁共用的互動，取代 Chirpy 7.6.0 主題 bundle 的深淺色選單、下拉選單、tooltip、回到頂端與圖片載入動畫。
  *
  * 頁面套用哪個深淺色，由 _includes/head.html 的內嵌腳本在渲染前決定，這裡只處理之後的切換。
  * 沿用主題的 localStorage `theme`（light、dark，跟隨系統時不存）與 <html> 的
@@ -115,45 +115,33 @@
     tip = null;
   }
 
-  // data-bs-placement 只用到 top（預設）、bottom，以及程式碼複製鈕的 left
-  function showTip(el, text = el.dataset.tooltip) {
+  function showTip(el) {
     hideTip();
-    const placement = el.dataset.bsPlacement || 'top';
+    const below = el.dataset.bsPlacement === 'bottom';
     tip = document.createElement('div');
     tip.id = 'site-tooltip';
-    tip.className = `tooltip bs-tooltip-${placement === 'left' ? 'start' : placement} show`;
+    tip.className = `tooltip bs-tooltip-${below ? 'bottom' : 'top'} show`;
     tip.setAttribute('role', 'tooltip');
     tip.style.cssText = 'position: absolute; top: 0; left: 0';
     tip.innerHTML = '<div class="tooltip-arrow" style="position: absolute"></div><div class="tooltip-inner"></div>';
-    tip.lastChild.textContent = text;
+    tip.lastChild.textContent = el.dataset.tooltip;
     document.body.append(tip);
 
     const target = el.getBoundingClientRect();
     const { width, height } = tip.getBoundingClientRect();
-    const arrow = tip.firstChild.getBoundingClientRect();
-    // 位置與取整照 Popper：框取整數像素，文字才不會因為落在半個像素上而模糊。往左時取整的是右緣，箭頭才剛好碰到元素。
-    // 箭頭用取整前的框位置與 clientWidth、clientHeight 算
-    let left;
-    let top;
-    if (placement === 'left') {
-      const raw = target.top + (target.height - height) / 2;
-      left = Math.round(target.left - GAP) - width;
-      top = Math.round(raw);
-      tip.firstChild.style.top = `${Math.round(tip.clientHeight / 2 - arrow.height / 2 + target.top + target.height / 2 - raw - height / 2)}px`;
-    } else {
-      const center = target.left + target.width / 2;
-      const raw = Math.min(Math.max(center - width / 2, 0), root.clientWidth - width);
-      left = Math.round(raw);
-      top = Math.round(placement === 'bottom' ? target.bottom + GAP : target.top - height - GAP);
-      tip.firstChild.style.left = `${Math.round(tip.clientWidth / 2 - arrow.width / 2 + center - raw - width / 2)}px`;
-    }
-    tip.style.left = `${left + scrollX}px`;
+    // 取整數像素，文字才不會因為落在半個像素上而模糊。箭頭照 Popper 用取整前的位置算
+    const center = target.left + target.width / 2;
+    const raw = Math.min(Math.max(center - width / 2, 0), root.clientWidth - width);
+    const top = Math.round(below ? target.bottom + GAP : target.top - height - GAP);
+    tip.style.left = `${Math.round(raw) + scrollX}px`;
     tip.style.top = `${top + scrollY}px`;
+    const arrow = tip.firstChild;
+    arrow.style.left = `${Math.round(tip.clientWidth / 2 - arrow.getBoundingClientRect().width / 2 + center - raw - width / 2)}px`;
     el.setAttribute('aria-describedby', tip.id);
     touchClickable(true);
   }
 
-  // assets/js/post.js 的複製按鈕用它顯示「已複製」
+  // post.js 用它顯示「已複製」
   window.siteTooltip = { show: showTip, hide: hideTip };
 
   document.querySelectorAll('[data-bs-toggle="tooltip"][title]').forEach((el) => {
@@ -163,40 +151,6 @@
     el.addEventListener('focus', () => showTip(el));
     el.addEventListener('mouseleave', hideTip);
     el.addEventListener('blur', hideTip);
-  });
-
-  // /categories/ 的子分類展開收合，照 Bootstrap Collapse 的高度轉場，圖示照主題的 category-collapse.js
-  document.addEventListener('click', (event) => {
-    const trigger = event.target.closest('a[data-bs-toggle="collapse"]');
-    if (!trigger) return;
-    event.preventDefault();
-    const list = document.querySelector(trigger.hash);
-    if (list.classList.contains('collapsing')) return;
-    const open = !list.classList.contains('show');
-
-    trigger.setAttribute('aria-expanded', open);
-    const header = trigger.closest('.card-header');
-    header.querySelector('.fa-folder, .fa-folder-open').className = `far fa-folder${open ? '-open' : ''} fa-fw`;
-    header.querySelector('.fa-angle-down').classList.toggle('rotate', !open);
-    header.classList.toggle('hide-border-bottom', open);
-
-    // 讀 scrollHeight、offsetHeight 會強制排版，轉場才有起點
-    if (open) {
-      list.classList.replace('collapse', 'collapsing');
-      list.style.height = '0px';
-      list.style.height = `${list.scrollHeight}px`;
-    } else {
-      list.style.height = `${list.offsetHeight}px`;
-      void list.offsetHeight;
-      list.classList.remove('collapse', 'show');
-      list.classList.add('collapsing');
-      list.style.height = '';
-    }
-    setTimeout(() => {
-      list.classList.replace('collapsing', 'collapse');
-      list.classList.toggle('show', open);
-      list.style.height = '';
-    }, parseFloat(getComputedStyle(list).transitionDuration) * 1000);
   });
 
   // 頁尾進入畫面時，_includes/footer.html 的腳本會把它設成 hidden
@@ -211,12 +165,5 @@
     } else {
       img.addEventListener('load', done, { once: true });
     }
-  });
-
-  // 照主題的 img-loading.js
-  document.querySelectorAll('img[data-lqip="true"]').forEach((img) => {
-    img.addEventListener('load', () => img.parentElement.classList.remove('blur'), { once: true });
-    img.src = encodeURI(img.dataset.src);
-    img.removeAttribute('data-src');
   });
 })();

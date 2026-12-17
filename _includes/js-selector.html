@@ -28,6 +28,8 @@
 
 {% if page.layout == 'post' %}
   <script defer src="{{ '/assets/js/post.js' | relative_url }}"></script>
+{% elsif page.layout == 'categories' %}
+  <script defer src="{{ '/assets/js/categories.js' | relative_url }}"></script>
 {% endif %}
 
 <!-- Pageviews -->
