@@ -1,14 +1,67 @@
-# 與主題 gem 內的 _data/locales/en.yml 深度合併（Jekyll 4.3+），只放本站新增的字串
+# 介面字串。Chirpy 7.6.0 主題 locale 的同名檔案已合併進來，主題程式碼停在 7.6.0（見 README）
+
+layout:
+  post: Post
+  category: Category
+  tag: Tag
+
+copyright:
+  # 文章底部的授權說明
+  license:
+    template: This post is licensed under :LICENSE_NAME by the author.
+    name: CC BY 4.0
+    link: https://creativecommons.org/licenses/by/4.0/
+
+  # 頁尾的版權說明
+  brief: Some rights reserved.
+  verbose: >-
+    Except where otherwise noted, the blog posts on this site are licensed
+    under the Creative Commons Attribution 4.0 International (CC BY 4.0) License by the author.
+
+meta: Using the :THEME theme for :PLATFORM.
+
+not_found:
+  statement: Sorry, we've misplaced that URL or it's pointing to something that doesn't exist.
+
+notification:
+  update_found: New content available
+  update: Update
+
+# 日期格式。
+# strftime 見 <http://strftime.net/>，dayjs 見 <https://day.js.org/docs/en/display/format>
+df:
+  post:
+    strftime: "%b %e, %Y"
+    dayjs: "ll"
+  archives:
+    strftime: "%b"
+    dayjs: "MMM"
+
+# 分類頁
+categories:
+  category_measure:
+    singular: category
+    plural: categories
+  post_measure:
+    singular: post
+    plural: posts
 
 tabs:
+  home: Home
+  categories: Categories
+  tags: Tags
+  archives: Archives
+  about: About
   projects: Projects
   privacy: Privacy Policy
   newsletter: Newsletter
   # 側欄第一項，連到文章列表 /blog/
   blog: Blog
 
-# _layouts/post.html 的桌機與手機目錄
 panel:
+  lastmod: Recently Updated
+  trending_tags: Trending Tags
+  # _layouts/post.html 的桌機與手機目錄
   toc: Contents
   close_toc: Close contents
 
@@ -60,8 +113,27 @@ newsletter:
     error: Verification failed. Try again later.
     expired: Verification expired. Try again.
 
-# _layouts/home.html 置頂文章的標籤；主題的 locale 沒有這個鍵
 post:
+  written_by: By
+  posted: Posted
+  updated: Updated
+  words: words
+  pageview_measure: views
+  read_time:
+    unit: min
+    prompt: read
+  edit: Edit this post
+  relate_posts: Further Reading
+  share: Share
+  button:
+    next: Newer
+    previous: Older
+    copy_code:
+      succeed: Copied!
+    share_link:
+      title: Copy link
+      succeed: Link copied successfully!
+  # _layouts/home.html 置頂文章的標籤
   pin_prompt: Pinned
   # _layouts/post.html 頁首分類路徑 <nav> 的 aria-label
   breadcrumb: Breadcrumb
@@ -70,8 +142,11 @@ post:
 blog:
   lede: ":count posts on coding agents, software development, and security."
 
-# _includes/post-search.html 文章列表搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
 search:
+  hint: search
+  cancel: Cancel
+  no_results: Oops! No results found.
+  # _includes/post-search.html 文章列表搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
   clear: Clear
   results: "Results for “:query”: :count"
 
@@ -99,6 +174,9 @@ ai_search:
     closeHint: Close
     errorPrefix: "Error:"
 
-# _includes/topbar.html 深淺色按鈕的 aria-label
 theme:
+  light: Light
+  dark: Dark
+  system: System
+  # _includes/topbar.html 深淺色按鈕的 aria-label
   toggle: Switch color mode
