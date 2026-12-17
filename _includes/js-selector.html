@@ -1,26 +1,17 @@
 <!-- JS selector for site. -->
-{% comment %} 只剩文章頁、/blog/（home）與 /categories/ 載入主題的 bundle，其餘版型改用 assets/js/common.js（見 head.html，#264）。 {% endcomment %}
+{% comment %}
+  全部是 defer，依序執行。本站腳本寫在 jsdelivr-combine.html 之後，
+  因為它把 CDN 網址合併成一個 script 放在最後，關掉 self_host 時函式庫才會排在前面。
+{% endcomment %}
 
 {% assign urls = '' | split: ',' %}
 
-<!-- layout specified -->
-
 {% if page.layout == 'post' %}
-  {% assign urls = urls | push: site.data.origin[type].glightbox.js | push: site.data.origin[type].clipboard.js %}
+  {% assign urls = urls | push: site.data.origin[type].glightbox.js %}
 {% endif %}
 
-{% if page.layout == 'home' or page.layout == 'post' %}
-  {% assign locale = include.lang | split: '-' | first %}
-  {% assign dayjs_locale = site.data.origin[type].dayjs.js.locale | replace: ':LOCALE', locale %}
-
-  {% assign urls = urls
-    | push: site.data.origin[type].dayjs.js.common
-    | push: dayjs_locale
-    | push: site.data.origin[type].dayjs.js.localizedFormat
-  %}
-{% endif %}
-
-{% if page.content contains '<h2' or page.content contains '<h3' and site.toc and page.toc %}
+{% include toc-status.html %}
+{% if enable_toc %}
   {% assign urls = urls | push: site.data.origin[type].toc.js %}
 {% endif %}
 
@@ -30,9 +21,16 @@
 
 {% include jsdelivr-combine.html urls=urls %}
 
-{% capture script %}/assets/js/dist/{{ page.layout }}.min.js{% endcapture %}
+{% if page.mermaid %}
+  <script defer src="{{ '/assets/js/mermaid-render.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/mermaid-zoom.js' | relative_url }}"></script>
+{% endif %}
 
-<script defer src="{{ script | relative_url }}"></script>
+{% if page.layout == 'post' %}
+  <script defer src="{{ '/assets/js/post.js' | relative_url }}"></script>
+{% elsif page.layout == 'categories' %}
+  <script defer src="{{ '/assets/js/categories.js' | relative_url }}"></script>
+{% endif %}
 
 <!-- Pageviews -->
 {% if page.layout == 'post' %}

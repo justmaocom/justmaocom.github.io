@@ -55,8 +55,8 @@ description: 本站文章封面與文內插圖的風格規則與製作流程。�
 | 截圖、終端機畫面、測試證據 | 讓讀者看真實的介面或輸出 | 照實擷取，不換成繪圖模型的圖，再加上外框，見「截圖」 |
 
 - 比較圖與技術圖上的每個名稱都要準確，所以由範本排字，不交給繪圖模型。
-- Mermaid 的文字寫在 Markdown 裡，跟著譯文走，不必畫三張。顏色由 `assets/js/mermaid-theme.js` 決定，寫法見 `docs/post-writing-style.md` 的「圖」。
-- `mermaid-theme.js` 的線條與文字用這份 skill 的色票，填色比 `-tint` 更淡，另外有一套深色。改了色票，要一起改 `mermaid-theme.js`。
+- Mermaid 的文字寫在 Markdown 裡，跟著譯文走，不必畫三張。顏色由 `assets/js/mermaid-render.js` 決定，寫法見 `docs/post-writing-style.md` 的「圖」。
+- `mermaid-render.js` 的線條與文字用這份 skill 的色票，填色比 `-tint` 更淡，另外有一套深色。改了色票，要一起改 `mermaid-render.js`。
 - 技術事實優先於美感。元件、流程與資料的關係照文章畫。
 - 每張插圖對應一個小節，不重複封面已經畫過的內容。
 

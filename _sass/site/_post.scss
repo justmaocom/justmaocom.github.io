@@ -158,7 +158,7 @@
   }
 }
 
-/* 斷點與 post.min.js 的 tocbot 一致，兩種尺寸只會初始化其中一份目錄。 */
+/* 斷點與 assets/js/post.js 的 tocbot 一致，兩種尺寸只會初始化其中一份目錄。 */
 .post-page #toc-wrapper {
   display: none;
   position: sticky;

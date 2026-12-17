@@ -1,6 +1,7 @@
 /**
- * Chirpy 的 post.min.js 在載入時與每次切換淺／深色時，都以 { theme: 'default' | 'dark' }
- * 呼叫 mermaid.initialize，而且每次呼叫都會把設定重設成 Mermaid 的預設值。
+ * 把文章裡的 mermaid 程式碼區塊畫成本站配色的圖，切換深淺色時重畫，取代 Chirpy 7.6.0 post.min.js 的 Mermaid 載入。
+ * 結構照主題：原始碼留在藏起來的 <pre>，後面接 <pre class="mermaid"> 給 Mermaid 畫。
+ * assets/js/mermaid-zoom.js 與重畫都靠這個結構。
  */
 (() => {
   'use strict';
@@ -53,9 +54,31 @@
     dark: config(PALETTE.dark, true)
   };
 
-  const initialize = mermaid.initialize;
-  mermaid.initialize = (options = {}) => initialize.call(mermaid, { ...options, ...THEMES[options.theme] });
+  const root = document.documentElement;
+  const mode = () => (root.dataset.bsTheme === 'dark' ? 'dark' : 'default');
 
-  // post.min.js 載入時那次呼叫早於上面的包裝；Mermaid 到 window load 才渲染，在這裡照目前的深淺色重設就趕得上
-  mermaid.initialize({ theme: Theme.isDark ? 'dark' : 'default' });
+  document.querySelectorAll('code.language-mermaid').forEach((code) => {
+    const source = code.parentElement;
+    source.classList.add('d-none');
+    const diagram = document.createElement('pre');
+    diagram.className = 'mermaid';
+    diagram.textContent = code.textContent;
+    source.after(diagram);
+  });
+
+  // startOnLoad 預設開啟，Mermaid 在 window load 時畫 .mermaid。每次 initialize 都會把沒給的設定重設成預設值
+  let current = mode();
+  mermaid.initialize(THEMES[current]);
+
+  new MutationObserver(() => {
+    if (mode() === current) return;
+    current = mode();
+    const diagrams = document.querySelectorAll('pre.mermaid');
+    diagrams.forEach((diagram) => {
+      diagram.textContent = diagram.previousElementSibling.textContent;
+      diagram.removeAttribute('data-processed');
+    });
+    mermaid.initialize(THEMES[current]);
+    mermaid.run({ nodes: diagrams });
+  }).observe(root, { attributes: true, attributeFilter: ['data-bs-theme'] });
 })();

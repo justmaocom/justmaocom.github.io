@@ -1,6 +1,5 @@
 <!--
   Date format snippet
-  See: ${JS_ROOT}/modules/components/locale-datetime.js
 -->
 
 {% assign df_strftime = site.data.locales[include.lang].df.post.strftime | default: '%d/%m/%Y' %}
@@ -14,6 +13,7 @@
   data-df="{{ df_dayjs }}"
   {% if include.tooltip %}
     data-bs-toggle="tooltip" data-bs-placement="bottom"
+    title="{{ include.date | date: df_strftime }} {{ include.date | date: '%H:%M' }} (UTC{{ include.date | date: '%:z' }})"
   {% endif %}
 >
   {{ include.date | date: df_strftime }}

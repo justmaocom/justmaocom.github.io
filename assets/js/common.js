@@ -4,8 +4,6 @@
  * 頁面套用哪個深淺色，由 _includes/head.html 的內嵌腳本在渲染前決定，這裡只處理之後的切換。
  * 沿用主題的 localStorage `theme`（light、dark，跟隨系統時不存）與 <html> 的
  * data-bs-theme、data-theme-persisted，讀者原本的選擇才會保留，頂欄圖示的 CSS 也照舊。
- * 標記仍是 Bootstrap 的 data-bs-toggle、data-bs-placement 與 CSS class，
- * 因為還沒換掉的版型（文章頁、/blog/、/categories/）同一份標記仍交給主題的 bundle。
  */
 (() => {
   'use strict';
@@ -131,17 +129,20 @@
 
     const target = el.getBoundingClientRect();
     const { width, height } = tip.getBoundingClientRect();
-    // 取整數像素，文字才不會因為落在半個像素上而模糊（Popper 也這麼做）
+    // 取整數像素，文字才不會因為落在半個像素上而模糊。箭頭照 Popper 用取整前的位置算
     const center = target.left + target.width / 2;
-    const left = Math.round(Math.min(Math.max(center - width / 2, 0), root.clientWidth - width));
+    const raw = Math.min(Math.max(center - width / 2, 0), root.clientWidth - width);
     const top = Math.round(below ? target.bottom + GAP : target.top - height - GAP);
-    tip.style.left = `${left + scrollX}px`;
+    tip.style.left = `${Math.round(raw) + scrollX}px`;
     tip.style.top = `${top + scrollY}px`;
     const arrow = tip.firstChild;
-    arrow.style.left = `${Math.round(center - left - arrow.offsetWidth / 2)}px`;
+    arrow.style.left = `${Math.round(tip.clientWidth / 2 - arrow.getBoundingClientRect().width / 2 + center - raw - width / 2)}px`;
     el.setAttribute('aria-describedby', tip.id);
     touchClickable(true);
   }
+
+  // post.js 用它顯示「已複製」
+  window.siteTooltip = { show: showTip, hide: hideTip };
 
   document.querySelectorAll('[data-bs-toggle="tooltip"][title]').forEach((el) => {
     el.dataset.tooltip = el.title;

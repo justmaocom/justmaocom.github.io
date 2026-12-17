@@ -1,7 +1,7 @@
 /**
  * Mermaid 圖表點擊後開啟全螢幕檢視，支援滾輪／雙指縮放與拖曳平移。
  *
- * Chirpy 的 post.min.js 會把 mermaid 程式碼區塊轉成 <pre class="mermaid">，
+ * assets/js/mermaid-render.js 會把 mermaid 程式碼區塊轉成 <pre class="mermaid">，
  * 再由 mermaid 畫成 inline SVG；切換淺／深色時整批重新渲染。
  * 因此這裡用事件委派與 MutationObserver，不綁定在初次載入時的節點上。
  */
