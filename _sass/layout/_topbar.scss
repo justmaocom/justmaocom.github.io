@@ -57,30 +57,3 @@
   }
 }
 
-#topbar-title {
-  display: none;
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-family: sans-serif;
-  color: var(--topbar-text-color);
-  text-align: center;
-  width: 70%;
-  word-break: keep-all;
-
-  @include bp.lt(bp.get(lg)) {
-    display: block;
-  }
-
-  @include bp.lg {
-    text-align: left;
-  }
-}
-
-#sidebar-trigger,
-#search-trigger {
-  display: none;
-
-  @include bp.lt(bp.get(lg)) {
-    display: block;
-  }
-}

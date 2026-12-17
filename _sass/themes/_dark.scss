@@ -3,7 +3,6 @@
 
   /* Framework color */
   --main-bg: rgb(27 27 30);
-  --mask-bg: rgb(68 69 70);
   --main-border-color: rgb(44 45 45);
 
   /* Common color */
@@ -37,22 +36,13 @@
   --menu-highlight-bg: rgb(90 91 92 / 12%);
 
   /* Sidebar */
-  --site-title-color: #717070;
-  --site-subtitle-color: #868686;
   --sidebar-bg: #1e1e1e;
-  --sidebar-border-color: #292929;
   --sidebar-muted-color: #868686;
-  --sidebar-active-color: rgb(255 255 255 / 95%);
-  --sidebar-hover-bg: #262626;
   --sidebar-btn-bg: #232328;
   --sidebar-btn-color: #787878;
-  --avatar-border-color: rgb(206 206 206 / 90%);
 
   /* Topbar */
   --topbar-bg: rgb(27 27 30 / 64%);
-  --topbar-text-color: var(--text-color);
-  --search-border-color: rgb(55 55 55);
-  --search-icon-color: rgb(100 102 105);
   --input-focus-border-color: rgb(112 114 115);
 
   /* Home page */
@@ -91,7 +81,6 @@
   --tag-border: rgb(59 79 88);
   --tag-shadow: rgb(32 33 33);
   --dash-color: rgb(63 65 68);
-  --search-tag-bg: #292828;
 
   /* Categories */
   --categories-border: rgb(64 66 69 / 50%);
