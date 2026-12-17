@@ -1,24 +1,33 @@
 # 本機執行指南
 
-這個網站使用 Jekyll 與 Chirpy 主題。主題程式碼已搬進 repo，停在 Chirpy 7.6.0，不需要另外安裝主題 gem。CI 使用 Ruby 3.4，本機也應使用 Ruby 3.4，避免 Ruby 與 Bundler 版本不相容。
+這個網站使用 Jekyll 與 Chirpy 主題。主題程式碼已搬進 repo，停在 Chirpy 7.6.0，不需要另外安裝主題 gem。CI 使用 Ruby 4.0，本機也應使用 Ruby 4.0，避免 Ruby 與 Bundler 版本不相容。
 
 ## 環境需求
 
 請先安裝下列工具：
 
 - Git
-- Ruby 3.4
+- Ruby 4.0
 - Bundler
 - Bash。macOS 與 Linux 可直接使用，Windows 建議透過 WSL 或 Git Bash 執行專案腳本。
 
-macOS 內建的 Ruby 2.6 無法執行此專案。可透過 rbenv、asdf 或 Homebrew 安裝 Ruby 3.4。完成後先檢查目前 shell 實際使用的版本：
+macOS 內建的 Ruby 2.6 無法執行此專案。可透過 rbenv、asdf 或 Homebrew 安裝 Ruby 4.0，用 Homebrew 時安裝 `ruby`。
+
+先前照舊版說明裝過 `ruby@3.4` 的話，先改連結到 `ruby`，並從 `PATH` 拿掉 `ruby@3.4` 的 `bin` 目錄：
+
+```bash
+brew unlink ruby@3.4
+brew link ruby
+```
+
+完成後先檢查目前 shell 實際使用的版本：
 
 ```bash
 ruby -v
 bundle -v
 ```
 
-`ruby -v` 應顯示 `ruby 3.4.x`。若仍顯示 `2.6.x`，請先修正 Ruby 版本管理工具的 shell 設定，再繼續安裝依賴。
+`ruby -v` 應顯示 `ruby 4.0.x`。若仍顯示 `2.6.x` 或 `3.4.x`，請先修正 Ruby 版本管理工具的 shell 設定，再繼續安裝依賴。
 
 ## 首次設定
 
@@ -124,7 +133,7 @@ mermaid 等套件的 dist 檔已把自己的相依套件打包進去。`package-
 
 ### `bundle exec` 無法執行
 
-先執行 `ruby -v` 與 `which ruby`。最常見的原因是 shell 仍在使用 macOS 內建的 Ruby 2.6。切換到 Ruby 3.4 後，重新執行 `bundle install`。
+先執行 `ruby -v` 與 `which ruby`。最常見的原因是 shell 仍在使用 macOS 內建的 Ruby 2.6 或舊的 Ruby 3.4。切換到 Ruby 4.0 後，重新執行 `bundle install`。
 
 ### 頁面沒有樣式、圖示或互動功能
 

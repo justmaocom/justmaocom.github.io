@@ -10,7 +10,7 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the [Chirpy](https://
 
 ## Tech stack and features
 
-- Ruby 3.4 and Jekyll 4.4, with the Chirpy 7.6.0 theme code kept in this repository
+- Ruby 4.0 and Jekyll 4.4, with the Chirpy 7.6.0 theme code kept in this repository
 - Multilingual output through [jekyll-polyglot](https://github.com/untra/polyglot), with Traditional Chinese at the site root, Simplified Chinese at `/zh-CN/`, and English at `/en/`
 - Self-hosted fonts and front-end libraries in `assets/lib`, with versions pinned by `package.json` and `package-lock.json`
 - PWA with an offline cache
@@ -28,7 +28,7 @@ The site no longer uses the `jekyll-theme-chirpy` gem. The Chirpy layouts, inclu
 
 ## Run the site locally
 
-Install Git, Ruby 3.4, Bundler, and Bash first. The Ruby 2.6 that ships with macOS cannot run this project. Ruby 4.x does not work either, because Chirpy 7.6 supports only Ruby 3.x. Homebrew's `ruby` formula is already 4.x, so install `ruby@3.4` instead and put its `bin` directory at the front of `PATH`.
+Install Git, Ruby 4.0, Bundler, and Bash first. The Ruby 2.6 that ships with macOS cannot run this project. With Homebrew, install the `ruby` formula. If you set up `ruby@3.4` for an earlier version of these steps, run `brew unlink ruby@3.4` and `brew link ruby`, and take the `ruby@3.4` `bin` directory off `PATH`. Then `ruby -v` reports 4.0.
 
 ```bash
 git clone https://github.com/justmaocom/justmaocom.github.io.git
@@ -77,7 +77,7 @@ Post file names use the `YYYY-MM-DD-title.md` format and go in `_posts/`. The Si
 
 ## Deployment
 
-After a push to `main` or `master`, GitHub Actions builds the site with Ruby 3.4, runs the same checks as `tools/test.sh`, and confirms that `assets/lib` matches `package-lock.json`. The workflow deploys to GitHub Pages only after all of these pass. A push that changes only `README.md`, `README.zh-TW.md`, `LICENSE`, or `.gitignore` does not trigger a deployment. Pull requests run the build and the checks, but do not deploy. You can also run the workflow manually from the Actions tab.
+After a push to `main` or `master`, GitHub Actions builds the site with Ruby 4.0, runs the same checks as `tools/test.sh`, and confirms that `assets/lib` matches `package-lock.json`. The workflow deploys to GitHub Pages only after all of these pass. A push that changes only `README.md`, `README.zh-TW.md`, `LICENSE`, or `.gitignore` does not trigger a deployment. Pull requests run the build and the checks, but do not deploy. You can also run the workflow manually from the Actions tab.
 
 During the build, `tools/indexnow.rb` compares the new sitemaps with the live ones and lists the URLs that are new, updated, or removed. After the deployment, the `indexnow` job sends these URLs to [IndexNow](https://www.indexnow.org/), so that Bing and other search engines crawl them again sooner. The `<key>.txt` file in the repository root, whose name matches its content, is the IndexNow verification key. Do not rename it or change its content.
 
