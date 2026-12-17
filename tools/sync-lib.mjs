@@ -25,12 +25,6 @@ const registry = {
     ['dist/altcha.umd.cjs', 'altcha/altcha.min.js'],
     ['LICENSE.txt', 'altcha/LICENSE.txt'],
   ],
-  clipboard: [['dist/clipboard.min.js', 'clipboard/clipboard.min.js']],
-  dayjs: [
-    ['dayjs.min.js', 'dayjs/dayjs.min.js'],
-    ['locale/en.js', 'dayjs/locale/en.js'],
-    ['plugin/localizedFormat.js', 'dayjs/plugin/localizedFormat.js'],
-  ],
   glightbox: [
     ['dist/js/glightbox.min.js', 'glightbox/glightbox.min.js'],
     ['dist/css/glightbox.min.css', 'glightbox/glightbox.min.css'],

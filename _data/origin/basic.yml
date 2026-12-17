@@ -14,15 +14,6 @@ fontawesome:
 mermaid:
   js: /assets/lib/mermaid/mermaid.min.js
 
-dayjs:
-  js:
-    common: /assets/lib/dayjs/dayjs.min.js
-    locale: /assets/lib/dayjs/locale/en.js
-    localizedFormat: /assets/lib/dayjs/plugin/localizedFormat.js
-
 glightbox:
   css: /assets/lib/glightbox/glightbox.min.css
   js: /assets/lib/glightbox/glightbox.min.js
-
-clipboard:
-  js: /assets/lib/clipboard/clipboard.min.js
