@@ -1,10 +1,8 @@
-{% assign urls = include.urls | split: ',' %}
-
 {% assign combined_urls = null %}
 
 {% assign domain = 'https://cdn.jsdelivr.net/' %}
 
-{% for url in urls %}
+{% for url in include.urls %}
   {% if url contains domain %}
     {% assign url_snippet = url | slice: domain.size, url.size %}
 
