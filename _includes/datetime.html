@@ -1,7 +1,5 @@
 <!--
   Date format snippet
-  日期在建置時輸出，不再由 dayjs 換成讀者的時區（#264）。tooltip 另外附上時分與時區。
-  data-ts、data-df 是主題 JS 讀的屬性，已經沒有腳本使用。
 -->
 
 {% assign df_strftime = site.data.locales[include.lang].df.post.strftime | default: '%d/%m/%Y' %}

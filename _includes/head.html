@@ -108,7 +108,6 @@
 
   {% unless site.theme_mode == 'light' or site.theme_mode == 'dark' %}
     {% comment %}
-      在渲染前套用深淺色，之後的切換由 assets/js/common.js 處理。
       compress 版型會把換行壓成空白，這段不能有 // 註解，每句都要以分號結尾。
     {% endcomment %}
     <script>

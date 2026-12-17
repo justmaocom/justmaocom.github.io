@@ -4,8 +4,6 @@
  * 頁面套用哪個深淺色，由 _includes/head.html 的內嵌腳本在渲染前決定，這裡只處理之後的切換。
  * 沿用主題的 localStorage `theme`（light、dark，跟隨系統時不存）與 <html> 的
  * data-bs-theme、data-theme-persisted，讀者原本的選擇才會保留，頂欄圖示的 CSS 也照舊。
- * 標記仍是 Bootstrap 的 data-bs-toggle、data-bs-placement 與 CSS class，
- * 因為還沒換掉的文章頁，同一份標記仍交給主題的 bundle。
  */
 (() => {
   'use strict';
@@ -215,7 +213,7 @@
     }
   });
 
-  // 設了 lqip 的圖片先顯示模糊的小圖，這裡換成原圖，載完後拿掉 .blur（照主題的 img-loading.js）
+  // 照主題的 img-loading.js
   document.querySelectorAll('img[data-lqip="true"]').forEach((img) => {
     img.addEventListener('load', () => img.parentElement.classList.remove('blur'), { once: true });
     img.src = encodeURI(img.dataset.src);

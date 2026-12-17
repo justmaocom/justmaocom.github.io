@@ -1,7 +1,6 @@
 /**
  * 文章頁的互動，取代 Chirpy 7.6.0 post.min.js 的目錄、圖片燈箱與複製按鈕。
  * 由 _includes/js-selector.html 在文章頁載入，排在 tocbot 與 GLightbox 之後。
- * 深淺色、tooltip 與圖片載入動畫在 assets/js/common.js，Mermaid 在 assets/js/mermaid-render.js。
  */
 (() => {
   'use strict';
@@ -19,7 +18,6 @@
 
     const lockScroll = (lock) => [root, document.body].forEach((el) => el.classList.toggle('overflow-hidden', lock));
 
-    // closing 屬性觸發 CSS 的收合動畫，動畫結束才真的關閉
     function hidePopup() {
       popup.toggleAttribute('closing');
       popup.addEventListener('animationend', () => {
@@ -33,7 +31,6 @@
       mobileReady = true;
       const bar = document.getElementById('toc-bar');
       const closeButton = document.getElementById('toc-popup-close');
-      // 文章開頭的目錄按鈕捲出畫面後，才顯示頂端的目錄列
       new IntersectionObserver((entries) => entries.forEach((entry) => bar.classList.toggle('invisible', entry.isIntersecting)), {
         rootMargin: `-${MOBILE.headingsOffset}px 0px 0px 0px`
       }).observe(document.getElementById('toc-solo-trigger'));
@@ -83,7 +80,6 @@
     };
   }
 
-  // 有深淺色兩版的圖片時，燈箱只收目前顏色那一版，切換深淺色時重建
   if (document.querySelector('.popup') && typeof GLightbox !== 'undefined') {
     const selector = () => `.popup:not(.${root.dataset.bsTheme === 'dark' ? 'light' : 'dark'})`;
     let lightbox = GLightbox({ selector: selector() });
