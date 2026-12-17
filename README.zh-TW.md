@@ -10,7 +10,7 @@
 
 ## 技術與設定
 
-- Ruby 3.4 與 Jekyll 4.4，Chirpy 7.6.0 的主題程式碼放在 repository 內
+- Ruby 4.0 與 Jekyll 4.4，Chirpy 7.6.0 的主題程式碼放在 repository 內
 - [jekyll-polyglot](https://github.com/untra/polyglot) 多語系，正體中文在網站根目錄，簡體中文在 `/zh-CN/`，英文在 `/en/`
 - `assets/lib` 提供自架的字型與前端套件，版本由 `package.json` 與 `package-lock.json` 鎖定
 - PWA 與離線快取
@@ -28,7 +28,7 @@
 
 ## 本機執行
 
-請先安裝 Git、Ruby 3.4、Bundler 與 Bash。macOS 內建的 Ruby 2.6 無法執行此專案。Ruby 4.x 也不行，因為 Chirpy 7.6 只支援 Ruby 3.x。Homebrew 的 `ruby` 已是 4.x，請改裝 `ruby@3.4`，並把它的 `bin` 目錄放到 `PATH` 前面。
+請先安裝 Git、Ruby 4.0、Bundler 與 Bash。macOS 內建的 Ruby 2.6 無法執行此專案。使用 Homebrew 時安裝 `ruby` 即可。先前照舊版說明裝過 `ruby@3.4` 的話，執行 `brew unlink ruby@3.4` 與 `brew link ruby`，並從 `PATH` 拿掉 `ruby@3.4` 的 `bin` 目錄，`ruby -v` 才會顯示 4.0。
 
 ```bash
 git clone https://github.com/justmaocom/justmaocom.github.io.git
@@ -77,7 +77,7 @@ index.html       首頁入口（文章列表在 blog/index.html）
 
 ## 部署
 
-推送到 `main` 或 `master` 後，GitHub Actions 使用 Ruby 3.4 建置網站，執行與 `tools/test.sh` 相同的檢查，並確認 `assets/lib` 與 `package-lock.json` 一致。全部通過後才部署到 GitHub Pages。只改動 `README.md`、`README.zh-TW.md`、`LICENSE` 或 `.gitignore` 的推送不會觸發部署。Pull request 只跑建置與檢查，不部署。工作流程也可從 Actions 頁面手動執行。
+推送到 `main` 或 `master` 後，GitHub Actions 使用 Ruby 4.0 建置網站，執行與 `tools/test.sh` 相同的檢查，並確認 `assets/lib` 與 `package-lock.json` 一致。全部通過後才部署到 GitHub Pages。只改動 `README.md`、`README.zh-TW.md`、`LICENSE` 或 `.gitignore` 的推送不會觸發部署。Pull request 只跑建置與檢查，不部署。工作流程也可從 Actions 頁面手動執行。
 
 建置時，`tools/indexnow.rb` 比對新建置與線上的 sitemap，找出新增、更新或移除的網址。部署完成後，`indexnow` job 把這些網址送給 [IndexNow](https://www.indexnow.org/)，讓 Bing 等搜尋引擎提早重新抓取。根目錄檔名與內容相同的 `<key>.txt` 是 IndexNow 的驗證金鑰，不要改名或修改內容。
 
