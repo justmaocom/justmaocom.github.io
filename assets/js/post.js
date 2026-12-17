@@ -92,14 +92,15 @@
     }
   }
 
-  // 複製成功後，按鈕在 2 秒內不重複顯示提示（照主題的 clipboard.js）
+  // 複製成功後，按鈕在 2 秒內不重複顯示提示（照主題的 clipboard.js）。
+  // 鎖定用主題的 timeout 屬性，_sass/base/_syntax.scss 靠它把複製鈕標成綠色
   const TIMEOUT = 2000;
 
   function flash(button, done) {
-    button.dataset.locked = '';
+    button.setAttribute('timeout', '');
     window.siteTooltip?.show(button, button.dataset.titleSucceed);
     setTimeout(() => {
-      delete button.dataset.locked;
+      button.removeAttribute('timeout');
       done?.();
     }, TIMEOUT);
   }
@@ -110,7 +111,7 @@
       const code = button.parentElement.nextElementSibling.querySelector('code .rouge-code');
       // 主題的 ClipboardJS 複製選取範圍，不含結尾的換行
       navigator.clipboard.writeText(code.textContent.replace(/\n$/, '')).then(() => {
-        if ('locked' in button.dataset) return;
+        if (button.hasAttribute('timeout')) return;
         const icon = button.firstElementChild;
         icon.className = 'fas fa-check';
         flash(button, () => {
@@ -124,7 +125,7 @@
   // 提示在滑鼠移開時由 common.js 收起，下次停留時顯示原本的「分享連結」
   const copyLink = document.getElementById('copy-link');
   copyLink?.addEventListener('click', () => {
-    if ('locked' in copyLink.dataset) return;
+    if (copyLink.hasAttribute('timeout')) return;
     navigator.clipboard.writeText(location.href).then(() => flash(copyLink));
   });
 })();
