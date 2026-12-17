@@ -59,7 +59,7 @@ plugin 只裝在這個 repo，但 marketplace 的登記寫進了使用者層級�
 
 README 只提醒 `/review` 和 Claude Code 內建的指令同名，要改打 `/agent-skills:review`。我實際打了 `/spec`，Claude Code 直接回 `Unknown command`，改打完整名稱才載入 skill：
 
-![終端機實際輸出：打 /spec 時顯示 Unknown command，改打 /agent-skills:spec 後載入 spec-driven-development 這個 skill](term-unknown.webp){: w="1045" h="174" }
+![終端機實際輸出：打 /spec 時顯示 Unknown command，改打 /agent-skills:spec 後載入 spec-driven-development 這個 skill](term-unknown.webp){: w="1117" h="286" }
 _只打 /spec 不會動，要打 /agent-skills:spec（實際輸出）_
 
 打 `/review` 時，自動完成清單的第一項是內建的 `/code-review`，agent-skills 的版本排在後面。另外兩個名稱也被內建功能佔走，直接打會跑到別的地方：
@@ -107,7 +107,7 @@ flowchart TD
 
 它先確認專案裡沒有 `SPEC.md`，讀完五個檔案，就寫出 90 行的 `SPEC.md`。內容有目標、7 條假設、要做與不做的邊界、7 條可測試的成功條件，以及這版先不處理的項目。寫完才回頭問我三個問題：
 
-![終端機實際輸出：已將 spec 存成 SPEC.md，摘要寫中文每分鐘 300 字、英文每分鐘 200 詞、程式碼區塊整段排除，再請我確認中文速度、行內 code 是否計入、要不要 --wpm 參數](term-spec.webp){: w="1045" h="318" }
+![終端機實際輸出：已將 spec 存成 SPEC.md，摘要寫中文每分鐘 300 字、英文每分鐘 200 詞、程式碼區塊整段排除，再請我確認中文速度、行內 code 是否計入、要不要 --wpm 參數](term-spec.webp){: w="1117" h="430" }
 _先寫好 SPEC.md，再請我確認三點（實際輸出）_
 
 指令的說明寫的是先問清楚需求，再產出規格。但它這次是先用預設值寫完，再把不確定的地方列成問題，每個問題後面都附上它的預設答案。
@@ -134,7 +134,7 @@ _先寫好 SPEC.md，再請我確認三點（實際輸出）_
 
 接著它先把規格和計畫 commit 起來，再依序做 4 個 task。前 3 個 task 都先寫測試、確認會失敗，才寫程式讓它通過，第 4 個 task 補上 CLI 測試和 README。每個 task 跑完全部測試就 commit：
 
-![終端機實際輸出：build auto 說明把執行指令當作核准、先提交規劃檔，載入 incremental-implementation 與 test-driven-development，最後列出 4 個 task 的 commit、12 個測試全過，並提醒我還沒明確核准 plan](term-build.webp){: w="1045" h="696" }
+![終端機實際輸出：build auto 說明把執行指令當作核准、先提交規劃檔，載入 incremental-implementation 與 test-driven-development，最後列出 4 個 task 的 commit、12 個測試全過，並提醒我還沒明確核准 plan](term-build.webp){: w="1117" h="808" }
 _4 個 task 各一個 commit，結尾提醒我沒有明確核准（實際輸出）_
 
 這一步約 3 分鐘。12 個測試全過，拿 readtime 附的範例檔 `sample.md` 跑，也印出 `1 min read`。
@@ -149,7 +149,7 @@ _4 個 task 各一個 commit，結尾提醒我沒有明確核准（實際輸出�
 
 它載入 `code-review-and-quality`，先確認工作目錄乾淨，再拿可疑的輸入實際跑一次。結論是 Request changes，第一項就是標點的 bug，附上實際和預期的數字：
 
-![終端機實際輸出：審查結論為 Request changes，Required 第 1 項是中文標點被當成英文詞計算、違反 spec 成功條件 5，表格列出實際與預期的字數和分鐘數，並建議英文詞只計含字母或數字的 token](term-review.webp){: w="1045" h="624" }
+![終端機實際輸出：審查結論為 Request changes，Required 第 1 項是中文標點被當成英文詞計算、違反 spec 成功條件 5，表格列出實際與預期的字數和分鐘數，並建議英文詞只計含字母或數字的 token](term-review.webp){: w="1117" h="736" }
 _審查抓到違反 spec 第 5 條成功條件的 bug（實際輸出）_
 
 它還在暫存副本上做了變異測試，也就是故意把程式改壞，看測試會不會失敗。它試了三種改法，測試全都沒擋下，於是把這三處列成要補的測試。整個審查約 1 分鐘。
@@ -164,7 +164,7 @@ _審查抓到違反 spec 第 5 條成功條件的 bug（實際輸出）_
 
 依指令說明，改動在 2 個檔案、50 行以內，而且沒碰到身分驗證、金流、資料存取或設定時，可以不派 persona。這次改了 6 個檔案、約 300 行，所以它在背景同時派出 code-reviewer、security-auditor 和 test-engineer：
 
-![終端機實際輸出：ship 說明 diff 涵蓋 6 個檔案約 300 行，平行派出三個 persona，三個分別在 41 秒、56 秒、1 分 51 秒完成，結論是 NO-GO，blocker 是透過 symlink 執行 CLI 時沒有輸出](term-ship.webp){: w="1045" h="660" }
+![終端機實際輸出：ship 說明 diff 涵蓋 6 個檔案約 300 行，平行派出三個 persona，三個分別在 41 秒、56 秒、1 分 51 秒完成，結論是 NO-GO，blocker 是透過 symlink 執行 CLI 時沒有輸出](term-ship.webp){: w="1117" h="772" }
 _三個 persona 平行審查，結論是 NO-GO（實際輸出）_
 
 報告列出一個 blocker（ship 前必須修的問題）和三項建議修正：
@@ -190,7 +190,7 @@ README 說 skill 也會依你在做的事自動啟用，前面提到 0.6.10 拿�
 
 這次沒有出現任何 `Skill(agent-skills:…)`。它讀完檔案就直接改程式，改完才更新測試，也沒有 commit：
 
-![終端機實際輸出：用白話請它加上 --json 參數後，它直接讀檔並用 Bash 改程式，沒有載入任何 agent-skills 的 skill](term-plain.webp){: w="1045" h="228" }
+![終端機實際輸出：用白話請它加上 --json 參數後，它直接讀檔並用 Bash 改程式，沒有載入任何 agent-skills 的 skill](term-plain.webp){: w="1117" h="340" }
 _白話提需求時，它沒有載入任何 skill（實際輸出）_
 
 `test-driven-development` 的描述明明寫著「實作任何邏輯時使用，就算請求沒提到測試」。接著我說：
@@ -205,14 +205,14 @@ merge 前幫我 review 這次 --json 的改動
 
 試完之後，我把 --json 的改動還原，用 `claude --resume` 回到原本的對話，再打一次 `/agent-skills:ship`。主對話這次派 persona 時特別交代，要查上一輪的修正有沒有帶進新問題，例如前面改過的那個 regex 的效能。結果又是 NO-GO：
 
-![終端機實際輸出：第二次 ship 判 NO-GO，blocker 是 fence 開頭的 regex 有二次方時間複雜度，表格列出 2.5 萬、5 萬、10 萬個反引號分別耗時 183、731、2,944 毫秒，修正前同樣的輸入是 0 毫秒](term-ship2.webp){: w="1045" h="480" }
+![終端機實際輸出：第二次 ship 判 NO-GO，blocker 是 fence 開頭的 regex 有二次方時間複雜度，表格列出 2.5 萬、5 萬、10 萬個反引號分別耗時 183、731、2,944 毫秒，修正前同樣的輸入是 0 毫秒](term-ship2.webp){: w="1117" h="592" }
 _第二次 ship：上一輪的修正讓 regex 變慢（實際輸出）_
 
 security-auditor 發現，一行裡的反引號一多，處理時間會隨反引號數量的平方增加，10 萬個反引號就要 2.9 秒。主對話也承認，上一輪的檢查只驗證行為對不對，沒有量時間。
 
 我再請它照建議全修。它改成線性的寫法並補上效能測試，又一次自己改判 GO，同樣沒有重派 persona。第三次打 `/agent-skills:ship`，三個 persona 都沒找到 Medium 以上或 Required 的問題，這次才是 GO：
 
-![終端機實際輸出：第三次 ship 的三個 persona 分別在 32 秒、1 分 29 秒、3 分 10 秒完成，結論是 GO，三份報告都沒有 Critical、High、Medium 或 Required，blocker 為無](term-ship3.webp){: w="1045" h="390" }
+![終端機實際輸出：第三次 ship 的三個 persona 分別在 32 秒、1 分 29 秒、3 分 10 秒完成，結論是 GO，三份報告都沒有 Critical、High、Medium 或 Required，blocker 為無](term-ship3.webp){: w="1117" h="502" }
 _第三次 ship，三個 persona 都看過才給 GO（實際輸出）_
 
 這次 GO 仍附了四項建議修正：一項是檔名裡少數控制字元沒有跳脫，屬於 Low，其餘三項都是測試要補強的地方。重跑的兩次 ship 各花約 4 分鐘。

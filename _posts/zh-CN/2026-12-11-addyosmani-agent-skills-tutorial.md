@@ -59,7 +59,7 @@ plugin 只装在这个 repo，但添加 marketplace 的记录写进了用户级�
 
 README 只提醒 `/review` 和 Claude Code 内置的命令同名，要改成输入 `/agent-skills:review`。我实际输入了 `/spec`，Claude Code 直接返回 `Unknown command`，改成输入完整名称才加载 skill：
 
-![终端实际输出：输入 /spec 时显示 Unknown command，改成输入 /agent-skills:spec 后加载 spec-driven-development 这个 skill](term-unknown.webp){: w="1045" h="174" }
+![终端实际输出：输入 /spec 时显示 Unknown command，改成输入 /agent-skills:spec 后加载 spec-driven-development 这个 skill](term-unknown.webp){: w="1117" h="286" }
 _只输入 /spec 用不了，要输入 /agent-skills:spec（实际输出）_
 
 输入 `/review` 时，自动补全列表的第一项是内置的 `/code-review`，agent-skills 的版本排在后面。另外两个名称也被内置功能占用了，直接输入会跑到别的地方：
@@ -107,7 +107,7 @@ flowchart TD
 
 它先确认项目里没有 `SPEC.md`，读完五个文件，就写出 90 行的 `SPEC.md`。内容有目标、7 条假设、要做与不做的边界、7 条可测试的成功条件，以及这一版先不处理的事项。写完才回头问我三个问题：
 
-![终端实际输出：spec 已存成 SPEC.md，摘要写中文每分钟 300 字、英文每分钟 200 词、代码块整段排除，再请我确认中文速度、行内 code 是否计入、要不要 --wpm 参数](term-spec.webp){: w="1045" h="318" }
+![终端实际输出：spec 已存成 SPEC.md，摘要写中文每分钟 300 字、英文每分钟 200 词、代码块整段排除，再请我确认中文速度、行内 code 是否计入、要不要 --wpm 参数](term-spec.webp){: w="1117" h="430" }
 _先写好 SPEC.md，再请我确认三点（实际输出）_
 
 命令的说明写的是先问清楚需求，再产出规格。但它这次是先用默认值写完，再把不确定的地方列成问题，每个问题后面都附上它的默认答案。
@@ -134,7 +134,7 @@ _先写好 SPEC.md，再请我确认三点（实际输出）_
 
 接着它先把规格和计划 commit 起来，再依次做 4 个 task。前 3 个 task 都先写测试、确认会失败，才写代码让它通过，第 4 个 task 补上 CLI 测试和 README。每个 task 跑完全部测试就 commit：
 
-![终端实际输出：build auto 说明把执行命令当作批准、先提交规划文件，加载 incremental-implementation 与 test-driven-development，最后列出 4 个 task 的 commit、12 个测试全部通过，并提醒我还没明确批准 plan](term-build.webp){: w="1045" h="696" }
+![终端实际输出：build auto 说明把执行命令当作批准、先提交规划文件，加载 incremental-implementation 与 test-driven-development，最后列出 4 个 task 的 commit、12 个测试全部通过，并提醒我还没明确批准 plan](term-build.webp){: w="1117" h="808" }
 _4 个 task 各一个 commit，结尾提醒我没有明确批准（实际输出）_
 
 这一步约 3 分钟。12 个测试全部通过，拿 readtime 附带的示例文件 `sample.md` 跑，也输出了 `1 min read`。
@@ -149,7 +149,7 @@ _4 个 task 各一个 commit，结尾提醒我没有明确批准（实际输出�
 
 它加载 `code-review-and-quality`，先确认工作目录干净，再拿可疑的输入实际跑一次。结论是 Request changes，第一项就是标点的 bug，附上实际和预期的数字：
 
-![终端实际输出：审查结论为 Request changes，Required 第 1 项是中文标点被当成英文单词计算、违反 spec 成功条件 5，表格列出实际与预期的字数和分钟数，并建议英文单词只计含字母或数字的 token](term-review.webp){: w="1045" h="624" }
+![终端实际输出：审查结论为 Request changes，Required 第 1 项是中文标点被当成英文单词计算、违反 spec 成功条件 5，表格列出实际与预期的字数和分钟数，并建议英文单词只计含字母或数字的 token](term-review.webp){: w="1117" h="736" }
 _审查抓到违反 spec 第 5 条成功条件的 bug（实际输出）_
 
 它还在临时副本上做了变异测试，也就是故意把程序改坏，看测试会不会失败。它试了三种改法，测试全都没拦下，于是把这三处列成要补的测试。整个审查约 1 分钟。
@@ -164,7 +164,7 @@ _审查抓到违反 spec 第 5 条成功条件的 bug（实际输出）_
 
 根据命令说明，改动在 2 个文件、50 行以内，而且没碰到认证、支付、数据访问或配置时，可以不派 persona。这次改了 6 个文件、约 300 行，所以它在后台同时派出 code-reviewer、security-auditor 和 test-engineer：
 
-![终端实际输出：ship 说明 diff 涉及 6 个文件约 300 行，并行派出三个 persona，三个分别在 41 秒、56 秒、1 分 51 秒完成，结论是 NO-GO，blocker 是通过 symlink 执行 CLI 时没有输出](term-ship.webp){: w="1045" h="660" }
+![终端实际输出：ship 说明 diff 涉及 6 个文件约 300 行，并行派出三个 persona，三个分别在 41 秒、56 秒、1 分 51 秒完成，结论是 NO-GO，blocker 是通过 symlink 执行 CLI 时没有输出](term-ship.webp){: w="1117" h="772" }
 _三个 persona 并行审查，结论是 NO-GO（实际输出）_
 
 报告列出一个 blocker（ship 前必须修的问题）和三条修复建议：
@@ -190,7 +190,7 @@ README 说 skill 也会根据你在做的事自动启用，前面提到 0.6.10 �
 
 这次没有出现任何 `Skill(agent-skills:…)`。它读完文件就直接改代码，改完才更新测试，也没有 commit：
 
-![终端实际输出：用大白话请它加上 --json 参数后，它直接读文件并用 Bash 改代码，没有加载任何 agent-skills 的 skill](term-plain.webp){: w="1045" h="228" }
+![终端实际输出：用大白话请它加上 --json 参数后，它直接读文件并用 Bash 改代码，没有加载任何 agent-skills 的 skill](term-plain.webp){: w="1117" h="340" }
 _用大白话提需求时，它没有加载任何 skill（实际输出）_
 
 `test-driven-development` 的描述明明写着“实现任何逻辑时使用，即使请求没提到测试”。接着我说：
@@ -205,14 +205,14 @@ merge 前帮我 review 这次 --json 的改动
 
 试完之后，我把 --json 的改动还原，用 `claude --resume` 回到原来的对话，再输入一次 `/agent-skills:ship`。主对话这次派 persona 时特别交代，要查上一轮的修复有没有带进新问题，例如前面改过的那个 regex 的性能。结果又是 NO-GO：
 
-![终端实际输出：第二次 ship 判 NO-GO，blocker 是 fence 开头的 regex 有二次方时间复杂度，表格列出 2.5 万、5 万、10 万个反引号分别耗时 183、731、2,944 毫秒，修复前同样的输入是 0 毫秒](term-ship2.webp){: w="1045" h="480" }
+![终端实际输出：第二次 ship 判 NO-GO，blocker 是 fence 开头的 regex 有二次方时间复杂度，表格列出 2.5 万、5 万、10 万个反引号分别耗时 183、731、2,944 毫秒，修复前同样的输入是 0 毫秒](term-ship2.webp){: w="1117" h="592" }
 _第二次 ship：上一轮的修复让 regex 变慢（实际输出）_
 
 security-auditor 发现，一行里的反引号一多，处理时间会随反引号数量的平方增长，10 万个反引号就要 2.9 秒。主对话也承认，上一轮的检查只验证行为对不对，没有测时间。
 
 我再请它按建议全部修复。它改成线性的写法并补上性能测试，又一次自己改判 GO，同样没有重新派 persona。第三次输入 `/agent-skills:ship`，三个 persona 都没找到 Medium 以上或 Required 的问题，这次才是 GO：
 
-![终端实际输出：第三次 ship 的三个 persona 分别在 32 秒、1 分 29 秒、3 分 10 秒完成，结论是 GO，三份报告都没有 Critical、High、Medium 或 Required，blocker 为无](term-ship3.webp){: w="1045" h="390" }
+![终端实际输出：第三次 ship 的三个 persona 分别在 32 秒、1 分 29 秒、3 分 10 秒完成，结论是 GO，三份报告都没有 Critical、High、Medium 或 Required，blocker 为无](term-ship3.webp){: w="1117" h="502" }
 _第三次 ship，三个 persona 都看过才给 GO（实际输出）_
 
 这次 GO 仍附了四条修复建议：一项是文件名里少数控制字符没有转义，属于 Low，其余三项都是测试要加强的地方。重跑的两次 ship 各花约 4 分钟。

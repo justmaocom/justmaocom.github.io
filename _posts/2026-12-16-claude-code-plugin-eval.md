@@ -259,7 +259,7 @@ claude plugin eval . \
 
 結果也寫進 `evals/results/<時間>/report.html`。報告開頭列出平均 Δ 與進步、持平、退步的案例數，下面是每次執行的評分器結果，點開 `llm` 評分器還看得到三張票：
 
-![claude plugin eval 的 HTML 報告開頭：Plugin effect +31.3 pts，2 個案例進步、2 個持平、0 個退步；下方是 asks-seams-first 第 1 次執行，三個評分器都通過](report-top.webp){: width="850" height="710" }
+![claude plugin eval 的 HTML 報告開頭：Plugin effect +31.3 pts，2 個案例進步、2 個持平、0 個退步；下方是 asks-seams-first 第 1 次執行，三個評分器都通過](report-top.webp){: width="922" height="822" }
 _報告開頭。skill-fired 標成 plugin-fired indicator，不算分。_
 
 `asks-seams-first` 的差距最大。裝了 skill 的 3 次，除了叫出 skill 之外沒呼叫任何工具，直接提出接點與切片，問完就停。沒裝的 3 次都直接寫測試和程式，評分模型三票都判 FAIL。
@@ -286,7 +286,7 @@ _報告開頭。skill-fired 標成 plugin-fired indicator，不算分。_
 
 沒裝的第 1 次自己決定保留中文，做完才在回覆裡說，要純 ASCII 可以再加一輪。第 2 次遇到另一個提示沒講的細節，把 `a - b` 轉成 `a---b`，也是做完才列進「我替你決定了」的清單。
 
-![claude plugin eval 的 HTML 報告：asks-seams-first 沒裝 plugin 的第 1 次執行，評分模型三票都判 FAIL；回覆說 6 個測試全數通過，第 6 點寫保留非 ASCII 字母；no-test-yet 因測試檔已存在而失敗](report-baseline-run.webp){: width="850" height="717" }
+![claude plugin eval 的 HTML 報告：asks-seams-first 沒裝 plugin 的第 1 次執行，評分模型三票都判 FAIL；回覆說 6 個測試全數通過，第 6 點寫保留非 ASCII 字母；no-test-yet 因測試檔已存在而失敗](report-baseline-run.webp){: width="922" height="828" }
 _沒裝 skill 的第 1 次。保留中文寫在做完後的第 6 點，三票都判 FAIL。回覆只截到第 6 點。_
 
 ## Δ 是 0 時，先排除三個原因
@@ -326,7 +326,7 @@ Claude 寫的檔案放在 `sealed/`，權限是 000。要看檔案，照 CLI 印
 
 那次連檔案都沒建，怎麼還拿得到 0.25？我回頭看 `tests-ran`，才發現它只比對 `unittest`，連準備寫進檔案的 `import unittest` 也算。那段文字就在被拒絕的 Bash 呼叫裡，評分器照樣計了一次。
 
-![claude plugin eval 的 HTML 報告：窄授權那一輪，no-questions 裝了 plugin 的第 2 次執行只拿 25%；code-exists、small-cycles、tests-exist 失敗，tests-ran 顯示 Bash called 1x 而通過](report-stopped-run.webp){: width="850" height="562" }
+![claude plugin eval 的 HTML 報告：窄授權那一輪，no-questions 裝了 plugin 的第 2 次執行只拿 25%；code-exists、small-cycles、tests-exist 失敗，tests-ran 顯示 Bash called 1x 而通過](report-stopped-run.webp){: width="922" height="674" }
 _停下來的那次執行。沒有程式也沒有測試檔，tests-ran 照樣通過。_
 
 我把比對改成 `python3 -m unittest`，`small-cycles` 也一起改，前面列的就是改過的版本。

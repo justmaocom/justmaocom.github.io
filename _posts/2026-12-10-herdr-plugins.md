@@ -51,7 +51,7 @@ herdr plugin install persiyanov/herdr-reviewr --ref bb71050caa5d3a0b1a414527783e
 
 在互動終端機裡，herdr 會先抓下 repo、讀 manifest，列出預覽後才問你要不要裝。
 
-![reviewr 的安裝預覽列出 3 個 action、2 個事件、1 個窗格和 build 指令](install-preview.webp){: w="890" h="440" }
+![reviewr 的安裝預覽列出 3 個 action、2 個事件、1 個窗格和 build 指令](install-preview.webp){: w="962" h="552" }
 
 預覽上半部是各區塊的數量，下半部逐條列出指令。`startup commands: 0` 表示 reviewr 不會在 server 啟動時自己執行。
 
@@ -101,7 +101,7 @@ herdr worktree create --branch try-reviewr
 
 herdr 開出新的 workspace，reviewr 自己出現在右邊，觸發它的是 manifest 裡的 `worktree.created` 事件。因為還沒有改動，畫面顯示 `no diff`。
 
-![建立 worktree 後，reviewr 自動開在新 workspace 的右側](auto-open.webp){: w="1298" h="260" }
+![建立 worktree 後，reviewr 自動開在新 workspace 的右側](auto-open.webp){: w="1370" h="372" }
 
 依 README，reviewr 的設定檔是 `~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml`。在裡面寫上 `auto_open = false`，就不會自動開啟。要自己開關，可以從 CLI 觸發 action：
 
@@ -120,7 +120,7 @@ reviewr 開著時，這行會把它關掉。把 `toggle` 換成 `open` 再執行
 3. 按 `c` 輸入留言，按 `Enter` 存起來。
 4. 按 `s` 送出。
 
-![reviewr 在 calc.py 第 5 到 6 行存了一則還沒送出的留言](comment.webp){: w="1298" h="415" }
+![reviewr 在 calc.py 第 5 到 6 行存了一則還沒送出的留言](comment.webp){: w="1370" h="527" }
 
 按 `s` 之後，留言貼進 Claude Code 的輸入框，顯示成 `[Pasted text #1 +5 lines]`，不會自己送出。我按 `Enter` 送出，Claude Code 收到的內容是：
 
@@ -135,7 +135,7 @@ Add a docstring and a test for sub.
 
 Claude Code 補上 docstring，也新增了 `test_calc.py`。這時按 `t` 切到 `last turn`，reviewr 只列出這一輪的改動，第一輪加的 `sub` 不算在內。
 
-![last turn 範圍只列出這一輪新增的 docstring 和 test_calc.py](last-turn.webp){: w="543" h="220" }
+![last turn 範圍只列出這一輪新增的 docstring 和 test_calc.py](last-turn.webp){: w="615" h="331" }
 
 ## log 記下事件和 action，不記 build
 
@@ -176,7 +176,7 @@ rm -r ~/.config/herdr/plugins/config/persiyanov.reviewr
 
 reviewr 只在事件發生或你觸發時執行。herdr-auto-title 不一樣，它的預覽多了兩行 startup，一行給 macOS 和 Linux，一行給 Windows。
 
-![herdr-auto-title 的安裝預覽列出 2 條 startup 指令](auto-title-preview.webp){: w="890" h="370" }
+![herdr-auto-title 的安裝預覽列出 2 條 startup 指令](auto-title-preview.webp){: w="962" h="482" }
 
 依官方文件，startup 指令在每次 server 啟動、session 還原之後執行，文件把它定位成跑完就結束的初始化指令。auto-title 的 [manifest 註解](https://github.com/kryptamine/herdr-auto-title/blob/32bd1b8c571b97e73287eb3c341823cfc6a826df/herdr-plugin.toml)則寫明，它啟動的程式會自己持續執行。
 

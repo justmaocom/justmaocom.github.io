@@ -50,19 +50,19 @@ flowchart LR
 
 我从 Cloudflare 后台的“AI”→“AI Search”进入。右上角的蓝色按钮显示“建立命名空间”，点旁边的箭头才能看到“建立实例”。
 
-![AI Search 首页右上角的下拉菜单，已展开“建立实例”选项](create-menu.webp){: w="1246" h="560" }
+![AI Search 首页右上角的下拉菜单，已展开“建立实例”选项](create-menu.webp){: w="1318" h="672" }
 
 命名空间用来给实例分组。只有一个网站时，可以直接用账号里的 `default`。实例名称可以沿用后台生成的名称，也可以自己取。上限是 64 个字符，可以用小写字母、数字、下划线和单个连字符。
 
 每个实例都会保留内置存储。我在它下方选择 **Web Crawl**，再点“下一步”。
 
-![创建实例的第一步。命名空间是 default，已选中 Web Crawl，R2 尚未启用](wizard-source.webp){: w="720" h="590" }
+![创建实例的第一步。命名空间是 default，已选中 Web Crawl，R2 尚未启用](wizard-source.webp){: w="792" h="702" }
 
 ## 步骤 2：用 sitemap 或站内链接查找页面
 
 在“爬取目标”里填入要索引的网站地址。我填 `https://justmao.com` 时，输入框旁出现了绿色对勾，后台也显示这个域名已在我的 Cloudflare 账号中启用。
 
-![抓取目标 https://justmao.com 通过验证，解析类型选了“站点图”](wizard-crawl.webp){: w="720" h="630" }
+![抓取目标 https://justmao.com 通过验证，解析类型选了“站点图”](wizard-crawl.webp){: w="792" h="742" }
 
 我也试着填了 `https://example.com`，当时后台显示“找不到 Sitemap。请检查您的 robots.txt”。设置自己的网站时，先确认域名已经添加到账号。网站没有可用的 sitemap，就选“探索”。
 
@@ -75,7 +75,7 @@ flowchart LR
 
 选好解析类型后，到“解析选项”里点“显示更多”。这里可以指定 sitemap、添加请求头，也可以决定是否抓取图片。抓取图片默认关闭。
 
-![解析模式可以选“静态网站”或“已渲染网站”，默认是后者](wizard-parse-mode.webp){: w="720" h="630" }
+![解析模式可以选“静态网站”或“已渲染网站”，默认是后者](wizard-parse-mode.webp){: w="792" h="742" }
 
 - **静态网站**直接读取服务器返回的 HTML。像本站这样用 Jekyll 生成页面的网站，用这个选项就能读到文章。
 - **已渲染网站**会用无头浏览器（没有窗口的浏览器）运行 JavaScript。如果页面内容要等前端代码运行后才出现，就选这个。
@@ -88,7 +88,7 @@ flowchart LR
 
 向导的“检视您的设定”页面列出了索引和检索的默认值。我会先用这组值创建实例，等 Playground 有了结果再调。
 
-![默认使用混合搜索、1024 tokens、10% 重叠、10 条结果和 0.4 阈值。相似度缓存已开启](wizard-review.webp){: w="720" h="460" }
+![默认使用混合搜索、1024 tokens、10% 重叠、10 条结果和 0.4 阈值。相似度缓存已开启](wizard-review.webp){: w="792" h="572" }
 
 - **区块大小 1024 tokens，重叠 10%**。Token 是模型切分文本的单位。相邻区块会保留一小段重复的内容。
 - **最多 10 条结果，最低相似度 0.4**。阈值看的是向量相似度，也就是语义匹配的分数。混合搜索显示的分数还会合并关键词匹配结果。
@@ -96,7 +96,7 @@ flowchart LR
 
 最后确认名称、命名空间、数据源和抓取目标，再点“建立”。
 
-![创建前的确认页面。数据源是 Web Crawl，目标是 justmao.com](wizard-create.webp){: w="720" h="360" }
+![创建前的确认页面。数据源是 Web Crawl，目标是 justmao.com](wizard-create.webp){: w="792" h="472" }
 
 习惯用命令行的话，官方也有 Wrangler 示例。`--type web-crawler` 对应 Web Crawl，`--source` 要换成自己账号里的域名。
 
@@ -108,17 +108,17 @@ npx wrangler ai-search create my-search --type web-crawler --source example.com
 
 创建后，可以在“概观”里查看进度。我截图时，本站已经索引了 198 个页面，错误数是 0，最近一次定时同步花了将近 6 分钟。
 
-![概览页显示已索引 198 个页面、错误数为 0，最近一次同步花了 5 分 53 秒](instance-overview.webp){: w="1160" h="480" }
+![概览页显示已索引 198 个页面、错误数为 0，最近一次同步花了 5 分 53 秒](instance-overview.webp){: w="1232" h="592" }
 
 按官方文档，网站数据源默认每 24 小时同步一次，也可以在后台点“同步”手动触发。Workers 免费套餐每天最多抓取 500 个页面。
 
 我在 Playground 的“搜索”里输入“部落格怎麼做三個語系”。第一条是“多语系网站”分类页，第二条才是我写的 Jekyll 文章。每条结果都能看到分数、来源网址和命中的段落。右侧可以调整结果数量和相似度阈值。
 
-![在 Playground 里试搜多语言博客。分类页以 0.662 排第一，Jekyll 文章以 0.633 排第二](playground.webp){: w="1246" h="720" }
+![在 Playground 里试搜多语言博客。分类页以 0.662 排第一，Jekyll 文章以 0.633 排第二](playground.webp){: w="1318" h="832" }
 
 分类页也在索引里，所以搜索时会和文章一起排序。如果实例只需要收录文章，可以回到“设定”添加一条包含规则。保存后，整个实例都会重新建立索引。
 
-![路径过滤面板有“包含规则”和“排除规则”，并提示保存后会重新建立索引](path-filter.webp){: w="1076" h="816" }
+![路径过滤面板有“包含规则”和“排除规则”，并提示保存后会重新建立索引](path-filter.webp){: w="1148" h="928" }
 
 我想让三种语言共用一个索引，又希望各自的搜索框只显示同语种文章，后来选择在查询时再筛选。
 
@@ -126,7 +126,7 @@ npx wrangler ai-search create my-search --type web-crawler --source example.com
 
 为了让搜索框直接从浏览器查询，我在实例的“公共端点”标签页打开总开关。我只需要搜索结果，所以只开了“搜索端点”。
 
-![我开启的搜索端点是 https://search.justmao.com/search，聊天和 MCP 开关均已关闭](public-endpoint.webp){: w="1080" h="800" }
+![我开启的搜索端点是 https://search.justmao.com/search，聊天和 MCP 开关均已关闭](public-endpoint.webp){: w="1152" h="912" }
 
 按官方文档，Cloudflare 会生成 `https://<ID>.search.ai.cloudflare.com/` 这个网址，`<ID>` 是公开端点的标识符。截图里用的是我的自定义域名，设置方法在下文。
 
@@ -140,13 +140,13 @@ npx wrangler ai-search create my-search --type web-crawler --source example.com
 
 如果要在本地预览，也把实际使用的地址加进去，比如 `http://localhost:3000`。
 
-![授权主机列表里只有 justmao.com](authorized-hosts.webp){: w="800" h="420" }
+![授权主机列表里只有 justmao.com](authorized-hosts.webp){: w="872" h="532" }
 
 我用 curl 带上 `Origin: https://justmao.com` 检查，响应里有 `access-control-allow-origin` 头。换成别的来源后，响应就没有这个头了。浏览器根据这个 CORS 响应头判断网页能不能读取跨域响应。
 
 同一区域的“限速”默认每分钟 120 次，一个实例下开启的公开端点共用这个限额。我把本站设为每分钟 60 次，使用固定时间窗口，每隔一分钟重新计数。
 
-![我在限速面板设置每 1 分钟 60 次请求，使用固定时间窗口](rate-limit.webp){: w="500" h="440" }
+![我在限速面板设置每 1 分钟 60 次请求，使用固定时间窗口](rate-limit.webp){: w="572" h="552" }
 
 > 公开端点无需登录。知道网址的人仍可用 curl 或程序直接查询，用量会记到我的账号上。公开使用时，我会开启限速，再根据网站流量调整。
 {: .prompt-warning }
@@ -186,7 +186,7 @@ Cloudflare 的组件使用 Web Components，也就是浏览器能直接使用的
 
 我把示例贴到本站的一个页面上，输入“Claude Code sandbox”，下拉列表显示了 10 条结果。默认没有加筛选条件，所以分类页和其他语言的文章也出现在列表里。
 
-![搜索框查询 Claude Code sandbox 时显示 10 条结果，里面有分类页和不同语言的文章](snippet-test.webp){: w="520" h="540" }
+![搜索框查询 Claude Code sandbox 时显示 10 条结果，里面有分类页和不同语言的文章](snippet-test.webp){: w="592" h="652" }
 
 官方示例的脚本地址写的是 `v0.0.25`。我核实时，公开端点也提供 `v0.0.43`，和当时 npm 上的最新版一致。项目有打包流程的话，可以通过 npm 安装。
 
@@ -249,7 +249,7 @@ DNS 里要加一条 CNAME，指向原来的 `<ID>.search.ai.cloudflare.com`，�
 
 我的繁体中文、简体中文和英文版各自生成一份 sitemap，我就把三个网址都填进“特定网站地图”。三种语言的文章因此进入了同一个实例。
 
-![我填的三份 sitemap 分别是 https://justmao.com/zh-CN/sitemap.xml、https://justmao.com/en/sitemap.xml 和 https://justmao.com/sitemap.xml](sitemaps.webp){: w="1076" h="816" }
+![我填的三份 sitemap 分别是 https://justmao.com/zh-CN/sitemap.xml、https://justmao.com/en/sitemap.xml 和 https://justmao.com/sitemap.xml](sitemaps.webp){: w="1148" h="928" }
 
 搜索时，我用 `request-options` 把当前语言的路径范围带进请求，筛选索引里的 `folder` 字段。下面是繁体中文页面发出的条件。
 

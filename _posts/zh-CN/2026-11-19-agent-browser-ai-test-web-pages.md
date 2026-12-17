@@ -63,7 +63,7 @@ agent-browser --version
 agent-browser install
 ```
 
-![终端实际输出：npm 安装 agent-browser，出现 install-scripts 警告；agent-browser --version 显示 agent-browser 0.43.0；agent-browser install 下载 Chrome 158.0.8127.36 并安装成功](term-install.webp){: w="1102" h="636" }
+![终端实际输出：npm 安装 agent-browser，出现 install-scripts 警告；agent-browser --version 显示 agent-browser 0.43.0；agent-browser install 下载 Chrome 158.0.8127.36 并安装成功](term-install.webp){: w="1170" h="694" }
 _我在 Debian Linux 上的安装过程（实际输出）_
 
 npm 在安装时输出了 `install-scripts` 警告。警告说 `agent-browser@0.43.0` 的 postinstall 脚本还不在 allowScripts 列表里。它提示可以加 `--allow-scripts=agent-browser`，允许这个脚本运行。
@@ -182,9 +182,9 @@ agent-browser errors
 agent-browser screenshot shots/good.png
 ```
 
-![终端实际输出：open 打印 launched browser；snapshot -i 列出 e1 到 e3；fill @e2 和 click @e3 都显示 Done；wait --text "Thanks" 成功；get text "#msg" 返回 Thanks! We sent a confirmation to reader@example.com.；errors 没有输出](term-verify.webp){: w="1102" h="658" }
+![终端实际输出：open 打印 launched browser；snapshot -i 列出 e1 到 e3；fill @e2 和 click @e3 都显示 Done；wait --text "Thanks" 成功；get text "#msg" 返回 Thanks! We sent a confirmation to reader@example.com.；errors 没有输出](term-verify.webp){: w="1170" h="716" }
 
-![agent-browser 拍下的截图：Email 输入框填好了 reader@example.com，按钮下方出现绿色的感谢消息](page-good.webp){: w="1280" h="577" }
+![agent-browser 拍下的截图：Email 输入框填好了 reader@example.com，按钮下方出现绿色的感谢消息](page-good.webp){: w="1352" h="689" }
 _正常版本的感谢消息出现了，`errors` 也没有任何输出_
 
 这几条命令各自确认一件事：
@@ -250,9 +250,9 @@ agent-browser console
 agent-browser screenshot shots/broken.png
 ```
 
-![终端实际输出：fill 和 click 都显示 Done；wait --text "Thanks" 等待 5000ms 后超时；errors 报告 TypeError: Cannot set properties of null (setting 'textContent')，位置在 broken.html 第 15 行第 49 个字符](term-broken.webp){: w="1102" h="546" }
+![终端实际输出：fill 和 click 都显示 Done；wait --text "Thanks" 等待 5000ms 后超时；errors 报告 TypeError: Cannot set properties of null (setting 'textContent')，位置在 broken.html 第 15 行第 49 个字符](term-broken.webp){: w="1170" h="604" }
 
-![agent-browser 拍下的截图：Email 输入框已填好，点击 Subscribe 后按钮下方一片空白，没有感谢消息](page-broken.webp){: w="1280" h="577" }
+![agent-browser 拍下的截图：Email 输入框已填好，点击 Subscribe 后按钮下方一片空白，没有感谢消息](page-broken.webp){: w="1352" h="689" }
 _坏掉的版本在画面上看不出错误，只是什么都没出现_
 
 `fill` 和 `click` 都报告 `✓ Done`，光看这两行看不出问题。根据 README，`click` 在目标被遮挡、隐藏或禁用时会失败，所以 `Done` 只代表操作确实执行了，不代表页面做出了正确反应。
@@ -292,7 +292,7 @@ agent-browser close
 
 ![终端实际输出：snapshot -i 列出 heading、textbox "Email"、button "Subscribe" 三个元素；screenshot --annotate 保存文件并打印 [1] @e1、[2] @e2、[3] @e3 的对照表](term-annotate.webp){: w="1102" h="388" }
 
-![agent-browser 用 --annotate 拍下的截图：标题、Email 输入框、Subscribe 按钮分别框上红色的 1、2、3](page-annotated.webp){: w="1280" h="800" }
+![agent-browser 用 --annotate 拍下的截图：标题、Email 输入框、Subscribe 按钮分别框上红色的 1、2、3](page-annotated.webp){: w="1352" h="912" }
 _截图上的 [2]、[3] 就是 snapshot 里的 `@e2`、`@e3`_
 
 ## 步骤五：交给 AI 自己跑
@@ -377,7 +377,7 @@ agent-browser close
 agent-browser chat --model gpt-6.1-sol "Open http://localhost:8765/broken.html, type reader@example.com into the email field, click Subscribe, and check that a thank-you message appears. Also check the page for JavaScript errors. Tell me in two sentences whether the form works."
 ```
 
-![终端实际输出：chat 命令依次运行 skills get core、open、snapshot、fill @e2、click @e3、wait --text "Thank"、snapshot、skills get core --ref commands、errors、console，最后回答表单不能用，并引用 TypeError 与 broken.html:15:49](term-chat.webp){: w="1102" h="411" }
+![终端实际输出：chat 命令依次运行 skills get core、open、snapshot、fill @e2、click @e3、wait --text "Thank"、snapshot、skills get core --ref commands、errors、console，最后回答表单不能用，并引用 TypeError 与 broken.html:15:49](term-chat.webp){: w="1170" h="469" }
 _AI 自己跑了 10 条命令，结论和我手动跑的一样（实际输出）_
 
 AI 的结论和我手动跑的一样：它回答表单不能用，并引用了同一个 `TypeError` 和 `broken.html:15:49`。从开始到最后的 `close` 结束共 36 秒，它依次运行了这些命令：
@@ -406,7 +406,7 @@ AI 的结论和我手动跑的一样：它回答表单不能用，并引用了�
 - `--allowed-domains` 只允许列出的域名。根据官方文档，它会拦截页面导航，也会拦截图片、脚本、fetch 等子资源请求。
 - `--action-policy` 指定一个 JSON 格式的 policy 文件，列出哪些操作要拦截。
 
-![终端实际输出：用 --allowed-domains "localhost" 打开本地页面成功，open https://example.com 被拦截并显示 Domain 'example.com' is not in the allowed domains list；用官方示例 policy.json 时 eval 仍然运行并返回标题；换成加上 evaluate 的 policy-0.43.json 后，eval 被拦截](term-security.webp){: w="1102" h="883" }
+![终端实际输出：用 --allowed-domains "localhost" 打开本地页面成功，open https://example.com 被拦截并显示 Domain 'example.com' is not in the allowed domains list；用官方示例 policy.json 时 eval 仍然运行并返回标题；换成加上 evaluate 的 policy-0.43.json 后，eval 被拦截](term-security.webp){: w="1170" h="941" }
 _域名限制有效；官方示例里的 `"eval"` 在 0.43.0 拦不住，要写 `"evaluate"`（实际输出）_
 
 ### 域名限制：和文档一致

@@ -102,7 +102,7 @@ npx skills add shadcn/improve
 DISABLE_TELEMETRY=1 npx -y skills@1.9.0 add shadcn/improve --skill improve --agent claude-code -y
 ```
 
-![終端機實際輸出：skills 從 GitHub clone shadcn/improve，找到 1 個 skill，最後複製到 ~/improve-demo/bookmarks-api/.claude/skills/improve，並提醒 skill 會以 agent 的完整權限執行](term-install.webp){: w="1099" h="1087" }
+![終端機實際輸出：skills 從 GitHub clone shadcn/improve，找到 1 個 skill，最後複製到 ~/improve-demo/bookmarks-api/.claude/skills/improve，並提醒 skill 會以 agent 的完整權限執行](term-install.webp){: w="1108" h="1054" }
 _skill 被複製到專案的 .claude/skills/improve（實際輸出）_
 
 安裝工具會在專案根目錄寫一份 `skills-lock.json`，記下來源、commit 和檔案雜湊。這個 repo 沒有發布 GitHub Release。要確認實際裝到的內容，可以查這裡的 `commit`。
@@ -141,12 +141,12 @@ _skill 被複製到專案的 .claude/skills/improve（實際輸出）_
 | 類別 | 正確性、安全、測試 | 全部 9 類 | 全部 9 類 |
 | 列出的問題 | 約前 6 項，只列高信心的 | 完整表格 | 完整表格，含低信心的待查項目 |
 
-![終端機實際輸出：/improve quick 先列出 repo 檔案、讀完所有原始碼並跑 npm test，再用暫存資料庫啟動伺服器重現問題；回報沒有改動任何檔案，並說明 ADR 0001 的同步寫檔是刻意的選擇](term-quick.webp){: w="1099" h="887" }
+![終端機實際輸出：/improve quick 先列出 repo 檔案、讀完所有原始碼並跑 npm test，再用暫存資料庫啟動伺服器重現問題；回報沒有改動任何檔案，並說明 ADR 0001 的同步寫檔是刻意的選擇](term-quick.webp){: w="1108" h="854" }
 _它讀完所有檔案、跑了測試，再對真的伺服器重現問題（實際輸出）_
 
 專案很小，它沒有派 subagent，自己讀完全部程式碼。接著它用暫存資料庫啟動伺服器，逐一重現每個問題。
 
-![終端機實際輸出：五個問題依序是 exports 路徑穿越、分頁跳過第一頁、匯入沒套用 API 的驗證、錯誤輸入回 500 並洩漏路徑、測試太少；同步寫檔列在 Rejected；最後列出 quick 模式沒審查的範圍，並問要把哪幾項寫成計畫](term-findings.webp){: w="1099" h="1689" }
+![終端機實際輸出：五個問題依序是 exports 路徑穿越、分頁跳過第一頁、匯入沒套用 API 的驗證、錯誤輸入回 500 並洩漏路徑、測試太少；同步寫檔列在 Rejected；最後列出 quick 模式沒審查的範圍，並問要把哪幾項寫成計畫](term-findings.webp){: w="1108" h="1655" }
 _五個問題、一個被排除的項目，以及這次沒審查的範圍（實際輸出）_
 
 四個埋的問題都找到了，每一項都附上 `file:line`。能從 API 重現的，它也附上實際結果，例如 `GET /exports/..%2Fpackage.json` 回 200。
@@ -167,7 +167,7 @@ _五個問題、一個被排除的項目，以及這次沒審查的範圍（實�
 plan 1, 2, 3 and 4
 ```
 
-![終端機實際輸出：依序寫出 plans/001 到 004 四份計畫與 plans/README.md，說明每份計畫以 commit acf5380 為準、開頭先檢查程式碼有沒有變動、沒有改動原始碼，並列出各計畫的相依關係與一個要使用者決定的問題](term-plans.webp){: w="1099" h="1511" }
+![終端機實際輸出：依序寫出 plans/001 到 004 四份計畫與 plans/README.md，說明每份計畫以 commit acf5380 為準、開頭先檢查程式碼有沒有變動、沒有改動原始碼，並列出各計畫的相依關係與一個要使用者決定的問題](term-plans.webp){: w="1108" h="1477" }
 _四份計畫加一份索引，都寫在 plans/，原始碼沒有改動（實際輸出）_
 
 匯入需要共用 API 的 `validateBookmark`。advisor 把修正這個驗證函式的工作排成計畫 `003`，再把匯入驗證排成計畫 `004`。下表對照審查時的問題編號與寫成計畫後的編號。
@@ -239,7 +239,7 @@ Stop and report back (do not improvise) if:
 /improve execute 001
 ```
 
-![終端機實際輸出：先跑漂移檢查得到 DRIFT-OK，再派出標示 Sonnet 5.5 的 subagent 到獨立的 repo 副本執行計畫 001，並說明回報後會自己重跑完成條件、檢查範圍、讀完整個 diff，合併由使用者決定](term-execute.webp){: w="1099" h="776" }
+![終端機實際輸出：先跑漂移檢查得到 DRIFT-OK，再派出標示 Sonnet 5.5 的 subagent 到獨立的 repo 副本執行計畫 001，並說明回報後會自己重跑完成條件、檢查範圍、讀完整個 diff，合併由使用者決定](term-execute.webp){: w="1108" h="742" }
 _先跑漂移檢查，再派 Sonnet 5.5 到獨立的 worktree 執行（實際輸出）_
 
 advisor 先自己跑一次漂移檢查，結果是 `DRIFT-OK`。接著派出一個 subagent，畫面上標示的模型是 Sonnet 5.5。`plans/` 還沒提交，worktree 裡讀不到，所以計畫內容要直接貼進 subagent 的指示裡。
@@ -254,7 +254,7 @@ executor 在 `.claude/worktrees/` 底下自己的 worktree 工作，不會動到
 
 executor 花了 46 秒完成。advisor 沒有直接採信它的報告，而是自己在 worktree 裡驗收：
 
-![終端機實際輸出：advisor 在 executor 的 worktree 裡查看 commit 與 diff，核准計畫 001；列出 8 個測試全過、完成條件成立、只改了範圍內的兩個檔案，以及 executor 回報的三個偏離，最後說明沒有合併也沒有 push](term-verdict.webp){: w="1099" h="1221" }
+![終端機實際輸出：advisor 在 executor 的 worktree 裡查看 commit 與 diff，核准計畫 001；列出 8 個測試全過、完成條件成立、只改了範圍內的兩個檔案，以及 executor 回報的三個偏離，最後說明沒有合併也沒有 push](term-verdict.webp){: w="1108" h="1188" }
 _advisor 重跑完成條件、檢查範圍、讀過 diff 和測試後才核准（實際輸出）_
 
 它照 `references/closing-the-loop.md` 的四項檢查走：
@@ -278,7 +278,7 @@ APPROVE 之後，它把索引的狀態改成 DONE。它沒有合併，也沒有 
 /improve execute 002 haiku
 ```
 
-![終端機實際輸出：派出標示 Haiku 5.5 的 subagent 執行計畫 002，30 秒完成；advisor 用 git merge-tree 確認 001 與 002 的分支可以一起合併，接著核准計畫 002，列出測試、完成條件、範圍與 executor 報告的檢查結果](term-haiku.webp){: w="1099" h="1177" }
+![終端機實際輸出：派出標示 Haiku 5.5 的 subagent 執行計畫 002，30 秒完成；advisor 用 git merge-tree 確認 001 與 002 的分支可以一起合併，接著核准計畫 002，列出測試、完成條件、範圍與 executor 報告的檢查結果](term-haiku.webp){: w="1108" h="1143" }
 _Haiku 5.5 執行 30 秒，advisor 另外確認 001 和 002 的分支能一起合併（實際輸出）_
 
 Haiku 花 30 秒做完，同樣拿到 APPROVE。這次 advisor 多做了一件事，用 `git merge-tree` 確認 001 和 002 兩個分支一起合併不會衝突。
@@ -306,7 +306,7 @@ git switch advisor/001-block-export-path-traversal
 
 `branch` 只審查這個分支改過的檔案，以及呼叫這些檔案的程式碼。每個問題會標示是這個分支帶進來的（`introduced`），還是原本就有的（`pre-existing`）。
 
-![終端機實際輸出：branch 審查確認路徑穿越的修補有效，8 個測試全過。審查列出四項問題，其中第 2 項標為 introduced (the fix is incomplete)。最後建議把第 1 項寫成計畫 005，第 2 項併進計畫 003](term-branch.webp){: w="1099" h="1956" }
+![終端機實際輸出：branch 審查確認路徑穿越的修補有效，8 個測試全過。審查列出四項問題，其中第 2 項標為 introduced (the fix is incomplete)。最後建議把第 1 項寫成計畫 005，第 2 項併進計畫 003](term-branch.webp){: w="1108" h="1923" }
 _路徑穿越修好了，但它找到一個修補沒涵蓋的情況（實際輸出）_
 
 分支審查確認原本的路徑穿越已修補，8 個測試全過。第 2 項的標籤是 `introduced (the fix is incomplete)`。它指出一個修補未涵蓋的例外，有些無效檔名仍會收到 500 回應，訊息也會帶出伺服器的絕對路徑。
@@ -337,7 +337,7 @@ git push origin main
 /improve reconcile
 ```
 
-![終端機實際輸出：reconcile 回報 001 與 002 已合併，在 35fb742 上重跑 npm test 15 個全過；003 因為合併把程式碼往下推，計畫裡的行號過期，引用的程式碼仍一字不差，所以原地更新；004 沒有變動；沒有提交任何東西，plans/ 仍未納入版本控制](term-reconcile.webp){: w="1099" h="887" }
+![終端機實際輸出：reconcile 回報 001 與 002 已合併，在 35fb742 上重跑 npm test 15 個全過；003 因為合併把程式碼往下推，計畫裡的行號過期，引用的程式碼仍一字不差，所以原地更新；004 沒有變動；沒有提交任何東西，plans/ 仍未納入版本控制](term-reconcile.webp){: w="1108" h="854" }
 _兩份計畫驗證完成，003 只有行號過期，在原檔更新（實際輸出）_
 
 reconcile 依索引裡的狀態分別處理：

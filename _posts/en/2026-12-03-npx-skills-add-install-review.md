@@ -126,7 +126,7 @@ I chose Project and Symlink. After showing the install summary and security rati
 
 After the install, the CLI asked if I wanted to add `find-skills`, with Yes already selected.
 
-![After the install, the CLI asks whether to install find-skills, with Yes preselected](find-skills-prompt.webp){: w="914" h="524" }
+![After the install, the CLI asks whether to install find-skills, with Yes preselected](find-skills-prompt.webp){: w="921" h="522" }
 _The CLI asks about `find-skills` only once._
 
 I pressed Enter. The CLI installed `find-skills` globally in `~/.agents/skills/` and added a link in `~/.claude/skills/`. Snyk rates it Med Risk, but the CLI went ahead without a second confirmation.
@@ -229,7 +229,7 @@ In my tests, a flag changed the default answer at the confirmation prompt. If th
 - I blocked the CLI's connection to skills.sh and tried again. Without a rating to display, the CLI left out the table and the confirmation defaulted to Yes.
 - According to the source code, the CLI requests ratings only for repositories that GitHub confirms are public. That leaves out private repos and other Git hosts. I tried a local directory and a local Git repo (`file://`), and neither showed ratings.
 
-![Installing writing-guidelines in a terminal: Snyk rates it Med Risk, and the confirmation defaults to No](flagged-skill-confirm.webp){: w="1001" h="776" }
+![Installing writing-guidelines in a terminal: Snyk rates it Med Risk, and the confirmation defaults to No](flagged-skill-confirm.webp){: w="1008" h="774" }
 _A flag adds a "Review before installing" section below the ratings._
 
 The Review links show the findings and their dates. Snyk's June 12, 2026 review of `writing-guidelines` flags the rule file the skill downloads from GitHub on every run.

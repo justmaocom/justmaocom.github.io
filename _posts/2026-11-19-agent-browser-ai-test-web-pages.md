@@ -63,7 +63,7 @@ agent-browser --version
 agent-browser install
 ```
 
-![終端機實際輸出：npm 安裝 agent-browser，出現 install-scripts 警告；agent-browser --version 顯示 agent-browser 0.43.0；agent-browser install 下載 Chrome 158.0.8127.36 並安裝成功](term-install.webp){: w="1102" h="636" }
+![終端機實際輸出：npm 安裝 agent-browser，出現 install-scripts 警告；agent-browser --version 顯示 agent-browser 0.43.0；agent-browser install 下載 Chrome 158.0.8127.36 並安裝成功](term-install.webp){: w="1170" h="694" }
 _我在 Debian Linux 上的安裝過程（實際輸出）_
 
 npm 在安裝時印出了 `install-scripts` 警告。警告說 `agent-browser@0.43.0` 的 postinstall 腳本還不在 allowScripts 清單裡。它提示可以加 `--allow-scripts=agent-browser`，允許這個腳本執行。
@@ -182,9 +182,9 @@ agent-browser errors
 agent-browser screenshot shots/good.png
 ```
 
-![終端機實際輸出：open 印出 launched browser；snapshot -i 列出 e1 到 e3；fill @e2 和 click @e3 都顯示 Done；wait --text "Thanks" 成功；get text "#msg" 回傳 Thanks! We sent a confirmation to reader@example.com.；errors 沒有輸出](term-verify.webp){: w="1102" h="658" }
+![終端機實際輸出：open 印出 launched browser；snapshot -i 列出 e1 到 e3；fill @e2 和 click @e3 都顯示 Done；wait --text "Thanks" 成功；get text "#msg" 回傳 Thanks! We sent a confirmation to reader@example.com.；errors 沒有輸出](term-verify.webp){: w="1170" h="716" }
 
-![agent-browser 拍下的截圖：Email 欄位填好 reader@example.com，按鈕下方出現綠色的感謝訊息](page-good.webp){: w="1280" h="577" }
+![agent-browser 拍下的截圖：Email 欄位填好 reader@example.com，按鈕下方出現綠色的感謝訊息](page-good.webp){: w="1352" h="689" }
 _正常版本的感謝訊息出現了，`errors` 也沒有任何輸出_
 
 這幾個指令各自確認一件事：
@@ -250,9 +250,9 @@ agent-browser console
 agent-browser screenshot shots/broken.png
 ```
 
-![終端機實際輸出：fill 和 click 都顯示 Done；wait --text "Thanks" 等了 5000ms 逾時；errors 回報 TypeError: Cannot set properties of null (setting 'textContent')，位置在 broken.html 第 15 行第 49 字](term-broken.webp){: w="1102" h="546" }
+![終端機實際輸出：fill 和 click 都顯示 Done；wait --text "Thanks" 等了 5000ms 逾時；errors 回報 TypeError: Cannot set properties of null (setting 'textContent')，位置在 broken.html 第 15 行第 49 字](term-broken.webp){: w="1170" h="604" }
 
-![agent-browser 拍下的截圖：Email 欄位已填好，按下 Subscribe 後按鈕下方一片空白，沒有感謝訊息](page-broken.webp){: w="1280" h="577" }
+![agent-browser 拍下的截圖：Email 欄位已填好，按下 Subscribe 後按鈕下方一片空白，沒有感謝訊息](page-broken.webp){: w="1352" h="689" }
 _壞掉的版本在畫面上看不出錯誤，只是什麼都沒出現_
 
 `fill` 和 `click` 都回報 `✓ Done`，光看這兩行看不出問題。依 README，`click` 在目標被遮住、隱藏或停用時會失敗，所以 `Done` 只代表動作確實做了，不代表頁面有正確反應。
@@ -292,7 +292,7 @@ agent-browser close
 
 ![終端機實際輸出：snapshot -i 列出 heading、textbox "Email"、button "Subscribe" 三個元素；screenshot --annotate 存檔並印出 [1] @e1、[2] @e2、[3] @e3 的對照表](term-annotate.webp){: w="1102" h="388" }
 
-![agent-browser 用 --annotate 拍下的截圖：標題、Email 欄位、Subscribe 按鈕分別框上紅色的 1、2、3](page-annotated.webp){: w="1280" h="800" }
+![agent-browser 用 --annotate 拍下的截圖：標題、Email 欄位、Subscribe 按鈕分別框上紅色的 1、2、3](page-annotated.webp){: w="1352" h="912" }
 _截圖上的 [2]、[3] 就是 snapshot 裡的 `@e2`、`@e3`_
 
 ## 步驟五：交給 AI 自己跑
@@ -377,7 +377,7 @@ agent-browser close
 agent-browser chat --model gpt-6.1-sol "Open http://localhost:8765/broken.html, type reader@example.com into the email field, click Subscribe, and check that a thank-you message appears. Also check the page for JavaScript errors. Tell me in two sentences whether the form works."
 ```
 
-![終端機實際輸出：chat 指令依序執行 skills get core、open、snapshot、fill @e2、click @e3、wait --text "Thank"、snapshot、skills get core --ref commands、errors、console，最後回答表單不能用，並引用 TypeError 與 broken.html:15:49](term-chat.webp){: w="1102" h="411" }
+![終端機實際輸出：chat 指令依序執行 skills get core、open、snapshot、fill @e2、click @e3、wait --text "Thank"、snapshot、skills get core --ref commands、errors、console，最後回答表單不能用，並引用 TypeError 與 broken.html:15:49](term-chat.webp){: w="1170" h="469" }
 _AI 自己跑了 10 個指令，結論和我手動跑的一樣（實際輸出）_
 
 AI 的結論和我手動跑的一樣：它回答表單不能用，並引用了同一個 `TypeError` 和 `broken.html:15:49`。從開始到最後的 `close` 結束共 36 秒，它依序跑了這些指令：
@@ -406,7 +406,7 @@ AI 的結論和我手動跑的一樣：它回答表單不能用，並引用了�
 - `--allowed-domains` 只允許列出的網域。依官方文件，它會擋掉頁面導覽，也會擋掉圖片、腳本、fetch 等子資源請求。
 - `--action-policy` 指定一個 JSON 格式的 policy 檔，列出哪些動作要擋。
 
-![終端機實際輸出：用 --allowed-domains "localhost" 開本機頁面成功，open https://example.com 被擋下並顯示 Domain 'example.com' is not in the allowed domains list；用官方範例 policy.json 時 eval 仍然執行並回傳標題；換成加上 evaluate 的 policy-0.43.json 後，eval 被擋下](term-security.webp){: w="1102" h="883" }
+![終端機實際輸出：用 --allowed-domains "localhost" 開本機頁面成功，open https://example.com 被擋下並顯示 Domain 'example.com' is not in the allowed domains list；用官方範例 policy.json 時 eval 仍然執行並回傳標題；換成加上 evaluate 的 policy-0.43.json 後，eval 被擋下](term-security.webp){: w="1170" h="941" }
 _網域限制有效；官方範例的 `"eval"` 在 0.43.0 擋不住，要寫 `"evaluate"`（實際輸出）_
 
 ### 網域限制：和文件一致

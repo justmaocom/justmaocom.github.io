@@ -63,7 +63,7 @@ agent-browser --version
 agent-browser install
 ```
 
-![Real terminal output: npm installs agent-browser and prints an install-scripts warning; agent-browser --version prints agent-browser 0.43.0; agent-browser install downloads and installs Chrome 158.0.8127.36](term-install.webp){: w="1102" h="636" }
+![Real terminal output: npm installs agent-browser and prints an install-scripts warning; agent-browser --version prints agent-browser 0.43.0; agent-browser install downloads and installs Chrome 158.0.8127.36](term-install.webp){: w="1170" h="694" }
 _My install on Debian Linux (real output)_
 
 npm printed an `install-scripts` warning during the install. It said the postinstall script of `agent-browser@0.43.0` wasn't covered by allowScripts yet. It suggested `--allow-scripts=agent-browser` to let that script run.
@@ -182,9 +182,9 @@ agent-browser errors
 agent-browser screenshot shots/good.png
 ```
 
-![Real terminal output: open prints launched browser; snapshot -i lists e1 to e3; fill @e2 and click @e3 both show Done; wait --text "Thanks" succeeds; get text "#msg" returns Thanks! We sent a confirmation to reader@example.com.; errors prints nothing](term-verify.webp){: w="1102" h="658" }
+![Real terminal output: open prints launched browser; snapshot -i lists e1 to e3; fill @e2 and click @e3 both show Done; wait --text "Thanks" succeeds; get text "#msg" returns Thanks! We sent a confirmation to reader@example.com.; errors prints nothing](term-verify.webp){: w="1170" h="716" }
 
-![Screenshot taken by agent-browser: the Email field contains reader@example.com, and a green thank-you message appears below the button](page-good.webp){: w="1280" h="577" }
+![Screenshot taken by agent-browser: the Email field contains reader@example.com, and a green thank-you message appears below the button](page-good.webp){: w="1352" h="689" }
 _In the working version, the message appears and `errors` prints nothing_
 
 Each command checks one thing:
@@ -250,9 +250,9 @@ agent-browser console
 agent-browser screenshot shots/broken.png
 ```
 
-![Real terminal output: fill and click both show Done; wait --text "Thanks" times out after 5000ms; errors reports TypeError: Cannot set properties of null (setting 'textContent') at line 15, column 49 of broken.html](term-broken.webp){: w="1102" h="546" }
+![Real terminal output: fill and click both show Done; wait --text "Thanks" times out after 5000ms; errors reports TypeError: Cannot set properties of null (setting 'textContent') at line 15, column 49 of broken.html](term-broken.webp){: w="1170" h="604" }
 
-![Screenshot taken by agent-browser: the Email field is filled in, but after clicking Subscribe the area below the button is empty, with no thank-you message](page-broken.webp){: w="1280" h="577" }
+![Screenshot taken by agent-browser: the Email field is filled in, but after clicking Subscribe the area below the button is empty, with no thank-you message](page-broken.webp){: w="1352" h="689" }
 _In the broken version, nothing on screen shows an error, and the message never appears_
 
 `fill` and `click` both reported `✓ Done`, so those two lines show no problem. According to the README, `click` fails when the target is covered, hidden, or disabled. So `Done` only means the action happened, not that the page responded correctly.
@@ -292,7 +292,7 @@ agent-browser close
 
 ![Real terminal output: snapshot -i lists three elements, a heading, textbox "Email", and button "Subscribe"; screenshot --annotate saves the file and prints a legend mapping [1] @e1, [2] @e2, and [3] @e3](term-annotate.webp){: w="1102" h="388" }
 
-![Screenshot taken by agent-browser with --annotate: the heading, the Email field, and the Subscribe button are boxed in red and labeled 1, 2, and 3](page-annotated.webp){: w="1280" h="800" }
+![Screenshot taken by agent-browser with --annotate: the heading, the Email field, and the Subscribe button are boxed in red and labeled 1, 2, and 3](page-annotated.webp){: w="1352" h="912" }
 _Labels [2] and [3] on the screenshot are `@e2` and `@e3` from the snapshot_
 
 ## Step 5: Let the AI run it
@@ -377,7 +377,7 @@ Then I asked the `gpt-6.1-sol` model to check the broken page:
 agent-browser chat --model gpt-6.1-sol "Open http://localhost:8765/broken.html, type reader@example.com into the email field, click Subscribe, and check that a thank-you message appears. Also check the page for JavaScript errors. Tell me in two sentences whether the form works."
 ```
 
-![Real terminal output: the chat command runs skills get core, open, snapshot, fill @e2, click @e3, wait --text "Thank", snapshot, skills get core --ref commands, errors, and console, then answers that the form doesn't work, quoting the TypeError and broken.html:15:49](term-chat.webp){: w="1102" h="411" }
+![Real terminal output: the chat command runs skills get core, open, snapshot, fill @e2, click @e3, wait --text "Thank", snapshot, skills get core --ref commands, errors, and console, then answers that the form doesn't work, quoting the TypeError and broken.html:15:49](term-chat.webp){: w="1170" h="469" }
 _The AI ran 10 commands on its own and reached the same conclusion I did by hand (real output)_
 
 The AI reached the same conclusion I did by hand: it answered that the form doesn't work, and cited the same `TypeError` and `broken.html:15:49`. The run took 36 seconds from start to the final `close`, and it ran these commands in order:
@@ -406,7 +406,7 @@ I tested two settings:
 - `--allowed-domains` allows only the listed domains. According to the docs, it blocks page navigation and also subresource requests such as images, scripts, and fetch.
 - `--action-policy` points to a JSON policy file that lists which actions to block.
 
-![Real terminal output: with --allowed-domains "localhost", the local page opens, and open https://example.com is blocked with Domain 'example.com' is not in the allowed domains list; with the docs' example policy.json, eval still runs and returns the title; with policy-0.43.json, which adds evaluate, eval is blocked](term-security.webp){: w="1102" h="883" }
+![Real terminal output: with --allowed-domains "localhost", the local page opens, and open https://example.com is blocked with Domain 'example.com' is not in the allowed domains list; with the docs' example policy.json, eval still runs and returns the title; with policy-0.43.json, which adds evaluate, eval is blocked](term-security.webp){: w="1170" h="941" }
 _The domain limit works; the docs' `"eval"` doesn't block anything in 0.43.0, so add `"evaluate"` (real output)_
 
 ### Domain limit: matches the docs

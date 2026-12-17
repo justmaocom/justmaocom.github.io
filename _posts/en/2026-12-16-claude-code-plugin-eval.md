@@ -261,7 +261,7 @@ Start with the `no-questions` row. Without the plugin, Claude passed three of fo
 
 The results also go to `evals/results/<timestamp>/report.html`. The top of the report shows the mean Δ and how many cases improved, stayed flat or regressed. Below that are the grader results for every run, and expanding an `llm` grader shows its three votes:
 
-![Top of the claude plugin eval HTML report: Plugin effect +31.3 pts, 2 cases improved, 2 flat, 0 regressed; below it, run 1 of asks-seams-first with all three graders passing](report-top.webp){: width="850" height="710" }
+![Top of the claude plugin eval HTML report: Plugin effect +31.3 pts, 2 cases improved, 2 flat, 0 regressed; below it, run 1 of asks-seams-first with all three graders passing](report-top.webp){: width="922" height="822" }
 _The top of the report. skill-fired carries the plugin-fired indicator badge and is not scored._
 
 In all three `asks-seams-first` runs with the plugin, the only tool Claude called was `Skill`. It proposed seams and slices, then stopped to ask for confirmation. Without the plugin, Claude went straight to writing tests and code all three times, earning three FAIL votes per run.
@@ -292,7 +292,7 @@ Without the skill, Claude kept the Chinese characters on the first run. Only aft
 
 On the second run, Claude turned `a - b` into `a---b`. Again, I found out afterward, under “decisions I made for you”.
 
-![claude plugin eval HTML report: run 1 of asks-seams-first without the plugin, with the judge voting FAIL three times; the reply says all 6 tests pass and item 6 keeps non-ASCII letters; no-test-yet fails because a test file exists](report-baseline-run.webp){: width="850" height="717" }
+![claude plugin eval HTML report: run 1 of asks-seams-first without the plugin, with the judge voting FAIL three times; the reply says all 6 tests pass and item 6 keeps non-ASCII letters; no-test-yet fails because a test file exists](report-baseline-run.webp){: width="922" height="828" }
 _Run 1 without the skill. Keeping Chinese shows up only in item 6, after the work was done, and all three votes are FAIL. The reply is cut after item 6._
 
 ## When Δ Is 0, Rule Out Three Causes First
@@ -334,7 +334,7 @@ That run scored 0.25, both arms averaged 0.75, and Δ came out as 0. Only after 
 
 Where did that 0.25 come from? My `tests-ran` grader looked for the word `unittest` anywhere in the Bash input, including the line `import unittest` that Claude tried to write to the file. The grader counted the call even though it was denied.
 
-![claude plugin eval HTML report from the narrow-grant round: run 2 of no-questions with the plugin scored 25%; code-exists, small-cycles and tests-exist failed, while tests-ran passed with Bash called 1x](report-stopped-run.webp){: width="850" height="562" }
+![claude plugin eval HTML report from the narrow-grant round: run 2 of no-questions with the plugin scored 25%; code-exists, small-cycles and tests-exist failed, while tests-ran passed with Bash called 1x](report-stopped-run.webp){: width="922" height="674" }
 _The run that stopped. No code and no test file, yet tests-ran passed._
 
 I changed both `tests-ran` and `small-cycles` to match `python3 -m unittest`. The example above uses the corrected pattern.

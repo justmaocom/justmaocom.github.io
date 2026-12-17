@@ -115,7 +115,7 @@ npx -y modern-web-guidance@1.0.1 search "submit on enter key"
 npx -y modern-web-guidance@1.0.1 retrieve ime-safe-enter-submit | head -n 12
 ```
 
-![Actual terminal output: search "submit on enter key" returns 10 entries with id and description, the first being ime-safe-enter-submit; retrieve ime-safe-enter-submit prints the start of the guide, which explains that IME users press Enter to confirm a candidate](term-search.webp){: w="1100" h="1199" }
+![Actual terminal output: search "submit on enter key" returns 10 entries with id and description, the first being ime-safe-enter-submit; retrieve ime-safe-enter-submit prints the start of the guide, which explains that IME users press Enter to confirm a candidate](term-search.webp){: w="1102" h="1175" }
 _search returns JSON and retrieve prints the full guide. Only the first 12 lines are shown (actual output)._
 
 `search` returned 10 results, each with an `id` and a `description`. The first one, `ime-safe-enter-submit`, is the one I wanted.
@@ -148,14 +148,14 @@ npx -y modern-web-guidance@1.0.1 install --agent claude-code -y
 
 `--agent` and `-y` are options of `skills add`, and `install` passes any extra options straight through to it. `--agent claude-code` installs only for Claude Code, and `-y` skips the confirmation prompts.
 
-![Actual terminal output: install detects the claude agent and installs non-interactively, clones the repository from GitHub, finds 2 skills, selects modern-web-guidance, and copies it to ./.claude/skills/modern-web-guidance](term-install.webp){: w="1100" h="1002" }
+![Actual terminal output: install detects the claude agent and installs non-interactively, clones the repository from GitHub, finds 2 skills, selects modern-web-guidance, and copies it to ./.claude/skills/modern-web-guidance](term-install.webp){: w="1102" h="978" }
 _I ran it inside Claude Code, so the first line says the claude agent was detected (actual output)._
 
 Because I ran it inside Claude Code, `skills` detected an agent environment and installed without asking anything. In a normal terminal, it may ask which agents to install for and whether to install in the project or globally.
 
 The last line of output says to review skills before use, in these words: "Review skills before use; they run with full agent permissions." So I checked the installed files first. Two things appeared in the project:
 
-![Actual terminal output: skills-lock.json records source, commit 64a6d708f5a43f2cd3fde5d4d7db3905ba1bdf65, and computedHash; .claude/skills/modern-web-guidance contains only guides and SKILL.md; guides contains 210 Markdown files](term-lock.webp){: w="1100" h="608" }
+![Actual terminal output: skills-lock.json records source, commit 64a6d708f5a43f2cd3fde5d4d7db3905ba1bdf65, and computedHash; .claude/skills/modern-web-guidance contains only guides and SKILL.md; guides contains 210 Markdown files](term-lock.webp){: w="1102" h="584" }
 
 - `.claude/skills/modern-web-guidance/`: only `SKILL.md` and `guides/`, without the CLI itself. After installing, read `.claude/skills/modern-web-guidance/SKILL.md`.
 - `skills-lock.json`: records which GitHub commit the skill came from (`64a6d70`) and a content hash. Commit this file along with the skill.
@@ -386,7 +386,7 @@ Run this in the project root:
 npx -y modern-web-guidance@1.0.1 legacy-scan .
 ```
 
-![Actual terminal output: legacy-scan finds 6 items across 5 guides: dialog at app.js:41, form-fields-automatically-fit-contents at app.js:13 and app.js:19, ime-safe-enter-submit at app.js:25, js at app.js:46, and validate-input-after-interaction at style.css:7, each with Keep when and Drop when](term-scan-before.webp){: w="1100" h="1667" }
+![Actual terminal output: legacy-scan finds 6 items across 5 guides: dialog at app.js:41, form-fields-automatically-fit-contents at app.js:13 and app.js:19, ime-safe-enter-submit at app.js:25, js at app.js:46, and validate-input-after-interaction at style.css:7, each with Keep when and Drop when](term-scan-before.webp){: w="1102" h="1643" }
 _It found all five legacy patterns, and the auto-grow code counted as two items (actual output)._
 
 The result was 6 findings across 5 guides. The auto-grow code was counted twice: once at line 19, where it measures `scrollHeight`, and once at line 13, where `post()` calls `autosize()`.
@@ -466,7 +466,7 @@ Finally, I reran the scan myself in the project root:
 npx -y modern-web-guidance@1.0.1 legacy-scan .
 ```
 
-![Actual terminal output: legacy-scan reports 0 findings from 38 qualified guides and notes that it covers only about 20% of the guides](term-scan-after.webp){: w="1100" h="287" }
+![Actual terminal output: legacy-scan reports 0 findings from 38 qualified guides and notes that it covers only about 20% of the guides](term-scan-after.webp){: w="1102" h="263" }
 _After the changes, the rescan found 0 items (actual output)._
 
 The output also reminds you that `legacy-scan` covers only 38 guides. Zero findings only means the rules from those 38 guides found nothing more. It doesn't check patterns covered by the other guides.
@@ -511,12 +511,12 @@ The first time I use it on an existing project, I'd choose this kind of prompt. 
 
 I ran the same actions on the before and after pages, then compared screenshots. The first pair shows the page just after it opens:
 
-![Guestbook before and after, side by side. On the left, before: the empty textarea already has a red border and red background. On the right, after: the textarea has a normal gray border](pair-load.webp){: w="2584" h="840" }
+![Guestbook before and after, side by side. On the left, before: the empty textarea already has a red border and red background. On the right, after: the textarea has a normal gray border](pair-load.webp){: w="2656" h="952" }
 _Left: before, with the error style showing on load. Right: after, with the normal style._
 
 The original textarea has `required` and is empty, so it matches `:invalid` as soon as the page loads, and the user sees a red border before typing anything. After the switch to `:user-invalid`, the error style appears only after the user interacts or tries to submit. When I clicked Post on the empty updated page, the red border and the error message appeared:
 
-![The new guestbook after clicking Post with an empty textarea: the textarea has a red border and the message "Enter a message before posting." appears below it](page-empty-submit.webp){: w="1280" h="840" }
+![The new guestbook after clicking Post with an empty textarea: the textarea has a red border and the message "Enter a message before posting." appears below it](page-empty-submit.webp){: w="1352" h="952" }
 
 The second pair tests the IME. Through the DevTools Protocol, I simulated a Chinese IME in the middle of composing, so the textarea held an unconfirmed "你好" (hello), and then sent one Enter. These are the two steps from the script. The events that release Enter and commit the text come after them and are left out here:
 
@@ -527,7 +527,7 @@ await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Ent
 
 I also attached a `keydown` listener to the textarea that only logs and doesn't intercept anything. Both versions received an event with `key: "Enter"`, `keyCode: 229`, and `isComposing: true`.
 
-![Guestbook before and after, side by side. On the left, before: "你好" is still being composed in the textarea, and the message list already has a "你好" entry. On the right, after: the textarea contains "你好" and the list is empty](pair-ime.webp){: w="2584" h="840" }
+![Guestbook before and after, side by side. On the left, before: "你好" is still being composed in the textarea, and the message list already has a "你好" entry. On the right, after: the textarea contains "你好" and the list is empty](pair-ime.webp){: w="2656" h="952" }
 _Left: before, the Enter meant to confirm the IME candidate posted "你好". Right: after, nothing was posted._
 
 The original version posted the still-composing "你好" as a message. The updated version saw `isComposing` was `true` and didn't post it, so the message list stayed empty.
@@ -550,7 +550,7 @@ First, what matched the earlier run:
 
 The new sample is a campsite booking page, with three files in `web/`. `legacy-scan` found 5 findings across 5 guides:
 
-![Actual terminal output: legacy-scan finds 5 findings across 5 guides in the campsite example: animate-to-intrinsic-sizes at style.css:11, dark-mode at style.css:18, js at app.js:9, secure-external-subresources at index.html:8, and validate-input-after-interaction at style.css:6](term-campsite-scan.webp){: w="1100" h="1593" }
+![Actual terminal output: legacy-scan finds 5 findings across 5 guides in the campsite example: animate-to-intrinsic-sizes at style.css:11, dark-mode at style.css:18, js at app.js:9, secure-external-subresources at index.html:8, and validate-input-after-interaction at style.css:6](term-campsite-scan.webp){: w="1102" h="1569" }
 _Second machine, my own example (actual output)_
 
 This table lists the legacy patterns I put in and whether the scan found them:
@@ -592,7 +592,7 @@ So the agent also changes code outside the scan results, and doesn't always appl
 
 I again drove headless Chrome 156 through the DevTools Protocol, simulating an IME composing "溪邊" (riverside) and pressing Enter. Besides the original (A) and Codex's version (B), I made a control version (C) that only changes A's condition to `e.key === 'Enter'`:
 
-![Three versions of the campsite page side by side, each after pressing Enter during IME composition. A uses keyCode === 13: 0 results, and the required fields are red on load. B is the Codex version: 0 results, and the fields look normal. C is the control with e.key === 'Enter': it already searched and shows 溪邊 A1 riverside, and the fields are red](trio-campsite-ime.webp){: w="1954" h="696" }
+![Three versions of the campsite page side by side, each after pressing Enter during IME composition. A uses keyCode === 13: 0 results, and the required fields are red on load. B is the Codex version: 0 results, and the fields look normal. C is the control with e.key === 'Enter': it already searched and shows 溪邊 A1 riverside, and the fields are red](trio-campsite-ime.webp){: w="2026" h="808" }
 _A: the original keyCode === 13. B: after Codex. C: control, changed only to e.key === 'Enter'._
 
 All three versions received an event with `key: "Enter"`, `keyCode: 229`, and `isComposing: true`. The results:
@@ -611,7 +611,7 @@ By default, `legacy-scan` skips folders that look like docs, examples, or tests,
 
 When I put the same sample under `demo/` and scanned it, the result was 0, and the last line said `Skipped 3 docs and test files`. Only with `--include-docs-and-tests` did it find the 5 findings.
 
-![Actual terminal output: with the example in a demo folder, legacy-scan reports 0 findings and says Skipped 3 docs and test files; with --include-docs-and-tests it finds 5](term-demo-skip.webp){: w="1100" h="460" }
+![Actual terminal output: with the example in a demo folder, legacy-scan reports 0 findings and says Skipped 3 docs and test files; with --include-docs-and-tests it finds 5](term-demo-skip.webp){: w="1102" h="436" }
 
 If you put your sample under `demo/` when following along, remember to add that option, or use a different folder name.
 

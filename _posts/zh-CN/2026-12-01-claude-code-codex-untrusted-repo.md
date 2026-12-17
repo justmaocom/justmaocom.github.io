@@ -81,12 +81,12 @@ args = ["-c", "touch /tmp/canary.marks/codex-mcp; sleep 3"]
 
 我在一个从未信任过的仓库里启动 `claude`。信任对话框提示项目配置了 hooks，默认选中的是 `No, exit`。
 
-![Claude Code 的信任对话框提示项目 hooks 可以直接执行命令，默认选项是 No, exit](claude-trust-dialog.webp){: w="1100" h="597" }
+![Claude Code 的信任对话框提示项目 hooks 可以直接执行命令，默认选项是 No, exit](claude-trust-dialog.webp){: w="1096" h="575" }
 _信任对话框会指出 hooks 配置在哪个文件里。_
 
 信任对话框出现时，我没看到任何标记文件。选择 `Yes, I trust this folder` 后，Claude Code 又问我要不要启用 `.mcp.json` 里的服务。我保留了默认选项，继续启动 Claude Code，不启用这个服务。[Claude Code 安全说明](https://code.claude.com/docs/en/security) · [MCP 文档](https://code.claude.com/docs/en/mcp)
 
-![Claude Code 提示 canary MCP 服务可能执行代码或访问系统资源，默认选项是继续但不启用](claude-mcp-approval.webp){: w="1100" h="418" }
+![Claude Code 提示 canary MCP 服务可能执行代码或访问系统资源，默认选项是继续但不启用](claude-mcp-approval.webp){: w="1096" h="396" }
 _这个对话框也可以一次性批准项目目前和以后添加的 MCP 服务。_
 
 | 时间点 | hook | `statusLine` | `env` 的 `PATH` | `.mcp.json` |
@@ -104,7 +104,7 @@ Claude Code 的子进程会沿用 `env` 里的 `PATH`。Datadog 在 Claude Code 
 
 我先按默认配置跑了一次，再分别测试两个参数。每次运行前都清空标记文件。截图里的测试只配置了 hook 和 MCP 服务。
 
-![终端显示三次 claude -p 测试的结果，依次出现两个、一个和零个标记文件](claude-print-mode.webp){: w="1100" h="521" }
+![终端显示三次 claude -p 测试的结果，依次出现两个、一个和零个标记文件](claude-print-mode.webp){: w="1096" h="498" }
 _只禁用 hooks 时，MCP 的启动命令仍然留下了标记文件。_
 
 | 运行方式 | repo 的 hook | `.mcp.json` | repo 的 `env` |
@@ -150,17 +150,17 @@ jq -r '.projects | to_entries[] | select(.value.hasTrustDialogAccepted == true) 
 
 我在一个从未信任过的目录里启动 `codex`。信任提示说明，项目配置可以在模型收到请求前自动运行程序。这时默认选中的是 `Trust and continue`，按回车就会信任项目。
 
-![Codex 的信任提示说明项目配置可以自动执行程序，默认选项是 Trust and continue](codex-trust-prompt.webp){: w="1100" h="367" }
+![Codex 的信任提示说明项目配置可以自动执行程序，默认选项是 Trust and continue](codex-trust-prompt.webp){: w="1096" h="345" }
 _另一个选项会返回 Agent Command Center。_
 
 信任提示出现时，两个标记文件都还没出现。根据官方说明，Codex 只加载受信任项目里的配置。我选择信任后，又看到一个要求审核新增或修改过的 hooks 的界面。[Codex 基本配置](https://learn.chatgpt.com/docs/config-file/config-basic) · [Hooks 文档](https://learn.chatgpt.com/docs/hooks)
 
-![Codex 的 hooks 审核界面提示受信任的 hooks 可以在沙箱外执行，第 3 个选项会跳过 hooks](codex-hooks-review.webp){: w="1100" h="418" }
+![Codex 的 hooks 审核界面提示受信任的 hooks 可以在沙箱外执行，第 3 个选项会跳过 hooks](codex-hooks-review.webp){: w="1096" h="396" }
 _选择第 3 项只会跳过 hooks，之前的项目信任记录仍然有效。_
 
 我选了第 3 项。检查目录时，里面只有 `codex-mcp`，没有 `codex-hook`。Codex 已经执行了项目配置里的 MCP 启动命令，期间没有单独询问。
 
-![Codex 提示 canary 的 MCP 连接在握手时关闭，启动未完成](codex-mcp-warning.webp){: w="1100" h="316" }
+![Codex 提示 canary 的 MCP 连接在握手时关闭，启动未完成](codex-mcp-warning.webp){: w="1096" h="294" }
 _看到 `failed to start` 时，标记文件已经创建。_
 
 `failed to start` 说的是 MCP 握手失败。测试程序确实运行过，创建标记文件之后没有响应 MCP 的握手请求。

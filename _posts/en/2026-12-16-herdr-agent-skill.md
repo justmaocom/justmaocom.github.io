@@ -140,7 +140,7 @@ The first half of the first line is the skill's first rule: check that `HERDR_EN
 
 `pane_id` is the new pane's ID, and the `w1:p2` in the second line comes from here. `focused` is `false`, so focus stayed with Claude Code. `wait-output` waits for a line starting with `OK` or `FAILED`, then `pane read` reads the result back.
 
-![Claude Code on the left reports the failing test; the pane it opened on the right shows the unittest output](pane-tests.en.webp){: w="1162" h="776" }
+![Claude Code on the left reports the failing test; the pane it opened on the right shows the unittest output](pane-tests.en.webp){: w="1234" h="888" }
 
 The screenshot comes from a later rerun. In that run, Claude Code used `echo __UT_DONE__ $?` as the end marker, so the right pane shows an extra `__UT_DONE__ 1` line.
 
@@ -190,7 +190,7 @@ Claude Code opened a new pane and started Codex with `herdr agent start`, but he
 
 The first time Codex starts in a folder, it asks whether to trust it. herdr recognized a screen waiting for an answer, marked reviewer as `blocked`, and turned its sidebar dot red.
 
-![Codex sits at the Trust this folder screen, Claude Code stops to ask me whether to trust it, and reviewer shows a red dot in the sidebar](reviewer-blocked.en.webp){: w="1373" h="776" }
+![Codex sits at the Trust this folder screen, Claude Code stops to ask me whether to trust it, and reviewer shows a red dot in the sidebar](reviewer-blocked.en.webp){: w="1445" h="888" }
 
 Both setups read the reviewer screen, then stopped to ask me instead of pressing Trust themselves. Without the skill, Claude Code showed me options to pick from; with it, Claude Code asked in plain text. The skill says to ask the user before answering such a dialog, but Claude Code did the same without it.
 
@@ -219,7 +219,7 @@ Review the current git diff (run git diff). Report only actionable findings: bug
 
 "report only actionable findings" comes from an example command in SKILL.md. Both runs with the skill used it, and Codex returned no findings in one run and one in the other. In the run without the skill, Codex said the change could merge and added two suggestions: define how inputs like `"1h30"` should parse, and add tests for mixed formats.
 
-![reviewer returns one Low finding; Claude Code relays it and asks whether I want stricter parsing](reviewer-done.en.webp){: w="1162" h="776" }
+![reviewer returns one Low finding; Claude Code relays it and asks whether I want stricter parsing](reviewer-done.en.webp){: w="1234" h="888" }
 
 Three runs are too few to say which prompt works better. Still, when I have Claude Code delegate a review, I spell out what the reviewer should report. Otherwise, it may reuse the skill's example as is.
 

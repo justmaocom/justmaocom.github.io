@@ -104,7 +104,7 @@ npx skills add shadcn/improve
 DISABLE_TELEMETRY=1 npx -y skills@1.9.0 add shadcn/improve --skill improve --agent claude-code -y
 ```
 
-![Terminal output: skills clones shadcn/improve from GitHub, finds 1 skill, copies it to ~/improve-demo/bookmarks-api/.claude/skills/improve, and warns that skills run with the agent's full permissions](term-install.webp){: w="1099" h="1087" }
+![Terminal output: skills clones shadcn/improve from GitHub, finds 1 skill, copies it to ~/improve-demo/bookmarks-api/.claude/skills/improve, and warns that skills run with the agent's full permissions](term-install.webp){: w="1108" h="1054" }
 _The skill is copied into the project's .claude/skills/improve (actual output)._
 
 The installer writes `skills-lock.json` in the project root with the source, commit, and file hash. The repo has no GitHub releases. Check the `commit` here to see exactly what you installed.
@@ -143,12 +143,12 @@ In Claude Code, type:
 | Categories | Correctness, security, tests | All 9 | All 9 |
 | Findings listed | About the top 6, high confidence only | Full table | Full table, including low-confidence items to check |
 
-![Terminal output: /improve quick lists the repo files, reads all source and runs npm test, then starts the server with a temp database to reproduce the problems. It reports no files changed and notes that the sync file writes in ADR 0001 are deliberate](term-quick.webp){: w="1099" h="887" }
+![Terminal output: /improve quick lists the repo files, reads all source and runs npm test, then starts the server with a temp database to reproduce the problems. It reports no files changed and notes that the sync file writes in ADR 0001 are deliberate](term-quick.webp){: w="1108" h="854" }
 _It read every file, ran the tests, and reproduced the problems against a real server (actual output)._
 
 The project is small, so it started no subagents and read all the code itself. Then it started the server with a temp database and reproduced each problem.
 
-![Terminal output: five findings in order are exports path traversal, pagination skipping page 1, import skipping the API's validation, bad input returning 500 and leaking a path, and too few tests. Sync file writes are listed under Rejected. At the end it lists what quick mode did not audit and asks which items to plan](term-findings.webp){: w="1099" h="1689" }
+![Terminal output: five findings in order are exports path traversal, pagination skipping page 1, import skipping the API's validation, bad input returning 500 and leaking a path, and too few tests. Sync file writes are listed under Rejected. At the end it lists what quick mode did not audit and asks which items to plan](term-findings.webp){: w="1108" h="1655" }
 _Five findings, one rejected item, and the scope this run did not audit (actual output)._
 
 It found all four planted problems, each with a `file:line`. Where the API could reproduce a problem, it attached the result too. For example, `GET /exports/..%2Fpackage.json` returned 200.
@@ -171,7 +171,7 @@ Reply with the items to do:
 plan 1, 2, 3 and 4
 ```
 
-![Terminal output: writes four plans, plans/001 to 004, plus plans/README.md. It says each plan is based on commit acf5380 and starts by checking whether the code changed, that no source code was changed, and lists the plans' dependencies and one question for the user](term-plans.webp){: w="1099" h="1511" }
+![Terminal output: writes four plans, plans/001 to 004, plus plans/README.md. It says each plan is based on commit acf5380 and starts by checking whether the code changed, that no source code was changed, and lists the plans' dependencies and one question for the user](term-plans.webp){: w="1108" h="1477" }
 _Four plans and an index, all in plans/, with no source changes (actual output)._
 
 Imports need to share the API's `validateBookmark` function. The advisor put the fix to that function in plan `003` and the import changes in plan `004`. Here's how the original findings map to the plans.
@@ -243,7 +243,7 @@ Plan `004` changes the return value of `importFromFile` from a number to `{ impo
 /improve execute 001
 ```
 
-![Terminal output: it runs the drift check and gets DRIFT-OK, then sends a subagent labeled Sonnet 5.5 to a separate copy of the repo to run plan 001. It says that after the report it will re-run the done criteria, check scope, and read the whole diff, and that merging is up to the user](term-execute.webp){: w="1099" h="776" }
+![Terminal output: it runs the drift check and gets DRIFT-OK, then sends a subagent labeled Sonnet 5.5 to a separate copy of the repo to run plan 001. It says that after the report it will re-run the done criteria, check scope, and read the whole diff, and that merging is up to the user](term-execute.webp){: w="1108" h="742" }
 _It runs the drift check, then sends Sonnet 5.5 to its own worktree (actual output)._
 
 The advisor first ran the drift check itself and got `DRIFT-OK`. Then it started a subagent, labeled Sonnet 5.5 on screen.
@@ -260,7 +260,7 @@ The executor works in its own worktree under `.claude/worktrees/`, so it never t
 
 The executor finished in 46 seconds. The advisor did not take its report at face value. It checked the work in the worktree itself:
 
-![Terminal output: the advisor looks at the commit and diff in the executor's worktree and approves plan 001. It lists 8 passing tests, the done criteria holding, only the two in-scope files changed, and three deviations the executor reported. It ends by saying nothing was merged or pushed](term-verdict.webp){: w="1099" h="1221" }
+![Terminal output: the advisor looks at the commit and diff in the executor's worktree and approves plan 001. It lists 8 passing tests, the done criteria holding, only the two in-scope files changed, and three deviations the executor reported. It ends by saying nothing was merged or pushed](term-verdict.webp){: w="1108" h="1188" }
 _The advisor approved only after re-running the done criteria, checking scope, and reading the diff and tests (actual output)._
 
 It followed the four checks in `references/closing-the-loop.md`:
@@ -284,7 +284,7 @@ I gave the second plan to Haiku:
 /improve execute 002 haiku
 ```
 
-![Terminal output: it sends a subagent labeled Haiku 5.5 to run plan 002, which finishes in 30 seconds. The advisor uses git merge-tree to confirm the 001 and 002 branches merge together, then approves plan 002 and lists the checks for tests, done criteria, scope, and the executor's report](term-haiku.webp){: w="1099" h="1177" }
+![Terminal output: it sends a subagent labeled Haiku 5.5 to run plan 002, which finishes in 30 seconds. The advisor uses git merge-tree to confirm the 001 and 002 branches merge together, then approves plan 002 and lists the checks for tests, done criteria, scope, and the executor's report](term-haiku.webp){: w="1108" h="1143" }
 _Haiku 5.5 ran for 30 seconds, and the advisor also confirmed the 001 and 002 branches merge cleanly together (actual output)._
 
 Haiku finished in 30 seconds and also got APPROVE. This time the advisor did one more thing. It used `git merge-tree` to confirm the 001 and 002 branches would merge together without conflicts.
@@ -312,7 +312,7 @@ Open a new Claude Code session and run:
 
 `branch` audits only the files this branch changed and the code that calls them. Each finding is tagged as either brought in by this branch (`introduced`) or already there (`pre-existing`).
 
-![Terminal output: the branch audit confirms the path traversal fix works and all 8 tests pass. It lists four findings, tagging finding 2 as introduced (the fix is incomplete). It suggests writing finding 1 as plan 005 and folding finding 2 into plan 003](term-branch.webp){: w="1099" h="1956" }
+![Terminal output: the branch audit confirms the path traversal fix works and all 8 tests pass. It lists four findings, tagging finding 2 as introduced (the fix is incomplete). It suggests writing finding 1 as plan 005 and folding finding 2 into plan 003](term-branch.webp){: w="1108" h="1923" }
 _The path traversal is fixed, but it found a case the fix missed (actual output)._
 
 The branch review confirmed the original path traversal was fixed and all 8 tests passed. It tagged finding 2 as `introduced (the fix is incomplete)`. The finding describes a case the fix missed where an invalid file name can still produce a 500 response containing the server's absolute path.
@@ -343,7 +343,7 @@ All 15 tests passed. In the next session, run:
 /improve reconcile
 ```
 
-![Terminal output: reconcile reports 001 and 002 merged, with npm test re-run on 35fb742 and all 15 passing. The merge pushed 003's code down, so its line numbers were stale, but the quoted code still matched word for word, so it was updated in place. 004 had no changes. Nothing was committed, and plans/ is still not under version control](term-reconcile.webp){: w="1099" h="887" }
+![Terminal output: reconcile reports 001 and 002 merged, with npm test re-run on 35fb742 and all 15 passing. The merge pushed 003's code down, so its line numbers were stale, but the quoted code still matched word for word, so it was updated in place. 004 had no changes. Nothing was committed, and plans/ is still not under version control](term-reconcile.webp){: w="1108" h="854" }
 _Two plans verified, and 003 had only stale line numbers, so it was updated in place (actual output)._
 
 reconcile handles each plan by its status in the index:

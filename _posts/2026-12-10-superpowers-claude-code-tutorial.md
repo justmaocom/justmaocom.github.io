@@ -117,14 +117,14 @@ brainstorming 在 v7.0.0 整個重寫，v7.0.1 與 v7.0.2 又各調了一次問�
 
 第二條讓同一句話可能有兩種結果。我只說「幫這個記帳工具加上按月份加總的功能」時，有一次它先交出設計等我核准。另一次它則判斷需求夠清楚，17 秒內直接改完，沒有寫設計文件，也沒有 commit：
 
-![終端機實際輸出：只說要加上按月份加總時，brainstorming 讀完專案後只用一句話說明要新增 totalByMonth，接著寫測試、看它失敗、補上實作，17 秒後回報 4 個測試全過，輸出改成先印每月小計再印總計](term-direct.webp){: w="1054" h="1124" }
+![終端機實際輸出：只說要加上按月份加總時，brainstorming 讀完專案後只用一句話說明要新增 totalByMonth，接著寫測試、看它失敗、補上實作，17 秒後回報 4 個測試全過，輸出改成先印每月小計再印總計](term-direct.webp){: w="1123" h="1180" }
 _只說要加功能時，它 17 秒就直接改完（實際輸出）_
 
 那次連輸出格式也是它自己定的：每月小計印在原本的總計前面。想讓它先討論，就要像開頭那樣在請求裡講明。
 
 講明要先討論的那次，它先跑 `git ls-files`，讀完五個檔案，9 秒後回了一則訊息。訊息開頭重述我的需求，接著列出它在程式裡找到的事。例如日期是 `YYYY-MM-DD`，月份取前 7 個字就好；`sample.csv` 剛好跨 11 月和 12 月，可以拿來驗證。最後它照第三條規則，問我為什麼要這個功能：
 
-![終端機實際輸出：brainstorming 重述需求，列出程式現況與三個要先想清楚的問題，最後問為什麼想要這個功能](term-why.webp){: w="1054" h="957" }
+![終端機實際輸出：brainstorming 重述需求，列出程式現況與三個要先想清楚的問題，最後問為什麼想要這個功能](term-why.webp){: w="1123" h="1013" }
 _它先重述需求、列出程式現況，最後問為什麼要這個功能（實際輸出）_
 
 我回覆：
@@ -133,7 +133,7 @@ _它先重述需求、列出程式現況，最後問為什麼要這個功能（�
 
 它列出兩種做法並推薦 A：加一個 `byMonth` 函式。B 是通用的 `groupBy`，它不推薦，理由是我已經講了不用按類別，為還用不到的功能多做一層抽象不划算。它替我定下的細節另外列成一段，讓我有意見再改：
 
-![終端機實際輸出：做法 A 加 byMonth 函式並標為推薦，做法 B 通用 groupBy 不推薦，另列一段「不用你決定、我先定下的細節」，最後問要不要走 A](term-approaches.webp){: w="1054" h="1013" }
+![終端機實際輸出：做法 A 加 byMonth 函式並標為推薦，做法 B 通用 groupBy 不推薦，另列一段「不用你決定、我先定下的細節」，最後問要不要走 A](term-approaches.webp){: w="1123" h="1069" }
 _兩種做法、它的推薦，以及它替我定下的細節（實際輸出）_
 
 我選了 A，也說月份底下不用印總計。它把結論寫成 34 行的設計文件，分成目的、目標、非目標、做法、行為與測試，請我確認。我回「可以，照這份設計做」，它才叫出 `writing-plans`。
@@ -158,7 +158,7 @@ README 裡「計畫的每個 task 是 2 到 5 分鐘的工作，附完整程式�
 
 最後它請我選執行方式，並推薦 Native，也就是在目前的對話裡實作。理由是只有一個 task、改動約 30 行，每個 task 派一個子代理不划算。
 
-![終端機實際輸出：writing-plans 寫出 78 行的計畫，說明只有一個任務，列出 Subagent-driven 與 Native 兩種執行方式，並建議 Native](term-plan.webp){: w="1054" h="845" }
+![終端機實際輸出：writing-plans 寫出 78 行的計畫，說明只有一個任務，列出 Subagent-driven 與 Native 兩種執行方式，並建議 Native](term-plan.webp){: w="1123" h="901" }
 _計畫只有一個 task，它建議用 Native 執行（實際輸出）_
 
 ## 執行：子代理模式每個 task 都有人審
@@ -184,7 +184,7 @@ _計畫只有一個 task，它建議用 Native 執行（實際輸出）_
 
 我想看每個 task 的審查，所以沒照它的推薦，選了子代理模式。它先叫出 `using-git-worktrees`，用選單問我要不要開 worktree：
 
-![終端機實際輸出：using-git-worktrees 跳出選單，問要在獨立的 git worktree 實作還是直接在 main 上做，並說明建立 worktree 前要先把設計與計畫 commit 到 main](term-worktree.webp){: w="1054" h="790" }
+![終端機實際輸出：using-git-worktrees 跳出選單，問要在獨立的 git worktree 實作還是直接在 main 上做，並說明建立 worktree 前要先把設計與計畫 commit 到 main](term-worktree.webp){: w="1123" h="846" }
 _開 worktree 之前，它先用選單問我（實際輸出）_
 
 我選了它建議的 Worktree。它先把設計文件和計畫 commit 到 main，再用 Claude Code 內建的 worktree 功能開了 `worktree-by-month` 分支。進到 worktree 後，它先跑一次原本的測試，2 個都過，接著派出 5 個子代理：
@@ -197,7 +197,7 @@ _開 worktree 之前，它先用選單問我（實際輸出）_
 | 修 3 個小問題 | Sonnet | 19 秒 |
 | 複審修正 | Sonnet | 8 秒 |
 
-![終端機實際輸出：依序派出實作、任務審查、標示 Opus 5.5 的整個分支審查、修正與複審五個子代理，各自回報完成與花費的秒數](term-subagents.webp){: w="1054" h="1152" }
+![終端機實際輸出：依序派出實作、任務審查、標示 Opus 5.5 的整個分支審查、修正與複審五個子代理，各自回報完成與花費的秒數](term-subagents.webp){: w="1123" h="1208" }
 _五個子代理依序做完，只有整個分支的審查用 Opus（實際輸出）_
 
 整個分支的審查用 Opus，是因為 skill 規定最後的審查要用最強的模型。這次審查的結論是可以合併，沒有 Critical 或 Important 問題，只有 6 個 Minor。
@@ -218,7 +218,7 @@ Ruling: defer Minor 3 (missing filename → raw stack trace) — pre-existing be
 
 所有 task 做完後，`finishing-a-development-branch` 先跑一次完整測試，8 個都過，才回報結果並列出選項。回報裡，剛才那四行 `Ruling:` 改寫成了白話，標題是「我自己做的決定，以及改錯的代價」：
 
-![終端機實際輸出：回報分支上的兩個 commit，列出「我自己做的決定，以及改錯的代價」四點，再問要在本機合併、推送並建立 PR，還是先保留分支](term-finish.webp){: w="1054" h="901" }
+![終端機實際輸出：回報分支上的兩個 commit，列出「我自己做的決定，以及改錯的代價」四點，再問要在本機合併、推送並建立 PR，還是先保留分支](term-finish.webp){: w="1123" h="957" }
 _四行 Ruling 改寫成白話，再問怎麼處理分支（實際輸出）_
 
 README 寫的是四個選項，多一個「捨棄」。但 v7.0.2 的 [`SKILL.md`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/finishing-a-development-branch/SKILL.md) 只列三個，你要明確說要捨棄，它才會刪掉這些改動。
@@ -227,7 +227,7 @@ README 寫的是四個選項，多一個「捨棄」。但 v7.0.2 的 [`SKILL.md
 
 最後的改動是 `expenses.mjs` 新增 23 行、刪掉 3 行，測試新增 47 行、刪掉 1 行，README 新增 11 行。設計文件和計畫也 commit 進了 repo，日後回頭查得到當初為什麼這樣做。我也在終端機自己跑了一次：
 
-![終端機實際輸出：--by-month 印出 2026-11 180 與 2026-12 200，不加參數仍印總計 380，npm test 的 8 個測試全過，git log 由新到舊是修正、功能、設計與計畫、init 四個 commit](term-results.webp){: w="1054" h="1041" }
+![終端機實際輸出：--by-month 印出 2026-11 180 與 2026-12 200，不加參數仍印總計 380，npm test 的 8 個測試全過，git log 由新到舊是修正、功能、設計與計畫、init 四個 commit](term-results.webp){: w="1123" h="1097" }
 _我自己在終端機跑的結果（實際輸出）_
 
 ## 出問題時，叫 diagnosing-superpowers 讀對話紀錄

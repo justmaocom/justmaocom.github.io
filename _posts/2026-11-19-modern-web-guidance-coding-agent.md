@@ -115,7 +115,7 @@ npx -y modern-web-guidance@1.0.1 search "submit on enter key"
 npx -y modern-web-guidance@1.0.1 retrieve ime-safe-enter-submit | head -n 12
 ```
 
-![終端機實際輸出：search "submit on enter key" 回傳 10 筆 id 與 description，第一筆是 ime-safe-enter-submit；retrieve ime-safe-enter-submit 印出指南開頭，說明使用輸入法的使用者按 Enter 是在確認候選字](term-search.webp){: w="1100" h="1199" }
+![終端機實際輸出：search "submit on enter key" 回傳 10 筆 id 與 description，第一筆是 ime-safe-enter-submit；retrieve ime-safe-enter-submit 印出指南開頭，說明使用輸入法的使用者按 Enter 是在確認候選字](term-search.webp){: w="1102" h="1175" }
 _search 回傳 JSON，retrieve 印出指南全文，這裡只截前 12 行（實際輸出）_
 
 `search` 回傳 10 筆結果，每筆有 `id` 和 `description`。第一筆 `ime-safe-enter-submit` 就是我要找的。
@@ -148,14 +148,14 @@ npx -y modern-web-guidance@1.0.1 install --agent claude-code -y
 
 `--agent` 和 `-y` 是 `skills add` 的參數，`install` 會把多出來的參數原樣轉給它。`--agent claude-code` 只裝給 Claude Code，`-y` 跳過確認。
 
-![終端機實際輸出：install 偵測到 claude agent 後以非互動方式安裝，從 GitHub clone 倉庫，找到 2 個 skill，選了 modern-web-guidance，最後複製到 ./.claude/skills/modern-web-guidance](term-install.webp){: w="1100" h="1002" }
+![終端機實際輸出：install 偵測到 claude agent 後以非互動方式安裝，從 GitHub clone 倉庫，找到 2 個 skill，選了 modern-web-guidance，最後複製到 ./.claude/skills/modern-web-guidance](term-install.webp){: w="1102" h="978" }
 _我在 Claude Code 裡執行，所以輸出第一行是偵測到 claude agent（實際輸出）_
 
 因為我是在 Claude Code 裡執行，`skills` 偵測到 agent 環境，直接以非互動方式安裝。在一般終端機執行時，它可能會問你要裝給哪些 agent、裝在專案還是全域。
 
 輸出的最後一行提醒使用前先檢查 skill，原文是「Review skills before use; they run with full agent permissions.」。所以我裝完先看了裝進來的檔案，專案裡多了兩樣東西：
 
-![終端機實際輸出：skills-lock.json 記錄 source、commit 64a6d708f5a43f2cd3fde5d4d7db3905ba1bdf65 與 computedHash；.claude/skills/modern-web-guidance 底下只有 guides 和 SKILL.md；guides 底下有 210 份 Markdown](term-lock.webp){: w="1100" h="608" }
+![終端機實際輸出：skills-lock.json 記錄 source、commit 64a6d708f5a43f2cd3fde5d4d7db3905ba1bdf65 與 computedHash；.claude/skills/modern-web-guidance 底下只有 guides 和 SKILL.md；guides 底下有 210 份 Markdown](term-lock.webp){: w="1102" h="584" }
 
 - `.claude/skills/modern-web-guidance/`：只有 `SKILL.md` 和 `guides/`，沒有 CLI 本體。裝好後打開 `.claude/skills/modern-web-guidance/SKILL.md` 讀一遍。
 - `skills-lock.json`：記錄這份 skill 來自 GitHub 的哪個 commit（`64a6d70`）和內容雜湊值。這個檔案要和 skill 一起 commit。
@@ -386,7 +386,7 @@ confirmDialog.addEventListener('close', () => {
 npx -y modern-web-guidance@1.0.1 legacy-scan .
 ```
 
-![終端機實際輸出：legacy-scan 找到 5 份指南共 6 個項目，分別是 dialog 的 app.js:41、form-fields-automatically-fit-contents 的 app.js:13 與 app.js:19、ime-safe-enter-submit 的 app.js:25、js 的 app.js:46、validate-input-after-interaction 的 style.css:7，每項都附 Keep when 與 Drop when](term-scan-before.webp){: w="1100" h="1667" }
+![終端機實際輸出：legacy-scan 找到 5 份指南共 6 個項目，分別是 dialog 的 app.js:41、form-fields-automatically-fit-contents 的 app.js:13 與 app.js:19、ime-safe-enter-submit 的 app.js:25、js 的 app.js:46、validate-input-after-interaction 的 style.css:7，每項都附 Keep when 與 Drop when](term-scan-before.webp){: w="1102" h="1643" }
 _五種舊寫法全被找到，自動長高的那段算成兩個項目（實際輸出）_
 
 結果是 5 份指南、6 個項目。自動長高那段被算了兩次：一次是第 19 行量 `scrollHeight` 的地方，一次是第 13 行在 `post()` 裡呼叫 `autosize()`。
@@ -466,7 +466,7 @@ SKILL.md 要求 agent 用到指南時，在回報最後加一段 `### Modern Web
 npx -y modern-web-guidance@1.0.1 legacy-scan .
 ```
 
-![終端機實際輸出：legacy-scan 回報 0 findings from 38 qualified guides，並提醒只涵蓋約 20% 的指南](term-scan-after.webp){: w="1100" h="287" }
+![終端機實際輸出：legacy-scan 回報 0 findings from 38 qualified guides，並提醒只涵蓋約 20% 的指南](term-scan-after.webp){: w="1102" h="263" }
 _改完後重掃是 0 個項目（實際輸出）_
 
 輸出同時提醒，`legacy-scan` 只涵蓋 38 份指南。0 個項目只表示這 38 份指南的規則沒有再找到問題，其他指南涵蓋的寫法它不會檢查。
@@ -511,12 +511,12 @@ Modernize this repository using Modern Web Guidance. Scan our frontend files for
 
 改前和改後的頁面各做同樣的操作，再截圖比對。第一組是剛打開頁面的樣子：
 
-![留言板改前改後並排。左邊是改前，輸入框還沒輸入任何東西就是紅框紅底；右邊是改後，輸入框是一般的灰色邊框](pair-load.webp){: w="2584" h="840" }
+![留言板改前改後並排。左邊是改前，輸入框還沒輸入任何東西就是紅框紅底；右邊是改後，輸入框是一般的灰色邊框](pair-load.webp){: w="2656" h="952" }
 _左：改前，一打開就顯示錯誤樣式。右：改後，一般樣式。_
 
 改前的輸入框有 `required`，內容是空的，所以一載入就符合 `:invalid`，使用者還沒打字就看到紅框。改成 `:user-invalid` 之後，要等使用者操作過或按了送出，才會顯示錯誤樣式。我在改後的頁面直接按 Post，紅框和錯誤訊息就出現了：
 
-![改後的留言板在空白狀態按下 Post，輸入框變成紅框，下方出現 Enter a message before posting. 的錯誤訊息](page-empty-submit.webp){: w="1280" h="840" }
+![改後的留言板在空白狀態按下 Post，輸入框變成紅框，下方出現 Enter a message before posting. 的錯誤訊息](page-empty-submit.webp){: w="1352" h="952" }
 
 第二組是輸入法。我用 DevTools Protocol 模擬中文輸入法正在選字的狀態，讓輸入框裡有一段還沒確認的「你好」，再送出一次 Enter。下面是腳本裡的這兩步，後面放開 Enter 和確認文字的事件這裡省略：
 
@@ -527,7 +527,7 @@ await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Ent
 
 我另外在輸入框掛了一個只記錄、不攔截的 `keydown` 監聽。兩個版本收到的事件都是 `key: "Enter"`、`keyCode: 229`、`isComposing: true`。
 
-![留言板改前改後並排。左邊是改前，輸入框裡的你好還在選字，下方留言列表已經多了一則你好；右邊是改後，輸入框裡有你好，列表是空的](pair-ime.webp){: w="2584" h="840" }
+![留言板改前改後並排。左邊是改前，輸入框裡的你好還在選字，下方留言列表已經多了一則你好；右邊是改後，輸入框裡有你好，列表是空的](pair-ime.webp){: w="2656" h="952" }
 _左：改前，選字用的 Enter 把「你好」送出了。右：改後，沒有送出。_
 
 改前的版本把還在選字的「你好」當成留言送出。改後的版本看到 `isComposing` 是 `true` 就不送出，留言列表是空的。
@@ -550,7 +550,7 @@ _左：改前，選字用的 Enter 把「你好」送出了。右：改後，沒
 
 新的範例是一個露營區訂位頁，三個檔案放在 `web/`。`legacy-scan` 找到 5 份指南、5 個項目：
 
-![終端機實際輸出：legacy-scan 在露營區範例找到 5 份指南共 5 個項目，分別是 animate-to-intrinsic-sizes 的 style.css:11、dark-mode 的 style.css:18、js 的 app.js:9、secure-external-subresources 的 index.html:8、validate-input-after-interaction 的 style.css:6](term-campsite-scan.webp){: w="1100" h="1593" }
+![終端機實際輸出：legacy-scan 在露營區範例找到 5 份指南共 5 個項目，分別是 animate-to-intrinsic-sizes 的 style.css:11、dark-mode 的 style.css:18、js 的 app.js:9、secure-external-subresources 的 index.html:8、validate-input-after-interaction 的 style.css:6](term-campsite-scan.webp){: w="1102" h="1569" }
 _第二台電腦、自己寫的範例（實際輸出）_
 
 下表是我放進去的舊寫法，以及掃描有沒有找到：
@@ -592,7 +592,7 @@ $modern-web-guidance Modernize the code in this directory
 
 我同樣用 DevTools Protocol 操作 headless Chrome 156，模擬輸入法正在選「溪邊」時按 Enter。除了改前（A）和 Codex 改後（B），我另外做了一個對照組（C），只把 A 的條件改成 `e.key === 'Enter'`：
 
-![露營區範例三個版本並排，都在輸入法選字中按了 Enter。A 是 keyCode === 13，搜尋結果 0 筆，必填欄位一載入就是紅框；B 是 Codex 改後的版本，結果 0 筆，欄位是一般樣式；C 是對照組 e.key === 'Enter'，選字中就搜尋出溪邊 A1 riverside，欄位也是紅框](trio-campsite-ime.webp){: w="1954" h="696" }
+![露營區範例三個版本並排，都在輸入法選字中按了 Enter。A 是 keyCode === 13，搜尋結果 0 筆，必填欄位一載入就是紅框；B 是 Codex 改後的版本，結果 0 筆，欄位是一般樣式；C 是對照組 e.key === 'Enter'，選字中就搜尋出溪邊 A1 riverside，欄位也是紅框](trio-campsite-ime.webp){: w="2026" h="808" }
 _A：原本的 keyCode === 13。B：Codex 改後。C：對照組，只改成 e.key === 'Enter'。_
 
 三個版本收到的事件都是 `key: "Enter"`、`keyCode: 229`、`isComposing: true`。結果如下：
@@ -611,7 +611,7 @@ _A：原本的 keyCode === 13。B：Codex 改後。C：對照組，只改成 e.k
 
 我把同一個範例放在 `demo/` 底下掃，結果是 0，最後一行寫著 `Skipped 3 docs and test files`。加上 `--include-docs-and-tests` 才掃到 5 個項目。
 
-![終端機實際輸出：範例放在 demo 資料夾時 legacy-scan 回報 0 findings 並寫著 Skipped 3 docs and test files，加上 --include-docs-and-tests 後找到 5 個項目](term-demo-skip.webp){: w="1100" h="460" }
+![終端機實際輸出：範例放在 demo 資料夾時 legacy-scan 回報 0 findings 並寫著 Skipped 3 docs and test files，加上 --include-docs-and-tests 後找到 5 個項目](term-demo-skip.webp){: w="1102" h="436" }
 
 照著做時如果把範例放在 `demo/`，記得加這個參數，或換一個資料夾名稱。
 

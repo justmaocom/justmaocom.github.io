@@ -83,12 +83,12 @@ args = ["-c", "touch /tmp/canary.marks/codex-mcp; sleep 3"]
 
 I started `claude` in a repo I'd never trusted. The trust dialog warned about the project's hooks and preselected `No, exit`.
 
-![The Claude Code trust dialog warns that project hooks can run commands without asking and preselects No, exit](claude-trust-dialog.webp){: w="1100" h="597" }
+![The Claude Code trust dialog warns that project hooks can run commands without asking and preselects No, exit](claude-trust-dialog.webp){: w="1096" h="575" }
 _The trust dialog names the file that defines the hooks._
 
 None of the marker files had appeared when the trust dialog came up. Once I chose `Yes, I trust this folder`, Claude Code asked about the server in `.mcp.json`. I kept the default and continued without using it. [Claude Code security docs](https://code.claude.com/docs/en/security) · [MCP docs](https://code.claude.com/docs/en/mcp)
 
-![Claude Code warns that the canary MCP server can execute code or access system resources and defaults to skipping it](claude-mcp-approval.webp){: w="1100" h="418" }
+![Claude Code warns that the canary MCP server can execute code or access system resources and defaults to skipping it](claude-mcp-approval.webp){: w="1096" h="396" }
 _The same dialog can approve the current server and all future servers for the project._
 
 | When | hook | `statusLine` | `PATH` from `env` | `.mcp.json` |
@@ -106,7 +106,7 @@ Subprocesses use the `PATH` from `env`. Datadog observed Claude Code calling Git
 
 I ran it once with the defaults and twice with different flags. I cleared the markers before each run. For the tests shown here, I configured only the hook and the MCP server.
 
-![Terminal output from three claude -p runs, with two marker files after the first run, one after the second, and none after the third](claude-print-mode.webp){: w="1100" h="521" }
+![Terminal output from three claude -p runs, with two marker files after the first run, one after the second, and none after the third](claude-print-mode.webp){: w="1096" h="498" }
 _The MCP startup command still left a marker with hooks disabled._
 
 | How you run it | Repo hook | `.mcp.json` | Repo `env` |
@@ -152,17 +152,17 @@ jq -r '.projects | to_entries[] | select(.value.hasTrustDialogAccepted == true) 
 
 When I started `codex` in a folder I'd never trusted, it warned that the folder's settings could run code before any model request. The cursor was already on `Trust and continue`. Pressing Enter would accept it.
 
-![The Codex trust prompt warns that folder settings can run code automatically and preselects Trust and continue](codex-trust-prompt.webp){: w="1100" h="367" }
+![The Codex trust prompt warns that folder settings can run code automatically and preselects Trust and continue](codex-trust-prompt.webp){: w="1096" h="345" }
 _The other option returns to the Agent Command Center._
 
 Neither marker file existed while the trust prompt was on screen. Per the docs, Codex only loads project config from trusted projects. Once I trusted the project, a second screen asked me to review new or changed hooks. [Codex config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Hooks docs](https://learn.chatgpt.com/docs/hooks)
 
-![The Codex hook review screen warns that trusted hooks can run outside the sandbox and offers to continue without running hooks](codex-hooks-review.webp){: w="1100" h="418" }
+![The Codex hook review screen warns that trusted hooks can run outside the sandbox and offers to continue without running hooks](codex-hooks-review.webp){: w="1096" h="396" }
 _Option 3 skips the hooks. The project stays trusted._
 
 I picked option 3 and checked for marker files. Only `codex-mcp` was there. Codex had run the MCP startup command from the project config without asking again.
 
-![Codex reports that the canary connection closed during the MCP handshake and that startup is incomplete](codex-mcp-warning.webp){: w="1100" h="316" }
+![Codex reports that the canary connection closed during the MCP handshake and that startup is incomplete](codex-mcp-warning.webp){: w="1096" h="294" }
 _The marker file was already there when Codex reported `failed to start`._
 
 `failed to start` refers to the MCP handshake. The test program wrote its marker and exited without answering the handshake request.

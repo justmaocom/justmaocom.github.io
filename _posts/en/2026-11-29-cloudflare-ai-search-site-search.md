@@ -50,19 +50,19 @@ Per the docs, Cloudflare creates and registers the service API token for you whe
 
 I opened **AI** → **AI Search** in the Cloudflare dashboard. The blue button at the top right said **Create namespace**. To find **Create instance**, click the arrow next to it.
 
-![The AI Search dashboard with the top-right menu open and Create instance visible](create-menu.webp){: w="1246" h="560" }
+![The AI Search dashboard with the top-right menu open and Create instance visible](create-menu.webp){: w="1318" h="672" }
 
 A namespace groups instances. For a single site, the account's `default` namespace will do. Keep the name the dashboard generates or enter your own. Names can be up to 64 characters and use lowercase letters, digits, `_`, and single hyphens.
 
 Every instance comes with built-in storage. I selected **Web Crawl** below it and clicked **Next**.
 
-![The first step of the wizard with the default namespace and Web Crawl selected. R2 is unavailable.](wizard-source.webp){: w="720" h="590" }
+![The first step of the wizard with the default namespace and Web Crawl selected. R2 is unavailable.](wizard-source.webp){: w="792" h="702" }
 
 ## Step 2. Find pages through a sitemap or site links
 
 Enter the URL you want to crawl. When I entered `https://justmao.com`, a green check appeared and the dashboard confirmed the domain was active in my Cloudflare account.
 
-![The dashboard confirms https://justmao.com as the crawl target and shows Sitemap as the parse type.](wizard-crawl.webp){: w="720" h="630" }
+![The dashboard confirms https://justmao.com as the crawl target and shows Sitemap as the parse type.](wizard-crawl.webp){: w="792" h="742" }
 
 I also tried `https://example.com`. The dashboard said it couldn't find a sitemap and asked me to check robots.txt. For your own site, confirm the domain is on your account first. If you have no sitemap the crawler can use, choose Discover.
 
@@ -75,7 +75,7 @@ Per the docs, if you enter URLs under **Specific sitemap**, the crawler reads on
 
 Next, open **Show more** under the parser options. This is where you can specify sitemaps, add request headers, or include images. Image ingestion is off by default.
 
-![The rendering options are Static sites and Rendered sites, with Rendered sites marked as the default.](wizard-parse-mode.webp){: w="720" h="630" }
+![The rendering options are Static sites and Rendered sites, with Rendered sites marked as the default.](wizard-parse-mode.webp){: w="792" h="742" }
 
 - **Static sites** reads the HTML the server returns. For a Jekyll site like mine, that HTML already contains the post.
 - **Rendered sites** runs JavaScript in a headless browser, which has no visible window. Choose this if the page needs JavaScript to display its content.
@@ -88,7 +88,7 @@ The crawler uses the `Cloudflare-AI-Search` user agent and respects `robots.txt`
 
 The wizard shows the default indexing and retrieval settings. I'd start with these values and adjust them after seeing what comes back in the Playground.
 
-![The defaults include hybrid search, 1,024 tokens per chunk, 10% overlap, 10 results, and a 0.4 match threshold. Similarity cache is on.](wizard-review.webp){: w="720" h="460" }
+![The defaults include hybrid search, 1,024 tokens per chunk, 10% overlap, 10 results, and a 0.4 match threshold. Similarity cache is on.](wizard-review.webp){: w="792" h="572" }
 
 - **1,024 tokens per chunk, with 10% overlap.** Tokens are the units a model splits text into. Adjacent chunks share a little text.
 - **Up to 10 results, with a 0.4 match threshold.** The threshold applies to vector similarity, which measures how closely the meaning matches. Hybrid search also uses keyword matches to calculate the score you see.
@@ -96,7 +96,7 @@ The wizard shows the default indexing and retrieval settings. I'd start with the
 
 Confirm the name, namespace, data source, and crawl target, then click **Create**.
 
-![The final review screen shows Web Crawl as the data source and justmao.com as the target.](wizard-create.webp){: w="720" h="360" }
+![The final review screen shows Web Crawl as the data source and justmao.com as the target.](wizard-create.webp){: w="792" h="472" }
 
 Per the docs, you can also use Wrangler. `--type web-crawler` selects Web Crawl. Replace the value of `--source` with a domain in your own account.
 
@@ -108,7 +108,7 @@ npx wrangler ai-search create my-search --type web-crawler --source example.com
 
 After creating the instance, check **Overview** for indexing progress. When I took this screenshot, Cloudflare had indexed 198 pages from my site with zero errors. The latest scheduled sync took just under six minutes.
 
-![The overview shows 198 indexed pages, zero errors, and a sync that took 5 minutes and 53 seconds.](instance-overview.webp){: w="1160" h="480" }
+![The overview shows 198 indexed pages, zero errors, and a sync that took 5 minutes and 53 seconds.](instance-overview.webp){: w="1232" h="592" }
 
 Per the docs, website sources sync every 24 hours by default. You can also start a sync from the dashboard. On Workers Free, the crawler can fetch up to 500 pages per day.
 
@@ -116,11 +116,11 @@ In the Playground's **Search** tab, I asked how to set up a blog in three langua
 
 Each result shows a score, its source URL, and the matching passage. The right panel lets you adjust the result count and match threshold.
 
-![The category page ranks first with a score of 0.662. The Jekyll post is second with a score of 0.633.](playground.webp){: w="1246" h="720" }
+![The category page ranks first with a score of 0.662. The Jekyll post is second with a score of 0.633.](playground.webp){: w="1318" h="832" }
 
 The category page came back because it was in the index alongside my posts. If the instance should only contain posts, add an include rule under **Path filtering** in Settings. Saving the change reindexes the entire instance.
 
-![The path filtering panel shows include and exclude rules and warns that saving triggers a full reindex.](path-filter.webp){: w="1076" h="816" }
+![The path filtering panel shows include and exclude rules and warns that saving triggers a full reindex.](path-filter.webp){: w="1148" h="928" }
 
 I wanted one index for all three languages, with each page's search box showing posts in its own language. I ended up filtering at query time.
 
@@ -128,7 +128,7 @@ I wanted one index for all three languages, with each page's search box showing 
 
 I turned on the main switch in the instance's **Public Endpoints** tab so the search box could query directly from the browser. I needed search results, so I enabled only the search endpoint.
 
-![Search is enabled at https://search.justmao.com/search. Chat completions and MCP are off.](public-endpoint.webp){: w="1080" h="800" }
+![Search is enabled at https://search.justmao.com/search. Chat completions and MCP are off.](public-endpoint.webp){: w="1152" h="912" }
 
 Per the docs, Cloudflare generates a URL like `https://<ID>.search.ai.cloudflare.com/`, where `<ID>` is the public endpoint ID. The screenshot shows my custom domain. I explain how to add one below.
 
@@ -142,13 +142,13 @@ Under **Security**, enter one allowed origin per line in **Authorized hosts**. P
 
 For local testing, also add the address you use, such as `http://localhost:3000`.
 
-![The Authorized hosts list contains only justmao.com.](authorized-hosts.webp){: w="800" h="420" }
+![The Authorized hosts list contains only justmao.com.](authorized-hosts.webp){: w="872" h="532" }
 
 I checked with curl. The response included an `access-control-allow-origin` header when I sent `Origin: https://justmao.com`. With a different origin, that header was absent. Browsers use this CORS header to decide whether the page can read a cross-origin response.
 
 Per the docs, the default rate limit is 120 requests per minute, shared across all enabled public endpoints on the instance. I set mine to 60 requests per minute with a fixed window, so the count resets at one-minute intervals.
 
-![The rate limit is set to 60 requests per minute in a fixed window.](rate-limit.webp){: w="500" h="440" }
+![The rate limit is set to 60 requests per minute in a fixed window.](rate-limit.webp){: w="572" h="552" }
 
 > Anyone who knows my public endpoint URL can query it with curl or a script without signing in. Those requests count toward my usage. I keep rate limiting on and adjust it for the site's traffic.
 {: .prompt-warning }
@@ -188,7 +188,7 @@ For a plain HTML page, paste in the official example and replace both instances 
 
 I pasted the example into a page on my site and typed "Claude Code sandbox." The dropdown showed ten results. With the example's default settings, category pages and posts in other languages appeared in the list.
 
-![The search for Claude Code sandbox returns ten results, including category pages and posts in different languages.](snippet-test.webp){: w="520" h="540" }
+![The search for Claude Code sandbox returns ten results, including category pages and posts in different languages.](snippet-test.webp){: w="592" h="652" }
 
 The official example loads `v0.0.25`. When I checked, the endpoint also served `v0.0.43`, which was the latest version on npm at the time. If your project uses a bundler, install the npm package.
 
@@ -251,7 +251,7 @@ Before disabling the default hostname, point the widget's `api-url` to the custo
 
 My site generates one sitemap each for Traditional Chinese, Simplified Chinese, and English. I entered all three URLs under **Specific sitemap** to index the three versions in one instance.
 
-![My sitemap URLs are https://justmao.com/zh-CN/sitemap.xml, https://justmao.com/en/sitemap.xml, and https://justmao.com/sitemap.xml.](sitemaps.webp){: w="1076" h="816" }
+![My sitemap URLs are https://justmao.com/zh-CN/sitemap.xml, https://justmao.com/en/sitemap.xml, and https://justmao.com/sitemap.xml.](sitemaps.webp){: w="1148" h="928" }
 
 When someone searches, I pass the current language's URL range through `request-options` and filter on the index's `folder` field. Here's what the Traditional Chinese page sends.
 
