@@ -23,11 +23,6 @@ body:has(.index-nav) {
     --text-muted-color: #aeaaa6;
   }
 
-  /* 側欄已不輸出（_includes/sidebar.html 留空）。右側欄的內容也留空，外框寫在主題的 default.html，帶 col-xl-3 的寬度 */
-  #panel-wrapper {
-    display: none !important;
-  }
-
   #main-wrapper {
     margin-left: 0;
 

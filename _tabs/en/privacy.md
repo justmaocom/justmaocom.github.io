@@ -79,7 +79,7 @@ Clearing this site's data in your browser deletes everything in the table.
 
 GitHub Pages hosts the site, and Cloudflare forwards requests to it. Both handle connection data such as your IP address when they serve pages. See the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/) for how they process it.
 
-The site's own pages set no cookies. Cookies come only from the third-party services listed above. Fonts and front-end libraries (Font Awesome, mermaid, MathJax, and others) are hosted on this site, not loaded from other sites.
+The site's own pages set no cookies. Cookies come only from the third-party services listed above. Fonts and front-end libraries (Font Awesome, mermaid, and others) are hosted on this site, not loaded from other sites.
 
 ## Send questions to the Email link in the footer
 

@@ -79,7 +79,7 @@ listmonk 不把你的 IP 位址存進訂閱資料。電子報不追蹤開信與�
 
 網站由 GitHub Pages 託管，請求經 Cloudflare 轉送。兩者傳送網頁時會經手你的 IP 位址等連線資訊，處理方式見 [GitHub 隱私權聲明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)與 [Cloudflare 隱私權政策](https://www.cloudflare.com/privacypolicy/)。
 
-本站的網頁本身不設定 cookie，cookie 只來自前面列出的第三方服務。字型與前端函式庫（Font Awesome、mermaid、MathJax 等）都放在本站，不從其他網站載入。
+本站的網頁本身不設定 cookie，cookie 只來自前面列出的第三方服務。字型與前端函式庫（Font Awesome、mermaid 等）都放在本站，不從其他網站載入。
 
 ## 有疑問請寫信到頁尾的 Email
 
