@@ -60,7 +60,7 @@ brew install aoe
 - **Claude Squad** 按 `n` 并输入名称，就会在 `~/.claude-squad/worktrees/` 下创建 worktree。新分支默认带系统用户名前缀，比如 `alice/login-page`。要改前缀，可以调整 `~/.claude-squad/config.json` 里的 `branch_prefix`。
 - **AoE** 按 `n` 打开的新建会话窗口里，`Worktree` 默认不勾选。勾选后，AoE 才会在仓库旁边的 `<repo>-worktrees/<分支>` 创建工作目录。
 
-![AoE 的新建会话窗口默认不勾选 Worktree](aoe-new-session.webp){: w="782" h="560" }
+![AoE 的新建会话窗口默认不勾选 Worktree](aoe-new-session.webp){: w="819" h="592" }
 
 用 herdr 的话，可以在仓库里运行下面这条命令。
 
@@ -82,11 +82,11 @@ herdr worktree create --branch login-page
 - **Claude Squad** 在两种情况下都亮绿点。切到 `Preview` 看终端内容，才能分清它是在等你还是已经做完了。
 - **AoE** 在我同意它安装 Claude Code hook 之后，会在预览区上方的信息栏显示 `Waiting`。窗口太窄时，这一栏不会出现。
 
-![herdr 的侧栏亮起红点，Claude Code 正在等你允许写入](herdr-blocked.webp){: w="962" h="619" }
+![herdr 的侧栏亮起红点，Claude Code 正在等你允许写入](herdr-blocked.webp){: w="999" h="650" }
 
-![Claude Squad 中在等你允许的 login-page 和已经完成的 docs-update 都显示绿点](claude-squad-ready.webp){: w="962" h="638" }
+![Claude Squad 中在等你允许的 login-page 和已经完成的 docs-update 都显示绿点](claude-squad-ready.webp){: w="999" h="670" }
 
-![AoE 的预览区上方显示 Waiting，Claude Code 正在等你允许写入](aoe-waiting.webp){: w="1106" h="638" }
+![AoE 的预览区上方显示 Waiting，Claude Code 正在等你允许写入](aoe-waiting.webp){: w="1143" h="670" }
 
 herdr 和 AoE 也各漏掉了一条不同的提示。Claude Code 询问是否切换到 auto mode 时，herdr 显示 `idle`。询问是否启用项目的 MCP server 时，AoE 也显示 `Idle`。
 
@@ -153,9 +153,9 @@ hook 里的命令会由 Claude Code 自动运行，要注意的地方和第三�
 - **Claude Squad** 按 `D` 后只会问 `Kill session '<名称>'?`。按 `y` 确认后，它会强制移除 worktree，并删掉为这次会话建的分支。[清理 worktree 的源码](https://github.com/smtg-ai/claude-squad/blob/v1.0.20/session/git/worktree_ops.go#L115-L139)用的是 `git worktree remove -f` 和 `git branch -D`，只有会话开始前就存在的分支会保留。
 - **AoE** 按 `d` 会将会话移入回收站，并把 worktree 移到 `<repo>-worktrees/.aoe-trash/` 下锁定。分支和未提交的文件都会保留，在回收站里按 `z` 就能恢复。永久删除时，默认只勾选 `Delete worktree`。
 
-![Claude Squad 按 D 后的确认窗口只询问是否终止 login-page](claude-squad-kill.webp){: w="530" h="268" }
+![Claude Squad 按 D 后的确认窗口只询问是否终止 login-page](claude-squad-kill.webp){: w="567" h="299" }
 
-![AoE 的永久删除窗口默认勾选 Delete worktree，未勾选 Delete branch](aoe-delete.webp){: w="557" h="346" }
+![AoE 的永久删除窗口默认勾选 Delete worktree，未勾选 Delete branch](aoe-delete.webp){: w="594" h="377" }
 
 我试过先按 `c` 提交改动，再按 `D` 删除会话。操作结束后，已经没有分支指向那条提交。
 

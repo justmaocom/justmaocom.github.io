@@ -126,7 +126,7 @@ npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-
 
 安装完成后，CLI 又问了一次是否要另外安装 `find-skills`，默认是 Yes。
 
-![安装完成后，CLI 问要不要另外安装 find-skills，默认选在 Yes](find-skills-prompt.webp){: w="914" h="524" }
+![安装完成后，CLI 问要不要另外安装 find-skills，默认选在 Yes](find-skills-prompt.webp){: w="921" h="522" }
 _CLI 只会询问一次是否加装 `find-skills`。_
 
 我按下 Enter，CLI 就把 `find-skills` 装到 `~/.agents/skills/`，同时在 `~/.claude/skills/` 下建了全局链接。Snyk 将它评为 Med Risk，但 CLI 没有再要求确认。不需要的话，在第一次提示时就选 No。
@@ -227,7 +227,7 @@ flowchart TD
 - 我阻断 CLI 到 skills.sh 的连接后又试了一次。取不到评级时，CLI 省略了评级表，安装确认也恢复为默认选 Yes。
 - 从源代码看，CLI 只会查询经 GitHub 确认为公开的仓库，私有仓库和其他 Git 服务都不在查询范围内。我用本地目录和 `file://` 的本地 Git 仓库试过，两次都没有评级表。
 
-![在终端安装 writing-guidelines：Snyk 标为 Med Risk，确认问题默认选在 No](flagged-skill-confirm.webp){: w="1001" h="776" }
+![在终端安装 writing-guidelines：Snyk 标为 Med Risk，确认问题默认选在 No](flagged-skill-confirm.webp){: w="1008" h="774" }
 _有风险标记时，评级表下会出现“Review before installing”。_
 
 点 Review 链接可以查看评估内容和日期。Snyk 在 2026 年 6 月 12 日的评估中指出，`writing-guidelines` 每次使用都会从 GitHub 下载规则。

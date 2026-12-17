@@ -60,7 +60,7 @@ I give each agent its own worktree so two agents won't edit the same copy of a f
 - **Claude Squad** creates a worktree under `~/.claude-squad/worktrees/` when you press `n` and enter a name. The new branch starts with your system username, as in `alice/login-page`. To change that prefix, edit `branch_prefix` in `~/.claude-squad/config.json`.
 - **AoE** leaves `Worktree` unchecked in the new session dialog that `n` opens. Check it, and AoE creates `<repo>-worktrees/<branch>` next to the repo.
 
-![AoE's new session dialog with Worktree unchecked](aoe-new-session.webp){: w="782" h="560" }
+![AoE's new session dialog with Worktree unchecked](aoe-new-session.webp){: w="819" h="592" }
 
 In herdr, run this from the repo to create a worktree.
 
@@ -82,11 +82,11 @@ I asked Claude Code to create a file. I noted what each tool showed at the write
 - **Claude Squad** showed the same green dot at the prompt and after the task. I had to open `Preview` to see whether Claude Code wanted a reply.
 - **AoE** showed `Waiting` above the preview after I installed its Claude Code hooks. The status sits in an info bar that disappears when the window is too narrow.
 
-![herdr shows a red dot in the sidebar while Claude Code waits for permission to write a file](herdr-blocked.webp){: w="962" h="619" }
+![herdr shows a red dot in the sidebar while Claude Code waits for permission to write a file](herdr-blocked.webp){: w="999" h="650" }
 
-![Claude Squad shows green dots for login-page, which needs approval, and docs-update, which has finished](claude-squad-ready.webp){: w="962" h="638" }
+![Claude Squad shows green dots for login-page, which needs approval, and docs-update, which has finished](claude-squad-ready.webp){: w="999" h="670" }
 
-![AoE shows Waiting above the preview while Claude Code waits for file-write approval](aoe-waiting.webp){: w="1106" h="638" }
+![AoE shows Waiting above the preview while Claude Code waits for file-write approval](aoe-waiting.webp){: w="1143" h="670" }
 
 herdr and AoE each missed a different prompt. When Claude Code asked to switch to auto mode, herdr showed `idle`. When it asked whether to enable the project's MCP server, AoE showed `Idle`.
 
@@ -153,9 +153,9 @@ Closing the interface leaves the agents running in all three tools. To simulate 
 - **Claude Squad** only asks `Kill session '<name>'?` when you press `D`. Press `y`, and it force-removes the worktree and deletes the branch it created for the session. Its [cleanup code](https://github.com/smtg-ai/claude-squad/blob/v1.0.20/session/git/worktree_ops.go#L115-L139) runs `git worktree remove -f` and `git branch -D`, and only branches that existed before the session survive.
 - **AoE** moves the session to the trash when you press `d`, and locks its worktree in `<repo>-worktrees/.aoe-trash/`. The branch and any uncommitted files stay, and pressing `z` in the trash restores the session. When you delete permanently, `Delete worktree` starts checked and `Delete branch` doesn't.
 
-![Claude Squad's confirmation after pressing D asks whether to kill login-page](claude-squad-kill.webp){: w="530" h="268" }
+![Claude Squad's confirmation after pressing D asks whether to kill login-page](claude-squad-kill.webp){: w="567" h="299" }
 
-![AoE's permanent deletion dialog with Delete worktree checked and Delete branch unchecked](aoe-delete.webp){: w="557" h="346" }
+![AoE's permanent deletion dialog with Delete worktree checked and Delete branch unchecked](aoe-delete.webp){: w="594" h="377" }
 
 I tried committing with `c` and then deleting the Claude Squad session with `D`. Afterward, no branch pointed to that commit.
 

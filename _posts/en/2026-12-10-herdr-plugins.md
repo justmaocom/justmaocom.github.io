@@ -51,7 +51,7 @@ herdr plugin install persiyanov/herdr-reviewr --ref bb71050caa5d3a0b1a414527783e
 
 In an interactive terminal, herdr fetches the repo, reads the manifest, and shows a preview before it asks you to confirm.
 
-![reviewr's install preview lists 3 actions, 2 events, 1 pane, and the build commands](install-preview.webp){: w="890" h="440" }
+![reviewr's install preview lists 3 actions, 2 events, 1 pane, and the build commands](install-preview.webp){: w="962" h="552" }
 
 The top half of the preview counts each block, and the bottom half lists each command. `startup commands: 0` means reviewr won't run on its own when a server starts.
 
@@ -101,7 +101,7 @@ herdr worktree create --branch try-reviewr
 
 herdr opened a new workspace, and reviewr appeared on the right by itself. The manifest's `worktree.created` event triggered it, and it showed `no diff` because nothing had changed yet.
 
-![After the worktree is created, reviewr opens on the right of the new workspace](auto-open.webp){: w="1298" h="260" }
+![After the worktree is created, reviewr opens on the right of the new workspace](auto-open.webp){: w="1370" h="372" }
 
 Per the README, reviewr's config file is `~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml`. Set `auto_open = false` there to stop it from opening by itself. To open or close it yourself, trigger an action from the CLI:
 
@@ -120,7 +120,7 @@ I asked Claude Code in the left pane to add `sub(a, b)` to `calc.py`. When it fi
 3. Press `c`, type the comment, and press `Enter` to save it.
 4. Press `s` to send.
 
-![reviewr holds a saved, unsent comment on lines 5 to 6 of calc.py](comment.webp){: w="1298" h="415" }
+![reviewr holds a saved, unsent comment on lines 5 to 6 of calc.py](comment.webp){: w="1370" h="527" }
 
 After `s`, the comment was pasted into Claude Code's input box as `[Pasted text #1 +5 lines]`. Claude Code didn't submit it on its own. I pressed `Enter`, and Claude Code received this:
 
@@ -135,7 +135,7 @@ Add a docstring and a test for sub.
 
 Claude Code added the docstring and a new `test_calc.py`. I then pressed `t` for the `last turn` scope. reviewr listed only this turn's changes, without the `sub` from the first turn.
 
-![The last turn scope lists only this turn's docstring and test_calc.py](last-turn.webp){: w="543" h="220" }
+![The last turn scope lists only this turn's docstring and test_calc.py](last-turn.webp){: w="615" h="331" }
 
 ## The log records events and actions, not the build
 
@@ -176,7 +176,7 @@ rm -r ~/.config/herdr/plugins/config/persiyanov.reviewr
 
 reviewr runs only when an event fires or you trigger it. herdr-auto-title is different. Its preview has two startup lines, one for macOS and Linux and one for Windows.
 
-![herdr-auto-title's install preview lists 2 startup commands](auto-title-preview.webp){: w="890" h="370" }
+![herdr-auto-title's install preview lists 2 startup commands](auto-title-preview.webp){: w="962" h="482" }
 
 Per the docs, startup commands run on every server start, after the session is restored, and they should be one-shot setup commands that exit. auto-title's [manifest comment](https://github.com/kryptamine/herdr-auto-title/blob/32bd1b8c571b97e73287eb3c341823cfc6a826df/herdr-plugin.toml) says the process it starts keeps itself running.
 

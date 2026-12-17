@@ -185,7 +185,7 @@ Claude 建立了一個 `*/1 * * * *` 的排程，從 09:10 到 09:13 每分鐘�
 
 接著我問它「List the scheduled tasks in this session.」，它列出了排程。再說「Cancel the test loop.」，它就呼叫 `CronDelete` 取消。下圖兩段對話之間，省略了 09:13 那次執行：
 
-![Claude Code 用 CronList 列出排程，表格顯示每分鐘執行一次，只在工作階段開著時執行，30 天後停止](loop-cronlist.webp){: w="960" h="586" }
+![Claude Code 用 CronList 列出排程，表格顯示每分鐘執行一次，只在工作階段開著時執行，30 天後停止](loop-cronlist.webp){: w="1032" h="698" }
 
 依官方文件，固定間隔的 `/loop` 按 `Esc` 或 `Ctrl+C` 都停不了，一定要像這樣請 Claude 取消。文件還列了這些限制：
 
@@ -199,7 +199,7 @@ Claude 建立了一個 `*/1 * * * *` 的排程，從 09:10 到 09:13 每分鐘�
 
 `/schedule` 把這句話擴寫成完整的提示，模型提案用 Sonnet 5.5。擴寫後的提示，最後一步是這樣寫的：
 
-![/schedule 擴寫出的任務設定，提示最後要求把 commit 推到目前所在的分支](schedule-config.webp){: w="960" h="604" }
+![/schedule 擴寫出的任務設定，提示最後要求把 commit 推到目前所在的分支](schedule-config.webp){: w="1032" h="716" }
 
 它也提醒 connectors 預設會全部帶入。connectors 是你在 claude.ai 連結的 MCP 服務，例如議題追蹤系統。依官方文件，帶入的 connectors 在執行時都能寫入，所以我照它的建議全部關掉。
 

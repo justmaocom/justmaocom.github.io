@@ -185,7 +185,7 @@ Claude created a `*/1 * * * *` task and wrote one line a minute from 09:10 to 09
 
 Then I asked "List the scheduled tasks in this session." and it listed the task. When I said "Cancel the test loop.", it called `CronDelete`. The image skips the 09:13 run between the two exchanges:
 
-![Claude Code lists the task with CronList: every minute, only while the session is open, stopping after 30 days](loop-cronlist.webp){: w="960" h="586" }
+![Claude Code lists the task with CronList: every minute, only while the session is open, stopping after 30 days](loop-cronlist.webp){: w="1032" h="698" }
 
 Per the docs, `Esc` and `Ctrl+C` don't stop a fixed-interval `/loop`; you have to ask Claude to cancel it, as above. The docs also list these limits:
 
@@ -199,7 +199,7 @@ Per the docs, `Esc` and `Ctrl+C` don't stop a fixed-interval `/loop`; you have t
 
 `/schedule` expanded that line into a full prompt and proposed Sonnet 5.5 as the model. The expanded prompt ended with this step:
 
-![The task settings /schedule drafted, with the prompt ending in an instruction to push the commit to the branch it is on](schedule-config.webp){: w="960" h="604" }
+![The task settings /schedule drafted, with the prompt ending in an instruction to push the commit to the branch it is on](schedule-config.webp){: w="1032" h="716" }
 
 It also warned that all connectors are included by default. Connectors are the MCP services you link to claude.ai, such as an issue tracker. Per the docs, Claude can write through any included connector during a run, so I took its advice and removed them all.
 

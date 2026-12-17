@@ -118,14 +118,14 @@ The brainstorming skill was rewritten from scratch in v7.0.0, and both v7.0.1 an
 
 The second rule means the same request can go two ways. When I said only "add a monthly total to this expense tool," one time it proposed a design and waited for my approval. Another time it decided the request was clear enough and finished the change in 17 seconds, with no design doc and no commit:
 
-![Terminal output: asked only to add monthly totals, brainstorming reads the project, states in one sentence that it will add totalByMonth, then writes a test, watches it fail, and adds the code. After 17 seconds it reports 4 passing tests, with monthly subtotals now printed before the total](term-direct.webp){: w="1054" h="1124" }
+![Terminal output: asked only to add monthly totals, brainstorming reads the project, states in one sentence that it will add totalByMonth, then writes a test, watches it fail, and adds the code. After 17 seconds it reports 4 passing tests, with monthly subtotals now printed before the total](term-direct.webp){: w="1123" h="1180" }
 _Asked only to add the feature, it finished the change in 17 seconds (actual output)._
 
 It also chose the output format on its own, printing monthly subtotals before the existing total. If you want it to discuss first, say so in the request, as I did with my two-part request.
 
 With that request, it ran `git ls-files`, read all five files, and replied 9 seconds later. It restated my request in its own words, then listed what it found in the code. For example, dates are `YYYY-MM-DD`, so the month is the first 7 characters, and `sample.csv` happens to span November and December, which makes it usable as a check. Finally, following the third rule, it asked why I wanted the feature:
 
-![Terminal output: brainstorming restates the request, lists how the code works today and three open questions, and ends by asking why I want the feature](term-why.webp){: w="1054" h="957" }
+![Terminal output: brainstorming restates the request, lists how the code works today and three open questions, and ends by asking why I want the feature](term-why.webp){: w="1123" h="1013" }
 _It restates the request, describes the code as it is, and asks why I want the feature (actual output)._
 
 I replied:
@@ -134,7 +134,7 @@ I replied:
 
 It laid out two approaches and recommended A, a `byMonth` function, over B, a generic `groupBy`. Since I'd said I didn't need categories, it argued that an extra layer of abstraction for unneeded features wasn't worth it. In a separate block, it listed the details it had decided for me, which I could still change:
 
-![Terminal output: approach A, a byMonth function, marked as recommended; approach B, a generic groupBy, not recommended; a separate list of details it decided without asking; and a closing question about going with A](term-approaches.webp){: w="1054" h="1013" }
+![Terminal output: approach A, a byMonth function, marked as recommended; approach B, a generic groupBy, not recommended; a separate list of details it decided without asking; and a closing question about going with A](term-approaches.webp){: w="1123" h="1069" }
 _Two approaches, its pick, and the details it settled for me (actual output)._
 
 I picked A and asked for no total under the monthly lines. It wrote this up as a 34-line design doc covering purpose, goals, non-goals, approach, behavior, and tests, and asked me to confirm. Only after I said "OK, go with this design" did it call `writing-plans`.
@@ -159,7 +159,7 @@ The plan opens with a Review Focus section listing five inputs the spec implies,
 
 Finally, it asked me to pick an execution mode and recommended Native, which builds in the current conversation. With one task and about 30 changed lines, a subagent per task wasn't worth it.
 
-![Terminal output: writing-plans saves a 78-line plan, explains there is only one task, lists the Subagent-driven and Native execution modes, and recommends Native](term-plan.webp){: w="1054" h="845" }
+![Terminal output: writing-plans saves a 78-line plan, explains there is only one task, lists the Subagent-driven and Native execution modes, and recommends Native](term-plan.webp){: w="1123" h="901" }
 _The plan has one task, and it recommends running it with Native (actual output)._
 
 ## Execution: Subagent Mode Reviews Every Task
@@ -185,7 +185,7 @@ For any other conflict or ambiguity, it decides on its own and writes a `Ruling:
 
 I wanted to see the per-task reviews, so I ignored its recommendation and picked subagent mode. It first called `using-git-worktrees`, which asked in a menu whether to open a worktree:
 
-![Terminal output: using-git-worktrees shows a menu asking whether to build in a separate git worktree or directly on main, noting that the design and plan must be committed to main before creating the worktree](term-worktree.webp){: w="1054" h="790" }
+![Terminal output: using-git-worktrees shows a menu asking whether to build in a separate git worktree or directly on main, noting that the design and plan must be committed to main before creating the worktree](term-worktree.webp){: w="1123" h="846" }
 _Before opening a worktree, it asks me in a menu (actual output)._
 
 I took the recommended Worktree option. It committed the design doc and plan to main, then used Claude Code's built-in worktree feature to create a `worktree-by-month` branch. There it ran the existing tests first, both of which passed, and then sent out 5 subagents:
@@ -198,7 +198,7 @@ I took the recommended Worktree option. It committed the design doc and plan to 
 | Fix 3 minors | Sonnet | 19 s |
 | Re-review fix | Sonnet | 8 s |
 
-![Terminal output: it sends out five subagents in turn, for building, task review, a whole-branch review labeled Opus 5.5, fixes, and a re-review, and each one reports when it finished and how many seconds it took](term-subagents.webp){: w="1054" h="1152" }
+![Terminal output: it sends out five subagents in turn, for building, task review, a whole-branch review labeled Opus 5.5, fixes, and a re-review, and each one reports when it finished and how many seconds it took](term-subagents.webp){: w="1123" h="1208" }
 _Five subagents in turn, with Opus only for the whole-branch review (actual output)._
 
 The branch review used Opus because the skill requires the most capable model for the final review. The review judged the branch ready to merge, with no Critical or Important issues and 6 Minor ones.
@@ -219,7 +219,7 @@ Claude Code showed 4 minutes 20 seconds for this step, about 50 seconds of it sp
 
 Once every task is done, `finishing-a-development-branch` runs the full test suite. In my run, all 8 tests passed, so it reported the results and showed the options. The four `Ruling:` lines reappear in that report in plain language, under a heading that translates as "decisions I made, and what they cost if wrong":
 
-![Terminal output: it reports the two commits on the branch, lists four points under "decisions I made, and what they cost if wrong", and asks whether to merge locally, push and create a PR, or keep the branch](term-finish.webp){: w="1054" h="901" }
+![Terminal output: it reports the two commits on the branch, lists four points under "decisions I made, and what they cost if wrong", and asks whether to merge locally, push and create a PR, or keep the branch](term-finish.webp){: w="1123" h="957" }
 _The four Ruling lines in plain language, then the question of what to do with the branch (actual output)._
 
 The README lists four options, with "discard" as the fourth, but the v7.0.2 [`SKILL.md`](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/finishing-a-development-branch/SKILL.md) lists only three. The skill deletes the changes only if you explicitly ask it to discard them.
@@ -228,7 +228,7 @@ I replied "1" to merge locally. It left the worktree and went back to the origin
 
 In the end, `expenses.mjs` had 23 lines added and 3 removed, the tests 47 added and 1 removed, and the README 11 added. The design doc and plan were committed too, so you can look back later and see why it was built this way. Then I ran it myself in the terminal:
 
-![Terminal output: --by-month prints 2026-11 180 and 2026-12 200, running without the flag still prints the total of 380, all 8 tests pass in npm test, and git log lists four commits from newest to oldest: the fixes, the feature, design and plan, and init](term-results.webp){: w="1054" h="1041" }
+![Terminal output: --by-month prints 2026-11 180 and 2026-12 200, running without the flag still prints the total of 380, all 8 tests pass in npm test, and git log lists four commits from newest to oldest: the fixes, the feature, design and plan, and init](term-results.webp){: w="1123" h="1097" }
 _The result when I ran it myself in the terminal (actual output)._
 
 ## When Something Goes Wrong, Call diagnosing-superpowers

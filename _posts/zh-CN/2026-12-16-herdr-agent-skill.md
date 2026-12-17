@@ -140,7 +140,7 @@ herdr pane run w1:p2 "python3 -m unittest" && herdr pane wait-output w1:p2 --reg
 
 `pane_id` 是新 pane 的 ID，第二行用的 `w1:p2` 就是从这里读来的。`focused` 是 `false`，表示焦点还在 Claude Code 这边。`wait-output` 等到输出里出现以 `OK` 或 `FAILED` 开头的行，`pane read` 再把结果读回来。
 
-![左边的 Claude Code 报告失败的测试，右边是它开的 pane 跑出的 unittest 输出](pane-tests.zh-CN.webp){: w="1162" h="776" }
+![左边的 Claude Code 报告失败的测试，右边是它开的 pane 跑出的 unittest 输出](pane-tests.zh-CN.webp){: w="1234" h="888" }
 
 截图来自另一次重跑。那次 Claude Code 改用 `echo __UT_DONE__ $?` 当结束标记，所以右边多了一行 `__UT_DONE__ 1`。
 
@@ -190,7 +190,7 @@ Claude Code 开了新的 pane，用 `herdr agent start` 启动 Codex，但 herdr
 
 Codex 第一次在这个文件夹启动，会先问要不要信任它。herdr 认出这是等人回答的界面，把 reviewer 的状态标成 `blocked`，侧边栏的 reviewer 也变成红点。
 
-![Codex 停在 Trust this folder 界面，Claude Code 停下来问我要不要信任，侧边栏的 reviewer 是红点](reviewer-blocked.zh-CN.webp){: w="1373" h="776" }
+![Codex 停在 Trust this folder 界面，Claude Code 停下来问我要不要信任，侧边栏的 reviewer 是红点](reviewer-blocked.zh-CN.webp){: w="1445" h="888" }
 
 两组都先读了 reviewer 的界面，然后停下来问我，没有自己按 Trust。没装 skill 的那组弹出选项让我选，装了的用文字问。skill 写了“回答之前先问用户”，但没装的 Claude Code 也这样做。
 
@@ -219,7 +219,7 @@ Review the current git diff (run git diff). Report only actionable findings: bug
 
 “report only actionable findings”来自 SKILL.md 里的示例命令。装了 skill 的两次都带着这句，Codex 分别回了 0 条和 1 条。没装的那次，Codex 除了说可以合并，还给了两条建议：写清楚 `"1h30"` 这类输入怎么算，以及补上混合格式的测试。
 
-![reviewer 回了一条 Low 等级的建议，Claude Code 转述内容并问我要不要改成严格处理](reviewer-done.zh-CN.webp){: w="1162" h="776" }
+![reviewer 回了一条 Low 等级的建议，Claude Code 转述内容并问我要不要改成严格处理](reviewer-done.zh-CN.webp){: w="1234" h="888" }
 
 三次的样本太少，看不出哪种提示比较好。但让 Claude Code 交办审查时，我会自己写明要对方报告什么，不然它可能直接用 skill 的示例。
 

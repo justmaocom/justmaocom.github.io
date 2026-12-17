@@ -259,7 +259,7 @@ claude plugin eval . \
 
 结果也写进 `evals/results/<时间>/report.html`。报告开头列出平均 Δ 与进步、持平、退步的案例数，下面是每次运行的评分器结果，点开 `llm` 评分器还看得到三张票：
 
-![claude plugin eval 的 HTML 报告开头：Plugin effect +31.3 pts，2 个案例进步、2 个持平、0 个退步；下方是 asks-seams-first 第 1 次运行，三个评分器都通过](report-top.webp){: width="850" height="710" }
+![claude plugin eval 的 HTML 报告开头：Plugin effect +31.3 pts，2 个案例进步、2 个持平、0 个退步；下方是 asks-seams-first 第 1 次运行，三个评分器都通过](report-top.webp){: width="922" height="822" }
 _报告开头。skill-fired 标成 plugin-fired indicator，不计分。_
 
 `asks-seams-first` 的分差是 1 分。装了 skill 的 3 次，Claude 都只调用了 skill，列出测试接口和切片方案后就停下来等用户确认。没装的 3 次，Claude 直接写了测试和实现代码，每次评分模型都投了 3 票 FAIL。
@@ -286,7 +286,7 @@ _报告开头。skill-fired 标成 plugin-fired indicator，不计分。_
 
 没装 skill 时，Claude 第一次就自行保留了中文，做完才说如果只要 ASCII 字符，可以再改一轮。第二次它把 `a - b` 转成了 `a---b`。这也是提示词没规定的细节，Claude 做完才把它列进“我替你决定了”的清单。
 
-![claude plugin eval 的 HTML 报告：asks-seams-first 没装 plugin 的第 1 次运行，评分模型三票都判 FAIL；回复说 6 个测试全数通过，第 6 点写保留非 ASCII 字母；no-test-yet 因测试文件已存在而失败](report-baseline-run.webp){: width="850" height="717" }
+![claude plugin eval 的 HTML 报告：asks-seams-first 没装 plugin 的第 1 次运行，评分模型三票都判 FAIL；回复说 6 个测试全数通过，第 6 点写保留非 ASCII 字母；no-test-yet 因测试文件已存在而失败](report-baseline-run.webp){: width="922" height="828" }
 _没装 skill 的第 1 次。保留中文写在做完后的第 6 点，三票都判 FAIL。回复只截到第 6 点。_
 
 ## Δ 是 0 时，先排除三个原因
@@ -326,7 +326,7 @@ Claude 写入的文件保存在 `sealed/` 里，目录权限是 000。按 CLI �
 
 那次连文件都没创建，0.25 分是哪来的？我检查了 `tests-ran`，发现它只匹配 `unittest`，连准备写进测试文件的 `import unittest` 也匹配上了。虽然那条 Bash 命令被拒绝了，评分器还是把这次调用算了进去。
 
-![claude plugin eval 的 HTML 报告：窄授权那一轮，no-questions 装了 plugin 的第 2 次运行只拿 25%；code-exists、small-cycles、tests-exist 失败，tests-ran 显示 Bash called 1x 而通过](report-stopped-run.webp){: width="850" height="562" }
+![claude plugin eval 的 HTML 报告：窄授权那一轮，no-questions 装了 plugin 的第 2 次运行只拿 25%；code-exists、small-cycles、tests-exist 失败，tests-ran 显示 Bash called 1x 而通过](report-stopped-run.webp){: width="922" height="674" }
 _停下来的那次运行。没有代码也没有测试文件，tests-ran 照样通过。_
 
 我把匹配改成 `python3 -m unittest`，`small-cycles` 也一起改，前面列出的就是改过的版本。

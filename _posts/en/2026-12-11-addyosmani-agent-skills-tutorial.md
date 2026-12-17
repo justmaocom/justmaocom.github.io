@@ -59,7 +59,7 @@ According to the [0.6.10 release notes](https://github.com/addyosmani/agent-skil
 
 The README warns only about `/review`, which shares its name with a Claude Code built-in, so you should type `/agent-skills:review`. But when I typed `/spec`, Claude Code replied `Unknown command`, and only the full name loaded the skill:
 
-![Terminal output: typing /spec shows Unknown command; typing /agent-skills:spec loads the spec-driven-development skill](term-unknown.webp){: w="1045" h="174" }
+![Terminal output: typing /spec shows Unknown command; typing /agent-skills:spec loads the spec-driven-development skill](term-unknown.webp){: w="1117" h="286" }
 _Plain /spec does nothing; /agent-skills:spec works (actual output)._
 
 When I typed `/review`, the first autocomplete entry was the built-in `/code-review`, with the agent-skills version further down. `/plan` and `/ship` are taken by built-ins too, so typing them leads somewhere else:
@@ -107,7 +107,7 @@ I ran:
 
 It confirmed the project had no `SPEC.md`, read five files, and wrote a 90-line `SPEC.md`. The spec covered the objective, 7 assumptions, what's in and out of scope, 7 testable success criteria, and items left for a later version. Only then did it come back with three questions:
 
-![Terminal output: the spec is saved as SPEC.md; the summary sets 300 characters per minute for Chinese and 200 words per minute for English and excludes code blocks entirely, then asks me to confirm the Chinese speed, whether inline code counts, and whether to add a --wpm option](term-spec.webp){: w="1045" h="318" }
+![Terminal output: the spec is saved as SPEC.md; the summary sets 300 characters per minute for Chinese and 200 words per minute for English and excludes code blocks entirely, then asks me to confirm the Chinese speed, whether inline code counts, and whether to add a --wpm option](term-spec.webp){: w="1117" h="430" }
 _It wrote SPEC.md first, then asked me to confirm three points (actual output)._
 
 The command's instructions say to ask clarifying questions first and then write the spec. But this time it filled in defaults, wrote the spec, and turned the undecided points into questions, each with its default answer attached.
@@ -134,7 +134,7 @@ According to the command's instructions, `auto` has a single gate: show the plan
 
 It first committed the spec and plan, then worked through the 4 tasks in order. For the first 3, it wrote a test, confirmed it failed, and only then wrote code to make it pass; task 4 added a CLI test and README notes. After each task it ran the full test suite and committed:
 
-![Terminal output: build auto explains it is treating the command as approval and commits the planning files, loads incremental-implementation and test-driven-development, and finally lists one commit for each of the 4 tasks, 12 passing tests, and a reminder that I never explicitly approved the plan](term-build.webp){: w="1045" h="696" }
+![Terminal output: build auto explains it is treating the command as approval and commits the planning files, loads incremental-implementation and test-driven-development, and finally lists one commit for each of the 4 tasks, 12 passing tests, and a reminder that I never explicitly approved the plan](term-build.webp){: w="1117" h="808" }
 _One commit per task, with a closing reminder that I never explicitly approved (actual output)._
 
 This step took about 3 minutes. All 12 tests passed, and running it on `sample.md`, the sample file that came with readtime, printed `1 min read`.
@@ -149,7 +149,7 @@ But it missed a bug. I tried `wordCount('中文，測試。')` myself and got 2 
 
 It loaded `code-review-and-quality`, confirmed the working tree was clean, and actually ran the code on suspicious inputs. The verdict was Request changes, and the first item was the punctuation bug, with actual vs. expected counts:
 
-![Terminal output: the review verdict is Request changes; Required item 1 is Chinese punctuation counted as English words, violating spec success criterion 5, with a table of actual and expected counts and minutes and a suggestion to count only tokens that contain a letter or digit](term-review.webp){: w="1045" h="624" }
+![Terminal output: the review verdict is Request changes; Required item 1 is Chinese punctuation counted as English words, violating spec success criterion 5, with a table of actual and expected counts and minutes and a suggestion to count only tokens that contain a letter or digit](term-review.webp){: w="1117" h="736" }
 _The review caught a bug that breaks spec success criterion 5 (actual output)._
 
 It also ran mutation testing on a scratch copy, which means breaking the code on purpose to see whether the tests fail. It tried three mutations and none of them made a test fail, so it listed the three as tests to add. The whole review took about a minute.
@@ -164,7 +164,7 @@ I replied "Fix items 1, 2, and 3, using TDD." Item 2 was a too-loose check for a
 
 According to the command's instructions, it can skip the personas when a change touches 2 files or fewer, stays under 50 lines, and doesn't touch auth, payments, data access, or config. This change touched 6 files and about 300 lines, so it ran code-reviewer, security-auditor, and test-engineer in parallel in the background:
 
-![Terminal output: ship notes the diff covers 6 files and about 300 lines, sends out three personas in parallel that finish in 41 seconds, 56 seconds, and 1 minute 51 seconds, and decides NO-GO, with a blocker: the CLI prints nothing when run through a symlink](term-ship.webp){: w="1045" h="660" }
+![Terminal output: ship notes the diff covers 6 files and about 300 lines, sends out three personas in parallel that finish in 41 seconds, 56 seconds, and 1 minute 51 seconds, and decides NO-GO, with a blocker: the CLI prints nothing when run through a symlink](term-ship.webp){: w="1117" h="772" }
 _Three personas review in parallel, and the verdict is NO-GO (actual output)._
 
 The report listed one blocker (an issue that must be fixed before shipping) and three recommended fixes:
@@ -190,7 +190,7 @@ Add a --json option to readtime that outputs the minutes, the Chinese character 
 
 No `Skill(agent-skills:…)` line appeared. It read the files and went straight to editing the code, updated the tests afterward, and didn't commit:
 
-![Terminal output: asked in plain language to add a --json option, it reads the files and edits the code with Bash right away, without loading any agent-skills skill](term-plain.webp){: w="1045" h="228" }
+![Terminal output: asked in plain language to add a --json option, it reads the files and edits the code with Bash right away, without loading any agent-skills skill](term-plain.webp){: w="1117" h="340" }
 _Asked in plain language, it loaded no skill at all (actual output)._
 
 The description of `test-driven-development` says to use it when implementing any logic, even when the request doesn't mention tests. Next I said:
@@ -205,14 +205,14 @@ The description of `code-review-and-quality` says to use it before merging, but 
 
 After that test, I reverted the --json change, went back to the original conversation with `claude --resume`, and typed `/agent-skills:ship` again. When the main session sent out the personas this time, it told them to check whether the last round of fixes had introduced new problems, such as the speed of the regex it had changed earlier. The verdict was NO-GO again:
 
-![Terminal output: the second ship run decides NO-GO; the blocker is that the regex for a fence's opening line has quadratic time complexity, with a table showing 25,000, 50,000, and 100,000 backticks taking 183, 731, and 2,944 ms, against 0 ms for the same input before the fix](term-ship2.webp){: w="1045" h="480" }
+![Terminal output: the second ship run decides NO-GO; the blocker is that the regex for a fence's opening line has quadratic time complexity, with a table showing 25,000, 50,000, and 100,000 backticks taking 183, 731, and 2,944 ms, against 0 ms for the same input before the fix](term-ship2.webp){: w="1117" h="592" }
 _Second ship run: the previous fix made the regex slow (actual output)._
 
 The security-auditor persona found that as the number of backticks on a line grows, processing time grows with the square of that number, so 100,000 of them take 2.9 seconds. The main session also admitted that its previous checks had verified behavior but never timed anything.
 
 I asked it once more to fix everything it recommended. It switched to a linear-time approach, added a performance test, and again declared GO on its own without sending the personas. On the third `/agent-skills:ship`, the three personas found nothing rated Medium or higher and nothing marked Required, and this time the verdict was GO:
 
-![Terminal output: in the third ship run the three personas finish in 32 seconds, 1 minute 29 seconds, and 3 minutes 10 seconds, and the verdict is GO, with no Critical, High, Medium, or Required findings in any of the three reports and no blockers](term-ship3.webp){: w="1045" h="390" }
+![Terminal output: in the third ship run the three personas finish in 32 seconds, 1 minute 29 seconds, and 3 minutes 10 seconds, and the verdict is GO, with no Critical, High, Medium, or Required findings in any of the three reports and no blockers](term-ship3.webp){: w="1117" h="502" }
 _Third ship run: GO only after all three personas checked the code (actual output)._
 
 Even this GO came with four recommended fixes: one Low item about a few unescaped control characters in file names, and three about strengthening the tests. The two extra ship runs took about 4 minutes each.

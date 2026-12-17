@@ -60,7 +60,7 @@ brew install aoe
 - **Claude Squad** 按 `n` 輸入名稱後，就會在 `~/.claude-squad/worktrees/` 下建立 worktree。新分支的名稱前面會加上系統使用者名稱，例如 `alice/login-page`。要改這個前綴，可以調整 `~/.claude-squad/config.json` 裡的 `branch_prefix`。
 - **AoE** 按 `n` 開的新 session 視窗裡，`Worktree` 預設不勾。勾了之後，才會在 repo 旁邊的 `<repo>-worktrees/<分支>` 建立工作目錄。
 
-![AoE 的新 session 視窗，Worktree 預設未勾選](aoe-new-session.webp){: w="782" h="560" }
+![AoE 的新 session 視窗，Worktree 預設未勾選](aoe-new-session.webp){: w="819" h="592" }
 
 用 herdr 時，在 repo 裡執行這行就能建 worktree。
 
@@ -82,11 +82,11 @@ herdr worktree create --branch login-page
 - **Claude Squad** 的綠點在兩種情況下都一樣。要知道 agent 是做完了還是在等你，得切到 `Preview` 看。
 - **AoE** 在我同意它裝 Claude Code hook 之後，會在預覽區上方的資訊欄顯示 `Waiting`。視窗太窄時，這一欄不會出現。
 
-![herdr 側欄亮紅點，Claude Code 正在等你允許寫檔](herdr-blocked.webp){: w="962" h="619" }
+![herdr 側欄亮紅點，Claude Code 正在等你允許寫檔](herdr-blocked.webp){: w="999" h="650" }
 
-![Claude Squad 裡在等你允許的 login-page 和已完成的 docs-update 都亮綠點](claude-squad-ready.webp){: w="962" h="638" }
+![Claude Squad 裡在等你允許的 login-page 和已完成的 docs-update 都亮綠點](claude-squad-ready.webp){: w="999" h="670" }
 
-![AoE 在預覽區上方顯示 Waiting，Claude Code 正在等你允許寫檔](aoe-waiting.webp){: w="1106" h="638" }
+![AoE 在預覽區上方顯示 Waiting，Claude Code 正在等你允許寫檔](aoe-waiting.webp){: w="1143" h="670" }
 
 herdr 和 AoE 也各漏掉了一次不同的提示。Claude Code 問要不要切換到 auto mode 時，herdr 顯示 `idle`。問要不要啟用專案的 MCP server 時，AoE 也顯示 `Idle`。
 
@@ -153,9 +153,9 @@ hook 裡的指令會由 Claude Code 自動執行，該小心的地方和第三�
 - **Claude Squad** 按 `D` 只會問 `Kill session '<名稱>'?`。按 `y` 後，它會強制移除 worktree，並刪掉為這個 session 建的分支。[清理 worktree 的原始碼](https://github.com/smtg-ai/claude-squad/blob/v1.0.20/session/git/worktree_ops.go#L115-L139)跑的是 `git worktree remove -f` 和 `git branch -D`，只有開 session 前就存在的分支會保留。
 - **AoE** 按 `d` 會把 session 移到垃圾桶，worktree 則搬進 `<repo>-worktrees/.aoe-trash/` 並鎖住。未 commit 的檔案和分支都會保留，在垃圾桶裡按 `z` 就能還原。永久刪除時，預設只勾 `Delete worktree`。
 
-![Claude Squad 按 D 後的確認視窗只詢問是否終止 login-page](claude-squad-kill.webp){: w="530" h="268" }
+![Claude Squad 按 D 後的確認視窗只詢問是否終止 login-page](claude-squad-kill.webp){: w="567" h="299" }
 
-![AoE 永久刪除視窗預設勾選 Delete worktree，Delete branch 未勾選](aoe-delete.webp){: w="557" h="346" }
+![AoE 永久刪除視窗預設勾選 Delete worktree，Delete branch 未勾選](aoe-delete.webp){: w="594" h="377" }
 
 我試過在 Claude Squad 裡先按 `c` 把改動 commit 到分支，再按 `D` 刪 session。刪完之後，就沒有任何分支指著剛才的 commit。
 

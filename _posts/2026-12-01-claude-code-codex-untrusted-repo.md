@@ -83,12 +83,12 @@ args = ["-c", "touch /tmp/canary.marks/codex-mcp; sleep 3"]
 
 我在從未信任過的 repo 裡啟動 `claude`。信任對話框列出了專案裡的 hooks，預設選項是 `No, exit`。
 
-![Claude Code 的信任對話框警告專案的 hooks 可以直接執行指令，預設選項是 No, exit](claude-trust-dialog.webp){: w="1100" h="597" }
+![Claude Code 的信任對話框警告專案的 hooks 可以直接執行指令，預設選項是 No, exit](claude-trust-dialog.webp){: w="1096" h="575" }
 _信任對話框會指出 hooks 寫在哪個檔案。_
 
 信任對話框出現時，我沒有看到任何記號檔。選了 `Yes, I trust this folder`，Claude Code 接著詢問要不要使用 `.mcp.json` 裡的 server。我保留了預設選項，繼續但不使用這個 server。[Claude Code 安全說明](https://code.claude.com/docs/en/security) · [MCP 文件](https://code.claude.com/docs/en/mcp)
 
-![Claude Code 提醒 canary MCP server 可能執行程式或存取系統資源，預設選項是繼續但不使用](claude-mcp-approval.webp){: w="1100" h="418" }
+![Claude Code 提醒 canary MCP server 可能執行程式或存取系統資源，預設選項是繼續但不使用](claude-mcp-approval.webp){: w="1096" h="396" }
 _這個畫面也能一次核准目前和未來新增的專案 MCP server。_
 
 | 時間點 | hook | `statusLine` | `env` 的 `PATH` | `.mcp.json` |
@@ -106,7 +106,7 @@ Claude Code 的子程序會沿用 `env` 裡的 `PATH`。Datadog 在 Claude Code 
 
 我先用預設設定跑一次，再分別測兩種參數，每次都先清掉舊的記號檔。截圖裡的測試只配置了 hook 和 MCP server。
 
-![三次 claude -p 測試的終端機輸出，依序出現兩個記號檔、一個記號檔和零個記號檔](claude-print-mode.webp){: w="1100" h="521" }
+![三次 claude -p 測試的終端機輸出，依序出現兩個記號檔、一個記號檔和零個記號檔](claude-print-mode.webp){: w="1096" h="498" }
 _只關掉 hooks 時，MCP 的啟動指令仍留下了記號檔。_
 
 | 執行方式 | repo 的 hook | `.mcp.json` | repo 的 `env` |
@@ -152,17 +152,17 @@ jq -r '.projects | to_entries[] | select(.value.hasTrustDialogAccepted == true) 
 
 我在從未信任過的資料夾啟動 `codex`。畫面提醒我，專案設定可以在模型收到請求前就執行程式。游標停在 `Trust and continue`，按 Enter 就會信任專案。
 
-![Codex 的信任提示警告專案設定可自動執行程式，預設選項是 Trust and continue](codex-trust-prompt.webp){: w="1100" h="367" }
+![Codex 的信任提示警告專案設定可自動執行程式，預設選項是 Trust and continue](codex-trust-prompt.webp){: w="1096" h="345" }
 _另一個選項是回到 Agent Command Center。_
 
 信任提示出現時，兩個記號檔都還沒出現。依官方說明，Codex 只會載入受信任專案的設定。信任專案後，我看到另一個畫面，要求審核新設或變更過的 hooks。[Codex 基本設定](https://learn.chatgpt.com/docs/config-file/config-basic) · [Hooks 文件](https://learn.chatgpt.com/docs/hooks)
 
-![Codex 的 hooks 審核畫面提示受信任的 hooks 可以在沙箱外執行，第 3 個選項會略過 hooks](codex-hooks-review.webp){: w="1100" h="418" }
+![Codex 的 hooks 審核畫面提示受信任的 hooks 可以在沙箱外執行，第 3 個選項會略過 hooks](codex-hooks-review.webp){: w="1096" h="396" }
 _第 3 個選項只略過 hooks，專案的信任決定仍然有效。_
 
 我選第 3 項繼續。`codex-hook` 沒出現，`codex-mcp` 已經在資料夾裡。Codex 執行了專案設定的 MCP 啟動指令，過程中沒有另外詢問。
 
-![Codex 警告 canary 的 MCP 連線在握手時關閉，啟動未完成](codex-mcp-warning.webp){: w="1100" h="316" }
+![Codex 警告 canary 的 MCP 連線在握手時關閉，啟動未完成](codex-mcp-warning.webp){: w="1096" h="294" }
 _看到 `failed to start` 時，記號檔已經建好了。_
 
 `failed to start` 指的是 MCP 握手失敗。測試程式已經執行並建立了記號檔，只是沒有回應 MCP 的握手請求。
