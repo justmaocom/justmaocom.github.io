@@ -84,8 +84,13 @@ begin
 
   sides = { 'base' => src, 'head' => ROOT }
   sides.each do |side, dir|
-    # 明寫 BUNDLE_GEMFILE：以 bundle exec 執行本工具時，head 的 Gemfile 不會沿用到 base 的建置
-    env = { 'JEKYLL_ENV' => 'production', 'BUNDLE_GEMFILE' => File.join(dir, 'Gemfile') }
+    # 明寫 BUNDLE_GEMFILE 與 BUNDLE_LOCKFILE：以 bundle exec 執行本工具時，Bundler 4 兩個都會匯出，
+    # 少蓋一個，base 的建置就會讀寫 head 的 Gemfile 或 Gemfile.lock
+    env = {
+      'JEKYLL_ENV' => 'production',
+      'BUNDLE_GEMFILE' => File.join(dir, 'Gemfile'),
+      'BUNDLE_LOCKFILE' => File.join(dir, 'Gemfile.lock'),
+    }
     # 自成一個 process group：polyglot 每個語系 fork 一個子行程，中止時要整組結束，否則它們會在刪掉暫存目錄後繼續寫入
     running[side] = Process.spawn(env, 'bundle', 'exec', 'jekyll', 'b', '-d', File.join(tmp, side),
                                chdir: dir, pgroup: true, %i[out err] => File.join(tmp, "#{ side }.log"))
