@@ -1,6 +1,6 @@
 # 本機執行指南
 
-這個網站使用 Jekyll 與 Chirpy 主題。CI 使用 Ruby 3.4，本機也應使用 Ruby 3.4，避免 Ruby 與 Bundler 版本不相容。
+這個網站使用 Jekyll 與 Chirpy 主題。主題程式碼已搬進 repo，停在 Chirpy 7.6.0，不需要另外安裝主題 gem。CI 使用 Ruby 3.4，本機也應使用 Ruby 3.4，避免 Ruby 與 Bundler 版本不相容。
 
 ## 環境需求
 

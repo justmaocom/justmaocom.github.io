@@ -167,7 +167,7 @@ _這是圖說_
 {% include embed/audio.html src='/assets/audio/demo.mp3' %}
 ```
 
-YouTube 等分享平台與本機影片的參數見 [Video](https://chirpy.cotes.page/posts/write-a-new-post/#video)，音訊見 [Audio](https://chirpy.cotes.page/posts/write-a-new-post/#audio)。7.6.0 的 include 實作可直接檢查 [`embed/video.html`](https://github.com/cotes2020/jekyll-theme-chirpy/blob/v7.6.0/_includes/embed/video.html) 與 [`embed/audio.html`](https://github.com/cotes2020/jekyll-theme-chirpy/blob/v7.6.0/_includes/embed/audio.html)。這些行是要讓 Jekyll 實際執行的 Liquid，不可包在 `raw` 區段內。
+YouTube 與本機影片的參數見 [Video](https://chirpy.cotes.page/posts/write-a-new-post/#video)，音訊見 [Audio](https://chirpy.cotes.page/posts/write-a-new-post/#audio)。repo 的 `_includes/embed/` 只有 `youtube.html`、`video.html` 與 `audio.html`。官方教學列出的 Twitch、bilibili、Spotify 等平台沒有搬進來，使用它們會讓建置失敗。這些行是要讓 Jekyll 實際執行的 Liquid，不可包在 `raw` 區段內。
 
 ## 提示框
 
