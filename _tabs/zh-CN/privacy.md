@@ -79,7 +79,7 @@ listmonk 不会把你的 IP 地址存入订阅数据。电子报不跟踪打开�
 
 网站由 GitHub Pages 托管，请求经 Cloudflare 转发。两者传送网页时会经手你的 IP 地址等连接信息，处理方式见 [GitHub 隐私声明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)与 [Cloudflare 隐私政策](https://www.cloudflare.com/privacypolicy/)。
 
-本站的网页本身不设置 Cookie，Cookie 只来自前面列出的第三方服务。字体与前端库（Font Awesome、mermaid、MathJax 等）都放在本站，不从其他网站加载。
+本站的网页本身不设置 Cookie，Cookie 只来自前面列出的第三方服务。字体与前端库（Font Awesome、mermaid 等）都放在本站，不从其他网站加载。
 
 ## 有疑问请发邮件到页脚的 Email
 
