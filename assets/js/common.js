@@ -12,6 +12,14 @@
 
   const root = document.documentElement;
 
+  // iOS Safari 只把點擊送給可點擊的元素，點空白處的 click 到不了 document，選單與 tooltip 就收不掉。
+  // 比照 Bootstrap，打開時替 body 的直屬子元素加空的 mouseover 監聽，關閉時拿掉
+  const noop = () => {};
+  function touchClickable(on) {
+    if (!('ontouchstart' in root)) return;
+    for (const el of document.body.children) el[on ? 'addEventListener' : 'removeEventListener']('mouseover', noop);
+  }
+
   const TOGGLE = '.dropdown > [data-bs-toggle="dropdown"]';
 
   function setOpen(toggle, open) {
@@ -19,6 +27,7 @@
     toggle.classList.toggle('show', open);
     menu.classList.toggle('show', open);
     toggle.setAttribute('aria-expanded', open);
+    touchClickable(open);
     menu.style.left = menu.style.right = '';
     if (open && menu.getBoundingClientRect().right > root.clientWidth) {
       menu.style.left = 'auto';
@@ -102,6 +111,7 @@
 
   function hideTip() {
     if (!tip) return;
+    touchClickable(false);
     document.querySelector(`[aria-describedby="${tip.id}"]`)?.removeAttribute('aria-describedby');
     tip.remove();
     tip = null;
@@ -130,6 +140,7 @@
     const arrow = tip.firstChild;
     arrow.style.left = `${Math.round(center - left - arrow.offsetWidth / 2)}px`;
     el.setAttribute('aria-describedby', tip.id);
+    touchClickable(true);
   }
 
   document.querySelectorAll('[data-bs-toggle="tooltip"][title]').forEach((el) => {
