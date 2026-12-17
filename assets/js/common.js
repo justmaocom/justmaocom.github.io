@@ -1,11 +1,11 @@
 /**
- * 每一頁共用的互動，取代 Chirpy 7.6.0 主題 bundle 的深淺色選單、下拉選單、tooltip、回到頂端與圖片載入動畫。
+ * 每一頁共用的互動，取代 Chirpy 7.6.0 主題 bundle 的深淺色選單、下拉選單、tooltip、分類收合、回到頂端與圖片載入動畫。
  *
  * 頁面套用哪個深淺色，由 _includes/head.html 的內嵌腳本在渲染前決定，這裡只處理之後的切換。
  * 沿用主題的 localStorage `theme`（light、dark，跟隨系統時不存）與 <html> 的
  * data-bs-theme、data-theme-persisted，讀者原本的選擇才會保留，頂欄圖示的 CSS 也照舊。
  * 標記仍是 Bootstrap 的 data-bs-toggle、data-bs-placement 與 CSS class，
- * 因為還沒換掉的版型（文章頁、/blog/、/categories/）同一份標記仍交給主題的 bundle。
+ * 因為還沒換掉的文章頁，同一份標記仍交給主題的 bundle。
  */
 (() => {
   'use strict';
@@ -150,6 +150,40 @@
     el.addEventListener('focus', () => showTip(el));
     el.addEventListener('mouseleave', hideTip);
     el.addEventListener('blur', hideTip);
+  });
+
+  // /categories/ 的子分類展開收合，照 Bootstrap Collapse 的高度轉場，圖示照主題的 category-collapse.js
+  document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('a[data-bs-toggle="collapse"]');
+    if (!trigger) return;
+    event.preventDefault();
+    const list = document.querySelector(trigger.hash);
+    if (list.classList.contains('collapsing')) return;
+    const open = !list.classList.contains('show');
+
+    trigger.setAttribute('aria-expanded', open);
+    const header = trigger.closest('.card-header');
+    header.querySelector('.fa-folder, .fa-folder-open').className = `far fa-folder${open ? '-open' : ''} fa-fw`;
+    header.querySelector('.fa-angle-down').classList.toggle('rotate', !open);
+    header.classList.toggle('hide-border-bottom', open);
+
+    // 讀 scrollHeight、offsetHeight 會強制排版，轉場才有起點
+    if (open) {
+      list.classList.replace('collapse', 'collapsing');
+      list.style.height = '0px';
+      list.style.height = `${list.scrollHeight}px`;
+    } else {
+      list.style.height = `${list.offsetHeight}px`;
+      void list.offsetHeight;
+      list.classList.remove('collapse', 'show');
+      list.classList.add('collapsing');
+      list.style.height = '';
+    }
+    setTimeout(() => {
+      list.classList.replace('collapsing', 'collapse');
+      list.classList.toggle('show', open);
+      list.style.height = '';
+    }, parseFloat(getComputedStyle(list).transitionDuration) * 1000);
   });
 
   // 頁尾進入畫面時，_includes/footer.html 的腳本會把它設成 hidden
