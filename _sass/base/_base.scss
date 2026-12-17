@@ -414,18 +414,6 @@ mjx-container {
 
   @include mx.pl-pr(0);
 
-  @include bp.lt(bp.get(lg)) {
-    @include mx.slide;
-  }
-
-  @include bp.lg {
-    margin-left: v.$sidebar-width;
-  }
-
-  @include bp.xxxl {
-    margin-left: v.$sidebar-width-large;
-  }
-
   > .container {
     min-height: 100vh;
 
