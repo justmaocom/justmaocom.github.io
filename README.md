@@ -13,7 +13,6 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the [Chirpy](https://
 - Ruby 4.0 and Jekyll 4.4, with the Chirpy 7.6.0 theme code kept in this repository
 - Multilingual output through [jekyll-polyglot](https://github.com/untra/polyglot), with Traditional Chinese at the site root, Simplified Chinese at `/zh-CN/`, and English at `/en/`
 - Self-hosted fonts and front-end libraries in `assets/lib`, with versions pinned by `package.json` and `package-lock.json`
-- PWA with an offline cache
 - A landing home page (featured guide, latest posts, newsletter signup, series, topics), with the post list at `/blog/`
 - Post search on the post list only, with the search index downloaded on first use
 - AI search on every page through Cloudflare AI Search: a top-bar button or Ctrl/⌘+K opens a search window that loads on first use and lists only posts in the current language
@@ -64,7 +63,7 @@ _plugins/        Custom Jekyll plugins, such as localized URL rewriting and SEO 
 _data/           Contact links, the share menu, home page content, project page data, newsletter list UUIDs, front-end library paths, and UI strings per language
 assets/img/      Site and post images
 assets/js/       Custom front-end scripts
-assets/js/dist/  Chirpy 7.6.0 scripts, with a service worker that changes on every build so browsers detect updates
+assets/js/dist/  Chirpy 7.6.0 scripts
 assets/lib/      Front-end assets for Chirpy, the ALTCHA widget, and the AI search widget, copied from npm packages by tools/sync-lib.mjs
 docs/            Guides for local development, post authoring, writing style, series, and translation
 tools/           Scripts that run the site locally, check it, and list URLs for IndexNow

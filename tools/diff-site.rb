@@ -18,8 +18,6 @@ GLOB_FLAGS = File::FNM_PATHNAME | File::FNM_EXTGLOB | File::FNM_DOTMATCH
 
 # [路徑, 要遮掉的內容, 取代成, :sub 或 :gsub]
 NORMALIZE = [
-  [%r{(?:\A|/)assets/js/data/swconf\.js\z}, /cacheName: 'chirpy-\d+'/, "cacheName: 'chirpy-0'", :sub],
-  [%r{(?:\A|/)sw\.min\.js\z}, /swconf\.js\?v=\d+/, 'swconf.js?v=0', :sub],
   # 只換第一個，即 feed 本身的 site.time；各篇的 <updated> 來自 last_modified_at，要留著比
   [%r{(?:\A|/)feed\.xml\z}, %r{<updated>[^<]*</updated>}, '<updated>0</updated>', :sub],
   # Sass 從來源目錄算相對路徑，base（暫存目錄）與 head 的來源目錄深度不同，開頭的 ../ 數量就不同
