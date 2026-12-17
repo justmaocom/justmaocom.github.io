@@ -1,6 +1,6 @@
 ---
 name: post-images
-description: 本站文章封面與文內插圖的風格規則與製作流程。先讀懂文章，用繪圖模型畫無字插畫，再用 HTML 範本排三語文字、輸出 WebP，最後填好三個語系的 front matter。文章寫完要配圖、要畫或重畫封面（cover、og:image）或插圖（figure、illustration），或要查封面與插圖的風格、配色、版面規則時使用。
+description: 本站文章封面與文內插圖的風格規則與製作流程。先讀懂文章，用繪圖模型畫無字插畫，再用 HTML 範本排三語文字、輸出 WebP，最後填好三個語系的 front matter。文章寫完要配圖、要畫或重畫封面（cover、og:image）或插圖（figure、illustration），或要查封面與插圖的風格、配色、版面規則時使用。替截圖加上漸層背景與視窗外框時也用它。
 ---
 
 # 文章封面與插圖
@@ -27,6 +27,7 @@ description: 本站文章封面與文內插圖的風格規則與製作流程。�
 - `.claude/skills/post-images/templates/figure.html`：插圖範本
 - `.claude/skills/post-images/scripts/generate-art.sh`：用繪圖模型畫插畫並去背
 - `.claude/skills/post-images/scripts/render-image.sh`：輸出三語 WebP
+- `.claude/skills/post-images/scripts/frame-screenshot.sh`：替截圖加上漸層背景與視窗外框
 
 圖片格式、`image` 欄位與 `alt` 的寫法見 `docs/chirpy-post-authoring.md` 的「圖片與媒體」。圖上文字的簡中與英文用詞見 `docs/translation-guide.md`。
 
@@ -51,7 +52,7 @@ description: 本站文章封面與文內插圖的風格規則與製作流程。�
 | 情境圖 | 讀者會遇到的問題或流程 | 插圖範本，主體放插畫 |
 | 比較圖 | 兩種以上做法、工具或架構的差異 | 插圖範本的卡片元件 |
 | 技術圖 | 架構、流程、資料流 | 只有節點和箭頭時用 Mermaid，成功與失敗的結果節點用 `class` 上色。要並排、畫出失敗後退回的路徑，或強調其中一格時，用插圖範本的卡片元件 |
-| 截圖、終端機畫面、測試證據 | 讓讀者看真實的介面或輸出 | 照實擷取，不換成繪圖模型的圖 |
+| 截圖、終端機畫面、測試證據 | 讓讀者看真實的介面或輸出 | 照實擷取，不換成繪圖模型的圖，再加上外框，見「截圖」 |
 
 - 比較圖與技術圖上的每個名稱都要準確，所以由範本排字，不交給繪圖模型。
 - Mermaid 的文字寫在 Markdown 裡，跟著譯文走，不必畫三張。顏色由 `assets/js/mermaid-theme.js` 決定，寫法見 `docs/post-writing-style.md` 的「圖」。
@@ -275,6 +276,21 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 | 虛線路徑 | `clay` 虛線加箭頭，畫在 `#overlay` | 失敗後退回、重試 |
 | `note` | `clay` 粗體字 | 虛線路徑的說明 |
 | `caption` | `ink` 膠囊 | 結論 |
+
+## 截圖
+
+終端機、網頁與 App 的截圖都照實擷取，再用 `frame-screenshot.sh` 放進視窗外框：漸層背景上放一個圓角視窗，左上角是紅、黃、綠三顆按鈕和標題。外框不套用上面的米白底與低飽和配色。
+
+```bash
+bash .claude/skills/post-images/scripts/frame-screenshot.sh <暫存目錄>/<name>.png assets/img/posts/<slug>/<name>.webp zsh
+```
+
+- 輸入是 2x 像素的 PNG 或 WebP。視窗底色取自截圖的左上角，所以截圖四周要留一圈畫面的底色。
+- 標題寫畫面裡的程式或網站，例如 `zsh`、`Claude Code`、`Cloudflare Dashboard`。三個語系共用同一個標題，所以寫產品名稱。不寫路徑、使用者名稱或主機名稱。
+- 腳本會印出 Markdown 要填的 `w` 與 `h`，也就是輸出尺寸的一半。
+- 畫面上有跟著語系變的字時（例如 agent 用該語系回覆），每個語系各擷取一張、各加一次外框，檔名照「三語版本」加上 `.zh-CN`、`.en`。其他截圖三個語系共用同一張。
+- 標題與分隔線的顏色跟著視窗底色換：淺色底用黑，深色底用白。
+- 截圖本身已經有視窗外框時，先裁掉那一層再加。
 
 ## 三語版本
 
