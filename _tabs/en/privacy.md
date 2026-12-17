@@ -9,7 +9,7 @@ description: Which analytics tools and third-party services justmao.com loads, w
 
 When you read justmao.com, which third parties does your browser connect to, and what data does it leave behind? This page lists the tracking code and third-party services the site loads, and how you can turn them off.
 
-Last updated: 2026-12-06
+Last updated: 2026-12-17
 
 ## Analytics load only after visitors in European time zones agree
 
@@ -61,7 +61,7 @@ The search widget has built-in usage stats that would also send your queries and
 
 ## Some data stays only in your browser
 
-The data in this table stays in your browser and is never sent back to this site. The first six items live in localStorage, a storage area your browser keeps for each site. The last one is the offline cache.
+The data in this table lives in your browser's localStorage, a storage area your browser keeps for each site, and is never sent back to this site.
 
 | Name | What it stores |
 | --- | --- |
@@ -71,7 +71,6 @@ The data in this table stays in your browser and is never sent back to this site
 | `analytics-consent` | Your choice on the cookie banner, for visitors in European time zones |
 | `search-snippet:recent-results` | The last 5 results you opened in AI search (title, description, URL, and similar data) |
 | `search-snippet:favorite-results` | Results you added to favorites in AI search (title, description, URL, and similar data) |
-| Offline cache | Pages and files you've viewed, for offline reading |
 
 Clearing this site's data in your browser deletes everything in the table.
 

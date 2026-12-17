@@ -13,7 +13,6 @@
 - Ruby 4.0 與 Jekyll 4.4，Chirpy 7.6.0 的主題程式碼放在 repository 內
 - [jekyll-polyglot](https://github.com/untra/polyglot) 多語系，正體中文在網站根目錄，簡體中文在 `/zh-CN/`，英文在 `/en/`
 - `assets/lib` 提供自架的字型與前端套件，版本由 `package.json` 與 `package-lock.json` 鎖定
-- PWA 與離線快取
 - 首頁是 landing（精選教學、最新文章、週報訂閱、系列、主題），文章列表在 `/blog/`
 - 文章搜尋只在文章列表，第一次使用時才下載搜尋索引
 - 每一頁的頂欄都有 AI 搜尋，由 Cloudflare AI Search 處理：按放大鏡或 Ctrl/⌘+K 打開搜尋視窗，第一次使用時才載入，只列出目前語系的文章
@@ -64,7 +63,7 @@ _plugins/        自訂 Jekyll plugin，例如多語系網址改寫與 SEO 修�
 _data/           聯絡方式、分享選單、首頁內容、專案頁資料、電子報清單 UUID、前端套件路徑與各語系介面文字
 assets/img/      網站與文章圖片
 assets/js/       自訂前端腳本
-assets/js/dist/  Chirpy 7.6.0 的腳本；service worker 每次建置內容都不同，瀏覽器才偵測得到新版
+assets/js/dist/  Chirpy 7.6.0 的腳本
 assets/lib/      Chirpy、ALTCHA 元件與 AI 搜尋元件的前端資源，由 tools/sync-lib.mjs 從 npm 套件複製
 docs/            開發、文章撰寫、寫作風格、系列文與翻譯文件
 tools/           本機啟動、驗證與 IndexNow 腳本
