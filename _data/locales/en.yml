@@ -24,14 +24,12 @@ not_found:
   statement: Sorry, we've misplaced that URL or it's pointing to something that doesn't exist.
 
 # 日期格式。
-# strftime 見 <http://strftime.net/>，dayjs 見 <https://day.js.org/docs/en/display/format>
+# strftime 見 <http://strftime.net/>
 df:
   post:
     strftime: "%b %e, %Y"
-    dayjs: "ll"
   archives:
     strftime: "%b"
-    dayjs: "MMM"
 
 # 分類頁
 categories:

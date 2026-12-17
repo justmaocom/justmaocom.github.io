@@ -17,7 +17,6 @@ exclude_from_localization:
   - assets/lib
   - assets/img
   - assets/projects
-  - assets/js/dist
   - assets/js/common.js
   - assets/js/mermaid-render.js
   - assets/js/mermaid-zoom.js
