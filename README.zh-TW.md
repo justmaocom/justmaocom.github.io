@@ -10,7 +10,7 @@
 
 ## 技術與設定
 
-- Ruby 3.4、Jekyll 與 `jekyll-theme-chirpy ~> 7.6`
+- Ruby 3.4 與 Jekyll 4.4，Chirpy 7.6.0 的主題程式碼放在 repository 內
 - [jekyll-polyglot](https://github.com/untra/polyglot) 多語系，正體中文在網站根目錄，簡體中文在 `/zh-CN/`，英文在 `/en/`
 - `assets/lib` 提供自架的字型與前端套件，版本由 `package.json` 與 `package-lock.json` 鎖定
 - PWA 與離線快取
@@ -22,11 +22,9 @@
 - `llms.txt` 文章索引、收錄每篇文章全文的 `llms-full.txt`，以及請求帶 `Accept: text/markdown` 時回傳的 Markdown 版文章
 - 自訂網域 `justmao.com`，前面經過 Cloudflare
 
-## 主題檔案在 gem 裡
+## 主題程式碼在 repository 內
 
-Chirpy 的 layout、include、樣式與腳本由 `jekyll-theme-chirpy` gem 提供，不在這個 repository 內。執行 `bundle info --path jekyll-theme-chirpy` 可以找到主題原始檔的位置。
-
-要覆寫主題的某個檔案，把它從 gem 複製到 repository 內的相同路徑再修改。Jekyll 會優先使用 repository 內的同名檔案。
+網站不再使用 `jekyll-theme-chirpy` gem。建置會讀到的 Chirpy layout、include、樣式、腳本與介面文字，已從 Chirpy 7.6.0 搬進這個 repository。它們停在 7.6.0，不再跟著上游發版，要修改時直接改 repository 內的檔案。
 
 ## 本機執行
 
@@ -59,13 +57,14 @@ bash tools/test.sh
 _posts/          正式文章，簡體中文與英文譯文在 zh-CN/ 與 en/ 子目錄
 _drafts/         草稿，需要時再建立
 _tabs/           導覽與頁尾頁面
-_includes/       覆寫或新增的主題片段
-_layouts/        覆寫的主題 layout
+_includes/       片段，來自 Chirpy 7.6.0 或本站自己寫的
+_layouts/        layout，來自 Chirpy 7.6.0 或本站自己寫的
+_sass/           Chirpy 7.6.0 的樣式，本站自己的樣式在 site/
 _plugins/        自訂 Jekyll plugin，例如多語系網址改寫與 SEO 修正
-_data/           聯絡方式、分享選單、首頁內容、專案頁資料、電子報清單 UUID 與各語系介面文字
+_data/           聯絡方式、分享選單、首頁內容、專案頁資料、電子報清單 UUID、前端套件路徑與各語系介面文字
 assets/img/      網站與文章圖片
 assets/js/       自訂前端腳本
-assets/js/dist/  覆寫主題的 service worker，每次建置內容都不同，瀏覽器才偵測得到新版
+assets/js/dist/  Chirpy 7.6.0 的腳本；service worker 每次建置內容都不同，瀏覽器才偵測得到新版
 assets/lib/      Chirpy、ALTCHA 元件與 AI 搜尋元件的前端資源，由 tools/sync-lib.mjs 從 npm 套件複製
 docs/            開發、文章撰寫、寫作風格、系列文與翻譯文件
 tools/           本機啟動、驗證與 IndexNow 腳本
@@ -89,3 +88,5 @@ index.html       首頁入口（文章列表在 blog/index.html）
 ## 授權
 
 程式碼採用 [MIT License](LICENSE)。`_posts/` 內的文章採用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，與網站上每篇文章頁尾的標示一致。
+
+這個 repository 內含 [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) 7.6.0 的程式碼，版權屬於 Cotes Chung（2019），採用 MIT License，授權全文在 [`docs/licenses/jekyll-theme-chirpy.txt`](docs/licenses/jekyll-theme-chirpy.txt)。

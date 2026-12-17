@@ -10,7 +10,7 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the [Chirpy](https://
 
 ## Tech stack and features
 
-- Ruby 3.4, Jekyll, and `jekyll-theme-chirpy ~> 7.6`
+- Ruby 3.4 and Jekyll 4.4, with the Chirpy 7.6.0 theme code kept in this repository
 - Multilingual output through [jekyll-polyglot](https://github.com/untra/polyglot), with Traditional Chinese at the site root, Simplified Chinese at `/zh-CN/`, and English at `/en/`
 - Self-hosted fonts and front-end libraries in `assets/lib`, with versions pinned by `package.json` and `package-lock.json`
 - PWA with an offline cache
@@ -22,11 +22,9 @@ The site is built with [Jekyll](https://jekyllrb.com/) and the [Chirpy](https://
 - An `llms.txt` post index, an `llms-full.txt` with the full text of every post, and Markdown versions of posts for requests that send `Accept: text/markdown`
 - The custom domain `justmao.com`, served through Cloudflare
 
-## The theme files live in the gem
+## The theme code lives in this repository
 
-Chirpy's layouts, includes, styles, and scripts come from the `jekyll-theme-chirpy` gem, not from this repository. To find the theme source files, run `bundle info --path jekyll-theme-chirpy`.
-
-To override a theme file, copy it from the gem to the same path in this repository, then edit the copy. Jekyll uses the repository file over the gem file.
+The site no longer uses the `jekyll-theme-chirpy` gem. The Chirpy layouts, includes, styles, scripts, and UI strings that the build reads were copied from Chirpy 7.6.0 into this repository. They stay at 7.6.0 and no longer follow upstream releases, so edit them in place.
 
 ## Run the site locally
 
@@ -59,13 +57,14 @@ The script builds the site in production mode. It then checks the language prefi
 _posts/          Posts, with Simplified Chinese and English translations in zh-CN/ and en/
 _drafts/         Drafts, created when needed
 _tabs/           Navigation and footer pages
-_includes/       Theme partials that this site overrides or adds
-_layouts/        Theme layouts that this site overrides
+_includes/       Partials, from Chirpy 7.6.0 or written for this site
+_layouts/        Layouts, from Chirpy 7.6.0 or written for this site
+_sass/           Chirpy 7.6.0 styles, with this site's own styles in site/
 _plugins/        Custom Jekyll plugins, such as localized URL rewriting and SEO fixes
-_data/           Contact links, the share menu, home page content, project page data, newsletter list UUIDs, and UI strings per language
+_data/           Contact links, the share menu, home page content, project page data, newsletter list UUIDs, front-end library paths, and UI strings per language
 assets/img/      Site and post images
 assets/js/       Custom front-end scripts
-assets/js/dist/  Theme service worker override that changes on every build, so browsers detect updates
+assets/js/dist/  Chirpy 7.6.0 scripts, with a service worker that changes on every build so browsers detect updates
 assets/lib/      Front-end assets for Chirpy, the ALTCHA widget, and the AI search widget, copied from npm packages by tools/sync-lib.mjs
 docs/            Guides for local development, post authoring, writing style, series, and translation
 tools/           Scripts that run the site locally, check it, and list URLs for IndexNow
@@ -89,3 +88,5 @@ A URL Rewrite Rule in the Cloudflare dashboard handles content negotiation for `
 ## License
 
 The code is licensed under the [MIT License](LICENSE). The posts in `_posts/` are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as the footer of each post on the site states.
+
+This repository includes code from [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) 7.6.0, copyright (c) 2019 Cotes Chung, under the MIT License. Its license text is in [`docs/licenses/jekyll-theme-chirpy.txt`](docs/licenses/jekyll-theme-chirpy.txt).

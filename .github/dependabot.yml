@@ -20,7 +20,7 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-    # Chirpy 7.6 搭配 mermaid 11；等 Chirpy 改用 12 再移除
+    # 搬進 repo 的 Chirpy 7.6.0 主題 JS 搭配 mermaid 11；要升 12，先確認主題 JS 與 assets/js/mermaid-theme.js 仍能換色
     ignore:
       - dependency-name: mermaid
         update-types: ["version-update:semver-major"]
