@@ -34,7 +34,7 @@ module SeoHook
   JSON_LD = %r{(<script type="application/ld\+json">)(.*?)(</script>)}m
   ARTICLE_TIME = %r{<meta property="article:(?:published|modified)_time" content="[^"]*" />}
   # 文章頁的封面包在 <a class="… preview-img shimmer"> 裡，文章列表的卡片則是 <div class="preview-img shimmer">。
-  # 用了 LQIP 的封面 class 是 blur，圖片由主題的腳本換上，不在這裡處理。
+  # 用了 LQIP 的封面 class 是 blur，圖片由 assets/js/post.js 換上，不在這裡處理。
   COVER = %r{(class="[^"]*\bpreview-img) shimmer("[^>]*>\s*<img\b[^>]*?) loading="lazy"}
 
   module_function
@@ -118,8 +118,8 @@ module SeoHook
     doc.output = doc.output.sub(" | #{ site.config['title'] }</title>", " | #{ suffix }</title>")
   end
 
-  # shimmer 要一起拿掉：主題的腳本只替 loading="lazy" 的圖片補做「已載入」的檢查，
-  # 圖片若在腳本執行前就載入完成，載入中的動畫會一直留著。
+  # shimmer 要一起拿掉：載入中的動畫要等 defer 的 assets/js/common.js 執行後才會移除，
+  # 封面立即載入，不必等腳本。
   def prioritize_cover(doc)
     doc.output = doc.output.sub(COVER, '\1\2 fetchpriority="high"')
   end
