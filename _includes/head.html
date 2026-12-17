@@ -109,7 +109,7 @@
   {% comment %}
     主題腳本與 assets/js/common.js 綁定同一份頂欄標記，同一頁只能載入其中一邊。
   {% endcomment %}
-  {% if page.layout == 'post' or page.layout == 'home' or page.layout == 'categories' %}
+  {% if page.layout == 'post' or page.layout == 'categories' %}
     <script src="{{ '/assets/js/dist/theme.min.js' | relative_url }}"></script>
 
     {% include js-selector.html lang=lang %}
