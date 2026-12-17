@@ -404,39 +404,15 @@ mjx-container {
 }
 
 @media (hover: hover) {
-  #sidebar ul > li:last-child::after {
-    transition: top 0.5s ease;
-  }
-
-  .nav-link {
-    transition: background-color 0.3s ease-in-out;
-  }
-
   .post-preview {
     transition: background-color 0.35s ease-in-out;
   }
-}
-
-#mask {
-  inset: 0 0 0 0;
 }
 
 #main-wrapper {
   position: relative;
 
   @include mx.pl-pr(0);
-
-  @include bp.lt(bp.get(lg)) {
-    @include mx.slide;
-  }
-
-  @include bp.lg {
-    margin-left: v.$sidebar-width;
-  }
-
-  @include bp.xxxl {
-    margin-left: v.$sidebar-width-large;
-  }
 
   > .container {
     min-height: 100vh;
@@ -475,8 +451,7 @@ mjx-container {
 /* --- basic wrappers --- */
 
 #topbar-wrapper.row,
-#main-wrapper > .container > .row,
-#search-result-wrapper > .row {
+#main-wrapper > .container > .row {
   @include mx.ml-mr(0);
 }
 

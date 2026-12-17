@@ -24,8 +24,6 @@ body:has(.index-nav) {
   }
 
   #main-wrapper {
-    margin-left: 0;
-
     > .container {
       max-width: 77rem;
       padding-inline: clamp(1.125rem, 5vw, 2.5rem) !important;
