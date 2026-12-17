@@ -125,6 +125,11 @@
 :is(#lang-toggle, #mode-toggle) {
 
   + .dropdown-menu {
+    /* assets/js/common.js 不用 Popper，選單位置由這裡決定，照正式站上 Popper 的結果：按鈕下方 2px（加上 mt-1），
+       靠左對齊按鈕，超出視窗時 common.js 改成靠右。正式站的精簡版 Bootstrap CSS 沒有 .dropdown-menu-end 的規則，
+       Popper 才會靠左。還在用主題腳本的頁面由 Popper 寫 inline style 蓋過這兩行 */
+    top: calc(100% + 2px);
+    left: 0;
     min-width: 9rem;
     background-color: var(--menu-bg);
     border-color: var(--menu-border-color);

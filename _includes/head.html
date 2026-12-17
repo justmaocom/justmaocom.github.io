@@ -99,16 +99,36 @@
     <link rel="stylesheet" href="{{ site.data.origin[type].toc.css | relative_url }}">
   {% endif %}
 
-  {% if page.layout == 'page' or page.layout == 'post' %}
+  {% if page.layout == 'post' %}
     <!-- Image Popup -->
     <link rel="stylesheet" href="{{ site.data.origin[type].glightbox.css | relative_url }}">
   {% endif %}
 
   <!-- Scripts -->
 
-  <script src="{{ '/assets/js/dist/theme.min.js' | relative_url }}"></script>
+  {% comment %}
+    主題腳本與 assets/js/common.js 綁定同一份頂欄標記，同一頁只能載入其中一邊。
+  {% endcomment %}
+  {% if page.layout == 'post' or page.layout == 'home' or page.layout == 'categories' %}
+    <script src="{{ '/assets/js/dist/theme.min.js' | relative_url }}"></script>
 
-  {% include js-selector.html lang=lang %}
+    {% include js-selector.html lang=lang %}
+  {% else %}
+    {% unless site.theme_mode == 'light' or site.theme_mode == 'dark' %}
+      {% comment %}
+        compress 版型會把換行壓成空白，這段不能有 // 註解，每句都要以分號結尾。
+      {% endcomment %}
+      <script>
+        (function () {
+          var root = document.documentElement;
+          var stored = localStorage.getItem('theme');
+          root.setAttribute('data-bs-theme', stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+          if (stored) root.setAttribute('data-theme-persisted', '');
+        })();
+      </script>
+    {% endunless %}
+    <script defer src="{{ '/assets/js/common.js' | relative_url }}"></script>
+  {% endif %}
 
   {% if jekyll.environment == 'production' %}
     <!-- Web Analytics -->
