@@ -19,11 +19,12 @@ exclude_from_localization:
   - assets/projects
   - assets/js/dist
   - assets/js/common.js
-  - assets/js/mermaid-theme.js
+  - assets/js/mermaid-render.js
   - assets/js/mermaid-zoom.js
   - assets/js/i18n.js
   - assets/js/consent.js
   - assets/js/post-search.js
+  - assets/js/post.js
   - assets/js/newsletter.js
   - assets/js/ai-search.js
   - assets/js/sw-unregister.js

@@ -117,31 +117,46 @@
     tip = null;
   }
 
-  function showTip(el) {
+  // data-bs-placement 只用到 top（預設）、bottom，以及程式碼複製鈕的 left
+  function showTip(el, text = el.dataset.tooltip) {
     hideTip();
-    const below = el.dataset.bsPlacement === 'bottom';
+    const placement = el.dataset.bsPlacement || 'top';
     tip = document.createElement('div');
     tip.id = 'site-tooltip';
-    tip.className = `tooltip bs-tooltip-${below ? 'bottom' : 'top'} show`;
+    tip.className = `tooltip bs-tooltip-${placement === 'left' ? 'start' : placement} show`;
     tip.setAttribute('role', 'tooltip');
     tip.style.cssText = 'position: absolute; top: 0; left: 0';
     tip.innerHTML = '<div class="tooltip-arrow" style="position: absolute"></div><div class="tooltip-inner"></div>';
-    tip.lastChild.textContent = el.dataset.tooltip;
+    tip.lastChild.textContent = text;
     document.body.append(tip);
 
     const target = el.getBoundingClientRect();
     const { width, height } = tip.getBoundingClientRect();
-    // 取整數像素，文字才不會因為落在半個像素上而模糊（Popper 也這麼做）
-    const center = target.left + target.width / 2;
-    const left = Math.round(Math.min(Math.max(center - width / 2, 0), root.clientWidth - width));
-    const top = Math.round(below ? target.bottom + GAP : target.top - height - GAP);
+    const arrow = tip.firstChild.getBoundingClientRect();
+    // 位置與取整照 Popper：框取整數像素，文字才不會因為落在半個像素上而模糊。往左時取整的是右緣，箭頭才剛好碰到元素。
+    // 箭頭用取整前的框位置與 clientWidth、clientHeight 算
+    let left;
+    let top;
+    if (placement === 'left') {
+      const raw = target.top + (target.height - height) / 2;
+      left = Math.round(target.left - GAP) - width;
+      top = Math.round(raw);
+      tip.firstChild.style.top = `${Math.round(tip.clientHeight / 2 - arrow.height / 2 + target.top + target.height / 2 - raw - height / 2)}px`;
+    } else {
+      const center = target.left + target.width / 2;
+      const raw = Math.min(Math.max(center - width / 2, 0), root.clientWidth - width);
+      left = Math.round(raw);
+      top = Math.round(placement === 'bottom' ? target.bottom + GAP : target.top - height - GAP);
+      tip.firstChild.style.left = `${Math.round(tip.clientWidth / 2 - arrow.width / 2 + center - raw - width / 2)}px`;
+    }
     tip.style.left = `${left + scrollX}px`;
     tip.style.top = `${top + scrollY}px`;
-    const arrow = tip.firstChild;
-    arrow.style.left = `${Math.round(center - left - arrow.offsetWidth / 2)}px`;
     el.setAttribute('aria-describedby', tip.id);
     touchClickable(true);
   }
+
+  // assets/js/post.js 的複製按鈕用它顯示「已複製」
+  window.siteTooltip = { show: showTip, hide: hideTip };
 
   document.querySelectorAll('[data-bs-toggle="tooltip"][title]').forEach((el) => {
     el.dataset.tooltip = el.title;
@@ -198,5 +213,12 @@
     } else {
       img.addEventListener('load', done, { once: true });
     }
+  });
+
+  // 設了 lqip 的圖片先顯示模糊的小圖，這裡換成原圖，載完後拿掉 .blur（照主題的 img-loading.js）
+  document.querySelectorAll('img[data-lqip="true"]').forEach((img) => {
+    img.addEventListener('load', () => img.parentElement.classList.remove('blur'), { once: true });
+    img.src = encodeURI(img.dataset.src);
+    img.removeAttribute('data-src');
   });
 })();
