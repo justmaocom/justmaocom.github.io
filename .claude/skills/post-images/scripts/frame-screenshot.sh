@@ -84,6 +84,11 @@ if [ "$size" != "${width}x${height}" ]; then
   exit 1
 fi
 
+# Chrome 替漸層與陰影加了抖色雜點，WebP 壓不下來；視窗以外的背景改用平滑過的版本
+magick "$tmp/framed.png" \( +clone -statistic Mean 4x4 \
+  \( +clone -fill white -colorize 100 -fill black -draw "roundrectangle $pad,$pad $((width - pad - 1)),$((height - pad - 1)) 20,20" \) \
+  -alpha off -compose CopyOpacity -composite \) -compose Over -composite -alpha off "$tmp/framed.png"
+
 # 有損與無損各轉一次，留檔案較小的（規則見 docs/chirpy-post-authoring.md 的「圖片與媒體」）
 cwebp -quiet -q 85 -m 6 -sharp_yuv "$tmp/framed.png" -o "$tmp/lossy.webp"
 cwebp -quiet -lossless -z 9 "$tmp/framed.png" -o "$tmp/lossless.webp"
