@@ -4,15 +4,9 @@
 
 ## 版本邊界
 
-本站 `Gemfile` 使用：
+本站不再安裝 `jekyll-theme-chirpy` gem。主題程式碼已搬進 repo，停在 Chirpy 7.6.0，不會再跟著上游更新，所以下面的語法都以 7.6.0 為準。
 
-```ruby
-gem "jekyll-theme-chirpy", "~> 7.6"
-```
-
-RubyGems 的 `~> 7.6` 代表 `>= 7.6` 且 `< 8.0`，不是只允許 7.6.x。實際安裝的版本以已提交的 `Gemfile.lock` 為準，Dependabot 會在有新版時送 PR 更新它。這個邊界已用 RubyGems 的 `Gem::Requirement` 在本機驗算；規則也見 [RubyGems 的 pessimistic version constraint](https://guides.rubygems.org/patterns/#pessimistic-version-constraint)。若要限制在 7.6.x，約束應寫成 `~> 7.6.0`。
-
-`chirpy.cotes.page` 的教學網址沒有版本段，內容會隨目前版本更新，不能單獨當成 7.6 的固定規格。7.6 的最低基準應以 [v7.6.0 tag](https://github.com/cotes2020/jekyll-theme-chirpy/tree/v7.6.0) 與該 tag 的 [Writing a New Post 原始檔](https://github.com/cotes2020/jekyll-theme-chirpy/blob/v7.6.0/_posts/2019-08-08-write-a-new-post.md) 為準。若 `Gemfile.lock` 之後更新到較新的 7.x，仍須再比對該版本的 release notes。
+`chirpy.cotes.page` 的教學網址沒有版本段，內容會隨目前版本更新，不能單獨當成 7.6 的固定規格。7.6.0 的基準應以 [v7.6.0 tag](https://github.com/cotes2020/jekyll-theme-chirpy/tree/v7.6.0) 與該 tag 的 [Writing a New Post 原始檔](https://github.com/cotes2020/jekyll-theme-chirpy/blob/v7.6.0/_posts/2019-08-08-write-a-new-post.md) 為準。
 
 ## 最小可用 front matter
 
@@ -173,7 +167,7 @@ _這是圖說_
 {% include embed/audio.html src='/assets/audio/demo.mp3' %}
 ```
 
-YouTube 等分享平台與本機影片的參數見 [Video](https://chirpy.cotes.page/posts/write-a-new-post/#video)，音訊見 [Audio](https://chirpy.cotes.page/posts/write-a-new-post/#audio)。7.6.0 的 include 實作可直接檢查 [`embed/video.html`](https://github.com/cotes2020/jekyll-theme-chirpy/blob/v7.6.0/_includes/embed/video.html) 與 [`embed/audio.html`](https://github.com/cotes2020/jekyll-theme-chirpy/blob/v7.6.0/_includes/embed/audio.html)。這些行是要讓 Jekyll 實際執行的 Liquid，不可包在 `raw` 區段內。
+YouTube 與本機影片的參數見 [Video](https://chirpy.cotes.page/posts/write-a-new-post/#video)，音訊見 [Audio](https://chirpy.cotes.page/posts/write-a-new-post/#audio)。repo 的 `_includes/embed/` 只有 `youtube.html`、`video.html` 與 `audio.html`。官方教學列出的 Twitch、bilibili、Spotify 等平台沒有搬進來，使用它們會讓建置失敗。這些行是要讓 Jekyll 實際執行的 Liquid，不可包在 `raw` 區段內。
 
 ## 提示框
 

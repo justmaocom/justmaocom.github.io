@@ -68,7 +68,7 @@
 
 ## 文章以外需要三語的地方
 
-- **側邊欄頁面**：有內文的 tab（如 `_tabs/about.md`）要另備 `_tabs/zh-CN/`、`_tabs/en/` 的同名譯文。只有 layout 的 tab 由主題 locale 翻譯標題，不需要譯文。主題 locale 沒有的 tab（如 `projects`）不寫 `title`，改在 `_data/locales/<lang>.yml` 補 `tabs.<檔名>`；這些檔案會與 gem 內同名 locale 深度合併，只需放新增的字串。否則 `<title>` 會是空的。
+- **側邊欄頁面**：有內文的 tab（如 `_tabs/about.md`）要另備 `_tabs/zh-CN/`、`_tabs/en/` 的同名譯文。只有 layout 的 tab 由主題 locale 翻譯標題，不需要譯文。主題 locale 沒有的 tab（如 `projects`）不寫 `title`，改在 `_data/locales/<lang>.yml` 補 `tabs.<檔名>`，否則 `<title>` 會是空的。Chirpy 7.6.0 的主題字串已合併進這些檔案，與本站新增的字串放在一起。
 - **專案頁**：`_data/projects.yml` 每新增一筆，三個語系的 `description` 都要填，欄位說明寫在該檔開頭。新增 `status` 的值時，在三個語系 `_data/locales/<lang>.yml` 的 `projects.status` 各補一筆顯示文字。
 - **介面文字**：新增自訂 JS 或 CSS `content` 的介面文字時，三個語系都要給；參考 `assets/js/mermaid-zoom.js` 的 `STRINGS` 與 SCSS 的 `html:lang(...)`。
 - **SEO 文字樣板**：分頁、分類頁與「專案」頁的 `<title>`、描述樣板放在 `_data/locales/<lang>.yml` 的 `seo`，三個語系都要給。「專案」頁的 `projects_title` 與 `projects_description` 寫成整頁的泛稱，不寫個別專案的名稱，`_data/projects.yml` 新增或移除專案時不用改。
@@ -76,5 +76,5 @@
 
 ## 修改多語系機制時
 
-- `_plugins/i18n-hook.rb` 以精確字串比對改寫輸出，主題或 jekyll-seo-tag 改了輸出格式就會靜默失效。升級 gem 或修改 hook 後，要跑 `tools/check-i18n.rb`（或整套 `bash tools/test.sh`）；新增需要語系前綴的輸出時，在腳本的 `checks` 表補一列。
+- `_plugins/i18n-hook.rb` 以精確字串比對改寫輸出，主題或 jekyll-seo-tag 改了輸出格式就會靜默失效。升級 jekyll-seo-tag 或修改 hook 後，要跑 `tools/check-i18n.rb`（或整套 `bash tools/test.sh`）；新增需要語系前綴的輸出時，在腳本的 `checks` 表補一列。
 - hreflang 的 `x-default` 指向英文版，與 `assets/js/i18n.js` 把非中文、非英文訪客導向英文的規則一致；改其中一邊時，另一邊要跟著改。
