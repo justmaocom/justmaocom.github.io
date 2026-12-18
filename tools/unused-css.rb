@@ -23,9 +23,9 @@ ROOT = File.expand_path('..', __dir__)
 CSS = 'assets/css/jekyll-theme-chirpy.css'
 
 # docs/chirpy-post-authoring.md 列出的文章寫法（提示框、圖片的位置與深淺色、程式碼區塊的選項）、
-# Chirpy 示範文章直接寫在 Markdown 裡的 filepath 與 rounded-10，以及 Kramdown 的註腳
+# Chirpy 示範文章直接寫在 Markdown 裡的 filepath、rounded-10 與圖片寬度 w-50、w-75，以及 Kramdown 的註腳
 KEEP_CLASSES = %w[prompt-tip prompt-info prompt-warning prompt-danger left right normal dark light shadow nolineno
-                  filepath rounded-10 footnotes footnote reversefootnote].freeze
+                  filepath rounded-10 w-50 w-75 footnotes footnote reversefootnote].freeze
 # Kramdown 與文章內嵌 HTML 產生得出來的元素
 KEEP_TAGS = %w[abbr audio blockquote del details dl dd dt figcaption figure h1 h2 h3 h4 h5 h6 hr iframe ins kbd mark ol s sub
                summary sup table tbody td tfoot th thead tr video].freeze
