@@ -73,3 +73,6 @@ bd14699a0621e47040c4a75231f1af91f15b5df7 # docs(posts): 兩篇舊文連到 claud
 bb1be0d9ddff1aed6f8c9741666285834114ff14 # docs(posts): herdr agent skill 實測軟化 herdr 外的說法，補上英、簡中譯文截圖
 372ecf8339c1ad18f4f9b03ac6b45a6625d83f84 # fix(posts): herdr agent skill 實測的英文 Mermaid 節點縮到 4 個字，簡中截圖重排換行
 1e57a594dd690b0fee5264eae54e334ed2f797e6 # chore(posts): 既有截圖改用漸層背景與視窗外框
+d6b2b55273e62ee1702b275e2c7247d1ab85c55c # docs(posts): herdr 五篇補上系列導覽，連到導讀
+b79bfcc0f46b7e6b88441b06de5b68068590de4e # docs(posts): 修正 herdr 三語導讀的實測摘要與選篇流程
+f361838f44f76a65ecf3a196281708ef5c31f9a7 # docs(posts): 讓 herdr 三語導讀的開頭與各篇摘要更好懂
