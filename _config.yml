@@ -148,6 +148,9 @@ pageviews:
 #
 theme_mode: # [light | dark]
 
+# 站台外觀（配色、標題區與頁尾的像素圖），對應 _sass/skins/_<名稱>.scss 與 _includes/skins/<名稱>/，見 docs/theme.md
+skin: cat
+
 # The CDN endpoint for media resources.
 # Notice that once it is assigned, the CDN url
 # will be added to all media resources (site avatar, posts' images, audio and video files) paths starting with '/'

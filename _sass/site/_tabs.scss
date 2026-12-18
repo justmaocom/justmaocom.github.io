@@ -39,7 +39,7 @@
 
 .tab-about > .content > p:first-child {
   padding: 1rem 1.25rem;
-  border-left: 4px solid var(--orange);
+  border-left: 4px solid var(--hl-brand);
   background: var(--hl-panel);
 }
 
@@ -147,7 +147,7 @@
 
     &:is(:hover, :focus-visible) {
       --tag-border: var(--hl-accent);
-      box-shadow: 3px 3px var(--orange);
+      box-shadow: 3px 3px var(--hl-brand);
     }
   }
 }

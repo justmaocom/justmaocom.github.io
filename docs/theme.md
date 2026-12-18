@@ -21,7 +21,34 @@
 - 只有單一版型用到的程式不要放進 `common.js`。#264 規定首頁與文章頁載入的 JS 不能比改動前大，量法是 headless Chrome 停用快取。
 - `common.js` 的選單不用 Popper，位置寫在 `_sass/site/_topbar.scss`，照正式站靠左對齊按鈕，超出視窗時改成靠右。tooltip 的位置與取整照 Popper。
 - 正式站的 CSS、JS 快取 4 小時，HTML 只快取 10 分鐘。本站的 CSS 與 JS 網址都經過 `versioned` 濾鏡（`_plugins/asset-version-filter.rb`），帶上原始檔雜湊的 `?v=`。檔案一改網址就變，回訪讀者不會拿到新 HTML 配快取裡的舊檔案。新增本站的腳本時照這個寫法引用：`{{ '/assets/js/<name>.js' | versioned | relative_url }}`。
-- 樣式表的雜湊取自 `assets/css/jekyll-theme-chirpy.scss` 與整個 `_sass/`。反方向仍可能混用：部署後 10 分鐘內，快取裡的舊 HTML 會拿到新的 CSS 與 JS。改了 JS 與 HTML 之間的介面時，新 JS 要能處理舊 HTML。
+- 樣式表的雜湊取自 `assets/css/jekyll-theme-chirpy.scss`、整個 `_sass/` 與 `_config.yml` 的 `skin`。反方向仍可能混用：部署後 10 分鐘內，快取裡的舊 HTML 會拿到新的 CSS 與 JS。改了 JS 與 HTML 之間的介面時，新 JS 要能處理舊 HTML。
+
+## 站台外觀（skin）
+
+配色、標題區像素圖與頁尾像素圖合稱站台外觀。`_config.yml` 的 `skin` 指定建置時用哪一套，全站讀者看到同一套，目前只有預設的 `cat`（橘貓）。「主題」已經指 Chirpy 主題程式碼，`theme_mode` 與 `_sass/themes/` 指深淺色，所以這裡叫外觀。鍵名不用 `theme`，因為 Jekyll 會把 `theme` 當成 gem 主題載入。
+
+一套外觀由三個同名的部分組成，少了任何一個，建置就會失敗：
+
+| 部分 | 檔案 | 內容 |
+| --- | --- | --- |
+| 配色 | `_sass/skins/_<名稱>.scss` | 一個 `body:has(.index-nav)` 區塊寫淺色值，深色值寫在裡面的 `[data-bs-theme='dark'] &` |
+| 標題區像素圖 | `_includes/skins/<名稱>/art.html` | 依 `include.scene` 輸出一張 SVG，class 用 `include.css_class`，沒給時用 `index-art` |
+| 頁尾像素圖 | `_includes/skins/<名稱>/footer.html` | 淺色、深色各一張 `<img class="footer-art light">`、`<img class="footer-art dark">`，圖檔放在 `assets/img/skins/<名稱>/` |
+
+- 配色檔只寫實際的色值。由色值推導的變數（`--hl-hair`、`--hl-panel`、`--link-color`、`--footer-ink`）留在 `_sass/site/`。配色檔是樣式表最後載入的模組，所以也能覆寫這些推導變數，以及 `_sass/themes/` 裡 Chirpy 的變數。
+- `art.html` 收到的 `scene` 是 tab 的路徑名稱，由 `_layouts/page.html` 決定：`about` 換成 `desk`，其餘照原樣傳入，例如 `archives`、`categories`、`privacy`、`newsletter`、`projects`、`tags` 與 `404`。首頁傳 `desk`，文章列表傳 `books`。`cat` 遇到沒畫的場景（目前是 `404`）就畫 `books`，新外觀也要有這樣的預設圖，之後新增 tab 才不會出現空白。
+- 標題區的 SVG 寬度撐滿欄位，高度依 `viewBox` 的比例。`cat` 的比例是 112×66，比例不同時，標題區的高度跟著改變。頁尾圖的寬度由 `_sass/site/_footer.scss` 的 `.footer-art` 決定。
+- 每套外觀都要有深淺兩組配色。標題區的 SVG 內嵌在頁面裡，可以用 `currentColor` 與 CSS 變數跟著深淺色換色。頁尾是 `<img>`，讀不到頁面的 CSS 變數，所以深淺色各要一張圖檔。
+- 文章封面、社群預覽圖、Mermaid 配色、頭像、favicon 與首頁教學卡片的圖示（`assets/img/home/`）不屬於外觀，換外觀時不會改變。`<head>` 的 `theme-color` 也還寫死在 `_includes/head.html`。
+
+新增一套外觀時，沒有要換的部分寫一行轉給 `cat`：
+
+1. 建立 `_sass/skins/_<名稱>.scss`。只改部分顏色時，第一行寫 `@use 'cat';`，下面的 `body:has(.index-nav)` 區塊只寫要改的變數。`cat` 的深色區塊選擇器比較具體，`cat` 有深色值的變數只覆寫淺色時，深色模式仍是 `cat` 的顏色，所以這些變數要在 `[data-bs-theme='dark'] &` 裡再寫一次。
+2. 建立 `_includes/skins/<名稱>/art.html`。整組沿用時只寫 `{% include skins/cat/art.html scene=include.scene css_class=include.css_class %}`。只換部分場景時，用 `{% if include.scene == 'desk' %}` 包住新圖，`{% else %}` 裡寫上面那行。
+3. 建立 `_includes/skins/<名稱>/footer.html`。沿用時只寫 `{% include skins/cat/footer.html %}`。
+4. 把 `_config.yml` 的 `skin` 改成新名稱，跑 `bash tools/test.sh`，再用 `bash tools/run.sh` 在深淺色下逐一看過每個場景。
+
+只改 `skin` 時，樣式表的網址也會改變，因為 `versioned` 濾鏡的雜湊包含 `skin` 的值。圖檔放在各自外觀的路徑下，網址不會與舊外觀重複，回訪讀者不會拿到快取裡的舊圖。
 
 ## Mermaid
 
