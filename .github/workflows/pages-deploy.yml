@@ -49,6 +49,9 @@ jobs:
       - name: Check content translations
         run: ruby tools/check-content.rb
 
+      - name: Check doc links
+        run: bundle exec ruby tools/check-doc-links.rb
+
       - name: Build site
         run: bundle exec jekyll b -d "_site${{ steps.pages.outputs.base_path }}"
         env:

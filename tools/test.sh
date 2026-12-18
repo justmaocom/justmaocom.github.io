@@ -31,6 +31,7 @@ read_baseurl() {
 
 main() {
   ruby tools/check-content.rb
+  bundle exec ruby tools/check-doc-links.rb
 
   # clean up
   if [[ -d $SITE_DIR ]]; then
