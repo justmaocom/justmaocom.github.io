@@ -60,7 +60,7 @@
     background: color-mix(in srgb, var(--main-bg), var(--hl-panel) 55%);
     border: 2px solid var(--text-muted-color);
     border-radius: 0;
-    box-shadow: 4px 4px 0 color-mix(in srgb, var(--orange) 55%, var(--main-bg));
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--hl-brand) 55%, var(--main-bg));
     gap: 1rem;
 
     &:focus-within {
@@ -89,10 +89,11 @@
 
 /* 首頁與文章列表的主題方框、文章的桌機目錄共用外框與配色。 */
 .blog-topics, .post-page #toc-wrapper {
-  --topic-blue: #2955ad;
+  --topic-link: #2955ad;
   --topic-edge: #858b97;
   --topic-shadow: #a9bfea;
-  background: #f5f7fb;
+  --topic-bg: #f5f7fb;
+  background: var(--topic-bg);
   border: 2px solid var(--topic-edge);
   box-shadow: 4px 4px var(--topic-shadow);
   padding: 1.5rem clamp(1rem, 2cqi, 1.5rem);
@@ -100,9 +101,9 @@
   font-family: ui-monospace, Menlo, Consolas, monospace;
 
   [data-bs-theme='dark'] & {
-    --topic-blue: #83a7f7;
+    --topic-link: #83a7f7;
     --topic-shadow: #41588b;
-    background: #1e2026;
+    --topic-bg: #1e2026;
   }
 
   h2 {
@@ -122,12 +123,12 @@
     align-items: baseline;
     gap: 0.75rem;
     padding-block: 0.9rem;
-    color: var(--topic-blue);
+    color: var(--topic-link);
     font-weight: 600;
     line-height: 1.5;
 
     &:is(:hover, :focus-visible) {
-      color: var(--topic-blue);
+      color: var(--topic-link);
       text-decoration: underline;
       text-underline-offset: 0.25em;
     }
@@ -173,7 +174,7 @@
     &::after {
       content: '';
       display: inline-block;
-      background: var(--orange);
+      background: var(--hl-brand);
       width: 0.16em;
       height: 0.16em;
       margin-left: 0.08em;
@@ -204,7 +205,7 @@
   color: var(--hl-ink);
 
   svg {
-    color: var(--orange);
+    color: var(--hl-brand);
     width: 3rem;
   }
 
@@ -396,8 +397,8 @@
 }
 
 .index-entry:has(.pin) {
-  background: color-mix(in srgb, var(--orange) 8%, transparent);
-  box-shadow: inset 3px 0 var(--orange);
+  background: color-mix(in srgb, var(--hl-brand) 8%, transparent);
+  box-shadow: inset 3px 0 var(--hl-brand);
 
   @container (width > 38rem) {
     .pin { padding-left: 1rem; }
@@ -444,7 +445,7 @@
     &::after {
       content: '';
       display: inline-block;
-      background: var(--orange);
+      background: var(--hl-brand);
       width: 0.16em;
       height: 0.16em;
       margin-left: 0.08em;
@@ -586,7 +587,7 @@
   background: var(--hl-panel);
 
   &:nth-child(even) {
-    background: color-mix(in srgb, #48b38e 14%, var(--main-bg));
+    background: color-mix(in srgb, var(--hl-hub-alt) 14%, var(--main-bg));
   }
 
   img {
@@ -743,7 +744,7 @@
   &:first-child {
     padding: 1rem 1.25rem;
     border: 0;
-    border-left: 4px solid var(--orange);
+    border-left: 4px solid var(--hl-brand);
     background: var(--hl-panel);
 
     h3 {

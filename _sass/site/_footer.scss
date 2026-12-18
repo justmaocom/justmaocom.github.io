@@ -3,7 +3,7 @@
 /* 共用頁尾依主欄寬度排版。不同版型的可用寬度不同。 */
 .site-footer {
   --footer-ink: var(--hl-ink, var(--heading-color));
-  --footer-blue: #2955ad;
+  --footer-link: #2955ad;
   container-type: inline-size;
   height: auto;
   padding: 0;
@@ -12,15 +12,15 @@
   font: 0.875rem/1.5 ui-monospace, Menlo, Consolas, monospace;
 
   [data-bs-theme='dark'] & {
-    --footer-blue: #83a7f7;
+    --footer-link: #83a7f7;
   }
 
   a {
-    color: var(--footer-blue);
+    color: var(--footer-link);
     text-decoration: none;
 
     &:hover, &:focus-visible {
-      color: var(--footer-blue) !important;
+      color: var(--footer-link) !important;
       border-bottom: 0;
       text-decoration: underline;
       text-underline-offset: 0.25em;
@@ -78,7 +78,7 @@
   gap: 1.5rem;
 }
 
-.footer-cat {
+.footer-art {
   width: min(100%, 14rem);
   height: auto;
 }
@@ -128,7 +128,7 @@
     align-items: end;
   }
 
-  .footer-cat { width: min(40%, 11rem); }
+  .footer-art { width: min(40%, 11rem); }
 }
 
 @container (max-width: 30rem) {
@@ -144,7 +144,7 @@
     justify-content: start;
   }
 
-  .footer-cat { width: 100%; }
+  .footer-art { width: 100%; }
 
   .site-footer .footer-brand {
     gap: 0.4rem;

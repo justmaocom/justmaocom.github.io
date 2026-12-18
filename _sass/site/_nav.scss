@@ -6,12 +6,13 @@ body:has(.index-nav) {
   --hl-ink: color-mix(in srgb, var(--heading-color) 45%, #19191c);
   --hl-hair: color-mix(in srgb, var(--text-color) 17%, transparent);
   --hl-accent: #b7400b;
-  --orange: #f77730;
+  --hl-brand: #f77730;
+  --hl-hub-alt: #48b38e;
   --main-bg: #fffefa;
   --text-color: #464644;
   --text-muted-color: #686764;
   font-family: system-ui, sans-serif;
-  --hl-panel: color-mix(in srgb, var(--orange) 8%, var(--main-bg));
+  --hl-panel: color-mix(in srgb, var(--hl-brand) 8%, var(--main-bg));
   --link-color: var(--hl-accent);
   background: var(--main-bg);
 

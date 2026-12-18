@@ -105,7 +105,7 @@
       height: auto;
       border: 2px solid var(--hl-ink);
       border-radius: 0;
-      box-shadow: 5px 5px var(--orange);
+      box-shadow: 5px 5px var(--hl-brand);
 
       img {
         display: block;
@@ -151,7 +151,7 @@
     > blockquote.prompt-info {
       background: var(--hl-panel);
       border-radius: 0;
-      border-left: 4px solid var(--orange);
+      border-left: 4px solid var(--hl-brand);
 
       &::before { color: var(--hl-accent); }
     }
@@ -189,10 +189,10 @@
       padding: 0.5rem 0;
       white-space: normal;
       line-height: 1.5;
-      color: var(--topic-blue);
+      color: var(--topic-link);
     }
 
-    .is-active-link { box-shadow: inset 3px 0 var(--orange); padding-left: 0.75rem; }
+    .is-active-link { box-shadow: inset 3px 0 var(--hl-brand); padding-left: 0.75rem; }
   }
 }
 
