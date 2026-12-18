@@ -36,7 +36,7 @@
 | 頁尾像素圖 | `_includes/skins/<名稱>/footer.html` | 淺色、深色各一張 `<img class="footer-art light">`、`<img class="footer-art dark">`，圖檔放在 `assets/img/skins/<名稱>/` |
 
 - 配色檔只寫實際的色值。由色值推導的變數（`--hl-hair`、`--hl-panel`、`--link-color`、`--footer-ink`）留在 `_sass/site/`。配色檔是樣式表最後載入的模組，所以也能覆寫這些推導變數，以及 `_sass/themes/` 裡 Chirpy 的變數。樣式表以 `@use 'skins/<名稱>' as skin` 載入配色檔，所以名稱可以數字開頭。
-- `art.html` 收到的 `scene` 是 tab 的路徑名稱，由 `_layouts/page.html` 決定：`about` 換成 `desk`，其餘照原樣傳入，例如 `archives`、`categories`、`privacy`、`newsletter`、`projects`、`tags` 與 `404`。首頁傳 `desk`，文章列表傳 `books`。`cat` 遇到沒畫的場景（目前是 `404`）就畫 `books`，新外觀也要有這樣的預設圖，之後新增 tab 才不會出現空白。
+- `art.html` 收到的 `scene` 是 tab 的路徑名稱，由 `_layouts/page.html` 決定：`about` 換成 `desk`，其餘照原樣傳入，例如 `archives`、`categories`、`privacy`、`newsletter`、`projects`、`tags` 與 `404`。首頁傳 `desk`，文章列表傳 `books`。`cat` 遇到沒畫的場景（目前是 `404`）就畫 `books`，`2026-xmas` 另外畫了 `404`。新外觀也要有這樣的預設圖，之後新增 tab 才不會出現空白。
 - 標題區的 SVG 寬度撐滿欄位，高度依 `viewBox` 的比例。`cat` 的比例是 112×66，比例不同時，標題區的高度跟著改變。頁尾圖的寬度由 `_sass/site/_footer.scss` 的 `.footer-art` 決定。
 - 每套外觀都要有深淺兩組配色。標題區的 SVG 內嵌在頁面裡，可以用 `currentColor` 與 CSS 變數跟著深淺色換色。只有這套像素圖用到的顏色也寫在配色檔，例如 `2026-xmas` 雪花的 `--hl-snow`。頁尾是 `<img>`，讀不到頁面的 CSS 變數，所以深淺色各要一張圖檔。
 - 文章封面、社群預覽圖、Mermaid 配色、頭像、favicon 與首頁教學卡片的圖示（`assets/img/home/`）不屬於外觀，換外觀時不會改變。`<head>` 的 `theme-color` 也還寫死在 `_includes/head.html`。
