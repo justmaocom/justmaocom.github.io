@@ -23,6 +23,11 @@ This post covers the terminal Herdr TUI ([herdr.dev/tui](https://herdr.dev/tui))
 
 The post focuses on macOS and Linux and uses Claude Code and Codex as examples; for the other supported agents, see [Agents](https://herdr.dev/tui/docs/0.9.5/agents/). Native Windows support is available, with known limitations; see [Windows support](https://herdr.dev/tui/docs/0.9.5/windows-beta/).
 
+> herdr Series
+>
+> - Next: [herdr vs Claude Squad vs Agent of Empires: Hands-On Test](/posts/herdr-vs-claude-squad/)
+> - Series guide: [Five Posts and Where to Start](/posts/herdr-series-guide/)
+>
 > Based on the official docs for herdr v0.9.5, released on 2026-10-15; on 2026-11-12 I confirmed it was still the latest stable release. herdr is still 0.x and changes quickly, so treat the commands and shortcuts in the [official docs](https://herdr.dev/tui/docs/0.9.5/) as authoritative.
 {: .prompt-info }
 

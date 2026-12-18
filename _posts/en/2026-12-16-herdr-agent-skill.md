@@ -15,6 +15,12 @@ Does Claude Code need herdr's official skill to open a pane, run tests, and wait
 
 The difference showed up outside herdr. Without the skill, Claude Code split a pane in the herdr session I use every day. With the skill, it stopped and said it wasn't running inside herdr.
 
+> herdr Series
+>
+> - Previous: [herdr Plugins Tested: Read reviewr's Build Script First](/posts/herdr-plugins/)
+> - Next: this is the last part of the series
+> - Series guide: [Five Posts and Where to Start](/posts/herdr-series-guide/)
+>
 > I tested on macOS on December 16, 2026, with herdr 0.9.5, Claude Code 2.1.348, and Codex CLI 0.178.0. Claude Code ran Opus 5.5 in the default auto mode, without my own plugins, hooks, or permission rules.
 >
 > The screenshots are rendered from captured terminal text and colors, so fonts and colors may differ from yours. I hid Claude Code's input suggestion and Codex's usage line. Screenshots and pasted output show the home folder as `~`.

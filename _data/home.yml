@@ -40,7 +40,8 @@ series:
       en: Clarify requirements, split the work into tasks, then build and review.
   - name: herdr
     tag: herdr
-    entry: herdr-run-multiple-ai-agents
+    entry: herdr-series-guide
+    guide: true
     description:
       zh-TW: 在終端機管理多個 AI，找出卡住的那一個。
       zh-CN: 在终端里管理多个 AI，找出卡住的那一个。

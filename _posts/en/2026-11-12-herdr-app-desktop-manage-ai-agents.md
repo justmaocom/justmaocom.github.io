@@ -17,6 +17,11 @@ The Herdr desktop app (the program is called herdr-app) is built for exactly thi
 
 According to the official homepage, it is free, and the app, herdr-core, and Herdr TUI are all open source under the Apache 2.0 license.
 
+> herdr Series
+>
+> - Next: [herdr vs Claude Squad vs Agent of Empires: Hands-On Test](/posts/herdr-vs-claude-squad/)
+> - Series guide: [Five Posts and Where to Start](/posts/herdr-series-guide/)
+>
 > Based on the official docs for herdr-app v0.1.15; the three illustrations are concept diagrams I made. v0.1.15 was released on 2026-11-11 (Taipei time), and on 2026-11-12 I confirmed it was still the current version on releases.herdr.dev and Homebrew. Herdr App has not reached 1.0 yet and changes quickly, so treat the [official README](https://github.com/herdrdev/herdr-app/blob/v0.1.15/README.md) as authoritative for how things work and which keys to press.
 {: .prompt-info }
 

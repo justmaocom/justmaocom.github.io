@@ -15,6 +15,12 @@ mermaid: true
 
 我在同一台 Mac 上用 Claude Code 试了这三款工具。对照组是只用 tmux 和 Git worktree 手动管理：tmux 让终端程序在后台继续运行，worktree 是同一个仓库的另一个工作目录。
 
+> herdr 系列
+>
+> - 上一篇：[herdr 入门：在终端同时跑多个 AI，找出卡住的那个](/posts/herdr-run-multiple-ai-agents/)
+> - 下一篇：[herdr plugin 实测：reviewr 能审 diff，装之前先读脚本](/posts/herdr-plugins/)
+> - 系列导读：[五篇各讲什么、该从哪篇读起](/posts/herdr-series-guide/)
+>
 > 我在 2026 年 12 月 9 日用 Claude Code 2.1.340 在 macOS 上测试。工具都用 Homebrew 安装，版本是 herdr 0.9.5（终端版）、Claude Squad 1.0.20、AoE 1.26.0（GitHub 上已发布 1.27.0）和 tmux 3.8。
 >
 > 截图都是实际画面，只把项目文件夹的路径换成了 `~/code`。

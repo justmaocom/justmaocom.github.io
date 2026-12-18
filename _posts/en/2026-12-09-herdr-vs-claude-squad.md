@@ -15,6 +15,12 @@ When you run several coding agents (AI tools that edit files and run commands) a
 
 I tested all three on the same Mac with Claude Code. As a baseline, I ran the same steps with plain tmux, which keeps terminal programs running in the background, and Git worktrees (extra working directories of the same repo).
 
+> herdr Series
+>
+> - Previous: [herdr Tutorial: Run Multiple AI Agents in One Terminal](/posts/herdr-run-multiple-ai-agents/)
+> - Next: [herdr Plugins Tested: Read reviewr's Build Script First](/posts/herdr-plugins/)
+> - Series guide: [Five Posts and Where to Start](/posts/herdr-series-guide/)
+>
 > I ran the tests on macOS on December 9, 2026, with Claude Code 2.1.340. I installed herdr TUI 0.9.5, Claude Squad 1.0.20, AoE 1.26.0 (1.27.0 was already out on GitHub), and tmux 3.8 through Homebrew.
 >
 > The screenshots are real; I only replaced the project folder path with `~/code`.

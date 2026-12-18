@@ -23,6 +23,11 @@ herdr 不会包住或取代你的 agent，README 写：“herdr doesn't wrap or 
 
 文中以 macOS 和 Linux 为主，用 Claude Code 与 Codex 当例子，官方支持的其他 agent 见[Agents](https://herdr.dev/tui/docs/0.9.5/agents/)。Windows 已有原生支持，但有已知限制，见[Windows support](https://herdr.dev/tui/docs/0.9.5/windows-beta/)。
 
+> herdr 系列
+>
+> - 下一篇：[herdr vs Claude Squad vs AoE：多 agent 终端工具实测比较](/posts/herdr-vs-claude-squad/)
+> - 系列导读：[五篇各讲什么、该从哪篇读起](/posts/herdr-series-guide/)
+>
 > 按 herdr v0.9.5 的官方文档，这一版在 2026-10-15 发布，我在 2026-11-12 确认它仍是最新稳定版。herdr 还是 0.x 版，更新很快，命令与快捷键以[官方文档](https://herdr.dev/tui/docs/0.9.5/)为准。
 {: .prompt-info }
 

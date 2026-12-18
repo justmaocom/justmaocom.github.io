@@ -15,6 +15,12 @@ herdr's install preview for reviewr, a plugin that shows an agent's file changes
 
 reviewr adds the diff view that my [earlier comparison](/posts/herdr-vs-claude-squad/) said herdr lacks: a view of what changed in each file, without leaving the tool. The agent edits a file, you comment on the diff, and `s` sends your comments to the agent's input box. Before you install it, though, read the build script the preview doesn't expand.
 
+> herdr Series
+>
+> - Previous: [herdr vs Claude Squad vs Agent of Empires: Hands-On Test](/posts/herdr-vs-claude-squad/)
+> - Next: [herdr Agent Skill Tested: Did It Stop Outside herdr?](/posts/herdr-agent-skill/)
+> - Series guide: [Five Posts and Where to Start](/posts/herdr-series-guide/)
+>
 > I tested on macOS on December 10, 2026, with herdr 0.9.5, reviewr 0.52.2 (commit `bb71050`), and Claude Code 2.1.341. For herdr-auto-title 0.26.1, I ran the install up to the preview and answered `n`.
 >
 > The screenshots are rendered from captured terminal text and colors, so fonts and colors may differ from your terminal. I removed the subscription plan name from the Claude Code header. Pasted output shows the home folder as `~`.
