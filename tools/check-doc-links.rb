@@ -42,7 +42,7 @@ docs.each do |doc|
       errors << "#{where}: #{link} 的百分比編碼無效"
       next
     end
-    target = file.empty? ? doc : Pathname(File.dirname(doc)).join(file).cleanpath.to_s
+    target = file.to_s.empty? ? doc : Pathname(File.dirname(doc)).join(file).cleanpath.to_s
     if target != '.' && !tracked.include?(target) && tracked.none? { |path| path.start_with?("#{target}/") }
       errors << "#{where}: #{link} 指向 git 沒有追蹤的檔案 #{target}"
     elsif !anchor.to_s.empty? && target.end_with?('.md') && !anchors[target].include?(anchor)

@@ -31,7 +31,7 @@ Dir.mktmpdir do |root|
 
       見[逐頁檢查](seo.md#逐頁檢查)、[本頁](#版面)、[工具](../tools/run.sh)、[目錄](../tools/)、[網站](/blog/)。
 
-      [編碼](seo.md#%E9%80%90%E9%A0%81%E6%AA%A2%E6%9F%A5)、[原始碼](seo.md?plain=1#逐頁檢查)、[頂端](seo.md#)、[根目錄](../)、
+      [編碼](seo.md#%E9%80%90%E9%A0%81%E6%AA%A2%E6%9F%A5)、[原始碼](seo.md?plain=1#逐頁檢查)、[本頁原始碼](?plain=1)、[頂端](seo.md#)、[根目錄](../)、
       [外部](https://example.com/missing.md)、<a href="seo.md#逐頁檢查">HTML</a>、![圖](cover.webp)、<img src="cover.webp">
 
       `[行內](missing.md)`
