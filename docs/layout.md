@@ -6,7 +6,7 @@
 
 - 首頁的版型鏈是 `index.html` → `_layouts/landing.html` → `_layouts/raw.html` → 主題的 `default`。主題的 `default.html` 只在頁面版型的上一層就是 `default` 時，才把內容送進 `refactor-content.html`（替圖片加燈箱與載入動畫、替標題加錨點）。多隔一層 `raw`，首頁內容就原樣輸出。
 - 首頁在週報、系列捷徑和文章搜尋下方依序列出最新文章、系列和主題。最新文章在寬版保留右側空間，暫不顯示 LEARN WITH ME。首頁的內容與三語文字在 `_data/home.yml`，區塊在 `_includes/home/`，樣式在 `assets/css/jekyll-theme-chirpy.scss` 的 `.home-landing`。完整教學與系列以 slug 指定；新系列要在 `series` 加一筆才會出現，篇數由系列標籤算出。
-- `_data/home.yml` 的 slug 寫錯或缺譯文不會讓建置失敗，由 `tools/check-seo.rb` 與 html-proofer 擋下。
+- `tools/check-content.rb` 在建置前檢查所有文章是否缺譯。`_data/home.yml` 的 slug 寫錯則由建置後的 `tools/check-seo.rb` 與 html-proofer 擋下。
 - 文章列表是 `blog/index.html`（`layout: home`）搭配 `_config.yml` 的 `paginate_path: /blog/page:num/`。jekyll-paginate 在符合 `paginate_path` 的 `index.html` 裡挑路徑最長的當分頁模板，所以分頁落在 `blog/index.html`，不是根目錄的 `index.html`。
 - `_includes/post-paginator.html` 覆寫自 Chirpy 7.6.0，只改第 1 頁的連結：主題寫死連到 `/`，這裡連到 `/blog/`。
 - 文章列表原本在 `/`，分頁是 `/page2/` 起。搬到 `/blog/` 後，`page2.html` 到 `page6.html` 沿用舊網址，透過 `_layouts/redirect.html` 轉到同語系、同頁碼的文章列表。

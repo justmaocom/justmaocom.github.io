@@ -18,7 +18,7 @@
 
 ## 部署
 
-`.github/workflows/pages-deploy.yml` 在 push 到 `main`/`master`（`paths-ignore`：`.gitignore`、`README.md`、`README.zh-TW.md`、`LICENSE`）或手動 `workflow_dispatch` 時觸發。它以 Ruby 4.0 建置，依序跑 `tools/check-i18n.rb`、`tools/check-seo.rb`、`tools/check-asset-version.rb` 與 html-proofer，再以 `upload-pages-artifact` 與 `deploy-pages` 部署。PR 只跑建置與這四項檢查，不部署。
+`.github/workflows/pages-deploy.yml` 在 push 到 `main`/`master`（`paths-ignore`：`.gitignore`、`README.md`、`README.zh-TW.md`、`LICENSE`）或手動 `workflow_dispatch` 時觸發。它以 Ruby 4.0 先跑 `tools/check-content.rb` 比對三語來源，通過後建置網站，再依序跑 `tools/check-i18n.rb`、`tools/check-seo.rb`、`tools/check-asset-version.rb` 與 html-proofer，再以 `upload-pages-artifact` 與 `deploy-pages` 部署。PR 只跑建置與檢查，不部署。
 
 站台由 Actions 自行建置後上傳成品。`.nojekyll` 停用 GitHub Pages 內建的 Jekyll 流程，這也是 repo 內 `_plugins/` 能生效的前提。
 

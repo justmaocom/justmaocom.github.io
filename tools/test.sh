@@ -30,6 +30,8 @@ read_baseurl() {
 }
 
 main() {
+  ruby tools/check-content.rb
+
   # clean up
   if [[ -d $SITE_DIR ]]; then
     rm -rf "$SITE_DIR"

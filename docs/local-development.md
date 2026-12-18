@@ -103,7 +103,9 @@ bundle exec jekyll serve --livereload --unpublished --host 127.0.0.1
 bash tools/test.sh
 ```
 
-腳本會刪除舊的 `_site/`、重新建置網站，以 `tools/check-i18n.rb`、`tools/check-seo.rb` 與 `tools/check-asset-version.rb` 檢查語系網址、SEO 輸出與 CSS、JS 版本，再用 html-proofer 檢查產生的 HTML。外部網址不在檢查範圍內。指令成功結束且沒有錯誤訊息，才算通過驗證。
+開發伺服器（`bash tools/run.sh`）啟動前與這支測試腳本建置前，都會執行 `ruby tools/check-content.rb`。也可以單獨執行這個指令，依錯誤訊息中的語系和檔案路徑補齊[三語來源](translation-guide.md#建置前檢查)。直接執行 Jekyll 或 LiveReload 重新建置時不會跑這項檢查。
+
+來源檢查通過後，測試腳本會刪除舊的 `_site/`、重新建置網站，以 `tools/check-i18n.rb`、`tools/check-seo.rb` 與 `tools/check-asset-version.rb` 檢查語系網址、SEO 輸出與 CSS、JS 版本，再用 html-proofer 檢查產生的 HTML。外部網址不在檢查範圍內。指令成功結束且沒有錯誤訊息，才算通過驗證。
 
 只想檢查部分輸出時，可先建置，再指定 `_site/` 內的目錄或 HTML 檔：
 
