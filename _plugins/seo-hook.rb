@@ -24,7 +24,8 @@
 #   acquireLicensePage，Google 圖片才能顯示授權資訊。license 與頁尾的授權標示同一來源（主題 locale 的
 #   copyright.license.link），acquireLicensePage 指向帶著這個標示的文章本頁。
 #
-# 與其他 hook 一樣以精確字串比對改寫輸出，成品由 tools/check-seo.rb 檢查。
+# JSON-LD 解析後只改上面列的欄位（structured_data），與 seo-tag 輸出的空白和鍵的順序無關，見 tools/test-json-ld.rb。
+# <title>、封面、viewport 與 tab 頁的 meta 仍以精確字串比對改寫，成品由 tools/check-seo.rb 檢查。
 
 require 'cgi'
 require 'json'
@@ -128,39 +129,43 @@ module SeoHook
     doc.output = doc.output.sub('user-scalable=no initial-scale=1', 'initial-scale=1')
   end
 
-  # 個人部落格的發行者就是作者本人
-  def enrich_article(doc)
-    site = doc.site
-    license = site.data.dig('locales', site.config['lang'], 'copyright', 'license', 'link')
+  # 沒有改動就保留原文：seo-tag 的 seo_json_escape 跳脫的字元比 JSON.generate 多。
+  def edit_json_ld(doc)
     doc.output = doc.output.sub(JSON_LD) do
-      head, tail = $1, $3
-      data = JSON.parse($2)
-      data['inLanguage'] = site.active_lang
-      data['publisher'] = data['author'] if data['author']
-      image = data['image']
-      if image.is_a?(Hash) && image['url']
-        image['contentUrl'] = image['url']
-        image['license'] = license if license
-        image['creator'] = data['author'] if data['author']
-        if (name = data.dig('author', 'name'))
-          image['creditText'] = name
-          image['copyrightNotice'] = "© #{ doc.date.year } #{ name }"
-        end
-        # 文章頁尾就是授權標示
-        image['acquireLicensePage'] = I18nHook.local_url(site, doc.url)
-      end
-      "#{ head }#{ JSON.generate(data).gsub('</', '<\/') }#{ tail }"
+      original, head, json, tail = $&, $1, $2, $3
+      data = JSON.parse(json)
+      structured_data(doc, data)
+      data == JSON.parse(json) ? original : "#{ head }#{ JSON.generate(data).gsub('</', '<\/') }#{ tail }"
     end
   end
 
-  # Google 決定搜尋結果上的站台名稱時，會參考首頁 WebSite 的 name 與 alternateName
-  def add_alternate_name(doc)
-    name = doc.site.config['alternate_name'] or return
-    doc.output = doc.output.sub('"@type":"WebSite",', %("@type":"WebSite","alternateName":#{ name.to_json },))
+  def structured_data(doc, data)
+    image = data['image']
+    image['@type'] = 'ImageObject' if image.is_a?(Hash) && image['@type'] == 'imageObject'
+    # Google 決定搜尋結果上的站台名稱時，會參考首頁 WebSite 的 name 與 alternateName
+    if doc.url == '/' && data['@type'] == 'WebSite' && (name = doc.site.config['alternate_name'])
+      data['alternateName'] = name
+    end
+    enrich_article(doc, data) if doc.data['layout'] == 'post'
+    fix_tab_data(doc, data) if doc.is_a?(Jekyll::Document) && doc.collection.label == 'tabs'
   end
 
-  def fix_image_type(doc)
-    doc.output = doc.output.sub('"@type":"imageObject"', '"@type":"ImageObject"')
+  def enrich_article(doc, data)
+    site = doc.site
+    license = site.data.dig('locales', site.config['lang'], 'copyright', 'license', 'link')
+    data['inLanguage'] = site.active_lang
+    data['publisher'] = data['author'] if data['author']
+    image = data['image']
+    return unless image.is_a?(Hash) && image['url']
+
+    image['contentUrl'] = image['url']
+    image['license'] = license if license
+    image['creator'] = data['author'] if data['author']
+    if (name = data.dig('author', 'name'))
+      image['creditText'] = name
+      image['copyrightNotice'] = "© #{ doc.date.year } #{ name }"
+    end
+    image['acquireLicensePage'] = I18nHook.local_url(site, doc.url)
   end
 
   # 首頁 → 分類 → 子分類 → 文章。polyglot 只補 href="…" 的語系前綴，這裡的網址要自己帶上。
@@ -194,11 +199,14 @@ module SeoHook
     end
   end
 
+  # 與主題 head.html 取 <title> 的方式相同
+  def tab_title(doc)
+    doc.site.data.dig('locales', doc.site.config['lang'], 'tabs', doc.data['title'].to_s.downcase)
+  end
+
   def fix_tab(doc)
-    site = doc.site
     title = doc.data['title'].to_s
-    # 與主題 head.html 取 <title> 的方式相同
-    local = site.data.dig('locales', site.config['lang'], 'tabs', title.downcase)
+    local = tab_title(doc)
 
     output = doc.output
       .gsub(ARTICLE_TIME, '')
@@ -210,20 +218,19 @@ module SeoHook
                             %(<meta #{ attr } content="#{ CGI.escapeHTML(local) }" />))
       end
     end
+    doc.output = output
+  end
 
-    doc.output = output.sub(JSON_LD) do
-      head, tail = $1, $3
-      data = JSON.parse($2)
-      %w(dateModified datePublished mainEntityOfPage).each { |key| data.delete(key) }
-      data['@type'] = 'WebPage' if data['@type'] == 'BlogPosting'
-      if data['@type'] == 'WebSite'
-        data['@type'] = 'ProfilePage'
-        person = data.delete('author') || { '@type' => 'Person' }
-        data['mainEntity'] = person.merge({ 'name' => data.delete('name'), 'description' => data['description'], 'sameAs' => data.delete('sameAs') }.compact)
-      end
-      data['headline'] = local if local
-      "#{ head }#{ JSON.generate(data).gsub('</', '<\/') }#{ tail }"
+  def fix_tab_data(doc, data)
+    %w(dateModified datePublished mainEntityOfPage).each { |key| data.delete(key) }
+    data['@type'] = 'WebPage' if data['@type'] == 'BlogPosting'
+    if data['@type'] == 'WebSite'
+      data['@type'] = 'ProfilePage'
+      person = data.delete('author') || { '@type' => 'Person' }
+      data['mainEntity'] = person.merge({ 'name' => data.delete('name'), 'description' => data['description'], 'sameAs' => data.delete('sameAs') }.compact)
     end
+    local = tab_title(doc)
+    data['headline'] = local if local
   end
 
 end
@@ -242,9 +249,7 @@ Jekyll::Hooks.register [:documents, :pages], :post_render do |doc|
   SeoHook.retitle_listing(doc)
   SeoHook.prioritize_cover(doc)
   SeoHook.allow_zoom(doc)
-  SeoHook.fix_image_type(doc)
-  SeoHook.add_alternate_name(doc) if doc.url == '/'
-  SeoHook.enrich_article(doc) if doc.data['layout'] == 'post'
+  SeoHook.edit_json_ld(doc)
   SeoHook.add_breadcrumb(doc) if doc.data['layout'] == 'post'
   SeoHook.fix_tab(doc) if doc.is_a?(Jekyll::Document) && doc.collection.label == 'tabs'
 end
