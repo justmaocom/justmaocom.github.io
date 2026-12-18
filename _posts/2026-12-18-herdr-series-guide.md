@@ -22,7 +22,7 @@ faq:
     answer: "不一定。在 herdr 裡，Claude Code 沒裝 skill，讀完 herdr --help 也會開 pane。我仍選擇全域安裝，因為在 herdr 外沒裝 skill 的那次測試中，它分割了我正在用的 session 裡的 pane。"
 ---
 
-搜尋 herdr 時，你可能會看到兩篇入門。依官方 FAQ，Herdr TUI 和桌面 App 是兩個程式，在一邊啟動的 agent，另一邊看不到。想用桌面視窗或手機查看 agent，讀桌面 App 那篇就好，其餘四篇都講終端機版。
+搜尋 herdr 這個管理多個 AI agent 的工具時，你可能會點進本站五篇 herdr 文章中的任一篇，但不一定是最該先讀的那篇。herdr 有終端機版和桌面 App 兩個程式，五篇裡只有一篇講桌面 App，其餘四篇都講終端機版。這篇整理五篇各講什麼，再依你想怎麼用 herdr，建議從哪篇讀起。
 
 > herdr 系列｜導讀
 >
@@ -35,14 +35,14 @@ faq:
 
 herdr 讓你在同一個地方跑好幾個 coding agent（會自己改檔、跑指令的 AI），並標出哪一個停下來在等你。它由 GitHub 上的 [herdrdev](https://github.com/herdrdev) 組織開發，以 Apache 2.0 授權開源，可以免費使用。
 
-依 README，herdr 管的是終端機，沒有另外包一層程式來取代 agent。你可以照平常的方式啟動 Claude Code、Codex 或 OpenCode。
+依 README，herdr 管的是終端機，沒有另外包一層程式來取代 agent，所以你可以照平常的方式啟動 Claude Code、Codex 或 OpenCode。
 
 herdr.dev 上有兩個名字很像的程式：
 
-- **Herdr TUI**：指令是 `herdr`，整個介面都在終端機裡。原始碼在 [herdrdev/herdr](https://github.com/herdrdev/herdr)，本站有四篇講它。
+- **Herdr TUI**：也就是終端機版，指令是 `herdr`，整個介面都在終端機裡。原始碼在 [herdrdev/herdr](https://github.com/herdrdev/herdr)，本站有四篇講它。
 - **Herdr 桌面 App**：程式名稱是 herdr-app，有自己的視窗，由背景的 herdr-core 執行 agent。原始碼在 [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app)，本站有一篇講它。
 
-我建議挑一個當主力，省得來回切換才知道誰在等你。我平常用的是 TUI。
+依官方 FAQ，兩個程式不共用 agent，在一邊啟動的 agent，另一邊看不到。所以我建議挑一個當主力，不然兩邊各開幾個，又得來回切換才知道誰在等你。我平常用的是 Herdr TUI。
 
 ## 適合誰、不適合誰
 
@@ -54,12 +54,12 @@ herdr.dev 上有兩個名字很像的程式：
 
 下面這些情況，我覺得不一定要用：
 
-- **只跑一兩個 agent，切換起來還順手**：我這時會直接用 tmux 搭配 git worktree。
-- **最需要在工具裡看程式碼差異（diff）**：Herdr TUI 沒有內建 diff，得另外裝第三方 plugin reviewr。我建議安裝前先讀它的 build 腳本。
+- **只跑一兩個 agent，切換起來還順手**：我這時會直接用 tmux 讓 agent 在背景跑，再用 git worktree 替每個 agent 開一個工作目錄。
+- **最需要在工具裡看程式碼差異（diff）**：Herdr TUI 沒有內建 diff，得另外裝第三方 plugin（外掛）reviewr。我建議先讀它安裝時會執行的 build 腳本，再決定要不要裝。
 
 ## 五篇各講什麼
 
-兩篇入門擇一讀就好。還在挑終端機工具，可以直接跳到比較文。
+兩篇入門擇一讀就好，看你要用終端機版還是桌面 App。還在挑終端機工具，可以直接跳到比較文。
 
 ![五篇分成四段：上手、比較、加功能、交給 agent](series-map.webp){: w="800" h="450" }
 
@@ -68,11 +68,13 @@ herdr.dev 上有兩個名字很像的程式：
 第一次用終端機版，跟著這篇做一次：
 
 - 用 brew 或 mise 安裝。
-- 每個 Git 工作目錄（worktree）各開一個工作區（workspace），在 pane 裡啟動 agent。
+- 每個 worktree 各開一個工作區（workspace），在 pane 裡啟動 agent。
 - 從側欄找出卡住的 agent。
-- 離開介面，再接回原本的 session。
+- 離開畫面，讓 agent 在背景繼續跑，之後再接回來。
 
-讀的時候留意兩件事。通知預設是關的，agent 停下來時不會跳出提醒。herdr 沒見過的提示畫面也可能先顯示成 idle，所以看到 idle 不代表可以直接按允許。
+讀的時候留意兩件事。通知預設是關的，agent 停下來時不會跳出提醒。
+
+另外，herdr 沒見過的提示畫面，側欄可能先顯示成 idle（閒置），而不是 blocked（在等你回答）。所以看到 idle，也要先點進去看清楚，再決定要不要按允許。
 
 → [herdr 入門：在終端機同時跑多個 AI，找出卡住的那個](/posts/herdr-run-multiple-ai-agents/)
 
@@ -80,7 +82,7 @@ herdr.dev 上有兩個名字很像的程式：
 
 想用手機查看 agent，要先看這篇。手機 App 透過 SSH 連到 herdr-core，連不到 Herdr TUI。
 
-我依官方文件整理了 space、分頁和 pane 的關係，以及關掉視窗後 herdr-core 怎麼繼續執行 agent。App 預設會傳送使用統計，文中列了三種關閉方式。
+我依官方文件整理了 App 由大到小的三層：space 通常是一個 repo，分頁是其中一件工作，pane 是分頁裡的一格終端機。也說明了關掉視窗後，herdr-core 怎麼讓 agent 繼續跑。App 預設會傳送使用統計，文中列了三種關閉方式。
 
 → [Herdr 桌面 App 入門：用 space 與分頁管理多個 AI](/posts/herdr-app-desktop-manage-ai-agents/)
 
@@ -92,27 +94,33 @@ herdr.dev 上有兩個名字很像的程式：
 - 背景程序停掉後，能不能接回原本的對話？
 - 刪除 session 時，分支還在嗎？
 
-Claude Code 等我允許寫檔時，herdr 亮紅點，Claude Squad 亮的綠點卻跟做完時一樣。Agent of Empires（AoE）裝了 hook 後會顯示 `Waiting`，但視窗太窄就看不到那一欄。
+| | herdr | Claude<br>Squad | AoE |
+| --- | --- | --- | --- |
+| 等你允許 | 紅點 | 綠點 | Waiting |
+| 接回對話 | 要裝整合 | 接不回 | 接得回 |
+| 刪 session | 留分支 | 刪分支 | 留分支 |
 
-我刪除 Claude Squad 的 session 時，它連自己建的分支也刪了。herdr 則要先裝 Claude Code 整合，背景程序重開後才接得回對話。
+我讓 Claude Code 停在寫檔的權限提示上，Claude Squad 亮的綠點跟做完時一樣，看不出 agent 在等我。Agent of Empires（AoE）會問你要不要替 Claude Code 裝 hook，也就是特定事件發生時自動執行的指令。我同意之後，AoE 會在預覽區上方的資訊欄顯示 `Waiting`，但視窗太窄時這一欄不會出現。
+
+herdr 的 Claude Code 整合也是一支 hook，會把對話 ID 回報給 herdr，所以要先裝好，背景程序重開後才接得回對話。Claude Squad 刪掉的，是它替這個 session 新建的分支。
 
 → [herdr vs Claude Squad vs AoE：多 agent 終端機實測比較](/posts/herdr-vs-claude-squad/)
 
 ### herdr plugin 實測：reviewr 能審 diff，裝之前先讀腳本
 
-我用 herdr 建立 worktree 時，reviewr 自動開在 agent 旁邊。我在 diff 上留言，按 `s` 把留言貼進 Claude Code 的輸入框，再按 `Enter` 才送出。
+reviewr 是第三方 plugin，補上 herdr 沒有的 diff。我用 herdr 建立 worktree 時，它自動開在 agent 旁邊。我在 diff 上留言，按 `s` 把留言貼進 Claude Code 的輸入框，再按 `Enter` 才送出。
 
-安裝預覽只列了一行 `bash herdr/install.sh`。我同意安裝後，腳本下載了 11.8 MB 的執行檔，還在 `~/.local/bin` 建了連結。解除安裝後連結還在，所以文末列了我裝第三方 plugin 前會先檢查的地方。
+安裝預覽把 build 寫成一行 `bash herdr/install.sh`，沒有展開腳本的內容。但我同意安裝後，這一行下載了 11.8 MB 的執行檔，還在 `~/.local/bin` 建了連結。解除安裝後連結還在，所以文末列了我裝第三方 plugin 前會先檢查的地方。
 
 → [herdr plugin 實測：reviewr 能審 diff，裝之前先讀腳本](/posts/herdr-plugins/)
 
 ### herdr agent skill 實測：沒裝也開 pane，herdr 外這次才停手
 
-我想知道 Claude Code 要不要裝官方 skill，才會自己開 pane、跑測試、等 Codex 審完程式碼。在 herdr 裡，沒裝的 Claude Code 讀完 `herdr --help` 也全做到了。
+herdr 附了一份官方 skill，是教 agent 下 herdr 指令的說明檔。我想知道 Claude Code 要不要裝它，才會自己開 pane、跑測試、等 Codex 審完程式碼。結果在 herdr 的 pane 裡，沒裝的 Claude Code 讀完 `herdr --help` 也全做到了。
 
-在 herdr 外，我裝和沒裝 skill 各測了一次。沒裝的那次，Claude Code 分割了我平常用的 session 裡的 pane。裝了的那次，它停下來說自己不在 herdr 裡。
+接著我在 herdr 外的一般終端機啟動 Claude Code，同樣請它開 pane，裝和沒裝 skill 各測一次。沒裝的那次，它找到我平常用、還開著的 herdr session，分割了另一個專案的 pane。裝了的那次，它停下來說自己不在 herdr 裡。
 
-我因此把這份 skill 裝在全域。
+我因此把這份 skill 裝在全域，每個專案都能用。
 
 → [herdr agent skill 實測：沒裝也開 pane，herdr 外這次才停手](/posts/herdr-agent-skill/)
 

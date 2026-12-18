@@ -19,10 +19,10 @@ faq:
   - question: "If I close my terminal, do the agents in herdr stop?"
     answer: "No. The agents keep running on the herdr server, and running herdr again reconnects you. A server or computer restart ends those processes, so herdr restores the layout but can only resume conversations if you installed the integration beforehand."
   - question: "Do I need herdr's agent skill?"
-    answer: "Not necessarily. Inside herdr, Claude Code opened panes without the skill after reading herdr --help. I still install it globally because in one test without it, Claude Code ran outside herdr and split a pane in my active session."
+    answer: "Not necessarily. Inside herdr, Claude Code opened panes without the skill after reading herdr --help. I still install it globally because in one test outside herdr, Claude Code without the skill split a pane in my active session."
 ---
 
-A search for herdr can turn up two tutorials because Herdr TUI and the desktop app are separate programs. According to the official FAQ, an agent you start in one won’t appear in the other. One post covers desktop and phone access, and the other four cover the TUI.
+A search for herdr, a tool for managing several AI coding agents, can land you on any of this site's five herdr posts, and that post may not be the best place to start. herdr comes in a terminal version and a desktop app, and only one of the five posts covers the app. This guide sums up each post and suggests where to start, based on how you want to use herdr.
 
 > herdr Series | Guide
 >
@@ -39,10 +39,10 @@ According to the README, herdr manages the terminals where your agents run. It d
 
 herdr.dev has two programs with similar names:
 
-- **Herdr TUI**: the command is `herdr`, and the whole interface lives in your terminal. The source is at [herdrdev/herdr](https://github.com/herdrdev/herdr), and four posts here cover it.
+- **Herdr TUI**: the terminal version. The command is `herdr`, and the whole interface lives in your terminal. The source is at [herdrdev/herdr](https://github.com/herdrdev/herdr), and four posts here cover it.
 - **Herdr desktop app**: the program is herdr-app. It has its own window, and herdr-core runs the agents in the background. The source is at [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app), and one post here covers it.
 
-I suggest picking one so you only have one place to check for agents waiting on you. I use the TUI day to day.
+According to the official FAQ, the two programs don't share agents: an agent you start in one won't appear in the other. So I suggest picking one, or you'll keep switching between them to find the agent that's waiting on you. I use Herdr TUI day to day.
 
 ## Who It's For, and Who It Isn't
 
@@ -54,12 +54,12 @@ I'd suggest Herdr TUI if you:
 
 I don't think you need it if:
 
-- **You can switch easily between one or two agents.** I just use tmux with git worktree in that case.
-- **You mainly want a built-in diff viewer.** Herdr TUI needs a third-party plugin, reviewr, to show code changes. I recommend reading its build script before installing it.
+- **You can switch easily between one or two agents.** In that case I just use tmux to keep agents running in the background and git worktree to give each agent its own working directory.
+- **You mainly want a built-in diff viewer.** Herdr TUI needs a third-party plugin, reviewr, to show code changes. I recommend reading the build script it runs at install time before you install it.
 
 ## What Each Post Covers
 
-Pick the tutorial for the interface you want. If you’re still choosing a terminal tool, skip to the comparison.
+You only need one of the two tutorials: pick the one for the interface you want. If you’re still choosing a terminal tool, skip to the comparison.
 
 ![Five posts in four stages: get started, compare, add features, hand it to an agent](series-map.en.webp){: w="800" h="450" }
 
@@ -70,9 +70,11 @@ The terminal tutorial takes you from installation to reconnecting to a running s
 - Install with brew or mise.
 - Give each Git worktree its own workspace and start an agent in a pane.
 - Find the stuck agent from the sidebar.
-- Detach and reconnect to the same session.
+- Leave the interface while your agents keep running in the background, then come back.
 
-Watch for two things as you read. Notifications are off by default, so you won't get an alert when an agent stops. A prompt herdr hasn't seen before may also show as idle, so idle doesn't mean you can approve without looking.
+Watch for two things as you read. Notifications are off by default, so you won't get an alert when an agent stops.
+
+Also, a prompt herdr hasn't seen before may show as idle in the sidebar instead of blocked (waiting on you). So even when you see idle, open the pane and read it before you approve anything.
 
 → [herdr Tutorial: Run Multiple AI Agents in One Terminal](/posts/herdr-run-multiple-ai-agents/)
 
@@ -80,7 +82,7 @@ Watch for two things as you read. Notifications are off by default, so you won't
 
 For phone access, start here. The mobile app connects to herdr-core over SSH and can’t see agents running in Herdr TUI.
 
-Drawing on the official docs, I explain how spaces, tabs, and panes fit together and why agents keep running after you close the window. The app sends usage data by default. The post covers three ways to turn that off.
+Drawing on the official docs, I explain the app's three levels: a space is usually one repo, a tab is one task in it, and a pane is one terminal in a tab. I also explain why agents keep running after you close the window. The app sends usage data by default, and the post covers three ways to turn that off.
 
 → [Herdr Desktop App: Manage AI Agents With Spaces and Tabs](/posts/herdr-app-desktop-manage-ai-agents/)
 
@@ -92,27 +94,33 @@ I ran Claude Code in each tool to answer three questions.
 - Can I resume the conversation after the background processes stop?
 - If I delete a session, does my branch survive?
 
-When Claude Code asked to write a file, herdr showed a red dot. Claude Squad showed the same green dot I saw when the task was done. After I installed its hook, Agent of Empires showed `Waiting`, but the status bar disappeared in narrow windows.
+| | herdr | Claude<br>Squad | AoE |
+| --- | --- | --- | --- |
+| Approval | Red dot | Green dot | Waiting |
+| Resume | With hook | No | Yes |
+| Branch | Kept | Deleted | Kept |
 
-When I deleted a Claude Squad session, it also deleted the branch it had created. To resume a conversation after restarting the herdr server, I had to install the Claude Code integration beforehand.
+When I left Claude Code waiting at a file-write prompt, Claude Squad showed the same green dot it shows when a task is done, so I couldn't tell the agent was waiting. Agent of Empires (AoE) asks to install Claude Code hooks, commands that run when a particular event occurs. Once I agreed, AoE showed `Waiting` in an info bar above the preview, but the bar disappears when the window is too narrow.
+
+herdr's Claude Code integration is also a hook: it reports the conversation ID to herdr. Install it before the background processes restart, or the conversation won't come back. The branch Claude Squad deleted was the one it had created for that session.
 
 → [herdr vs Claude Squad vs Agent of Empires: Hands-On Test](/posts/herdr-vs-claude-squad/)
 
 ### herdr Plugins Tested: Read reviewr's Build Script First
 
-When I created a worktree in herdr, reviewr opened next to the agent. I commented on the diff and pressed `s` to paste the comment into Claude Code’s input box. I still had to press `Enter` to submit it.
+reviewr is a third-party plugin that adds the diff view herdr lacks. When I created a worktree in herdr, it opened next to the agent. I commented on the diff and pressed `s` to paste the comment into Claude Code’s input box, but nothing was sent until I pressed `Enter`.
 
-The install preview showed a single build command, `bash herdr/install.sh`. Once I agreed, the script downloaded an 11.8 MB binary and created a link in `~/.local/bin` that survived uninstallation. The post ends with what I check before installing a third-party plugin.
+The install preview listed the build as a single command, `bash herdr/install.sh`, without showing what the script does. But once I agreed, the script downloaded an 11.8 MB binary and created a link in `~/.local/bin` that survived uninstallation. That's why the post ends with what I check before installing a third-party plugin.
 
 → [herdr Plugins Tested: Read reviewr's Build Script First](/posts/herdr-plugins/)
 
 ### herdr Agent Skill Tested: Did It Stop Outside herdr?
 
-Does Claude Code need the official skill to open panes, run tests, and wait for Codex to finish a review? Inside herdr, it did all three without the skill after reading `herdr --help`.
+herdr ships an official skill, a Markdown file that teaches agents its commands. Does Claude Code need it to open panes, run tests, and wait for Codex to finish a review? Inside a herdr pane, it did all three without the skill after reading `herdr --help`.
 
-Outside herdr, I ran each setup once. Without the skill, Claude Code split a pane in my everyday session. With the skill, it stopped and told me it was outside herdr.
+Then I started Claude Code in a regular terminal outside herdr and asked for a pane again, once with the skill and once without. Without it, Claude Code found the herdr session I use every day, still open, and split a pane in another project's workspace. With it, Claude Code stopped and told me it was outside herdr.
 
-That’s why I install the skill globally.
+That’s why I install the skill globally, so every project gets it.
 
 → [herdr Agent Skill Tested: Did It Stop Outside herdr?](/posts/herdr-agent-skill/)
 
@@ -159,7 +167,7 @@ No. The agents keep running on the herdr server, and running `herdr` again recon
 
 **Do I need herdr's agent skill?**
 
-Not necessarily. Inside herdr, Claude Code opened panes without the skill after reading `herdr --help`. I still install it globally because in one test without it, Claude Code ran outside herdr and split a pane in my active session.
+Not necessarily. Inside herdr, Claude Code opened panes without the skill after reading `herdr --help`. I still install it globally because in one test outside herdr, Claude Code without the skill split a pane in my active session.
 
 ## Further Reading
 
