@@ -9,7 +9,7 @@
 - `_data/home.yml` 的 slug 寫錯或缺譯文不會讓建置失敗，由 `tools/check-seo.rb` 與 html-proofer 擋下。
 - 文章列表是 `blog/index.html`（`layout: home`）搭配 `_config.yml` 的 `paginate_path: /blog/page:num/`。jekyll-paginate 在符合 `paginate_path` 的 `index.html` 裡挑路徑最長的當分頁模板，所以分頁落在 `blog/index.html`，不是根目錄的 `index.html`。
 - `_includes/post-paginator.html` 覆寫自 Chirpy 7.6.0，只改第 1 頁的連結：主題寫死連到 `/`，這裡連到 `/blog/`。
-- 文章列表原本在 `/`，分頁是 `/page2/` 起。2026-12-06 搬到 `/blog/` 時決定舊分頁網址不留轉址。
+- 文章列表原本在 `/`，分頁是 `/page2/` 起。搬到 `/blog/` 後，`page2.html` 到 `page6.html` 沿用舊網址，透過 `_layouts/redirect.html` 轉到同語系、同頁碼的文章列表。
 
 ## _tabs、導覽與頁尾
 
@@ -32,7 +32,7 @@
 
 - 頂欄的放大鏡按鈕與 Ctrl/⌘+K 打開 Cloudflare AI Search 的 `<search-modal-snippet>`。`assets/js/ai-search.js` 在第一次點按或按快捷鍵時才載入元件，設定全由按鈕的 data 屬性帶入：端點、元件的 translations（`_data/locales/<lang>.yml` 的 `ai_search.modal`）與 request-options。
 - 端點只寫在 `_config.yml` 的 `ai_search_endpoint`（AI Search 的自訂網域）。索引與爬取範圍、authorized hosts（決定 CORS 放行的來源）與限流都在 Cloudflare dashboard，不在 repo。
-- 索引混了三個語系與分頁、分類頁，結果靠 request-options 的 `folder` 範圍篩選（`$gte` 本語系的 `…/posts/`、`$lt` `…/posts0`）只留本語系的文章，前綴由 `topbar.html` 以 `site.url` 組出，`tools/check-i18n.rb` 的「AI 搜尋的文章範圍」一列檢查非預設語系的上下界。`jekyll s` 在 development 環境把 `site.url` 換成 localhost，本機預覽時篩選對不上，搜不到結果。
+- 索引混了三個語系與分頁、分類頁，結果靠 request-options 的 `folder` 範圍篩選（`$gte` 本語系的 `…/posts/`、`$lt` `…/posts0`）只留本語系的文章，前綴由 `topbar.html` 以 `site.url` 組出，`tools/check-i18n.rb` 的「AI 搜尋的文章範圍」逐頁檢查三個語系的上下界。`jekyll s` 在 development 環境把 `site.url` 換成 localhost，本機預覽時篩選對不上，搜不到結果。
 - 元件一定要帶 `disable-analytics`，否則它把搜尋字詞與點擊另外送到端點的 `/stats`，繞過 `consent.js`。它寫入 localStorage 的 `search-snippet:recent-results` 與 `search-snippet:favorite-results`，已列在隱私權政策。
 - 元件的 `theme` 不跟著主題的深淺色切換，`ai-search.js` 每次打開前照 `<html>` 的 `data-bs-theme` 設定。0.0.43 的深色值只在系統深色時生效，`assets/css/jekyll-theme-chirpy.scss` 補了 `search-modal-snippet[theme='dark']` 的變數，上游修好後刪掉。
 

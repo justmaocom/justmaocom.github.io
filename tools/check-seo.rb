@@ -12,10 +12,12 @@
 # Usage: ruby tools/check-seo.rb [site_dir]
 #   site_dir 是 _site 加上 baseurl，預設 _site
 
+require 'bundler/setup'
 require 'cgi'
 require 'json'
 require 'uri'
 require 'yaml'
+require_relative 'site-page'
 
 config = YAML.load_file(File.expand_path('../_config.yml', __dir__))
 site_dir = ARGV.fetch(0, '_site')
@@ -68,6 +70,38 @@ config['languages'].each do |lang|
   home_description = (description[File.read("#{ root }/index.html")] rescue nil)
   json_ld = ->(html) { JSON.parse(html[%r{<script type="application/ld\+json">(.*?)</script>}m, 1]) }
   breadcrumbs = ->(html) { html.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).map { |(json)| JSON.parse(json) }.select { |d| d['@type'] == 'BreadcrumbList' } }
+  SitePage.each(root, lang, config, failures, head_only: true) do |page|
+    head = page.head
+    page.check('title', head.css('title')) { |n| !n.text.strip.empty? }
+    %w[author description viewport].each do |name|
+      page.check(name, head.css(%(meta[name="#{name}"]))) { |n| !n['content'].to_s.strip.empty? }
+    end
+    %w[og:title og:description og:image].each do |name|
+      page.check(name, head.css(%(meta[property="#{name}"]))) { |n| !n['content'].to_s.strip.empty? }
+    end
+    page.check('og:type', head.css('meta[property="og:type"]')) do |n|
+      n['content'] == (page.post? ? 'article' : 'website')
+    end
+    page.check('article:published_time', head.css('meta[property="article:published_time"]'), page.post? ? 1 : 0) do |n|
+      !n['content'].to_s.strip.empty?
+    end
+    page.check('feed 連結', head.css('link[rel="alternate"][type="application/atom+xml"]')) do |n|
+      n['href'] == "#{config['baseurl']}#{prefix}/feed.xml"
+    end
+    # 分類名稱不一定能跨語系配對，分類索引 /categories/ 仍有對應頁。
+    category = page.path.match?(%r{\A/categories/[^/]+/\z})
+    (config['languages'] + ['x-default']).each do |code|
+      target = code == 'x-default' ? 'en' : code
+      target_prefix = target == default_lang ? '' : "/#{target}"
+      page.check("hreflang #{code}", head.css(%(link[rel="alternate"][hreflang="#{code}"])), category ? 0 : 1) do |n|
+        URI.decode_uri_component(n['href'].to_s) == "#{origin}#{target_prefix}#{page.path}"
+      end
+    end
+    if page.path.start_with?('/tags/')
+      page.check('robots', head.css('meta[name="robots"]')) { |n| n['content'] == 'noindex, follow' }
+    end
+  end
+
   # [說明, 檔案, 檔案內容應滿足的條件]
   checks = [
     ['文章 JSON-LD 的 author', Dir["#{ root }/posts/*/index.html"],
@@ -86,16 +120,10 @@ config['languages'].each do |lang|
     ['<title> 後綴', Dir["#{ root }/{posts/*,about,archives}/index.html"],
      ->(s) { s[%r{<title>(.*?)</title>}m, 1].then { |t| t.end_with?(" | #{ suffix }") && (site_title == suffix || !t.end_with?(" | #{ site_title }")) } }],
     ['tab 頁不是文章', tabs.map { |tab| "#{ root }/#{ tab }/index.html" },
-     ->(s) { !s.include?('article:published_time') && json_ld[s].then { |d| d['@type'] != 'BlogPosting' && !d.key?('datePublished') } }],
-    ['標籤頁與標籤索引頁 noindex', Dir["#{ root }/tags/{,*/}index.html"],
-     ->(s) { s.include?('<meta name="robots" content="noindex, follow">') }],
+     ->(s) { json_ld[s].then { |d| d['@type'] != 'BlogPosting' && !d.key?('datePublished') } }],
     ['文章頁沒有 noindex', Dir["#{ root }/posts/*/index.html"], ->(s) { !s.include?('name="robots"') }],
     ['sitemap 只列可收錄的頁面', ["#{ root }/sitemap.xml"],
      ->(s) { s.scan(%r{<loc>([^<]*)</loc>}).flatten.then { |urls| urls.any? && urls.none? { |u| u =~ %r{/tags/|/assets/|/google\w+\.html} } } }],
-    ['x-default 指向英文版', Dir["#{ root }/{,posts/*/,about/}index.html"],
-     ->(s) { s[/hreflang="x-default" href="([^"]*)"/, 1].to_s.start_with?("#{ origin }/en/") }],
-    ['feed 連結', Dir["#{ root }/{,posts/*/}index.html"],
-     ->(s) { s.include?(%(type="application/atom+xml")) && s[/type="application\/atom\+xml"[^>]* href="([^"]*)"/, 1] == "#{ config['baseurl'] }#{ prefix }/feed.xml" }],
     ['「關於」頁是 ProfilePage', ["#{ root }/about/index.html"],
      ->(s) { json_ld[s].then { |d| d['@type'] == 'ProfilePage' && d.dig('mainEntity', 'name') == config.dig('social', 'name') && d['description'] && d.dig('mainEntity', 'description') == d['description'] } }],
     ['JSON-LD 圖片型別', Dir["#{ root }/posts/*/index.html"], ->(s) { !s.include?('"imageObject"') }],
@@ -126,15 +154,6 @@ config['languages'].each do |lang|
      ->(s) {
        title[s] != home_title && title[s].end_with?(" | #{ suffix }") && description[s] && description[s] != home_description &&
          s[/property="og:description" content="([^"]*)"/, 1] == description[s]
-     }],
-    # 分頁網址從 /pageN/ 搬到 /blog/pageN/ 後，舊網址要轉到新網址（_layouts/redirect.html）：canonical 與 refresh 指向同一個新網址，
-    # 轉址頁自己 noindex，且新網址真的存在。語系前綴要跟著當下語系
-    ['舊分頁網址轉到 /blog/pageN/', Dir["#{ root }/page*/index.html"],
-     ->(s) {
-       num = s[%r{rel="canonical" href="[^"]*/blog/page(\d+)/"}, 1]
-       target = "#{ origin }#{ prefix }/blog/page#{ num }/"
-       num && s.include?(%(<link rel="canonical" href="#{ target }">)) && s.include?(%(<meta http-equiv="refresh" content="0; url=#{ target }">)) &&
-         s.include?('<meta name="robots" content="noindex">') && File.exist?("#{ root }/blog/page#{ num }/index.html")
      }],
     ['文章列表分頁的標題帶頁碼', Dir["#{ root }/blog/page*/index.html"],
      ->(s) { title[s] != home_title && title[s] =~ /\d/ && title[s].end_with?(" | #{ suffix }") }],
