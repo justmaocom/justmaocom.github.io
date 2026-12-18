@@ -4,7 +4,7 @@
 #   {{ '/assets/js/post.js' | versioned | relative_url }}
 # 正式站的 CSS、JS 快取 4 小時、HTML 只快取 10 分鐘，網址不變時，回訪讀者會拿到新 HTML 配快取裡的舊檔案。
 # 用原始檔而不用建置時間：檔案沒改時網址不變，tools/diff-site.rb 比得出差異。
-# 樣式表由 Sass 編譯而來，雜湊同名的 .scss 入口、整個 _sass/ 與 _config.yml 的 skin。路徑寫錯時讀檔失敗，建置直接中止。
+# 樣式表的雜湊包含同名的 .scss 入口、整個 _sass/ 與 _config.yml 的 skin 和 theme_mode。
 
 require 'digest'
 
@@ -17,12 +17,14 @@ module AssetVersionFilter
       source = site.source
       file = File.join(source, path)
       files = [file]
-      skin = ''
+      settings = ''
       if path.end_with?('.css')
         files = Dir.glob(File.join(source, '_sass', '**', '*.scss')).sort << file.sub(/\.css\z/, '.scss')
-        skin = site.config['skin'].to_s.b
+        settings = site.config['skin'].to_s.b
+        mode = site.config['theme_mode'].to_s
+        settings << "\0" << mode.b unless mode.empty?
       end
-      "#{path}?v=#{Digest::SHA256.hexdigest(files.map { |f| File.binread(f) }.join + skin)[0, 8]}"
+      "#{path}?v=#{Digest::SHA256.hexdigest(files.map { |f| File.binread(f) }.join + settings)[0, 8]}"
     end
   end
 end
