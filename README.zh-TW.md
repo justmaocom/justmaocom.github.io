@@ -48,7 +48,7 @@ bash tools/run.sh
 bash tools/test.sh
 ```
 
-這個腳本先比對三語文章、分頁與翻譯鍵，通過後以 production 模式建置網站，再檢查語系網址、SEO 輸出與資源版本，最後用 html-proofer 檢查站內連結。
+這個腳本先比對三語文章、分頁與翻譯鍵，並檢查文件裡的相對連結，通過後以 production 模式建置網站，再檢查語系網址、SEO 輸出與資源版本，最後用 html-proofer 檢查站內連結。
 
 ## 主要結構
 
