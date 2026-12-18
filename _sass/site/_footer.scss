@@ -3,17 +3,12 @@
 /* 共用頁尾依主欄寬度排版。不同版型的可用寬度不同。 */
 .site-footer {
   --footer-ink: var(--hl-ink, var(--heading-color));
-  --footer-link: #2955ad;
   container-type: inline-size;
   height: auto;
   padding: 0;
   border-top: 2px solid var(--footer-ink);
   color: var(--footer-ink);
   font: 0.875rem/1.5 ui-monospace, Menlo, Consolas, monospace;
-
-  [data-bs-theme='dark'] & {
-    --footer-link: #83a7f7;
-  }
 
   a {
     color: var(--footer-link);

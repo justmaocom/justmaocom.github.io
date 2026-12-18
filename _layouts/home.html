@@ -56,7 +56,7 @@ layout: raw
       <h1 class="dynamic-title">{{ site.data.locales[lang].tabs.blog }}</h1>
       <p>{{ site.data.locales[lang].blog.lede | replace: ':count', site.posts.size }}</p>
     </div>
-    {% include home/art.html scene="books" %}
+    {% include skins/{{ site.skin }}/art.html scene="books" %}
   </header>
 
   {% include post-search.html lang=lang %}

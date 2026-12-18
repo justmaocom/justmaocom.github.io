@@ -1,0 +1,27 @@
+// cat 外觀的配色：只放寫死色碼的自訂屬性，由其他變數推導的留在 _sass/site/。
+body:has(.index-nav) {
+  --main-bg: #fffefa;
+  --text-color: #464644;
+  --text-muted-color: #686764;
+  --hl-ink: color-mix(in srgb, var(--heading-color) 45%, #19191c);
+  --hl-accent: #b7400b;
+  --hl-brand: #f77730;
+  --hl-hub-alt: #48b38e;
+  --footer-link: #2955ad;
+  --topic-link: #2955ad;
+  --topic-edge: #858b97;
+  --topic-shadow: #a9bfea;
+  --topic-bg: #f5f7fb;
+
+  [data-bs-theme='dark'] & {
+    --main-bg: #1c1c1f;
+    --text-color: #d7d3ce;
+    --text-muted-color: #aeaaa6;
+    --hl-ink: #fcf8f1;
+    --hl-accent: #ffa975;
+    --footer-link: #83a7f7;
+    --topic-link: #83a7f7;
+    --topic-shadow: #41588b;
+    --topic-bg: #1e2026;
+  }
+}

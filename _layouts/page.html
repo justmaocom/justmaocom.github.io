@@ -28,7 +28,7 @@ layout: default
         <h1>{{ title }}</h1>
         {{ intro }}
       </div>
-      {% include home/art.html scene=scene %}
+      {% include skins/{{ site.skin }}/art.html scene=scene %}
     </header>
     <div class="content">{{ body }}</div>
   </article>

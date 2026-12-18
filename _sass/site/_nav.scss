@@ -3,26 +3,11 @@
 
 /* 每一頁的頂欄都是橫向導覽（_includes/topbar.html），樣式以 .index-nav 為範圍。 */
 body:has(.index-nav) {
-  --hl-ink: color-mix(in srgb, var(--heading-color) 45%, #19191c);
   --hl-hair: color-mix(in srgb, var(--text-color) 17%, transparent);
-  --hl-accent: #b7400b;
-  --hl-brand: #f77730;
-  --hl-hub-alt: #48b38e;
-  --main-bg: #fffefa;
-  --text-color: #464644;
-  --text-muted-color: #686764;
   font-family: system-ui, sans-serif;
   --hl-panel: color-mix(in srgb, var(--hl-brand) 8%, var(--main-bg));
   --link-color: var(--hl-accent);
   background: var(--main-bg);
-
-  [data-bs-theme='dark'] & {
-    --main-bg: #1c1c1f;
-    --hl-ink: #fcf8f1;
-    --hl-accent: #ffa975;
-    --text-color: #d7d3ce;
-    --text-muted-color: #aeaaa6;
-  }
 
   #main-wrapper {
     > .container {
