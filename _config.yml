@@ -149,6 +149,7 @@ pageviews:
 theme_mode: # [light | dark]
 
 # 站台外觀（配色、標題區與頁尾的像素圖），對應 _sass/skins/_<名稱>.scss 與 _includes/skins/<名稱>/，見 docs/theme.md
+# 可用的外觀：cat（預設）、2026-xmas（聖誕節，節後改回 cat）
 skin: cat
 
 # The CDN endpoint for media resources.
