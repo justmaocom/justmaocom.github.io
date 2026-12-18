@@ -1,6 +1,12 @@
 # SEO 輸出、llms.txt 與 Markdown for Agents
 
-`<head>` 的 SEO 標籤由 jekyll-seo-tag 產生、主題的 `head.html` 再加工。本站在下列幾處補強，成品由 `tools/check-seo.rb` 檢查；修改這幾處後要跑它，新增規則時在腳本的 `checks` 表補一列。
+`<head>` 的 SEO 標籤由 jekyll-seo-tag 產生、主題的 `head.html` 再加工。本站在下列幾處補強，成品由 `tools/check-seo.rb` 檢查；修改這幾處後跑 `ruby tools/check-seo.rb _site`。
+
+## 逐頁檢查
+
+- 三個語系共用[逐頁網址檢查](i18n.md#逐頁檢查)。一般頁面的 `title`、作者、描述、viewport、`og:title`、`og:description`、`og:image`、`og:type` 和 feed 連結各要有一個。只有文章輸出 `article:published_time`。分類明細頁不放 hreflang，其餘一般頁面每個語系和 `x-default` 各要一條，指向同一路徑的對應版本。
+- 舊分頁 `/pageN/` 只檢查 canonical、refresh 和 robots 各一次。前兩者要指向同語系且存在的 `/blog/pageN/`，頁碼取自舊路徑，robots 須為 `noindex`。
+- 建置後可另跑 `ruby tools/test-page-metadata.rb _site`。它在暫存副本刪除和複製不同頁的 `og:url`、改錯轉址頁碼、移除搜尋索引路徑與電子報表單，確認檢查會指出檔案和欄位。
 
 ## _config.yml
 
