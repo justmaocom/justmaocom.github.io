@@ -20,7 +20,7 @@
 
 - 文字樣板放在 `_data/locales/<lang>.yml` 的 `seo`，三個語系都要給。「彙整」與「分類」兩個 tab 沒有內文，描述也由這支 hook 補上，不然會沿用首頁的描述。分類頁保持可收錄。
 - tab 頁的 `og:title` 與 JSON-LD 的 `headline` 換成該語系的 tab 名稱。文章的 `publisher` 與作者相同。首頁 `WebSite` 的 `alternateName` 取自 `_config.yml` 的 `alternate_name`；目前沒有設這個鍵，所以不輸出。
-- `BreadcrumbList`（首頁、分類、子分類、文章）的語系前綴由 hook 自己補，因為 polyglot 只改 `href`。`tools/check-i18n.rb` 檢查前綴。
+- `BreadcrumbList`（首頁、分類、子分類、文章）與 `acquireLicensePage` 的語系前綴由 hook 以 `I18nHook.local_url` 補上，因為 polyglot 只改 `href`，而且它在 seo-hook 之後才執行，見 [hook 的執行順序](i18n.md#hook-的執行順序)。`tools/check-i18n.rb` 檢查前綴。
 - 每頁第一張封面（文章頁的預覽圖、文章列表第一張卡片）改成立即載入並加上 `fetchpriority="high"`，同時拿掉外層的 `shimmer`，因為主題的腳本只替 lazy 圖片補做「已載入」的檢查。使用 LQIP 的封面不處理。
 
 ## _includes/metadata-hook.html

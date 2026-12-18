@@ -4,11 +4,7 @@
 # polyglot 會替每個語系各輸出一份，目標網址依當下語系補前綴。
 # 轉址頁自己 noindex、canonical 指向新網址，也不放進 sitemap。
 ---
-{%- assign target_path = page.redirect_to -%}
-{%- if site.active_lang != site.default_lang -%}
-  {%- assign target_path = '/' | append: site.active_lang | append: page.redirect_to -%}
-{%- endif -%}
-{%- assign target = site.url | append: site.baseurl | append: target_path -%}
+{%- assign target = site.url | append: site.baseurl | append: site.lang_prefix | append: page.redirect_to -%}
 <!DOCTYPE html>
 <html lang="{{ site.active_lang | default: site.lang }}">
 <head>

@@ -146,9 +146,8 @@ module SeoHook
           image['creditText'] = name
           image['copyrightNotice'] = "© #{ doc.date.year } #{ name }"
         end
-        # 文章頁尾就是授權標示。i18n-hook 只改 "url"，這裡的語系前綴要自己帶上
-        lang = site.active_lang == site.default_lang ? '' : "/#{ site.active_lang }"
-        image['acquireLicensePage'] = "#{ site.config['url'] }#{ site.baseurl }#{ lang }#{ doc.url }"
+        # 文章頁尾就是授權標示
+        image['acquireLicensePage'] = I18nHook.local_url(site, doc.url)
       end
       "#{ head }#{ JSON.generate(data).gsub('</', '<\/') }#{ tail }"
     end
@@ -168,15 +167,13 @@ module SeoHook
   # 最後一項不寫 item，Google 會用本頁網址；item 不能寫成 @id，check-i18n 要求 @id 都是本頁網址。
   def add_breadcrumb(doc)
     site = doc.site
-    lang = site.active_lang == site.default_lang ? '' : "/#{ site.active_lang }"
-    base = "#{ site.config['url'] }#{ site.baseurl }#{ lang }"
     # 與主題 topbar 的 {{ tabs.home | capitalize }} 相同
     home = site.data.dig('locales', site.config['lang'], 'tabs', 'home').to_s.capitalize
     categories = Array(doc.data['categories']).filter_map do |name|
       archive = site.pages.find { |page| page.data['layout'] == 'category' && page.title == name }
-      { 'name' => name, 'item' => "#{ base }#{ archive.url }" } if archive
+      { 'name' => name, 'item' => I18nHook.local_url(site, archive.url) } if archive
     end
-    items = [{ 'name' => home, 'item' => "#{ base }/" }, *categories, { 'name' => doc.data['title'] }]
+    items = [{ 'name' => home, 'item' => I18nHook.local_url(site, '/') }, *categories, { 'name' => doc.data['title'] }]
     data = {
       '@context' => 'https://schema.org',
       '@type' => 'BreadcrumbList',
@@ -225,7 +222,6 @@ module SeoHook
         data['mainEntity'] = person.merge({ 'name' => data.delete('name'), 'description' => data['description'], 'sameAs' => data.delete('sameAs') }.compact)
       end
       data['headline'] = local if local
-      # 不用 script_safe：它會把 / 寫成 \/，i18n-hook 就比對不到 "url":"https://…" 了
       "#{ head }#{ JSON.generate(data).gsub('</', '<\/') }#{ tail }"
     end
   end

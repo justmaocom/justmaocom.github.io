@@ -3,13 +3,17 @@
 # 補齊 jekyll-polyglot 沒處理、但 Chirpy 需要的多語系細節。
 #
 # polyglot 以各語系各跑一次完整建置，非預設語系輸出到 /<lang>/ 之下，
-# 並只把 HTML 裡 href="..." 形式的站內網址補上語系前綴。其餘寫在別處的網址
-# 仍指向預設語系，這裡在它處理完之後再補上：
+# 並只把輸出裡 href="..." 形式的站內網址補上語系前綴。其餘網址在產生的地方就帶上前綴，
+# 前綴只在這裡決定一次（site.config['lang_prefix']，Liquid 讀 site.lang_prefix）：
 #
-# - og:url、JSON-LD 的 url 與 @id（jekyll-seo-tag 寫在 content 或 JSON 裡），以及分享按鈕的網址
-# - JSON-LD 裡作者的網址（_config.yml 的 author.url，指向「關於」頁）
-# - search.json 內各篇文章的 url
-# - feed.xml、sitemap.xml 等非 HTML 輸出中的絕對網址
+# - 渲染前把每頁的 canonical_url 設成本語系網址，jekyll-seo-tag 拿它輸出 canonical、og:url
+#   與 JSON-LD 的 url、mainEntityOfPage.@id
+# - 作者的網址（_config.yml 與 _data/authors.yml 的 url，指向「關於」頁）改指同語系那份
+# - 分享按鈕、search.json、文章搜尋欄、AI 搜尋與舊分頁轉址的樣板自己加上 site.lang_prefix
+# - seo-hook 與 markdown-hook 自己組的網址也讀這個前綴
+#
+# sitemap 的樣板在 jekyll-sitemap gem 裡，產生時加不了前綴，所以渲染完替 feed.xml、sitemap.xml、llms.txt
+# 等非 HTML 輸出的站內絕對網址補上前綴；共用資源（assets/…）與已帶前綴的不動。
 #
 # 非預設語系不輸出 robots.txt：爬蟲只讀網域根目錄那一份。_config.yml 的 exclude_from_localization
 # 擋掉本 repo 的 assets/robots.txt 之後，jekyll-sitemap 發現站台沒有 robots.txt 會自己產生一份，
@@ -17,19 +21,41 @@
 #
 # 另外依 _config.yml 的 i18n_site，替各語系覆寫 title、home_title、alternate_name、tagline、description。
 
-require 'cgi'
-
 module I18nHook
 
-  SITE_KEYS = %w(title home_title alternate_name tagline description).freeze
+  # parallel_localization: false 時各語系共用同一份 site.config，所以每次都從原值重算
+  SITE_KEYS = %w(title home_title alternate_name tagline description author).freeze
 
   module_function
 
+  def local_url(site, path)
+    "#{ site.config['url'] }#{ site.baseurl }#{ site.config['lang_prefix'] }#{ path }"
+  end
+
   def localize_site_info(site)
+    site.config['lang_prefix'] = site.active_lang == site.default_lang ? '' : "/#{ site.active_lang }"
     original = (site.config['i18n_site_original'] ||= site.config.slice(*SITE_KEYS))
     overrides = site.config.dig('i18n_site', site.active_lang) || {}
     SITE_KEYS.each do |key|
       site.config[key] = overrides.fetch(key, original[key])
+    end
+
+    # 頁面的作者讀 _config.yml，文章讀 _data/authors.yml
+    site.config['author'] = localize_author(site, site.config['author'])
+    site.data['authors']&.transform_values! { |author| localize_author(site, author) }
+  end
+
+  def localize_author(site, author)
+    origin = "#{ site.config['url'] }#{ site.baseurl }"
+    url = author['url'].to_s if author.is_a?(Hash)
+    return author unless url&.start_with?("#{ origin }/")
+
+    author.merge('url' => local_url(site, url.delete_prefix(origin)))
+  end
+
+  def localize_canonical(site)
+    (site.pages + site.documents).each do |doc|
+      doc.data['canonical_url'] ||= local_url(site, doc.url)
     end
   end
 
@@ -38,33 +64,11 @@ module I18nHook
   end
 
   def localize_output(site, doc)
-    return if doc.output.nil? || doc.output.empty?
+    return if doc.output_ext == '.html' || doc.output.nil? || doc.output.empty?
 
-    lang = site.active_lang
     origin = "#{ site.config['url'] }#{ site.baseurl }"
-
-    if doc.output_ext == '.html'
-      # 只換「本頁網址」這個精確字串，圖片等其他網址與預設語系的 hreflang 連結都不動
-      page_url = "#{ origin }#{ doc.url }"
-      local_url = "#{ origin }/#{ lang }#{ doc.url }"
-      doc.output = doc.output
-        .gsub(%(content="#{ page_url }"), %(content="#{ local_url }"))
-        .gsub(%("url":"#{ page_url }"), %("url":"#{ local_url }"))
-        .gsub(%("@id":"#{ page_url }"), %("@id":"#{ local_url }"))
-        .gsub(CGI.escape(page_url), CGI.escape(local_url)) # 分享按鈕的 query string
-
-      author_url = site.config.dig('author', 'url').to_s
-      if author_url.start_with?("#{ origin }/")
-        doc.output = doc.output.gsub(%("url":"#{ author_url }"),
-                                     %("url":"#{ origin }/#{ lang }#{ author_url.delete_prefix(origin) }"))
-      end
-    else
-      # 已帶語系前綴，或屬於只輸出一份的共用資源（assets/…）的網址，都不處理
-      skip = "(?!(?:#{ site.languages.map { |l| Regexp.escape(l) }.join('|') })/)(?!assets/)"
-      doc.output = doc.output
-        .gsub(%r{(#{ Regexp.escape(origin) }/)#{ skip }}, "\\1#{ lang }/")
-        .gsub(%r{("url": "#{ Regexp.escape(site.baseurl.to_s) }/)#{ skip }}, "\\1#{ lang }/")
-    end
+    skip = "(?!(?:#{ site.languages.map { |l| Regexp.escape(l) }.join('|') })/)(?!assets/)"
+    doc.output = doc.output.gsub(%r{(#{ Regexp.escape(origin) }/)#{ skip }}, "\\1#{ site.active_lang }/")
   end
 
 end
@@ -74,11 +78,10 @@ Jekyll::Hooks.register :site, :post_read do |site|
 end
 
 Jekyll::Hooks.register :site, :pre_render do |site|
+  I18nHook.localize_canonical(site)
   I18nHook.drop_robots(site) unless site.active_lang == site.default_lang
 end
 
-# polyglot 的 :site, :post_render hook 先註冊（gem 比 _plugins 早載入），
-# 同優先度的 hook 依註冊順序執行，因此這裡看到的是它改寫過的輸出
 Jekyll::Hooks.register :site, :post_render do |site|
   next if site.active_lang == site.default_lang
 

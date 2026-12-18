@@ -19,11 +19,7 @@
       索引混了三個語系與分頁、分類頁，request-options 以 folder 篩出本語系 /posts/ 底下的網址：
       $lt 用 posts0，因為字元 0 緊接在 / 之後。
     {% endcomment %}
-    {%- assign ai_search_posts = site.url | append: site.baseurl -%}
-    {%- unless site.active_lang == site.default_lang -%}
-      {%- assign ai_search_posts = ai_search_posts | append: '/' | append: site.active_lang -%}
-    {%- endunless -%}
-    {%- assign ai_search_posts = ai_search_posts | append: '/posts' -%}
+    {%- assign ai_search_posts = site.url | append: site.baseurl | append: site.lang_prefix | append: '/posts' -%}
     {%- capture ai_search_request -%}
       {"body":{"ai_search_options":{"retrieval":{"filters":{"folder":{"$gte":"{{ ai_search_posts }}/","$lt":"{{ ai_search_posts }}0"}}}}}}
     {%- endcapture -%}
