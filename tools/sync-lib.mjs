@@ -1,12 +1,15 @@
 // Reads node_modules, so run `npm ci` first to get the versions pinned in package-lock.json.
 
-import { cpSync, rmSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { cpSync, existsSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const modules = join(root, 'node_modules');
 const lib = join(root, 'assets/lib');
+// Siblings of lib, so the renames below stay on one filesystem. Jekyll skips names that start with a dot.
+const staging = join(root, 'assets/.lib-staging');
+const backup = join(root, 'assets/.lib-backup');
 
 const registry = {
   // The topbar's AI search modal, not the theme's. The minified UMD build defines every component in one file and has
@@ -36,15 +39,39 @@ const registry = {
   ],
 };
 
-const entries = Object.entries(registry).flatMap(([pkg, files]) =>
-  files.map(([from, to]) => ({ from: join(modules, pkg, from), to: join(lib, to) })),
-);
+const entries = Object.entries(registry).flatMap(([pkg, files]) => files.map(([from, to]) => ({ pkg, from, to })));
+const rebuilt = new Set(entries.map(({ to }) => to.split('/')[0]));
 
-// Clearing whole top-level dirs drops files a previous version shipped. fonts/ and LICENSE are not listed, so they stay.
-for (const dir of new Set(entries.map(({ to }) => relative(lib, to).split('/')[0]))) {
-  rmSync(join(lib, dir), { recursive: true, force: true });
+if (!existsSync(lib) && existsSync(backup)) renameSync(backup, lib);
+rmSync(staging, { recursive: true, force: true });
+rmSync(backup, { recursive: true, force: true });
+
+const failures = [];
+for (const { pkg, from, to } of entries) {
+  try {
+    cpSync(join(modules, pkg, from), join(staging, to), { recursive: true });
+  } catch (error) {
+    failures.push(`  ${pkg}: ${from} (${error.code ?? error.message})`);
+  }
+}
+if (failures.length) {
+  rmSync(staging, { recursive: true, force: true });
+  console.error(`sync-lib: could not copy from node_modules, assets/lib left unchanged:\n${failures.join('\n')}`);
+  process.exit(1);
 }
 
-for (const { from, to } of entries) {
-  cpSync(from, to, { recursive: true });
+try {
+  for (const name of readdirSync(lib)) {
+    if (!rebuilt.has(name)) cpSync(join(lib, name), join(staging, name), { recursive: true });
+  }
+  renameSync(lib, backup);
+  try {
+    renameSync(staging, lib);
+  } catch (error) {
+    renameSync(backup, lib);
+    throw error;
+  }
+  rmSync(backup, { recursive: true, force: true });
+} finally {
+  rmSync(staging, { recursive: true, force: true });
 }

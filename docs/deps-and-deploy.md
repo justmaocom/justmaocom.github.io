@@ -5,8 +5,9 @@
 `_config.yml` 開啟 `assets.self_host.enabled: true`，前端資源（fontawesome、mermaid、glightbox、tocbot…）改由站內 `assets/lib` 提供，路徑由 `_data/origin/basic.yml` 決定。非 production 建置另外從 `_data/origin/cors.yml` 讀完整 Bootstrap CSS 的網址。這些檔案直接提交在 repo。
 
 - 版本寫在根目錄 `package.json`（exact），`package-lock.json` 記錄 sha512。`.npmrc` 設了 `ignore-scripts` 與 `save-exact`。
-- `tools/sync-lib.mjs` 以一張「npm 套件、來源檔、`assets/lib` 目的路徑」的表，把檔案從 `node_modules` 複製過來；表內列出的頂層目錄會先整個刪除再複製。`fonts/` 與 `LICENSE` 不在表內，原樣保留。主題新增需要的檔案時，在表內補一筆。
-- 更新步驟是 `npm install <pkg>@<ver>`、`npm run sync-lib`，再把 `package.json`、`package-lock.json`、`assets/lib/` 一起提交。沒先跑 `npm ci` 就執行 sync-lib 會刪掉檔案後才報錯，用 `git restore assets/lib` 復原。
+- `tools/sync-lib.mjs` 以一張「npm 套件、來源檔、`assets/lib` 目的路徑」的表，把檔案從 `node_modules` 複製到暫存目錄 `assets/.lib-staging`。表內列出的頂層目錄因此整個重建，舊版多出來的檔案不會留下。`fonts/`、`LICENSE` 等不在表內的項目原樣複製過去。全部成功後，暫存目錄才換成 `assets/lib`。主題新增需要的檔案時，在表內補一筆。
+- 更新步驟是 `npm install <pkg>@<ver>`、`npm run sync-lib`，再把 `package.json`、`package-lock.json`、`assets/lib/` 一起提交。沒先跑 `npm ci`，或新版改了來源路徑時，sync-lib 列出複製失敗的套件與路徑後以結束碼 1 結束，`assets/lib` 維持原狀。執行到一半被中斷時留下的 `assets/.lib-staging` 與 `assets/.lib-backup`，下次執行會先清掉，`assets/lib` 不在時則從 `.lib-backup` 還原。
+- 修改 sync-lib 後，先跑 `npm ci`，再執行 `node tools/test-sync-lib.mjs`。它在暫存副本模擬缺檔、來源無法讀取與替換失敗，確認 `assets/lib` 不變，也確認正常同步會刪掉舊檔、保留表外項目，連跑兩次結果相同，並能從中斷的執行還原。
 - CI 的 `lib` job 跑 `npm ci && npm run sync-lib`，`assets/lib` 有任何變動就失敗，deploy 要等它通過。Dependabot 的 npm PR 只改 `package.json` 與 lock，要在其分支上跑 sync-lib 並提交 `assets/lib` 後推回。
 - mermaid 等 dist 檔已把相依套件（DOMPurify、KaTeX…）打包進去。lock 裡間接相依的版本與站上檔案無關，`npm audit` 也看不到 bundle 內的版本；要確認實際版本，直接讀 `assets/lib` 裡的檔案。目前停在 mermaid 11.x，因為 `assets/js/mermaid-render.js` 照 11 寫，`.github/dependabot.yml` 因此忽略 mermaid 的大版本更新。升級 mermaid 前讀[主題文件](theme.md)的「Mermaid」。
 - `assets/lib/altcha` 不屬於主題，是電子報頁訂閱表單的 ALTCHA 元件，由 `assets/js/newsletter.js` 在讀者第一次聚焦表單時載入。它的大版本要跟著 listmonk 的伺服器端走，所以 Dependabot 也忽略它的大版本更新。
