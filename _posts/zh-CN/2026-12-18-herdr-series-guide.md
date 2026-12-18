@@ -17,12 +17,12 @@ faq:
   - question: "herdr 支持哪些 coding agent？"
     answer: "按官方文档，支持 Claude Code、Codex、Cursor Agent CLI、GitHub Copilot CLI、OpenCode 等。完整列表在官方文档的 Agents 页。"
   - question: "关掉终端，herdr 里的 agent 会停吗？"
-    answer: "不会。agent 在后台的 server 里继续跑，再输入 herdr 就能接回。但 server 或电脑重启时，原来的程序都会结束，herdr 会恢复布局，装了集成才接得回原来的对话。"
+    answer: "不会。只要 herdr 的后台服务还在运行，重新输入 herdr 就能回到原来的会话。后台服务或电脑重启后，原来的进程会结束，herdr 会恢复布局，但要提前安装对应的集成才能恢复对话。"
   - question: "一定要装 herdr 的 agent skill 吗？"
-    answer: "不一定。在 herdr 里，没装的 Claude Code 读完 herdr --help 也会操作 pane。我还是把它装在全局，因为在 herdr 外测试的那次，没装的 Claude Code 动了我正在用的 session。"
+    answer: "不一定。在 herdr 里，Claude Code 没装 skill，读完 herdr --help 也能打开窗格。我仍然选择全局安装，因为在 herdr 外没装 skill 的那次测试中，它拆分了我正在使用的会话里的窗格。"
 ---
 
-你可能是搜索 herdr 时点进其中一篇，读完才发现本站还有四篇，其中一篇讲的还是另一个程序。这五篇是我陆续写的，没有编号，每篇回答用 herdr 时遇到的一个问题。这篇导读整理各篇的重点，并按你的情况建议从哪篇读起。
+搜 herdr 时，你可能会看到两篇入门教程。根据官方 FAQ，Herdr TUI 和桌面 App 是两个独立的程序，彼此看不到对方启动的 agent。想用桌面窗口或手机查看 agent，直接读桌面 App 教程就行，另外四篇讲的都是终端版。
 
 > herdr 系列｜导读
 >
@@ -35,108 +35,109 @@ faq:
 
 herdr 让你在同一个地方跑好几个 coding agent（会自己改文件、跑命令的 AI），并标出哪一个停下来在等你。它由 GitHub 上的 [herdrdev](https://github.com/herdrdev) 组织开发，以 Apache 2.0 许可证开源，可以免费使用。
 
-按 README 的说法，herdr 不包装也不取代 agent，它管的是 agent 所在的终端。所以 Claude Code、Codex、OpenCode 这些你原来用的 agent，都能直接放进去。
+根据 README，herdr 管理的是终端，不会封装或替换 agent。你可以像平时一样启动 Claude Code、Codex 或 OpenCode。
 
 herdr.dev 上有两个名字很像的程序：
 
 - **Herdr TUI**：命令是 `herdr`，整个界面都在终端里。源码在 [herdrdev/herdr](https://github.com/herdrdev/herdr)，本站有四篇讲它。
 - **Herdr 桌面 App**：程序名称是 herdr-app，有自己的窗口，由后台的 herdr-core 运行 agent。源码在 [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app)，本站有一篇讲它。
 
-按官方 FAQ，在其中一个启动的 agent，不会出现在另一个里。所以我建议挑一个当主力，我自己平时用的是 TUI。
+我建议选一个作为主力，省得来回切换才知道谁在等你。我平时用 TUI。
 
 ## 适合谁、不适合谁
 
-综合五篇的实测与看法，下面这几种情况，我会建议用 herdr：
+遇到下面几种情况，我建议用 Herdr TUI：
 
-- 同时跑两个以上的 agent，常漏看停下来等你允许的那一个。在比较文里，Claude Code 停在权限提示时，herdr 亮红点，Claude Squad 却亮绿点。
-- 常离开座位或用 SSH 连远程机器，想关掉画面后让 agent 继续跑。
-- 想让 Claude Code 自己开 pane 跑测试，或把审查交给另一个 agent。
+- 同时跑多个 agent，经常没注意到有个 agent 正在等你批准写入文件。
+- 经常通过 SSH 连接远程机器，希望关闭终端或断开 SSH 连接后，agent 还能继续运行。
+- 想让 Claude Code 自己打开窗格（pane）跑测试，或把代码审查交给另一个 agent。
 
 下面这些情况，我觉得不一定要用：
 
 - **只跑一两个 agent，切换起来还顺手**：我这时会直接用 tmux 搭配 git worktree。
-- **最需要在工具里看 diff**：herdr 本身没有 diff，要靠第三方 plugin reviewr 补上。而装 reviewr 之前，得先读它的 build 脚本。
+- **主要想在工具里查看代码差异（diff）**：Herdr TUI 没有内置的 diff 视图，需要另装第三方插件 reviewr。我建议安装前先读一下它的构建脚本。
 
-## 五篇按使用顺序排：先上手，再比较与扩展
+## 五篇分别讲什么
 
-两篇入门选一篇读就好，看你想在终端里用，还是用桌面窗口。后面三篇都用终端版实测。
+两篇入门教程选一篇就行。如果还在挑终端工具，可以直接看对比测试。
 
 ![五篇分成四段：上手、比较、加功能、交给 agent](series-map.zh-CN.webp){: w="800" h="450" }
-_两篇入门选一篇，后面三篇都建立在终端版上。_
 
 ### herdr 入门：在终端同时跑多个 AI，找出卡住的那个
 
-第一次用终端版，从这篇开始。它带你走完一轮：
+第一次用终端版，可以跟着教程走一遍：
 
 - 用 brew 或 mise 安装。
-- 每个 worktree 开一个 workspace，在 pane 里启动 agent。
+- 为每个 Git 工作目录（worktree）创建一个工作区（workspace），在窗格里启动 agent。
 - 从侧栏找出卡住的 agent。
-- 离开，再接回来。
+- 断开连接，再重新连接到原来的会话。
 
-读的时候留意两件事。通知默认是关的，agent 停下来时不会弹出提醒。herdr 没见过的提示画面也可能先显示成 idle，所以看到 idle 不代表可以直接点允许。
+通知默认关闭，agent 停下来时不会弹出提醒。herdr 遇到陌生的提示时也可能显示 `idle`，所以批准前要先看看窗格里的具体内容。
 
 → [herdr 入门：在终端同时跑多个 AI，找出卡住的那个](/posts/herdr-run-multiple-ai-agents/)
 
 ### Herdr 桌面 App 入门：用 space 与标签页管理多个 AI
 
-想用桌面窗口管理 agent，或想用手机查看，读这篇。它说明 space、标签页、pane 三层怎么分，以及关掉窗口后，agent 仍会在 herdr-core 里继续跑。
+想用手机查看 agent，可以从这篇开始。手机 App 通过 SSH 连接 herdr-core，无法连接 Herdr TUI。
 
-这篇按官方文档整理。有一点要先知道：App 的使用遥测默认开启，文中列了三种关法。
+我根据官方文档介绍了 space、标签页和窗格的层级关系，以及关闭窗口后 herdr-core 如何继续运行 agent。App 默认会发送使用统计数据，文中介绍了三种关闭方式。
 
 → [Herdr 桌面 App 入门：用 space 与标签页管理多个 AI](/posts/herdr-app-desktop-manage-ai-agents/)
 
 ### herdr vs Claude Squad vs AoE：多 agent 终端工具实测比较
 
-还在挑工具，或想知道 herdr 少了什么，读这篇。我用 Claude Code 实测了三个工具，比的是这三件事：
+我用 Claude Code 对比了三个终端工具，主要看这三点：
 
-- 标不标得出在等你允许的 agent。
-- 后台进程停掉后，接不接得回原来的对话。
-- 删除 session 时，留不留分支。
+- 能否识别正在等待写入权限的 agent？
+- 后台进程停止后，能否恢复原来的对话？
+- 删除会话时，是否保留分支？
 
-结果 Claude Squad 在 agent 等你允许时亮绿点，看起来像已经做完。删除 session 时，它还会删掉自己新建的分支。herdr 标得出谁在等你，但没有内置 diff，接回对话也要先装集成。
+Claude Code 等我批准写入文件时，herdr 亮起红点，Claude Squad 显示的绿点却和任务完成时一样。Agent of Empires（AoE）安装 hook 后会显示 `Waiting`，但窗口太窄时看不到这一栏。
+
+我删除 Claude Squad 会话时，它把自己创建的分支也删了。用 herdr 则要提前安装 Claude Code 集成，才能在后台进程重启后恢复对话。
 
 → [herdr vs Claude Squad vs AoE：多 agent 终端工具实测比较](/posts/herdr-vs-claude-squad/)
 
 ### herdr plugin 实测：reviewr 能审 diff，装之前先读脚本
 
-想在 herdr 里审 agent 改了什么，读这篇。reviewr 会在你创建 worktree 时，自动打开在 agent 旁边。你在 diff 上写评论，按 `s` 就发回 Claude Code。
+我用 herdr 创建 worktree 时，reviewr 自动在 agent 旁边打开。我在 diff 上写了评论，按 `s` 把评论粘贴到 Claude Code 的输入框里，再按 `Enter` 发送。
 
-但安装预览只把 build 写成一行，这一行实际下载了 11.8 MB 的可执行文件，并链接到 `~/.local/bin`。卸载后，这个链接还留着。文末列了我装第三方 plugin 前会先看的几处。
+安装预览里，构建步骤只有一行 `bash herdr/install.sh`。我确认安装后，脚本下载了 11.8 MB 的可执行文件，还在 `~/.local/bin` 里创建了符号链接。卸载后链接仍然存在，文末列出了我安装第三方插件前会检查的地方。
 
 → [herdr plugin 实测：reviewr 能审 diff，装之前先读脚本](/posts/herdr-plugins/)
 
 ### herdr agent skill 实测：没装也开 pane，herdr 外这次才停手
 
-想让 Claude Code 自己开 pane、跑测试、等另一个 agent 做完，读这篇。我比较了装与不装官方 skill。在 herdr 里，没装的 Claude Code 读完 `herdr --help` 也做得到。
+Claude Code 需要安装官方 skill 才能自己打开窗格、跑测试、等 Codex 完成代码审查吗？在 herdr 里，没装 skill 的 Claude Code 读完 `herdr --help` 也做到了。
 
-差别出在 herdr 外。没装 skill 的那次，它分割了我平时用的 session 里的 pane。装了的那次停了下来，说自己不在 herdr 里。我因此把这份 skill 装在全局。
+在 herdr 外，我做了两次测试，一次装了 skill，一次没装。没装的那次，Claude Code 拆分了我日常使用的会话里的窗格。装了的那次，它停了下来，说自己不在 herdr 里。
+
+所以我选择全局安装这个 skill。
 
 → [herdr agent skill 实测：没装也开 pane，herdr 外这次才停手](/posts/herdr-agent-skill/)
 
 ## 按你的情况选起点
 
-五篇不必按顺序读完。还没用过 herdr，先决定要在终端里还是桌面窗口用；已经在用，就看你想给它加什么。
-
 ```mermaid
 flowchart LR
-  A{用过 herdr 吗？} -->|还没| B{想怎么用？}
-  B -->|在终端里| T[herdr 入门]
-  B -->|用桌面窗口| D[桌面 App 入门]
-  B -->|还在挑工具| C[三工具比较]
-  A -->|用过| E{想加什么？}
-  E -->|审 agent 的 diff| P[plugin 实测]
-  E -->|让 agent 开 pane| S[agent skill 实测]
+  A{想怎么用？} -->|桌面或手机| D[桌面 App 入门]
+  A -->|还在选工具| C[三款工具对比]
+  A -->|终端| B{想做什么？}
+  B -->|安装或恢复对话| T[herdr 入门]
+  B -->|审查代码改动| P[插件实测]
+  B -->|让 agent 打开窗格| S[agent skill 实测]
 ```
 
-卡在某个细节的话，可以直接看这几节：
+遇到具体问题，可以直接跳到对应章节：
 
-- 侧栏显示 idle，不确定能不能点允许：[herdr 入门](/posts/herdr-run-multiple-ai-agents/)的“idle 不代表可以批准”。
-- 关掉终端或 SSH 断线后，想让 agent 继续跑：[herdr 入门](/posts/herdr-run-multiple-ai-agents/)的“步骤 6：离开，再接回来”。
-- 重启后想接回原来的 Claude Code 对话：[herdr 入门](/posts/herdr-run-multiple-ai-agents/)的“步骤 4”，先装集成。
-- 不想让桌面 App 发送使用统计：[桌面 App 入门](/posts/herdr-app-desktop-manage-ai-agents/)的“遥测默认开启，三种关法”。
-- 已经装过 reviewr：[plugin 实测](/posts/herdr-plugins/)的“卸载后，链接和安装目录都还在”。
+- [侧栏显示 idle，可以直接批准吗？](/posts/herdr-run-multiple-ai-agents/#idle-不代表可以批准)
+- [关闭终端或 SSH 断开后，怎么重新连接到原来的会话？](/posts/herdr-run-multiple-ai-agents/#步骤-6离开再接回来)
+- [想在重启后恢复 Claude Code 对话，需要提前安装什么？](/posts/herdr-run-multiple-ai-agents/#步骤-4在-pane-里启动-agent)
+- [怎么用手机查看 agent？](/posts/herdr-app-desktop-manage-ai-agents/#用手机查看)
+- [怎么关闭桌面 App 的使用统计？](/posts/herdr-app-desktop-manage-ai-agents/#遥测默认开启三种关法)
+- [卸载 reviewr 后，还会留下哪些文件和链接？](/posts/herdr-plugins/#卸载后链接和安装目录都还在)
 
-还拿不定主意，就从 herdr 入门开始。装好之后开两个 agent，让其中一个停在权限提示上，看侧栏是不是亮红点。
+还没想好就从 herdr 入门开始。安装后启动两个 agent，让 Claude Code 停在请求写入文件的提示上，看看侧栏是否亮起红点。
 
 ## 常见问题
 
@@ -154,11 +155,11 @@ flowchart LR
 
 **关掉终端，herdr 里的 agent 会停吗？**
 
-不会。agent 在后台的 server 里继续跑，再输入 `herdr` 就能接回。但 server 或电脑重启时，原来的程序都会结束，herdr 会恢复布局，装了集成才接得回原来的对话。
+不会。只要 herdr 的后台服务还在运行，重新输入 `herdr` 就能回到原来的会话。后台服务或电脑重启后，原来的进程会结束，herdr 会恢复布局，但要提前安装对应的集成才能恢复对话。
 
 **一定要装 herdr 的 agent skill 吗？**
 
-不一定。在 herdr 里，没装的 Claude Code 读完 `herdr --help` 也会操作 pane。我还是把它装在全局，因为在 herdr 外测试的那次，没装的 Claude Code 动了我正在用的 session。
+不一定。在 herdr 里，Claude Code 没装 skill，读完 `herdr --help` 也能打开窗格。我仍然选择全局安装，因为在 herdr 外没装 skill 的那次测试中，它拆分了我正在使用的会话里的窗格。
 
 ## 延伸阅读
 
