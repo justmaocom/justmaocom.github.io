@@ -48,7 +48,7 @@ Before you submit a change, run the same checks as CI:
 bash tools/test.sh
 ```
 
-The script builds the site in production mode. It then checks the language prefixes of URLs in the Simplified Chinese and English output, checks the SEO output, and runs html-proofer on internal links.
+The script checks posts, tabs, and locale keys across all three languages before building the site in production mode. It then checks localized URLs, SEO output, and asset versions, and runs html-proofer on internal links.
 
 ## Repository layout
 

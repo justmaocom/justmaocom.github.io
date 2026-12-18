@@ -40,6 +40,8 @@ while (($#)); do
   esac
 done
 
+ruby tools/check-content.rb || exit 1
+
 command="$command -H $host"
 
 if $prod; then
