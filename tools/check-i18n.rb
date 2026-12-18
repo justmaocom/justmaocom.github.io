@@ -2,8 +2,8 @@
 #
 # 逐頁檢查三語 HTML，另檢查非預設語系的搜尋索引、feed、sitemap 與 llms 檔案，確認網址都指向該語系。
 #
-# _plugins/i18n-hook.rb 以精確字串比對改寫輸出，Chirpy 或 jekyll-seo-tag 改了輸出格式時
-# 會靜默失效，html-proofer 也看不出來，所以這裡只看成品，不看 hook 怎麼做。
+# 語系前綴由 polyglot、_plugins/ 的 hook 與樣板分頭補上，漏了一處 html-proofer 也看不出來，
+# 所以這裡只看成品，不看前綴從哪裡補上。
 #
 # Usage: ruby tools/check-i18n.rb [site_dir]
 #   site_dir 是放 <lang>/ 的目錄，即 _site 加上 baseurl，預設 _site

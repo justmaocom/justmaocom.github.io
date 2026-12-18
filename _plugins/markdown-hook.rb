@@ -28,8 +28,6 @@ module MarkdownHook
   end
 
   def write(site)
-    prefix = site.active_lang == site.default_lang ? '' : "/#{ site.active_lang }"
-    origin = "#{ site.config['url'] }#{ site.baseurl }"
     bodies = {}
 
     site.collections.values.flat_map(&:docs).each do |doc|
@@ -37,7 +35,7 @@ module MarkdownHook
 
       body = raw
         .gsub(/\{% (?:end)?raw %\}\n?/, '')
-        .gsub('](/posts/', "](#{ site.baseurl }#{ prefix }/posts/") # polyglot 只替 HTML 的 href 補語系前綴
+        .gsub('](/posts/', "](#{ site.baseurl }#{ site.config['lang_prefix'] }/posts/") # polyglot 只替 href 補語系前綴
       # 主題只在 HTML 替圖片補上 media_subpath，原始 Markdown 裡的相對路徑會指到文章目錄下不存在的檔案
       # shortcut: 不避開程式碼區塊與行內程式碼，文章開始示範圖片語法時要改成跳過它們
       if (subpath = doc.data['media_subpath'])
@@ -57,9 +55,9 @@ module MarkdownHook
     FileUtils.cp(site.in_dest_dir('llms.txt'), site.in_dest_dir('index.md'))
 
     header = "# #{ site.config['title'] }\n\n> #{ site.config['description'].to_s.split.join(' ') }\n\n" \
-             "The full text of every post, newest first. Post index: #{ origin }#{ prefix }/llms.txt\n"
+             "The full text of every post, newest first. Post index: #{ I18nHook.local_url(site, '/llms.txt') }\n"
     sections = site.posts.docs.reverse.filter_map do |post|
-      bodies[post] && "# #{ post.data['title'] }\n\nSource: #{ origin }#{ prefix }#{ post.url }\n\n#{ bodies[post] }\n"
+      bodies[post] && "# #{ post.data['title'] }\n\nSource: #{ I18nHook.local_url(site, post.url) }\n\n#{ bodies[post] }\n"
     end
     File.write(site.in_dest_dir('llms-full.txt'), [header, *sections].join("\n"))
   end
