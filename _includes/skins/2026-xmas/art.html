@@ -1,0 +1,186 @@
+{% comment %}
+  由 cat 外觀的 art.html 改成聖誕版：橘貓戴聖誕帽，星星換成雪花，道具改成紅、綠、金，桌機場景加燈串與螢幕上的聖誕樹。
+  帽子不超出貓的局部座標 y=0，因為 newsletter、projects、tags 把貓放在 viewBox 頂端。
+{% endcomment %}
+<svg class="{{ include.css_class | default: 'index-art' }}" viewBox="0 0 112 66" fill="#252329" shape-rendering="crispEdges" aria-hidden="true">
+  <defs>
+    <pattern id="shade" width="2" height="2" patternUnits="userSpaceOnUse">
+      <path fill="currentColor" d="M0 0h1v1H0zM1 1h1v1H1z"/>
+    </pattern>
+    <g id="spark" fill="var(--hl-snow)">
+      <path d="M3 0h1v2h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h3v1h-3zM4 3h3v1h-3zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v2h-1zM5 5h1v1h-1z"/>
+    </g>
+    <g id="cat">
+      <path d="M2 1h3v2h3v2h2v1h10V5h2V3h3V1h3v13h2v9h-2v3h-4v2H6v-2H2v-3H0v-9h2z"/>
+      <path fill="#ff983c" d="M4 5h2v2h3v1h12V7h3V5h2v10h2v7h-2v2h-4v2H8v-2H4v-2H2v-7h2z"/>
+      <path fill="#fff4da" d="M4 20h6v-2h3v-2h4v2h3v2h6v2h-2v2h-2v2H8v-2H6v-2H4z"/>
+      <path fill="#c65b25" d="M10 8h2v3h-2zM14 8h2v5h-2zM18 8h2v3h-2zM2 16h3v2H2zM25 16h3v2h-3z"/>
+      <path d="M7 15h3v4H7zM20 15h3v4h-3zM13 18h4v1h-1v2h2v-1h1v2h-3v-1h-2v1h-3v-2h1v1h2v-2h-1z"/>
+      <path fill="#ff9274" d="M6 20h4v1H6zM20 20h4v1h-4z"/>
+      <!-- 聖誕帽，帽尖斜向右上，毛球在帽尖 -->
+      <path d="M27 0h3v1h-3zM19 1h8v1h-8zM30 1h1v2h-1zM17 2h2v1h-2zM26 2h1v1h-1zM15 3h2v1h-2zM27 3h3v1h-3zM13 4h2v1h-2zM27 4h1v4h-1zM7 5h6v1h-6zM7 6h1v2h-1zM8 8h19v1h-19z"/>
+      <path fill="#d6393b" d="M19 2h6v1h-6zM17 3h9v1h-9zM15 4h11v1h-11zM13 5h13v1h-13z"/>
+      <path fill="#a3262d" d="M25 2h1v1h-1zM26 3h1v3h-1z"/>
+      <path fill="#fffaf0" d="M27 1h3v1h-3zM27 2h2v1h-2zM8 6h19v1h-19z"/>
+      <path fill="#d3dbe6" d="M29 2h1v1h-1zM8 7h19v1h-19z"/>
+    </g>
+  </defs>
+  <path fill="url(#shade)" opacity=".42" d="M12 56h85v2h10v3H96v2H15v-2H5v-3h7z"/>
+  {% if include.scene == 'desk' or include.scene == 'archives' %}
+    <use href="#spark" x="5" y="20"/>
+    <use href="#spark" x="84" y="5"/>
+    <use href="#spark" x="99" y="26"/>
+    {% if include.scene == 'desk' %}
+      <!-- CRT -->
+      <path d="M21 6h43v2h4v3h3v36h-3v3h-4v5H22v-5h-4v-3h-2V10h2V8h3z"/>
+      <path fill="#fff5dd" d="M21 8h37v2h2v36h-2v2H20v-2h-2V11h3z"/>
+      <path fill="#c1b49e" d="M62 10h2v2h4v33h-2v2h-4zM25 50h35v3H25zM20 44h38v2H20z"/>
+      <path fill="url(#shade)" d="M62 14h6v29h-6z"/>
+      <path d="M24 12h30v2h2v21h-2v2H24v-2h-2V14h2zM41 40h14v2H41zM23 40h4v2h-4zM63 29h5v2h-5zM63 33h5v2h-5z"/>
+      <path fill="#244240" d="M26 15h26v2h2v16h-2v2H26v-2h-2V17h2z"/>
+      <!-- 螢幕上的聖誕樹 -->
+      <path fill="#ffd75e" d="M39 16h1v1h-1zM38 17h3v1h-3zM39 18h1v1h-1z"/>
+      <path fill="#8ce9be" d="M39 19h1v1h-1zM38 20h3v1h-3zM37 21h5v1h-5zM38 22h3v1h-3zM37 23h3v1h-3zM41 23h2v1h-2zM36 24h7v1h-7zM35 25h9v1h-9zM37 26h5v1h-5zM37 27h7v1h-7zM34 28h9v1h-9zM44 28h1v1h-1zM33 29h13v1h-13z"/>
+      <path fill="#ff7a6b" d="M40 23h1v1h-1zM36 27h1v1h-1zM43 28h1v1h-1z"/>
+      <path fill="#4f9b7c" d="M38 30h3v2h-3z"/>
+      <path fill="#ff8132" d="M24 40h2v2h-2z"/>
+      <!-- 燈串 -->
+      <path d="M22 8h2v1h-2zM28 8h2v1h-2zM34 8h2v1h-2zM40 8h2v1h-2zM46 8h2v1h-2zM52 8h2v1h-2z"/>
+      <path fill="#e8414b" d="M22 9h2v2h-2zM46 9h2v2h-2z"/>
+      <path fill="#ffc93c" d="M28 9h2v2h-2zM52 9h2v2h-2z"/>
+      <path fill="#3cc070" d="M34 9h2v2h-2z"/>
+      <path fill="#4c9dff" d="M40 9h2v2h-2z"/>
+      <!-- keyboard -->
+      <path d="M14 51h42v2h3v3h2v5H9v-5h2v-3h3z"/>
+      <path fill="#fff5dd" d="M15 53h40v2h2v2h2v2H11v-2h2v-2h2z"/>
+      <path d="M17 54h3v1h-3zM23 54h3v1h-3zM29 54h3v1h-3zM35 54h3v1h-3zM41 54h3v1h-3zM47 54h3v1h-3zM15 57h5v1h-5zM24 57h19v1H24zM47 57h6v1h-6z"/>
+    {% else %}
+      <!-- 月曆 -->
+      <path d="M15 11h48v3h3v44h-3v3H15v-3h-3V14h3z"/>
+      <path fill="#d6393b" d="M17 13h44v3h3v9H14v-9h3z"/>
+      <path fill="#fff5dd" d="M14 27h50v29h-3v3H17v-3h-3z"/>
+      <path fill="#c1b49e" d="M60 27h4v29h-3v3H17v-4h43z"/>
+      <path d="M22 5h8v14h-8zM48 5h8v14h-8z"/>
+      <path fill="#f2c14e" d="M24 7h4v10h-4zM50 7h4v10h-4z"/>
+      <path fill="#4f9a68" d="M20 31h6v5h-6zM30 31h6v5h-6zM40 31h6v5h-6zM50 31h6v5h-6zM20 39h6v5h-6zM30 39h6v5h-6zM50 39h6v5h-6zM20 47h6v5h-6zM30 47h6v5h-6zM40 47h6v5h-6z"/>
+      <path fill="#d6393b" d="M39 38h8v7h-8z"/>
+    {% endif %}
+    <!-- 尾巴 -->
+    <path d="M87 51h9v-2h2v-6h-2v-6h3v-2h4v2h2v4h2v11h-2v3h-3v3h-5v2H87z"/>
+    <path fill="#fc9039" d="M89 53h8v-2h3v-9h-2v-4h4v4h2v9h-2v3h-3v2h-4v2h-6z"/>
+    <!-- 坐姿、胸毛和兩側後腿 -->
+    <path d="M68 39h20v5h2v5h2v3h2v7h-2v2H64v-2h-2v-7h2v-3h2v-5h2z"/>
+    <path fill="#fc9039" d="M70 41h16v5h2v5h2v3h2v4h-2v1H66v-1h-2v-4h2v-3h2v-5h2z"/>
+    <path fill="#fff4da" d="M73 43h10v4h-2v3h-2v3h-2v-3h-2v-3h-2z"/>
+    <path fill="#c65b25" d="M66 51h4v2h-4zM86 51h4v2h-4zM64 55h4v2h-4zM88 55h4v2h-4z"/>
+    <!-- 前腿向內收，白襪只在著地處略微展開 -->
+    <path d="M69 48h2v4h1v5h-2v-5h-1zM85 48h2v4h-1v5h-2v-5h1zM77 53h2v7h-2z"/>
+    <path fill="#c65b25" d="M71 50h3v1h-3zM82 50h3v1h-3zM72 53h2v1h-2zM82 53h2v1h-2z"/>
+    <path d="M69 57h3v2h12v-2h3v4h-2v1H71v-1h-2z"/>
+    <path fill="#fff4da" d="M72 56h4v1h1v3h-5v-1h-1v-2h1zM80 56h4v1h1v2h-1v1h-5v-3h1z"/>
+    <path fill="#c98655" d="M73 59h1v1h-1zM75 59h1v1h-1zM80 59h1v1h-1zM82 59h1v1h-1z"/>
+    <use href="#cat" x="63" y="16"/>
+  {% elsif include.scene == 'categories' %}
+    <use href="#spark" x="7" y="32"/>
+    <use href="#spark" x="41" y="4"/>
+    <use href="#spark" x="92" y="13"/>
+    <!-- 分頁資料夾 -->
+    <path d="M16 13h24v3h4v4h41v3h3v36H16z"/>
+    <path fill="#2f8a52" d="M18 15h20v3h4v4h37v35H18z"/>
+    <path d="M21 27h3v-4h14v4h3v-4h13v4h23v22H21z"/>
+    <path fill="#d6393b" d="M23 29h3v-4h10v4h39v13H23z"/>
+    <path fill="#f2c14e" d="M43 25h9v6h-9z"/>
+    <path d="M25 31h57v19H25z"/>
+    <path fill="#fff5dd" d="M27 33h53v15H27z"/>
+    <use href="#cat" x="54" y="3"/>
+    <path d="M16 58h2v-5h2v-6h2v-6h2v-5h25v-3h4v-3h45v6h-2v6h-2v6h-2v6h-2v5h-3v2H16z"/>
+    <path fill="#5cb87a" d="M19 59v-4h2v-6h2v-6h2v-5h26v-3h4v-3h41v2h-2v6h-2v6h-2v6h-2v5h-3v2z"/>
+    <path fill="#3c9a5c" d="M21 55h64v-4h2v-6h2v-6h2v-7h5v2h-2v6h-2v6h-2v6h-2v5h-3v2H19v-4z"/>
+    <path fill="#fff5dd" d="M29 42h19v3H29zM29 48h12v2H29z"/>
+    <path d="M49 30h3v-2h8v2h1v6H49zM77 29h3v-1h6v2h3v6H77z"/>
+    <path fill="#ffad58" d="M51 32h2v-2h4v2h2v2h-8zM79 32h2v-2h4v2h2v2h-8z"/>
+  {% elsif include.scene == 'privacy' %}
+    <use href="#spark" x="9" y="27"/>
+    <use href="#spark" x="94" y="12"/>
+    <use href="#spark" x="19" y="6"/>
+    <!-- 橘貓抱著掛鎖 -->
+    <path d="M81 51h10v-3h2v-6h-2v-6h2v-2h5v2h2v4h2v12h-2v4h-4v3h-5v2H81z"/>
+    <path fill="#ff983c" d="M83 53h9v-3h3v-9h-2v-5h4v2h1v4h2v9h-2v4h-4v2h-5v2h-6z"/>
+    <path fill="#c65b25" d="M95 44h5v3h-5zM92 53h4v2h-4z"/>
+    <path d="M60 28h23v5h3v6h2v11h2v11H60z"/>
+    <path fill="#ff983c" d="M62 30h19v5h3v5h2v11h2v8H70V35h-8z"/>
+    <path fill="#fff4da" d="M70 33h6v4h3v18h-9z"/>
+    <path d="M74 59v-5h2v-2h5v2h-3v2h-2v3z"/>
+    <use href="#cat" x="58" y="7"/>
+    <!-- 鎖環 -->
+    <path d="M28 32V16h2v-5h4V7h5V5h11v2h5v4h4v5h2v16h-9V18h-2v-3h-3v-1h-5v1h-3v3h-2v14z"/>
+    <path fill="#fff5dd" d="M30 30V17h2v-5h4V9h4V7h9v2h4v3h4v5h2v13h-5V17h-2v-3h-3v-2h-9v2h-3v3h-2v13z"/>
+    <path fill="#c1b49e" d="M33 19h2v10h-2zM57 17h2v12h-2zM53 12h2v3h-2z"/>
+    <!-- 鎖身與鑰匙孔 -->
+    <path d="M22 27h45v3h3v28h-3v3H22v-3h-3V30h3z"/>
+    <path fill="#d6393b" d="M24 29h41v3h3v24h-3v3H24v-3h-3V32h3z"/>
+    <path fill="#a3262d" d="M64 32h4v24h-3v3H24v-4h40z"/>
+    <path fill="#ff9c9c" d="M24 32h14v2H26v6h-2z"/>
+    <path d="M41 36h7v2h2v7h-3v4h1v4h-7v-4h1v-4h-3v-7h2z"/>
+    <path d="M65 36h9v2h2v7h-2v2h-9v-2h-2v-7h2z"/>
+    <path fill="#ffad58" d="M66 38h7v2h1v4h-1v1h-7v-1h-1v-5h1z"/>
+    <path fill="#c65b25" d="M65 40h3v1h-3zM65 43h3v1h-3z"/>
+  {% elsif include.scene == 'newsletter' or include.scene == 'projects' or include.scene == 'tags' %}
+    <use href="#spark" x="13" y="24"/>
+    <use href="#spark" x="83" y="9"/>
+    <use href="#spark" x="97" y="38"/>
+    <use href="#cat" x="42" y="0"/>
+    {% if include.scene == 'newsletter' %}
+      <!-- 開信封，信紙露在封口上方 -->
+      <path d="M24 31h5v-3h5v-3h46v3h5v3h5v30H24z"/>
+      <path fill="#a3262d" d="M26 33h5v-3h5v-3h42v3h5v3h5v26H26z"/>
+      <path d="M36 25h42v26H36z"/>
+      <path fill="#fff5dd" d="M38 27h38v22H38z"/>
+      <path fill="#3c9a5c" d="M44 31h26v2H44zM44 36h20v2H44z"/>
+      <path d="M26 32h5v3h6v3h6v3h6v3h16v-3h6v-3h6v-3h6v-3h5v27H26z"/>
+      <path fill="#d6393b" d="M26 34h4v3h6v3h6v3h6v3h18v-3h6v-3h6v-3h6v-3h4v25H26z"/>
+      <path d="M26 56h5v-3h6v-3h6v-3h6v-3h16v3h6v3h6v3h6v3h5v3H26z"/>
+      <path fill="#e8615c" d="M27 58h5v-3h6v-3h6v-3h6v-3h14v3h6v3h6v3h6v3h5v1H27z"/>
+      <path fill="#fff5dd" d="M50 47h14v1H50z"/>
+    {% elsif include.scene == 'tags' %}
+      <!-- 穿繩的井字標籤 -->
+      <path d="M34 25h54v3h3v30h-3v3H34v-3h-4v-4h-4v-4h-4V36h4v-4h4v-4h4z"/>
+      <path fill="#3c9a5c" d="M36 27h50v3h3v26h-3v3H36v-3h-4v-4h-4v-4h-4V38h4v-4h4v-4h4z"/>
+      <path fill="#2b7444" d="M36 55h49V30h4v26h-3v3H36z"/>
+      <path fill="#a7e3b7" d="M32 34h4v-4h13v2H38v4h-6z"/>
+      <path d="M32 37h7v2h2v8h-2v2h-7v-2h-2v-8h2z"/>
+      <path fill="#fff5dd" d="M33 39h5v8h-5z"/>
+      <path d="M56 33h4v5h6v-5h4v5h5v4h-6v4h5v4h-6v4h-4v-4h-6v4h-4v-4h-5v-4h6v-4h-5v-4h6zM59 42v4h6v-4z"/>
+      <path d="M15 40h21v6H17v2h-2v4h2v-2h6v6h-3v3h-9v-3H8V45h3v-3h4z"/>
+      <path fill="#d6393b" d="M16 42h19v2H15v2h-2v8h6v-2h2v3h-3v2h-6v-2h-2v-8h2v-3h4z"/>
+    {% else %}
+      <!-- 終端機視窗 -->
+      <path d="M24 25h66v36H24z"/>
+      <path fill="#f9e5c4" d="M26 27h62v6H26z"/>
+      <path fill="#db5029" d="M29 29h3v2h-3z"/>
+      <path fill="#eaa340" d="M35 29h3v2h-3z"/>
+      <path fill="#528d80" d="M41 29h3v2h-3z"/>
+      <path fill="#244240" d="M26 35h62v24H26z"/>
+      <path fill="#8ce9be" d="M35 39h4v3h3v3h3v3h-3v3h-3v3h-4v-4h3v-2h3v-3h-3v-2h-3zM49 51h13v3H49z"/>
+      <path fill="url(#shade)" d="M78 56h7v1h-7zM81 53h4v2h-4zM84 50h1v2h-1z"/>
+    {% endif %}
+    <path d="M35 25h3v-2h5v2h3v6H35zM68 25h3v-2h5v2h3v6H68z"/>
+    <path fill="#ffad58" d="M37 27h2v-2h3v2h2v2h-7zM70 27h2v-2h3v2h2v2h-7z"/>
+  {% else %}
+    <!-- books and bookmark -->
+    <path d="M19 45h69v4h-3v8h3v4H19v-2h-3V47h3z"/>
+    <path fill="#3c9a5c" d="M20 47h65v12H20z"/>
+    <path fill="#fff5dd" d="M28 49h55v8H28z"/>
+    <path d="M28 31h68v4h-3v8h3v4H28v-2h-3V33h3z"/>
+    <path fill="#d6393b" d="M29 33h64v12H29z"/>
+    <path fill="#fff5dd" d="M37 35h54v8H37z"/>
+    <path fill="#c1b49e" d="M38 37h22v1H38zM66 40h25v1H66zM49 52h34v1H49zM28 54h16v1H28z"/>
+    <path fill="#f2c14e" d="M68 39h8v17h-2v-2h-2v-2h-1v2h-2v2h-1z"/>
+    <use href="#cat" x="40" y="5"/>
+    <path d="M34 30h3v-2h6v2h2v6H34zM65 30h2v-2h6v2h3v6H65z"/>
+    <path fill="#ffad58" d="M36 32h2v-2h4v2h1v2h-7zM67 32h1v-2h4v2h2v2h-7z"/>
+    <use href="#spark" x="16" y="19"/>
+    <use href="#spark" x="80" y="8"/>
+    <use href="#spark" x="98" y="44"/>
+  {% endif %}
+</svg>

@@ -1,0 +1,33 @@
+// 2026-xmas 外觀的配色：雪白底、松綠標題、聖誕紅連結，深色是松林夜色配金色連結。
+// 只放寫死色碼的自訂屬性，由其他變數推導的留在 _sass/site/。--hl-snow 是像素圖雪花的顏色。
+body:has(.index-nav) {
+  --main-bg: #fbfcfa;
+  --text-color: #3c4240;
+  --text-muted-color: #5d6561;
+  --hl-ink: #1d3b2d;
+  --hl-accent: #b4232f;
+  --hl-brand: #2f9154;
+  --hl-hub-alt: #d9a521;
+  --hl-snow: #8bbadf;
+  --footer-link: #1f6e42;
+  --topic-link: #1f6e42;
+  --topic-edge: #8b978f;
+  --topic-shadow: #eab3b7;
+  --topic-bg: #f3f8f4;
+
+  [data-bs-theme='dark'] & {
+    --main-bg: #121a16;
+    --text-color: #d9dfd9;
+    --text-muted-color: #a6b0aa;
+    --hl-ink: #f7f9f4;
+    --hl-accent: #ff8f8a;
+    --hl-brand: #46b06c;
+    --hl-hub-alt: #c8323a;
+    --hl-snow: #d6e9ff;
+    --footer-link: #f2c75c;
+    --topic-link: #f2c75c;
+    --topic-edge: #6d7b73;
+    --topic-shadow: #6b2a2e;
+    --topic-bg: #17221c;
+  }
+}
