@@ -3,6 +3,7 @@
 require 'fileutils'
 require 'open3'
 require 'tmpdir'
+require 'yaml'
 
 def mutate(file, pattern)
   html = File.read(file)
@@ -15,15 +16,17 @@ def expect_failure(script, root, expected)
   _, errors, status = Open3.capture3(RbConfig.ruby, File.join(__dir__, script), root)
   abort "#{script}: 錯誤的成品通過了檢查" if status.success?
   expected.each do |path, field|
-    message = "#{root}/#{path}: #{field}"
-    abort "#{script}: 沒有回報 #{message}\n#{errors}" unless errors.include?(message)
+    message = /#{Regexp.escape("#{root}/#{path}: ")}#{field.is_a?(Regexp) ? field : Regexp.escape(field)}/
+    abort "#{script}: 沒有回報 #{message.source}\n#{errors}" unless errors.match?(message)
   end
 end
+
+origin = YAML.load_file(File.expand_path('../_config.yml', __dir__)).fetch('url')
 
 Dir.mktmpdir do |root|
   FileUtils.cp_r("#{ARGV.fetch(0, '_site')}/.", root)
   # 同一語系一篇少一個、一篇多一個，總數不變，兩個檔案都要被點名。
-  missing, duplicate = Dir.glob('en/posts/*/index.html', base: root).first(2)
+  missing, duplicate, retyped = Dir.glob('en/posts/*/index.html', base: root).first(3)
   tag = /<meta property="og:url"[^>]*>/
   mutate("#{root}/#{missing}", tag) { '' }
   mutate("#{root}/#{duplicate}", tag) { |s| s * 2 }
@@ -34,13 +37,28 @@ Dir.mktmpdir do |root|
   mutate("#{root}/index.html", /data-index="[^"]*"/) { '' }
   mutate("#{root}/en/blog/page2/index.html", /data-index="[^"]*"/) { '' }
   mutate("#{root}/zh-CN/newsletter/index.html", /<form\b.*?<\/form>/m) { '' }
+  # 欄位不符要印出預期與實際值，解析失敗要帶上原因，缺檔要指出是哪條規則要讀它。
+  mutate("#{root}/#{retyped}", /<meta property="og:type" content="article"/) { '<meta property="og:type" content="website"' }
+  broken = Dir.glob('zh-CN/posts/*/index.html', base: root).first
+  mutate("#{root}/#{broken}", %r{<script type="application/ld\+json">\{}) { |s| "#{s}," }
+  mutate("#{root}/zh-CN/index.html", /data-request-options="\{/) { 'data-request-options="{,' }
+  File.delete("#{root}/zh-CN/llms.txt")
+  # 長的值只差在結尾時，訊息也要印出不同的地方，不能兩邊都截在同一段開頭。
+  faq = Dir.glob("en/posts/*/index.html", base: root).find { |file| File.read("#{root}/#{file}").include?(%q{"@type":"FAQPage"}) }
+  mutate("#{root}/#{faq}", /"acceptedAnswer":{"@type":"Answer","text":"[^"]*"/) { |s| s.sub(/"\z/, %q{ TAIL-EDIT"}) }
 
+  url_mismatch = %(og:url 預期 "#{origin}/en/newsletter/"，實際 "#{origin}/newsletter/")
   common = [[missing, 'og:url 應有 1 個，實際 0 個'], [duplicate, 'og:url 應有 1 個，實際 2 個'],
-            [redirect, 'canonical'], [redirect, 'refresh'], ['en/newsletter/index.html', 'og:url']]
-  expect_failure('check-seo.rb', root, common)
+            [redirect, %(canonical 預期 "#{origin}/zh-CN/blog/page2/"，實際 "#{origin}/zh-CN/blog/page3/")],
+            [redirect, 'refresh'], ['en/newsletter/index.html', url_mismatch]]
+  expect_failure('check-seo.rb', root, common + [
+    [retyped, 'og:type 預期 "article"，實際 "website"'], [broken, '文章 JSON-LD 的 author JSON::ParserError'],
+    ['zh-CN/llms.txt', 'llms.txt 列出每篇文章 缺少檔案'], [faq, /FAQPage JSON-LD .* 第 1 題 預期 .*，實際 .*TAIL-EDIT/]
+  ])
   expect_failure('check-i18n.rb', root, common + [
     ['index.html', 'search.json 路徑'], ['en/blog/page2/index.html', 'search.json 路徑'],
-    ['zh-CN/newsletter/index.html', '電子報表單']
+    ['zh-CN/newsletter/index.html', '電子報表單'], [broken, 'JSON-LD JSON::ParserError'],
+    ['zh-CN/index.html', 'AI 搜尋的文章範圍 JSON::ParserError'], ['zh-CN', '沒有找到任何 llms.txt']
   ])
 end
 
