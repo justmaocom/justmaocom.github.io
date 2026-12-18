@@ -1,0 +1,43 @@
+# 主題程式碼、本站 JS 與樣式
+
+## 主題程式碼在 repo 裡，停在 Chirpy 7.6.0
+
+網站不再使用 `jekyll-theme-chirpy` gem。建置會讀到的 Chirpy 7.6.0 版型、include、Sass、`_data/origin/` 與 `assets/` 已原樣搬進 repo（#260），由本站自己維護，不再跟著上游更新。Chirpy 的授權全文在 `docs/licenses/jekyll-theme-chirpy.txt`，`LICENSE` 維持純 MIT。
+
+- 要修改主題行為，直接改 repo 裡的檔案。檔頭寫「覆寫自 jekyll-theme-chirpy 7.6.0」的，是搬進來之前就改過的檔案，與 7.6.0 的差異寫在檔頭。
+- Chirpy 的三語 locale 已合併進 `_data/locales/<lang>.yml`。
+- 只搬了這份設定與內容用得到的檔案。其他分析平台、留言系統、`pageviews/`、`toc.html`，以及 Twitch、bilibili、Spotify 嵌入都沒有搬，要用時從 Chirpy v7.6.0 原始碼取回，少了它們建置會失敗。Disqus、utterances 與 Twitch、Spotify 嵌入的樣式也已在 #282 刪掉，取回時連 `_sass/` 裡的規則一起取回。本站沒有留言區，`_config.yml` 不設 `comments`。
+- 搬進來後沒有作用的部分已在 #262 刪掉：右側欄、主題搜尋結果（`search-results.html`）、`search-loader.html`、`comment.html`、simple-jekyll-search、lazy-loading polyfill、dayjs 的 relativeTime 與 MathJax。要寫數學式時，照[文章撰寫指南](chirpy-post-authoring.md)取回 MathJax。
+- 主題的 JS（`assets/js/dist` 的 bundle 與打包在裡面的 Bootstrap JS）已在 #264 換成本站的腳本並刪掉，dayjs 與 ClipboardJS 也一起移除。日期由 `_includes/datetime.html` 在建置時寫入，固定 Asia/Taipei。標記仍沿用 Bootstrap 的 `data-bs-toggle`、`data-bs-placement`，由本站的 `common.js` 讀取。
+- PWA（離線快取、更新提示、manifest）已在 #263 移除。`/sw.min.js` 改由 `assets/js/sw-unregister.js` 輸出，替回訪讀者刪掉主題的 `chirpy-` 快取並取消註冊舊的 service worker。這個檔案要永久保留：刪掉後，瀏覽器的更新檢查拿到 404，舊的 service worker 會一直留著，繼續給讀者快取裡的舊頁面。
+- `Gemfile` 直接列出 Jekyll 與外掛：`jekyll-archives`、`jekyll-include-cache`、`jekyll-paginate`、`jekyll-polyglot`、`jekyll-seo-tag`、`jekyll-sitemap`。
+
+## 本站的 JS
+
+每一頁都載入 `assets/js/common.js`，負責深淺色選單、兩個下拉選單、tooltip、回到頂端與 `.shimmer`。`<head>` 由 `_includes/head.html` 的內嵌腳本在渲染前套用深淺色。版型專用的腳本由 `_includes/js-selector.html` 載入，排在 CDN 函式庫之後：
+
+- 文章頁載 `assets/js/post.js`（目錄、燈箱、兩種複製按鈕、LQIP）。複製鈕往左的「已複製」由它在 `common.js` 顯示後移位，`common.js` 為此匯出 `window.siteTooltip`。
+- `/categories/` 載 `assets/js/categories.js`（子分類收合）。
+- 只有單一版型用到的程式不要放進 `common.js`。#264 規定首頁與文章頁載入的 JS 不能比改動前大，量法是 headless Chrome 停用快取。
+- `common.js` 的選單不用 Popper，位置寫在 `_sass/site/_topbar.scss`，照正式站靠左對齊按鈕，超出視窗時改成靠右。tooltip 的位置與取整照 Popper。
+- 正式站的 JS 快取 4 小時、HTML 快取 10 分鐘。改了本站 JS 之間的介面（全域變數、哪個檔案負責什麼）時，讀者可能拿到新 HTML 配舊 JS，必要時改檔名，例如 `mermaid-theme.js` 改成 `mermaid-render.js`。
+
+## Mermaid
+
+`mermaid-render.js` 把 `mermaid` 程式碼區塊轉成 `<pre class="mermaid">`，以 `mermaid.initialize` 直接設定配色，樣式寫在 `themeCSS`。它依賴 Mermaid 節點的 class 與 SVG 結構，一變就會靜默退回 Mermaid 原本的配色，`tools/test.sh` 抓不到。
+
+- 改 `mermaid-render.js` 或升級 mermaid 後，打開幾篇有圖的文章，確認仍是本站配色、判斷節點與 `pass`／`fail` 有上色，切換深淺色也跟著換。
+- 要升到 mermaid 12 時，先確認 `assets/js/mermaid-render.js` 仍能畫圖與換色，再移除 `.github/dependabot.yml` 裡忽略 mermaid 大版本更新的設定。
+
+## 刪掉用不到的樣式
+
+#265 已把工具找得到的樣式刪完，`unused-css.rb` 目前回報 0 個。之後要再刪時，兩支工具都要先以 `JEKYLL_ENV=production` 建置，否則樣式表不含 Bootstrap：
+
+```bash
+bundle exec ruby tools/unused-css.rb _site                  # 依來源 Sass 檔列出沒用到的 selector 與自訂屬性
+node tools/screenshot-diff.mjs shoot <site-dir> <out-dir>   # 改動前後各拍一次整頁截圖
+node tools/screenshot-diff.mjs compare <out-a> <out-b>      # 結束碼 0 表示每張截圖逐位元組相同
+```
+
+- `unused-css.rb` 判斷保守，名稱在成品 HTML、頁面載入的 JS 或版型裡出現過就算用到，所以列出的是下限。宣告被其他規則蓋掉、selector 仍匹配得到的樣式，它看不出來。文章 Markdown 寫得出來的 class 列在 `KEEP_*`，新增文章寫法時補進去。
+- `screenshot-diff.mjs` 要本機的 Google Chrome（路徑可用 `CHROME` 覆寫），只拍 `PAGES` 列的頁面，選單、tooltip、分類收合這類展開後的狀態要另外檢查。同一份成品拍兩次再 compare 應該全部相同，可先用來確認這台機器拍得穩定。

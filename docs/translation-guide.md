@@ -2,7 +2,7 @@
 
 本站每篇文章和有內文的頁面，都有繁中（預設，根目錄）、簡中（`/zh-CN/`）、英文（`/en/`）三個版本。這份文件整理翻譯與多語系撰寫的規則。不論是人工翻譯，還是請 AI 起稿，都照這份規則。
 
-多語系的建置機制（jekyll-polyglot、`_plugins/i18n-hook.rb`、hreflang）見 `_config.yml` 與各檔案開頭的註解；文章 front matter 與排版語法見[文章撰寫指南](chirpy-post-authoring.md)。
+多語系的建置機制（jekyll-polyglot、`_plugins/i18n-hook.rb`、hreflang）見[多語系的建置機制](i18n.md)；文章 front matter 與排版語法見[文章撰寫指南](chirpy-post-authoring.md)。
 
 ## 檔案放在哪裡
 
@@ -73,8 +73,3 @@
 - **介面文字**：新增自訂 JS 或 CSS `content` 的介面文字時，三個語系都要給；參考 `assets/js/mermaid-zoom.js` 的 `STRINGS` 與 SCSS 的 `html:lang(...)`。
 - **SEO 文字樣板**：分頁、分類頁與「專案」頁的 `<title>`、描述樣板放在 `_data/locales/<lang>.yml` 的 `seo`，三個語系都要給。「專案」頁的 `projects_title` 與 `projects_description` 寫成整頁的泛稱，不寫個別專案的名稱，`_data/projects.yml` 新增或移除專案時不用改。
 - **站台名稱與描述**：各語系的 `title`、`home_title`、`tagline`、`description` 寫在 `_config.yml` 的 `i18n_site`。
-
-## 修改多語系機制時
-
-- `_plugins/i18n-hook.rb` 以精確字串比對改寫輸出，主題或 jekyll-seo-tag 改了輸出格式就會靜默失效。升級 jekyll-seo-tag 或修改 hook 後，要跑 `tools/check-i18n.rb`（或整套 `bash tools/test.sh`）；新增需要語系前綴的輸出時，在腳本的 `checks` 表補一列。
-- hreflang 的 `x-default` 指向英文版，與 `assets/js/i18n.js` 把非中文、非英文訪客導向英文的規則一致；改其中一邊時，另一邊要跟著改。

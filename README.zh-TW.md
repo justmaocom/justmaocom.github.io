@@ -64,7 +64,7 @@ _data/           聯絡方式、分享選單、首頁內容、專案頁資料、
 assets/img/      網站與文章圖片
 assets/js/       自訂前端腳本
 assets/lib/      Chirpy、ALTCHA 元件與 AI 搜尋元件的前端資源，由 tools/sync-lib.mjs 從 npm 套件複製
-docs/            開發、文章撰寫、寫作風格、系列文與翻譯文件
+docs/            開發、文章撰寫、寫作風格、系列文與翻譯文件，以及網站各部分的運作說明
 tools/           本機啟動、驗證與 IndexNow 腳本
 .claude/skills/  Claude Code 的 skill，含文章封面與插圖的視覺風格規則、範本與腳本
 _config.yml      網站與主題設定

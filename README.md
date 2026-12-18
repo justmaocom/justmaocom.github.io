@@ -64,7 +64,7 @@ _data/           Contact links, the share menu, home page content, project page 
 assets/img/      Site and post images
 assets/js/       Custom front-end scripts
 assets/lib/      Front-end assets for Chirpy, the ALTCHA widget, and the AI search widget, copied from npm packages by tools/sync-lib.mjs
-docs/            Guides for local development, post authoring, writing style, series, and translation
+docs/            Guides for local development, post authoring, writing style, series, and translation, plus how each part of the site works
 tools/           Scripts that run the site locally, check it, and list URLs for IndexNow
 .claude/skills/  Claude Code skill with the visual style rules, templates, and scripts for post covers and figures
 _config.yml      Site and theme settings
