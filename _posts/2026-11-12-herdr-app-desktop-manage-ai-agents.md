@@ -17,6 +17,11 @@ Herdr 桌面 App（程式名稱 herdr-app）處理的就是這件事。依官方
 
 依官方首頁，它是免費的，App、herdr-core 和 Herdr TUI 都以 Apache 2.0 授權開源。
 
+> herdr 系列
+>
+> - 下一篇：[herdr vs Claude Squad vs AoE：多 agent 終端機實測比較](/posts/herdr-vs-claude-squad/)
+> - 系列導讀：[五篇各講什麼、該從哪篇讀起](/posts/herdr-series-guide/)
+>
 > 這篇依 herdr-app v0.1.15 的官方文件整理，文中三張插圖是我畫的概念圖。v0.1.15 在 2026-11-11（台北時間）發布，我在 2026-11-12 確認 releases.herdr.dev 和 Homebrew 上都還是這一版。Herdr App 還沒到 1.0，更新很快，操作方式與快捷鍵以[官方 README](https://github.com/herdrdev/herdr-app/blob/v0.1.15/README.md)為準。
 {: .prompt-info }
 

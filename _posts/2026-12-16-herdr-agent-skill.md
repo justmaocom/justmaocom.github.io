@@ -15,6 +15,12 @@ mermaid: true
 
 差別出在 herdr 外面。沒裝 skill 的那次，它分割了我平常用的 herdr session 裡的 pane。裝了 skill，它就停下來，說自己不在 herdr 裡。
 
+> herdr 系列
+>
+> - 上一篇：[herdr plugin 實測：reviewr 能審 diff，裝之前先讀腳本](/posts/herdr-plugins/)
+> - 下一篇：這是系列的最後一篇
+> - 系列導讀：[五篇各講什麼、該從哪篇讀起](/posts/herdr-series-guide/)
+>
 > 我在 2026 年 12 月 16 日於 macOS 測試。版本是 herdr 0.9.5、Claude Code 2.1.348、Codex CLI 0.178.0。Claude Code 用 Opus 5.5 和預設的 auto mode，不載入我自己的 plugin、hooks 與權限規則。
 >
 > 截圖是把終端機的文字和顏色擷取下來轉成的圖片，字型和配色可能和你的不同。Claude Code 的輸入建議與 Codex 的用量列已經遮掉，截圖和貼出的輸出都把家目錄換成 `~`。

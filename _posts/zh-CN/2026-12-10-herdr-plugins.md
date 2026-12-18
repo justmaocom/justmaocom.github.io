@@ -15,6 +15,12 @@ herdr 的 plugin 安装预览，把 reviewr（在 agent 旁边看文件改动的
 
 reviewr 补上了[上一篇比较](/posts/herdr-vs-claude-squad/)提到 herdr 没有的 diff，也就是在工具里直接看文件改了哪些地方。agent 改完文件，你在 diff 上写评论，按 `s` 就发回 agent 的输入框。但装之前，要自己读预览没有展开的 build 脚本。
 
+> herdr 系列
+>
+> - 上一篇：[herdr vs Claude Squad vs AoE：多 agent 终端工具实测比较](/posts/herdr-vs-claude-squad/)
+> - 下一篇：[herdr agent skill 实测：没装也开 pane，herdr 外这次才停手](/posts/herdr-agent-skill/)
+> - 系列导读：[五篇各讲什么、该从哪篇读起](/posts/herdr-series-guide/)
+>
 > 我在 2026 年 12 月 10 日于 macOS 测试。版本是 herdr 0.9.5、reviewr 0.52.2（commit `bb71050`）和 Claude Code 2.1.341。herdr-auto-title 0.26.1 只运行到安装预览这一步，回答了 `n`。
 >
 > 截图是把终端的文字和颜色抓取下来转成的图片，字体和配色可能和你的不同，Claude Code 顶部信息里去掉了订阅方案名称。贴出的输出把主目录换成 `~`。
