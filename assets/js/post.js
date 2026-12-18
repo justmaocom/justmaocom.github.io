@@ -104,7 +104,23 @@
     }, TIMEOUT);
   }
 
-  document.querySelectorAll('.code-header > button').forEach((button) => {
+  // 換行鈕只在程式碼超出區塊寬度時顯示，開啟後保持顯示才關得掉。
+  // 也觀察表格：字型載入後程式碼變寬，區塊本身的大小不會變
+  document.querySelectorAll('.code-header > [data-wrap]').forEach((button) => {
+    const block = button.parentElement.nextElementSibling;
+    const update = () => {
+      button.hidden = !block.classList.contains('wrap') && block.scrollWidth <= block.clientWidth;
+    };
+    const observer = new ResizeObserver(update);
+    const table = block.querySelector('table');
+    observer.observe(block);
+    if (table) observer.observe(table);
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-pressed', block.classList.toggle('wrap'));
+    });
+  });
+
+  document.querySelectorAll('.code-header > [data-title-succeed]').forEach((button) => {
     button.addEventListener('click', () => {
       const code = button.parentElement.nextElementSibling.querySelector('code .rouge-code');
       // 主題的 ClipboardJS 複製選取範圍，不含結尾的換行

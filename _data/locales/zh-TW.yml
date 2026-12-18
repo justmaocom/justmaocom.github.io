@@ -118,6 +118,7 @@ post:
     copy_code:
       title: 複製
       succeed: 已複製
+    wrap_code: 換行
     share_link:
       title: 分享連結
       succeed: 已複製連結！

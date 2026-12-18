@@ -125,6 +125,7 @@ post:
     copy_code:
       title: Copy
       succeed: Copied
+    wrap_code: Wrap
     share_link:
       title: Copy link
       succeed: Link copied successfully!
