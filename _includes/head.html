@@ -85,7 +85,7 @@
   {% endunless %}
 
   <!-- Theme style -->
-  <link rel="stylesheet" href="{{ '/assets/css/jekyll-theme-chirpy.css' | relative_url }}?v={{ site.css_version }}">
+  <link rel="stylesheet" href="{{ '/assets/css/jekyll-theme-chirpy.css' | versioned | relative_url }}">
 
   <!-- Web Font -->
   <link rel="stylesheet" href="{{ site.data.origin[type].webfonts | relative_url }}">
@@ -119,7 +119,7 @@
       })();
     </script>
   {% endunless %}
-  <script defer src="{{ '/assets/js/common.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/common.js' | versioned | relative_url }}"></script>
 
   {% include js-selector.html lang=lang %}
 

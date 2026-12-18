@@ -22,14 +22,14 @@
 {% include jsdelivr-combine.html urls=urls %}
 
 {% if page.mermaid %}
-  <script defer src="{{ '/assets/js/mermaid-render.js' | relative_url }}"></script>
-  <script defer src="{{ '/assets/js/mermaid-zoom.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/mermaid-render.js' | versioned | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/mermaid-zoom.js' | versioned | relative_url }}"></script>
 {% endif %}
 
 {% if page.layout == 'post' %}
-  <script defer src="{{ '/assets/js/post.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/post.js' | versioned | relative_url }}"></script>
 {% elsif page.layout == 'categories' %}
-  <script defer src="{{ '/assets/js/categories.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/categories.js' | versioned | relative_url }}"></script>
 {% endif %}
 
 <!-- Pageviews -->
