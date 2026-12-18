@@ -24,4 +24,4 @@
 @use 'site/home';
 @use 'site/tabs';
 @use 'site/post';
-@use 'skins/{{ site.skin }}';
+@use 'skins/{{ site.skin }}' as skin; // 外觀名稱可能以數字開頭（如 2026-xmas），不是合法的預設命名空間
