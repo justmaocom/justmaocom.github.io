@@ -1,6 +1,6 @@
 ---
 title: 從一張 HEIF 圖片看 SSO 如何把論壇事故帶進 Codex
-description: Hacktron 公開了一條從 Discourse 圖片解碼漏洞延伸到 OpenAI 帳號與內部 GitHub 資源的攻擊鏈。本文拆解證據、修補層次與信任關係，並整理可直接用於維運和權限審查的問題清單。
+description: "拆解 OpenAI 攻擊鏈：libheif CVE-2026-32882 經圖片上傳造成遠端程式碼執行，公告可核對；SSO 接管後由 Codex 建立內部 pull request，這段只有 Hacktron 的說法。"
 date: 2026-09-18 14:24:48 +0800
 categories: [資訊安全, 攻擊鏈]
 tags: [application-security, sso, codex, discourse, libheif]
