@@ -17,7 +17,7 @@
 每一頁都載入 `assets/js/common.js`，負責深淺色選單、兩個下拉選單、tooltip、回到頂端與 `.shimmer`。`<head>` 由 `_includes/head.html` 的內嵌腳本在渲染前套用深淺色。版型專用的腳本由 `_includes/js-selector.html` 載入，排在 CDN 函式庫之後：
 
 - 文章頁載 `assets/js/post.js`（目錄、燈箱、兩種複製按鈕、程式碼的換行鈕、LQIP）。程式碼區塊的複製鈕直接把按鈕文字換成「已複製」。換行鈕只在程式碼超出區塊寬度時出現，點了替 `.highlight` 加上 `wrap`。分享連結的複製鈕用 `common.js` 匯出的 `window.siteTooltip` 顯示「已複製連結」。
-- 文章頁頂端的閱讀進度條沒有 JS，寫在 `_sass/site/_post.scss`。`.post-page` 宣告 `view-timeline`，`::before` 用 scroll-driven animations 依文章的捲動位置伸長。文章頂端捲到視窗頂端時是 0，文章底部捲到視窗底部時填滿。顏色是外觀的 `--hl-brand`，與目錄標示目前段落的色條相同。整段包在 `@supports (animation-timeline: view())` 裡，不支援的瀏覽器不顯示進度條。拿掉 `@supports` 的話，這些瀏覽器會把 0 秒的動畫停在最後一格，畫出一條永遠填滿的線。
+- 文章頁頂端的閱讀進度條沒有 JS，寫在 `_sass/site/_post.scss`。`.post-page` 宣告 `view-timeline`。`::before` 是全寬的灰色底軌，顏色是文字色以 17% 混進頁面背景色。`::after` 是填色，用 scroll-driven animations 依文章的捲動位置伸長。文章頂端捲到視窗頂端時是 0，文章底部捲到視窗底部時填滿。填色是外觀的 `--hl-brand`，與目錄標示目前段落的色條相同。整段包在 `@supports (animation-timeline: view())` 裡，不支援的瀏覽器不顯示進度條。拿掉 `@supports` 的話，這些瀏覽器會把 0 秒的動畫停在最後一格，畫出一條永遠填滿的線。
 - `/categories/` 載 `assets/js/categories.js`（子分類收合）。
 - 只有單一版型用到的程式不要放進 `common.js`。#264 規定首頁與文章頁載入的 JS 不能比改動前大，量法是 headless Chrome 停用快取。
 - `common.js` 的選單不用 Popper，位置寫在 `_sass/site/_topbar.scss`，照正式站靠左對齊按鈕，超出視窗時改成靠右。tooltip 的位置與取整照 Popper。
