@@ -141,7 +141,7 @@
     touchClickable(true);
   }
 
-  // post.js 用它顯示「已複製」
+  // post.js 用它在分享連結的複製鈕上顯示「已複製連結」
   window.siteTooltip = { show: showTip, hide: hideTip };
 
   document.querySelectorAll('[data-bs-toggle="tooltip"][title]').forEach((el) => {

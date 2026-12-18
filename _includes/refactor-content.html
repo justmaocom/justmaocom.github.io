@@ -1,7 +1,8 @@
 <!-- Refactor the HTML structure -->
 {% comment %}
-  覆寫自 jekyll-theme-chirpy 7.6.0 的同名檔案，只改「Handle images」裡拿掉 <img … /> 結尾「 /」的那一行：
+  覆寫自 jekyll-theme-chirpy 7.6.0 的同名檔案，改了「Handle images」裡拿掉 <img … /> 結尾「 /」的那一行：
   原本的 remove: ' /' 會把 alt 文字裡的「 /」一起刪掉（「用 /sandbox」變成「用sandbox」）。
+  「Add header for code snippets」的語言標籤不放圖示，複製鈕拿掉 aria-label，改成圖示加上可見的「複製」文字。
   主題程式碼已搬進 repo，停在 Chirpy 7.6.0。
 {% endcomment %}
 
@@ -225,24 +226,26 @@
 
       {% if _left contains 'file="' %}
         {% assign _label_text = _left | split: 'file="' | last | split: '"' | first %}
-        {% assign _label_icon = 'far fa-file-code fa-fw' %}
+        {% assign _label_icon = '<i class="far fa-file-code fa-fw"></i>' %}
       {% else %}
         {% assign _lang = _left | split: 'language-' | last | split: ' ' | first %}
         {% capture _label_text %}{% include language-alias.html language=_lang %}{% endcapture %}
-        {% assign _label_icon = 'fas fa-code fa-fw small' %}
+        {% assign _label_icon = '' %}
       {% endif %}
 
       {% capture _label %}
-        <span data-label-text="{{ _label_text | strip }}"><i class="{{ _label_icon }}"></i></span>
+        <span data-label-text="{{ _label_text | strip }}">{{ _label_icon }}</span>
       {% endcapture %}
 
       {% assign _new_content = _new_content
         | append: _snippet
         | append: '<div class="code-header">'
         | append: _label
-        | append: '<button aria-label="copy" data-title-succeed="'
+        | append: '<button data-title-succeed="'
         | append: site.data.locales[include.lang].post.button.copy_code.succeed
-        | append: '"><i class="far fa-clipboard"></i></button></div>'
+        | append: '"><i class="far fa-copy"></i><span>'
+        | append: site.data.locales[include.lang].post.button.copy_code.title
+        | append: '</span></button></div>'
         | append: '<div class="highlight"><code>'
       %}
     {% endif %}
