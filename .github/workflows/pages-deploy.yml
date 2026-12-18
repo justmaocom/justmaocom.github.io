@@ -57,6 +57,9 @@ jobs:
       - name: Check SEO output
         run: ruby tools/check-seo.rb "_site${{ steps.pages.outputs.base_path }}"
 
+      - name: Check asset versions
+        run: bundle exec ruby tools/check-asset-version.rb
+
       - name: Test site
         run: |
           bundle exec htmlproofer _site \
