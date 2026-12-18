@@ -6,7 +6,8 @@
 
 - 三個語系共用[逐頁網址檢查](i18n.md#逐頁檢查)。一般頁面的 `title`、作者、描述、viewport、`og:title`、`og:description`、`og:image`、`og:type` 和 feed 連結各要有一個。只有文章輸出 `article:published_time`。分類明細頁不放 hreflang，其餘一般頁面每個語系和 `x-default` 各要一條，指向同一路徑的對應版本。
 - 舊分頁 `/pageN/` 只檢查 canonical、refresh 和 robots 各一次。前兩者要指向同語系且存在的 `/blog/pageN/`，頁碼取自舊路徑，robots 須為 `noindex`。
-- 建置後可另跑 `ruby tools/test-page-metadata.rb _site`。它在暫存副本刪除和複製不同頁的 `og:url`、改錯轉址頁碼、移除搜尋索引路徑與電子報表單，確認檢查會指出檔案和欄位。
+- 逐頁檢查以外的規則放在 `tools/check-seo.rb` 的 `rules`，依功能分成結構化資料、標題與描述、版面、收錄、給 agent 的檔案五組，新規則放進對應的組。每條規則回傳 `{ 欄位 => [實際值, 預期值] }`，預期值以 `===` 比對，可以是值、Regexp，或 `tools/site-page.rb` 的 `StartsWith`、`EndsWith`、`Not`。
+- 建置後可另跑 `ruby tools/test-page-metadata.rb _site`。它在暫存副本刪除和複製不同頁的 `og:url`、改錯轉址頁碼與 `og:type`、移除搜尋索引路徑、電子報表單與一份 `llms.txt`，並弄壞一段 JSON-LD 與 AI 搜尋的設定，確認檢查會指出檔案、規則、預期與實際值，解析失敗時帶上原因。
 
 ## _config.yml
 
