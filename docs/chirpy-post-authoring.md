@@ -189,7 +189,7 @@ puts "hello"
 ```
 ````
 
-本站 `_config.yml` 已開啟 block code 的行號。Chirpy 預設不替 `plaintext`、`console` 與 `terminal` 顯示行號；其他區塊若要隱藏行號，在 code block 後加 `{: .nolineno }`。要標示來源檔名則加 `{: file="path/to/file.rb" }`，兩者可放在同一 attribute list。完整語法見 [Code Blocks](https://chirpy.cotes.page/posts/text-and-typography/#code-blocks)。
+本站的 code block 不顯示行號。Rouge 仍輸出行號表格，複製按鈕靠它找到程式碼，行號欄由 CSS 隱藏，所以不必加 `{: .nolineno }`。要標示來源檔名，在 code block 後加 `{: file="path/to/file.rb" }`，區塊標頭會照原樣顯示檔名，不轉成大寫。完整語法見 [Code Blocks](https://chirpy.cotes.page/posts/text-and-typography/#code-blocks)。
 
 文章若要原樣展示 Liquid 的 `{{ ... }}` 或 `{% ... %}`，須用 Liquid 的 `raw` 區段包住，避免 Jekyll 在建置時先執行：
 

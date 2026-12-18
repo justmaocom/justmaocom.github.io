@@ -36,10 +36,10 @@
   <link rel="alternate" hreflang="x-default" href="{{ site.url }}{{ site.baseurl }}/en{{ page.url }}">
 {% endunless %}
 <script
-  src="{{ site.baseurl }}/assets/js/i18n.js"
+  src="{{ site.baseurl }}{{ '/assets/js/i18n.js' | versioned }}"
   data-lang="{{ site.active_lang }}"
   data-default-lang="{{ site.default_lang }}"
   data-baseurl="{{ site.baseurl }}"
 ></script>
-<script defer src="{{ site.baseurl }}/assets/js/consent.js"></script>
+<script defer src="{{ site.baseurl }}{{ '/assets/js/consent.js' | versioned }}"></script>
 {% include faq-jsonld.html %}

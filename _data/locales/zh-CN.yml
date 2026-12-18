@@ -116,7 +116,9 @@ post:
     next: 下一篇
     previous: 上一篇
     copy_code:
-      succeed: 已复制！
+      title: 复制
+      succeed: 已复制
+    wrap_code: 换行
     share_link:
       title: 分享链接
       succeed: 链接已复制！

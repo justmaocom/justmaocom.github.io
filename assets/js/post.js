@@ -92,48 +92,49 @@
     }
   }
 
-  // 主題往左顯示「已複製」，common.js 的 tooltip 只往上或往下，這裡再移到按鈕左邊。
-  // 位置與取整照 Popper：往左時取整的是右緣，箭頭才剛好碰到按鈕。6px 與 common.js 相同
-  function placeLeft(button) {
-    if (!button.hasAttribute('aria-describedby')) return;
-    const tip = document.getElementById('site-tooltip');
-    const arrow = tip.firstChild;
-    tip.classList.replace('bs-tooltip-top', 'bs-tooltip-start');
-    arrow.style.left = '';
-    const target = button.getBoundingClientRect();
-    const { width, height } = tip.getBoundingClientRect();
-    tip.style.left = `${Math.round(target.left - 6) - width + scrollX}px`;
-    tip.style.top = `${Math.round(target.top + (target.height - height) / 2) + scrollY}px`;
-    arrow.style.top = `${Math.round((tip.clientHeight - arrow.getBoundingClientRect().height) / 2)}px`;
-  }
-
-  // 複製成功後，按鈕在 2 秒內不重複顯示提示（照主題的 clipboard.js）。
-  // 鎖定用主題的 timeout 屬性，_sass/base/_syntax.scss 靠它把複製鈕標成綠色
+  // 複製成功後，按鈕在 2 秒內顯示「已複製」且不重複複製（照主題的 clipboard.js）。
+  // 鎖定用主題的 timeout 屬性，_sass/base/_syntax.scss 靠它把程式碼的複製鈕標成強調色
   const TIMEOUT = 2000;
 
   function flash(button, done) {
     button.setAttribute('timeout', '');
-    window.siteTooltip?.show(button);
     setTimeout(() => {
       button.removeAttribute('timeout');
       done?.();
     }, TIMEOUT);
   }
 
-  document.querySelectorAll('.code-header > button').forEach((button) => {
-    button.dataset.tooltip = button.dataset.titleSucceed;
+  // 換行鈕只在程式碼超出區塊寬度時顯示，開啟後保持顯示才關得掉。
+  // 也觀察表格：字型載入後程式碼變寬，區塊本身的大小不會變
+  document.querySelectorAll('.code-header > [data-wrap]').forEach((button) => {
+    const block = button.parentElement.nextElementSibling;
+    const update = () => {
+      button.hidden = !block.classList.contains('wrap') && block.scrollWidth <= block.clientWidth;
+    };
+    const observer = new ResizeObserver(update);
+    const table = block.querySelector('table');
+    observer.observe(block);
+    if (table) observer.observe(table);
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-pressed', block.classList.toggle('wrap'));
+    });
+  });
+
+  document.querySelectorAll('.code-header > [data-title-succeed]').forEach((button) => {
     button.addEventListener('click', () => {
       const code = button.parentElement.nextElementSibling.querySelector('code .rouge-code');
       // 主題的 ClipboardJS 複製選取範圍，不含結尾的換行
       navigator.clipboard.writeText(code.textContent.replace(/\n$/, '')).then(() => {
         if (button.hasAttribute('timeout')) return;
-        const icon = button.firstElementChild;
+        // 點擊時才讀：快取裡的舊 HTML 沒有文字 <span>，出錯只影響這次點擊，不會中斷整支腳本
+        const [icon, label] = button.children;
+        const text = label.textContent;
         icon.className = 'fas fa-check';
+        label.textContent = button.dataset.titleSucceed;
         flash(button, () => {
-          if (button.hasAttribute('aria-describedby')) window.siteTooltip?.hide();
-          icon.className = 'far fa-clipboard';
+          icon.className = 'far fa-copy';
+          label.textContent = text;
         });
-        placeLeft(button);
       });
     });
   });
@@ -145,6 +146,7 @@
     navigator.clipboard.writeText(location.href).then(() => {
       const { tooltip } = copyLink.dataset;
       copyLink.dataset.tooltip = copyLink.dataset.titleSucceed;
+      window.siteTooltip?.show(copyLink);
       flash(copyLink, () => {
         copyLink.dataset.tooltip = tooltip;
       });

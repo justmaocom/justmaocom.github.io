@@ -16,11 +16,12 @@
 
 每一頁都載入 `assets/js/common.js`，負責深淺色選單、兩個下拉選單、tooltip、回到頂端與 `.shimmer`。`<head>` 由 `_includes/head.html` 的內嵌腳本在渲染前套用深淺色。版型專用的腳本由 `_includes/js-selector.html` 載入，排在 CDN 函式庫之後：
 
-- 文章頁載 `assets/js/post.js`（目錄、燈箱、兩種複製按鈕、LQIP）。複製鈕往左的「已複製」由它在 `common.js` 顯示後移位，`common.js` 為此匯出 `window.siteTooltip`。
+- 文章頁載 `assets/js/post.js`（目錄、燈箱、兩種複製按鈕、程式碼的換行鈕、LQIP）。程式碼區塊的複製鈕直接把按鈕文字換成「已複製」。換行鈕只在程式碼超出區塊寬度時出現，點了替 `.highlight` 加上 `wrap`。分享連結的複製鈕用 `common.js` 匯出的 `window.siteTooltip` 顯示「已複製連結」。
 - `/categories/` 載 `assets/js/categories.js`（子分類收合）。
 - 只有單一版型用到的程式不要放進 `common.js`。#264 規定首頁與文章頁載入的 JS 不能比改動前大，量法是 headless Chrome 停用快取。
 - `common.js` 的選單不用 Popper，位置寫在 `_sass/site/_topbar.scss`，照正式站靠左對齊按鈕，超出視窗時改成靠右。tooltip 的位置與取整照 Popper。
-- 正式站的 JS 快取 4 小時、HTML 快取 10 分鐘。改了本站 JS 之間的介面（全域變數、哪個檔案負責什麼）時，讀者可能拿到新 HTML 配舊 JS，必要時改檔名，例如 `mermaid-theme.js` 改成 `mermaid-render.js`。
+- 正式站的 CSS、JS 快取 4 小時，HTML 只快取 10 分鐘。本站的 CSS 與 JS 網址都經過 `versioned` 濾鏡（`_plugins/asset-version-filter.rb`），帶上原始檔雜湊的 `?v=`。檔案一改網址就變，回訪讀者不會拿到新 HTML 配快取裡的舊檔案。新增本站的腳本時照這個寫法引用：`{{ '/assets/js/<name>.js' | versioned | relative_url }}`。
+- 樣式表的雜湊取自 `assets/css/jekyll-theme-chirpy.scss` 與整個 `_sass/`。反方向仍可能混用：部署後 10 分鐘內，快取裡的舊 HTML 會拿到新的 CSS 與 JS。改了 JS 與 HTML 之間的介面時，新 JS 要能處理舊 HTML。
 
 ## Mermaid
 
