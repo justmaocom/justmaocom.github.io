@@ -90,8 +90,7 @@
   </div>
 
   <div class="footer-bottom">
-    {% comment %} consent.js 把 Cookie 設定加進頁尾第一個 p。 {% endcomment %}
-    <p>
+    <p data-consent-settings>
       <span>
         © <time>{{ 'now' | date: '%Y' }}</time> {{ site.social.name | default: site.title }}
         {% if locale.copyright.brief %}
