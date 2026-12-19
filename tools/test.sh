@@ -33,6 +33,7 @@ read_baseurl() {
 
 main() {
   ruby tools/check-content.rb
+  ruby tools/check-scripts.rb
   bundle exec ruby tools/check-doc-links.rb
 
   # clean up

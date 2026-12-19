@@ -21,7 +21,7 @@
 - `/categories/` 載 `assets/js/categories.js`（子分類收合）。
 - 只有單一版型用到的程式不要放進 `common.js`。#264 規定首頁與文章頁載入的 JS 不能比改動前大，量法是 headless Chrome 停用快取。
 - `common.js` 的選單不用 Popper，位置寫在 `_sass/site/_topbar.scss`，照正式站靠左對齊按鈕，超出視窗時改成靠右。tooltip 的位置與取整照 Popper。
-- 正式站的 CSS、JS 快取 4 小時，HTML 只快取 10 分鐘。本站的 CSS 與 JS 網址都經過 `versioned` 濾鏡（`_plugins/asset-version-filter.rb`），帶上原始檔雜湊的 `?v=`。檔案一改網址就變，回訪讀者不會拿到新 HTML 配快取裡的舊檔案。新增本站的腳本時照這個寫法引用：`{{ '/assets/js/<name>.js' | versioned | relative_url }}`。
+- 正式站的 CSS、JS 快取 4 小時，HTML 只快取 10 分鐘。本站的 CSS 與 JS 網址都經過 `versioned` 濾鏡（`_plugins/asset-version-filter.rb`），帶上原始檔雜湊的 `?v=`。檔案一改網址就變，回訪讀者不會拿到新 HTML 配快取裡的舊檔案。新增本站的腳本時照這個寫法引用：`{{ '/assets/js/<name>.js' | versioned | relative_url }}`，並把它加進 `_config.yml` 的 `exclude_from_localization`（見[多語系文件](i18n.md#建置與網址)）。`tools/check-scripts.rb` 在建置前檢查這兩件事，也檢查設定沒有留著已刪除的腳本、每支腳本都有樣板載入。`sw-unregister.js` 是例外，它不用 `<script>` 載入，檢查改確認它的 permalink 仍是 `/sw.min.js`。
 - 樣式表的雜湊取自 `assets/css/jekyll-theme-chirpy.scss`、整個 `_sass/` 與 `_config.yml` 的 `skin` 和 `theme_mode`。切換外觀或把 `theme_mode` 從留空改成 `light` 或 `dark` 時，CSS 網址會改變，JS 網址維持不變。用 `bundle exec ruby tools/check-asset-version.rb` 可以單獨檢查這些情境與重建時的版本穩定性。反方向仍可能混用：部署後 10 分鐘內，快取裡的舊 HTML 會拿到新的 CSS 與 JS。改了 JS 與 HTML 之間的介面時，新 JS 要能處理舊 HTML。
 
 ## 站台外觀（skin）
