@@ -35,11 +35,25 @@
   {% endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ site.url }}{{ site.baseurl }}/en{{ page.url }}">
 {% endunless %}
+{% comment %}
+  JSON 的大括號寫在輸出標籤外面：Liquid 在輸出標籤裡遇到一個右大括號就結束標籤。
+  左大括號與迴圈標籤之間的空白不能拿掉，兩者相連會被讀成輸出標籤的開頭。
+{% endcomment %}
+{% capture i18n_strings %}
+  { {%- for i18n_lang in site.languages -%}
+    {{ i18n_lang | jsonify }}:{{ site.data.locales[i18n_lang].language | jsonify }}{% unless forloop.last %},{% endunless %}
+  {%- endfor -%} }
+{% endcapture %}
 <script
   src="{{ site.baseurl }}{{ '/assets/js/i18n.js' | versioned }}"
   data-lang="{{ site.active_lang }}"
   data-default-lang="{{ site.default_lang }}"
   data-baseurl="{{ site.baseurl }}"
+  data-strings="{{ i18n_strings | strip | escape }}"
 ></script>
-<script defer src="{{ site.baseurl }}{{ '/assets/js/consent.js' | versioned }}"></script>
+<script
+  defer
+  src="{{ site.baseurl }}{{ '/assets/js/consent.js' | versioned }}"
+  data-strings="{{ site.data.locales[include.lang].consent | jsonify | escape }}"
+></script>
 {% include faq-jsonld.html %}
