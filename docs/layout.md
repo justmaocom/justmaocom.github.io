@@ -20,7 +20,7 @@
 - 「關於」是 `sidebar: false`（沿用 Chirpy 的鍵名），不進導覽與頁尾的 tab 迴圈，`nav.html` 與 `footer.html` 另外放「關於我」的連結。三個語系的檔案都要寫。
 - 主題的側欄與右側欄已從 `_layouts/default.html` 刪掉。它們與主題搜尋的樣式、`#mask`、`#sidebar-trigger`、`#search-*`，以及主題替側欄留給 `#main-wrapper` 的左邊距，已在 #281 刪掉。
 - `_includes/footer.html` 覆寫自 Chirpy 7.6.0，在版權列上方分三欄：「學習」（文章、系列）、「瀏覽」（`privacy` 與 `sidebar: false` 以外的 tab）、「聯繫」（「關於我」與 `_data/contact.yml`，顯示文字取各筆的 `name`，三個語系共用）。欄標題是 `<h2>`，標題文字在 `_data/locales/<lang>.yml` 的 `footer`。
-- 這幾欄裡不能有 `<p>`，因為 `assets/js/consent.js` 把「Cookie 設定」接在第一個 `footer p` 後面。
+- 版權列的 `<p>` 帶 `data-consent-settings`，`assets/js/consent.js` 把「Cookie 設定」接在它最後。搬動版權列時，標記要跟著搬。
 
 ## 頂欄與搜尋
 

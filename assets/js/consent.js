@@ -94,15 +94,16 @@
   }
 
   function addSettings() {
-    const footer = document.querySelector('footer p');
-    if (!footer) return;
+    // 部署後 10 分鐘內，快取裡的舊 HTML 沒有 data-consent-settings，改接在頁尾第一個 p
+    const mount = document.querySelector('[data-consent-settings]') || document.querySelector('footer p');
+    if (!mount) return;
 
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'consent-settings';
     button.textContent = t.settings;
     button.addEventListener('click', showBanner);
-    footer.append(' ', button);
+    mount.append(' ', button);
   }
 
   const choice = stored();
