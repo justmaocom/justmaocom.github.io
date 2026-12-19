@@ -1,6 +1,6 @@
 // 首頁（/）與文章列表（/blog/）。由 assets/css/jekyll-theme-chirpy.scss 依序載入，順序即層疊順序。
 // 規則依元件分在 home/，每個檔案是原本單一檔案裡連續的一段，下列順序就是層疊順序。
-// 把規則搬到另一個檔案會改變它的層疊位置，搬之前先確認沒有落在同一元素、寫同一屬性的規則因此前後對調。
+// 只重新分檔、不搬動規則時，ruby tools/diff-site.rb main 不會列出 .css 檔。
 
 @use 'home/base';
 @use 'home/topics';
