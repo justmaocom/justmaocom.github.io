@@ -46,31 +46,8 @@ jobs:
           ruby-version: '4.0'
           bundler-cache: true
 
-      - name: Check content translations
-        run: ruby tools/check-content.rb
-
-      - name: Check doc links
-        run: bundle exec ruby tools/check-doc-links.rb
-
-      - name: Build site
-        run: bundle exec jekyll b -d "_site${{ steps.pages.outputs.base_path }}"
-        env:
-          JEKYLL_ENV: "production"
-
-      - name: Check localized URLs
-        run: ruby tools/check-i18n.rb "_site${{ steps.pages.outputs.base_path }}"
-
-      - name: Check SEO output
-        run: ruby tools/check-seo.rb "_site${{ steps.pages.outputs.base_path }}"
-
-      - name: Check asset versions
-        run: bundle exec ruby tools/check-asset-version.rb
-
-      - name: Test site
-        run: |
-          bundle exec htmlproofer _site \
-            \-\-disable-external \
-            \-\-ignore-urls "/^http:\/\/127.0.0.1/,/^http:\/\/0.0.0.0/,/^http:\/\/localhost/"
+      - name: Build and test site
+        run: bash tools/test.sh --baseurl "${{ steps.pages.outputs.base_path }}"
 
       - name: List changed URLs for IndexNow
         id: indexnow

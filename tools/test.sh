@@ -12,8 +12,6 @@ SITE_DIR="_site"
 
 _config="_config.yml"
 
-_baseurl=""
-
 help() {
   echo "Build and test the site content"
   echo
@@ -22,7 +20,9 @@ help() {
   echo "   bash $0 [options]"
   echo
   echo "Options:"
-  echo "     -h, --help     Print this information."
+  echo "     -b, --baseurl <path>  Build into _site<path> and check it there. CI passes the Pages base_path."
+  echo "                           Defaults to baseurl in $_config, which it must match."
+  echo "     -h, --help            Print this information."
 }
 
 read_baseurl() {
@@ -38,7 +38,9 @@ main() {
     rm -rf "$SITE_DIR"
   fi
 
-  read_baseurl
+  if [[ -z ${_baseurl+x} ]]; then
+    read_baseurl
+  fi
 
   # build
   JEKYLL_ENV=production bundle exec jekyll b \
@@ -57,6 +59,14 @@ main() {
 while (($#)); do
   opt="$1"
   case $opt in
+  -b | --baseurl)
+    if (($# < 2)); then
+      help
+      exit 1
+    fi
+    _baseurl="$2"
+    shift 2
+    ;;
   -h | --help)
     help
     exit 0

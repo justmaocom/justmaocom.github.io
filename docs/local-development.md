@@ -103,6 +103,8 @@ bundle exec jekyll serve --livereload --unpublished --host 127.0.0.1
 bash tools/test.sh
 ```
 
+CI 的 build job 執行同一支腳本，並以 `--baseurl` 傳入 GitHub Pages 的路徑。本機不帶這個參數時，腳本讀 `_config.yml` 的 `baseurl`。兩者必須相同。要新增或調整檢查，只改 `tools/test.sh`，CI 會一起執行。
+
 開發伺服器（`bash tools/run.sh`）啟動前與這支測試腳本建置前，都會執行 `ruby tools/check-content.rb`。也可以單獨執行這個指令，依錯誤訊息中的語系和檔案路徑補齊[三語來源](translation-guide.md#建置前檢查)。直接執行 Jekyll 或 LiveReload 重新建置時不會跑這項檢查。
 
 測試腳本接著執行 `bundle exec ruby tools/check-doc-links.rb`，檢查 `docs/`、README 與 skill 文件裡的相對連結。連結的目標要是 git 追蹤的檔案或目錄，`#` 後面的錨點要對得上目標文件的標題。程式碼區塊裡的連結不檢查。`_posts/`、`_drafts/` 與 `_tabs/` 的連結是站內網址，這支腳本不檢查。修改這支腳本後，執行 `bundle exec ruby tools/test-doc-links.rb`，用暫存資料確認它會回報錯誤。
