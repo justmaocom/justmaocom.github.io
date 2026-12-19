@@ -2,7 +2,8 @@
   "name": "justmaocom.github.io",
   "private": true,
   "scripts": {
-    "sync-lib": "node tools/sync-lib.mjs"
+    "sync-lib": "node tools/sync-lib.mjs",
+    "test:e2e": "playwright test -c tools/e2e"
   },
   "dependencies": {
     "@cloudflare/ai-search-snippet": "0.0.43",

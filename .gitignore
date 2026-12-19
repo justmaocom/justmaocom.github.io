@@ -33,3 +33,7 @@ AGENTS.md
 .claude/skills/*
 !.claude/skills/post-images/
 .mcp.json
+
+# Playwright 的報告與失敗時的 trace、截圖
+tools/e2e/report
+tools/e2e/test-results
