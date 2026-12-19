@@ -9,7 +9,7 @@
 # - 渲染前把每頁的 canonical_url 設成本語系網址，jekyll-seo-tag 拿它輸出 canonical、og:url
 #   與 JSON-LD 的 url、mainEntityOfPage.@id
 # - 作者的網址（_config.yml 與 _data/authors.yml 的 url，指向「關於」頁）改指同語系那份
-# - 分享按鈕、search.json、文章搜尋欄、AI 搜尋與舊分頁轉址的樣板自己加上 site.lang_prefix
+# - 分享按鈕、search.json、articles.json、文章搜尋欄、AI 搜尋與舊分頁轉址的樣板自己加上 site.lang_prefix
 # - seo-hook 與 markdown-hook 自己組的網址也讀這個前綴
 #
 # sitemap 的樣板在 jekyll-sitemap gem 裡，產生時加不了前綴，所以渲染完替 feed.xml、sitemap.xml、llms.txt

@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 #
-# 逐頁檢查三語 HTML，另檢查非預設語系的搜尋索引、feed、sitemap 與 llms 檔案，確認網址都指向該語系。
+# 逐頁檢查三語 HTML，另檢查非預設語系的搜尋索引、feed、sitemap、llms 檔案與 articles.json，確認網址都指向該語系。
 #
 # 語系前綴由 polyglot、_plugins/ 的 hook 與樣板分頭補上，漏了一處 html-proofer 也看不出來，
 # 所以這裡只看成品，不看前綴從哪裡補上。
@@ -96,7 +96,7 @@ config['languages'].each do |lang|
   # [說明, 檔案, 從內容取出要檢查的網址, 每個網址的預期]
   checks = [
     ['search.json 文章網址', "#{ root }/assets/js/data/search.json", ->(s) { s.scan(/"url": "([^"]*)"/).flatten }, StartsWith["#{ baseurl }/#{ lang }/"]],
-    *%w(feed.xml sitemap.xml llms.txt).map do |name|
+    *%w(feed.xml sitemap.xml llms.txt articles.json).map do |name|
       [name, "#{ root }/#{ name }", ->(s) { s.scan(/#{ Regexp.escape(origin) }[^"'<>\s]*/) }, shared]
     end,
     # 文章內文引用的網址要維持原樣，只看每篇的 Source 行
