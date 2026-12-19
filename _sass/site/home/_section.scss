@@ -1,0 +1,27 @@
+// 首頁各區塊共用的外框與標題。由 _sass/site/_home.scss 依序載入，順序即層疊順序。
+
+.hl-section {
+  margin-top: 3rem;
+  scroll-margin-top: 4rem;
+
+  > header {
+    margin-bottom: 1.125rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--hl-ink);
+
+    h2 {
+      font-size: 1.5rem;
+      letter-spacing: -0.035em;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+}
+
+.hl-posts > header h2 { text-transform: uppercase; }
