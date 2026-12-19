@@ -12,6 +12,7 @@
 - mermaid 等 dist 檔已把相依套件（DOMPurify、KaTeX…）打包進去。lock 裡間接相依的版本與站上檔案無關，`npm audit` 也看不到 bundle 內的版本；要確認實際版本，直接讀 `assets/lib` 裡的檔案。目前停在 mermaid 11.x，因為 `assets/js/mermaid-render.js` 照 11 寫，`.github/dependabot.yml` 因此忽略 mermaid 的大版本更新。升級 mermaid 前讀[主題文件](theme.md)的「Mermaid」。
 - `assets/lib/altcha` 不屬於主題，是電子報頁訂閱表單的 ALTCHA 元件，由 `assets/js/newsletter.js` 在讀者第一次聚焦表單時載入。它的大版本要跟著 listmonk 的伺服器端走，所以 Dependabot 也忽略它的大版本更新。
 - `assets/lib/ai-search-snippet` 也不屬於主題，是頂欄 AI 搜尋的 `@cloudflare/ai-search-snippet`，由 `assets/js/ai-search.js` 在第一次使用時載入。它還在 0.0.x，升級後確認 `ai-search.js` 設的屬性與 `_data/locales/<lang>.yml` 的 `ai_search.modal` 鍵仍然有效。
+- `@playwright/test` 是 `devDependencies` 裡唯一的套件，只給 `tools/e2e/` 的[瀏覽器測試](local-development.md#瀏覽器測試)用，不會複製進 `assets/lib`。Dependabot 的 npm 群組也包含它；只升級它的 PR 不會改到 `assets/lib`，sync-lib 跑完沒有變動。瀏覽器不在 npm 套件裡，由 `npx playwright install` 下載鎖定版本對應的 Chromium；CI 每次重新安裝，本機升級後要再執行一次。
 
 ## 升級 Ruby
 
@@ -19,7 +20,7 @@
 
 ## 部署
 
-`.github/workflows/pages-deploy.yml` 在 push 到 `main`/`master`（`paths-ignore`：`.gitignore`、`README.md`、`README.zh-TW.md`、`LICENSE`）或手動 `workflow_dispatch` 時觸發。build job 以 Ruby 4.0 執行 `bash tools/test.sh --baseurl <base_path>`，與本機推送前跑的是同一支腳本，檢查項目與順序見[本機執行指南](local-development.md#送出前驗證)。`<base_path>` 由 `configure-pages` 提供，自訂網域時是空字串，必須等於 `_config.yml` 的 `baseurl`，不一致時 html-proofer 會回報大量斷掉的連結。任一項檢查失敗，腳本就以非零結束碼結束，build job 不會列出 IndexNow 網址，也不會上傳成品，deploy job 因此不會執行。全部通過後，以 `upload-pages-artifact` 與 `deploy-pages` 部署。要新增或調整檢查，只改 `tools/test.sh`。PR 只跑建置與檢查，不部署。
+`.github/workflows/pages-deploy.yml` 在 push 到 `main`/`master`（`paths-ignore`：`.gitignore`、`README.md`、`README.zh-TW.md`、`LICENSE`）或手動 `workflow_dispatch` 時觸發。build job 先用 runner 內建的 Node 執行 `npm ci` 並安裝 Chromium，再以 Ruby 4.0 執行 `bash tools/test.sh --baseurl <base_path> --e2e`，與本機推送前跑的是同一支腳本，檢查項目與順序見[本機執行指南](local-development.md#送出前驗證)。`<base_path>` 由 `configure-pages` 提供，自訂網域時是空字串，必須等於 `_config.yml` 的 `baseurl`，不一致時 html-proofer 會回報大量斷掉的連結。任一項檢查失敗，腳本就以非零結束碼結束，build job 不會列出 IndexNow 網址，也不會上傳成品，deploy job 因此不會執行。build job 失敗時，會把 Playwright 的 HTML 報告上傳成 `playwright-report` artifact，診斷方式見[本機執行指南](local-development.md#瀏覽器測試)。全部通過後，以 `upload-pages-artifact` 與 `deploy-pages` 部署。要新增或調整檢查，只改 `tools/test.sh`。PR 只跑建置與檢查，不部署。
 
 站台由 Actions 自行建置後上傳成品。`.nojekyll` 停用 GitHub Pages 內建的 Jekyll 流程，這也是 repo 內 `_plugins/` 能生效的前提。
 

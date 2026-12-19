@@ -45,10 +45,10 @@ bash tools/run.sh
 送出變更前，執行與 CI 相同的檢查：
 
 ```bash
-bash tools/test.sh
+bash tools/test.sh --e2e
 ```
 
-這個腳本先比對三語文章、分頁與翻譯鍵，並檢查文件裡的相對連結，通過後以 production 模式建置網站，再檢查語系網址、SEO 輸出與資源版本，最後用 html-proofer 檢查站內連結。
+這個腳本先比對三語文章、分頁與翻譯鍵，並檢查文件裡的相對連結，通過後以 production 模式建置網站，再檢查語系網址、SEO 輸出與資源版本，最後用 html-proofer 檢查站內連結。`--e2e` 接著對建置結果執行 `tools/e2e` 的瀏覽器測試，第一次執行前要先跑 `npm ci && npx playwright install chromium`，詳見[瀏覽器測試](docs/local-development.md#瀏覽器測試)。不帶 `--e2e` 時，腳本不需要 Node.js。
 
 ## 主要結構
 
@@ -75,7 +75,7 @@ index.html       首頁入口（文章列表在 blog/index.html）
 
 ## 部署
 
-推送到 `main` 或 `master` 後，GitHub Actions 使用 Ruby 4.0 建置網站，執行與 `tools/test.sh` 相同的檢查，並確認 `assets/lib` 與 `package-lock.json` 一致。全部通過後才部署到 GitHub Pages。只改動 `README.md`、`README.zh-TW.md`、`LICENSE` 或 `.gitignore` 的推送不會觸發部署。Pull request 只跑建置與檢查，不部署。工作流程也可從 Actions 頁面手動執行。
+推送到 `main` 或 `master` 後，GitHub Actions 使用 Ruby 4.0 建置網站，執行與 `tools/test.sh --e2e` 相同的檢查，並確認 `assets/lib` 與 `package-lock.json` 一致。全部通過後才部署到 GitHub Pages。只改動 `README.md`、`README.zh-TW.md`、`LICENSE` 或 `.gitignore` 的推送不會觸發部署。Pull request 只跑建置與檢查，不部署。工作流程也可從 Actions 頁面手動執行。
 
 建置時，`tools/indexnow.rb` 比對新建置與線上的 sitemap，找出新增、更新或移除的網址。部署完成後，`indexnow` job 把這些網址送給 [IndexNow](https://www.indexnow.org/)，讓 Bing 等搜尋引擎提早重新抓取。根目錄檔名與內容相同的 `<key>.txt` 是 IndexNow 的驗證金鑰，不要改名或修改內容。
 

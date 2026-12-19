@@ -2,7 +2,8 @@
   "name": "justmaocom.github.io",
   "private": true,
   "scripts": {
-    "sync-lib": "node tools/sync-lib.mjs"
+    "sync-lib": "node tools/sync-lib.mjs",
+    "test:e2e": "playwright test -c tools/e2e"
   },
   "dependencies": {
     "@cloudflare/ai-search-snippet": "0.0.43",
@@ -11,5 +12,8 @@
     "glightbox": "3.3.1",
     "mermaid": "11.17.2",
     "tocbot": "4.36.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
   }
 }

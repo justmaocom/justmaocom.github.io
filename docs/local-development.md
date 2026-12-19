@@ -103,7 +103,7 @@ bundle exec jekyll serve --livereload --unpublished --host 127.0.0.1
 bash tools/test.sh
 ```
 
-CI 的 build job 執行同一支腳本，並以 `--baseurl` 傳入 GitHub Pages 的路徑。本機不帶這個參數時，腳本讀 `_config.yml` 的 `baseurl`。兩者必須相同。要新增或調整檢查，只改 `tools/test.sh`，CI 會一起執行。
+CI 的 build job 執行同一支腳本，以 `--baseurl` 傳入 GitHub Pages 的路徑，並帶 `--e2e` 跑[瀏覽器測試](#瀏覽器測試)。本機不帶 `--baseurl` 時，腳本讀 `_config.yml` 的 `baseurl`。兩者必須相同。要新增或調整檢查，只改 `tools/test.sh`，CI 會一起執行。
 
 開發伺服器（`bash tools/run.sh`）啟動前與這支測試腳本建置前，都會執行 `ruby tools/check-content.rb`。也可以單獨執行這個指令，依錯誤訊息中的語系和檔案路徑補齊[三語來源](translation-guide.md#建置前檢查)。直接執行 Jekyll 或 LiveReload 重新建置時不會跑這項檢查。
 
@@ -117,6 +117,50 @@ CI 的 build job 執行同一支腳本，並以 `--baseurl` 傳入 GitHub Pages 
 JEKYLL_ENV=production bundle exec jekyll build -d _site
 bundle exec htmlproofer _site/posts --disable-external
 ```
+
+### 瀏覽器測試
+
+上面的檢查只看建置出來的檔案，讀者操作之後的狀態要在瀏覽器裡測。`tools/e2e/` 的 Playwright 測試對 production 建置的 `_site` 執行，涵蓋語系導向與切換、深淺色、手機版導覽、文章搜尋、AI 搜尋的快捷鍵、電子報表單、cookie 同意橫幅、Mermaid 配色，以及程式碼的複製鈕與換行鈕。
+
+第一次執行前，安裝 npm 套件與 Chromium：
+
+```bash
+npm ci && npx playwright install chromium
+```
+
+`npx playwright install` 下載的是 `package-lock.json` 鎖定的 Playwright 版本對應的瀏覽器，升級 Playwright 後要再執行一次。
+
+建置、檢查完再跑瀏覽器測試：
+
+```bash
+bash tools/test.sh --e2e
+```
+
+`_site` 已經是 production 建置時，可以只跑瀏覽器測試。`--` 之後的參數交給 Playwright，例如 `-g` 只跑標題符合的測試：
+
+```bash
+npm run test:e2e
+npm run test:e2e -- -g 提示列
+```
+
+測試以 `jekyll serve --skip-initial-build` 在 `127.0.0.1:4173` 提供現有的 `_site`，不會重新建置。`_site` 不存在或不是 production 建置時，測試開始前就會結束，並提示先建置。連接埠被占用時測試直接失敗，不會接到別的伺服器。
+
+測試不會連到外部網路，所以不會寄出確認信、建立訂閱者，也不會送出分析資料：
+
+- Chromium 以 `--host-resolver-rules` 啟動，`127.0.0.1` 以外的網域都解析不到。
+- `tools/e2e/fixtures.mjs` 攔下所有對外請求，在本機回空的內容並記下網址。cookie 同意的測試靠這份紀錄，檢查有沒有請求 Google Analytics 與 Clarity。
+- 電子報的測試在本機扮演 listmonk，回 ALTCHA 題目與訂閱結果，也模擬被限流時讀不到內容的 429。listmonk 實際建立訂閱者、寄出確認信這一段，仍然只能在正式站測。
+
+新增測試時，從 `tools/e2e/fixtures.mjs` import `test` 與 `expect`，上面的攔截與檢查才會生效；頁面有未捕捉的例外時，測試也會失敗。文章每天在變，不要寫死文章網址，用 `findPost` 從 `_site` 挑出有需要內容的文章。
+
+測試失敗時，終端機會列出失敗的步驟與預期值。HTML 報告寫在 `tools/e2e/report`，失敗測試的 trace 與截圖寫在 `tools/e2e/test-results`，兩者都不進 git：
+
+```bash
+npx playwright show-report tools/e2e/report
+npx playwright show-trace tools/e2e/test-results/<測試名稱>/trace.zip
+```
+
+trace 可以逐步查看每個動作前後的畫面、DOM、console 與網路請求。CI 的 build job 失敗時，會把 HTML 報告（含 trace 與截圖）上傳成 `playwright-report` artifact，保留 7 天。下載解壓後，以 `npx playwright show-report <資料夾>` 開啟。
 
 ## 更新 assets/lib
 
