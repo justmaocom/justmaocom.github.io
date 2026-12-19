@@ -22,6 +22,8 @@ help() {
   echo "Options:"
   echo "     -b, --baseurl <path>  Build into _site<path> and check it there. CI passes the Pages base_path."
   echo "                           Defaults to baseurl in $_config, which it must match."
+  echo "         --e2e             Then run the browser tests in tools/e2e against the build."
+  echo "                           Needs 'npm ci && npx playwright install chromium' once."
   echo "     -h, --help            Print this information."
 }
 
@@ -54,6 +56,10 @@ main() {
   bundle exec htmlproofer "$SITE_DIR" \
     --disable-external \
     --ignore-urls "/^http:\/\/127.0.0.1/,/^http:\/\/0.0.0.0/,/^http:\/\/localhost/"
+
+  if [[ -n ${_e2e:-} ]]; then
+    SITE_BASEURL="$_baseurl" npm run test:e2e
+  fi
 }
 
 while (($#)); do
@@ -66,6 +72,10 @@ while (($#)); do
     fi
     _baseurl="$2"
     shift 2
+    ;;
+  --e2e)
+    _e2e=1
+    shift
     ;;
   -h | --help)
     help
