@@ -1,0 +1,42 @@
+// 文章列表與導覽分頁的標題區，窄版排法在 _list.scss。由 _sass/site/_home.scss 依序載入，順序即層疊順序。
+
+.index-hero {
+  display: grid;
+  grid-template-columns: 1fr 23%;
+  gap: 5%;
+  align-items: center;
+  margin-block: 2rem;
+
+  h1 {
+    display: block;
+    margin: 0;
+    font-size: clamp(2rem, 6.5cqi, 3.5rem);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+
+    &::after {
+      content: '';
+      display: inline-block;
+      background: var(--hl-brand);
+      width: 0.16em;
+      height: 0.16em;
+      margin-left: 0.08em;
+    }
+  }
+
+  p {
+    margin: 1rem 0 0;
+    font-size: 1.125rem;
+    line-height: 1.8;
+    text-wrap: balance;
+  }
+}
+
+// 減少動態效果時，首頁的連結不做轉場。屬於 _base.scss 的 .home-landing，留在原本的層疊位置。
+@media (prefers-reduced-motion: reduce) {
+  .home-landing a {
+    transition: none;
+  }
+}

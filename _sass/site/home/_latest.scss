@@ -1,0 +1,55 @@
+// 首頁的最新文章。由 _sass/site/_home.scss 依序載入，順序即層疊順序。
+
+.hl-latest > li {
+  padding: 1.125rem 0 0.75rem;
+  border-bottom: 1px solid var(--hl-hair);
+
+  time {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    color: var(--hl-accent);
+    margin-top: 0.375rem;
+    font-size: 1rem;
+    text-wrap: pretty;
+  }
+
+  &:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  &:first-child {
+    padding: 1rem 1.25rem;
+    border: 0;
+    border-left: 4px solid var(--hl-brand);
+    background: var(--hl-panel);
+
+    h3 {
+      font-size: 1.125rem;
+      color: var(--hl-ink);
+    }
+
+    p {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      line-height: 1.75;
+    }
+  }
+}
+
+.hl-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+
+  > a {
+    font-weight: 700;
+  }
+}

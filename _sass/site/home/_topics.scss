@@ -1,0 +1,66 @@
+// 主題方框（外框與文章的桌機目錄共用）與文章列表的兩欄。由 _sass/site/_home.scss 依序載入，順序即層疊順序。
+
+/* 桌機主題在左、文章在右。窄版依文件順序先讀文章，再由標題旁的連結跳到主題。 */
+.blog-columns {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+
+/* 首頁與文章列表的主題方框、文章的桌機目錄共用外框與配色。 */
+.blog-topics, .post-page #toc-wrapper {
+  background: var(--topic-bg);
+  border: 2px solid var(--topic-edge);
+  box-shadow: 4px 4px var(--topic-shadow);
+  padding: 1.5rem clamp(1rem, 2cqi, 1.5rem);
+  scroll-margin-top: 1.5rem;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+
+  h2 {
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--hl-ink);
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+}
+
+:is(.home-landing, .blog-index) .blog-topics {
+  li + li { border-top: 1px solid var(--hl-hair); }
+
+  li a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.9rem;
+    color: var(--topic-link);
+    font-weight: 600;
+    line-height: 1.5;
+
+    &:is(:hover, :focus-visible) {
+      color: var(--topic-link);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  .topic-count {
+    flex: none;
+    color: var(--text-muted-color);
+    font-weight: 400;
+  }
+}
+
+@container (min-width: 55rem) {
+  .blog-columns {
+    grid-template-columns: minmax(17rem, 27%) minmax(0, 1fr);
+    column-gap: 6%;
+    align-items: start;
+  }
+
+  .blog-columns > .blog-topics {
+    grid-area: 1 / 1;
+  }
+
+  .topics-jump { display: none; }
+}

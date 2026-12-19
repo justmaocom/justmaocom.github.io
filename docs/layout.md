@@ -5,7 +5,8 @@
 首頁 `/` 是 landing，文章列表在 `/blog/`。`page.layout == 'home'` 指的是文章列表，首頁是 `landing`；頂欄導覽（`_includes/home/nav.html`）的 `aria-current` 與 `_plugins/seo-hook.rb` 的標題都靠這兩個版型區分。每一頁的頂欄都是這份橫向導覽，主題的麵包屑與手機版標題已拿掉；主題的 404 頁也由 `_layouts/page.html` 套用導覽分頁的標題區。
 
 - 首頁的版型鏈是 `index.html` → `_layouts/landing.html` → `_layouts/raw.html` → 主題的 `default`。主題的 `default.html` 只在頁面版型的上一層就是 `default` 時，才把內容送進 `refactor-content.html`（替圖片加燈箱與載入動畫、替標題加錨點）。多隔一層 `raw`，首頁內容就原樣輸出。
-- 首頁在週報、系列捷徑和文章搜尋下方依序列出最新文章、系列和主題。最新文章在寬版保留右側空間，暫不顯示 LEARN WITH ME。首頁的內容與三語文字在 `_data/home.yml`，區塊在 `_includes/home/`，樣式在 `_sass/site/_home.scss` 的 `.home-landing`。完整教學與系列以 slug 指定；新系列要在 `series` 加一筆才會出現，篇數由系列標籤算出。
+- 首頁在週報、系列捷徑和文章搜尋下方依序列出最新文章、系列和主題。最新文章在寬版保留右側空間，暫不顯示 LEARN WITH ME。首頁的內容與三語文字在 `_data/home.yml`，區塊在 `_includes/home/`，樣式在 `_sass/site/home/`。完整教學與系列以 slug 指定；新系列要在 `series` 加一筆才會出現，篇數由系列標籤算出。
+- 首頁與文章列表的樣式依元件分在 `_sass/site/home/`，每個檔案開頭寫了它負責的區塊。`_sass/site/_home.scss` 依序 `@use` 這些檔案，這個順序就是層疊順序。拆分時每個檔案取原本單一檔案連續的一段，編譯結果不變，所以有幾條規則留在相鄰的檔案：`.index-hero` 的窄版排法在 `_list.scss`，最新文章的內縮與首頁兩欄的排法在 `_hero.scss`，最新文章標題的大寫在 `_section.scss`。把規則搬到另一個檔案會改變它的層疊位置，搬完用 `tools/screenshot-diff.mjs` 比對首頁與文章列表。
 - `tools/check-content.rb` 在建置前檢查所有文章是否缺譯。`_data/home.yml` 的 slug 寫錯則由建置後的 `tools/check-seo.rb` 與 html-proofer 擋下。
 - 文章列表是 `blog/index.html`（`layout: home`）搭配 `_config.yml` 的 `paginate_path: /blog/page:num/`。jekyll-paginate 在符合 `paginate_path` 的 `index.html` 裡挑路徑最長的當分頁模板，所以分頁落在 `blog/index.html`，不是根目錄的 `index.html`。
 - `_includes/post-paginator.html` 覆寫自 Chirpy 7.6.0，只改第 1 頁的連結：主題寫死連到 `/`，這裡連到 `/blog/`。

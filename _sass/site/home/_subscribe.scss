@@ -1,0 +1,145 @@
+// 首頁頂端的週報列，表單樣式與電子報頁共用。由 _sass/site/_home.scss 依序載入，順序即層疊順序。
+
+.hl-subscribe {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem;
+  background: var(--hl-panel);
+  color: var(--hl-ink);
+
+  svg {
+    color: var(--hl-brand);
+    width: 3rem;
+  }
+
+  strong {
+    font-size: clamp(1.125rem, 2cqi, 1.4rem);
+    letter-spacing: -0.04em;
+  }
+
+  p {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    font-weight: 500;
+  }
+
+  .newsletter {
+    grid-column: 1 / -1;
+    margin: 0;
+    max-width: none;
+  }
+
+  /* 表單下方的小字，緊貼表單 */
+  .hl-note {
+    grid-column: 1 / -1;
+    margin-top: -0.25rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-muted-color);
+  }
+}
+
+:is(.hl-subscribe, .tab-newsletter) {
+  .newsletter-fields {
+    gap: 0;
+
+    :is(input, button) {
+      height: 2.75rem;
+      border-radius: 0;
+      border: 2px solid var(--hl-ink);
+    }
+
+    input {
+      background: var(--main-bg);
+      color: var(--hl-ink);
+
+      &::placeholder {
+        color: var(--text-muted-color);
+      }
+
+      &:focus {
+        box-shadow: inset 0 0 0 2px var(--hl-accent);
+      }
+    }
+
+    button {
+      background: var(--hl-ink);
+      color: var(--main-bg);
+
+      &:hover, &:focus-visible {
+        background: var(--hl-accent);
+        border-color: var(--hl-accent);
+        color: var(--main-bg);
+        outline-color: var(--hl-accent);
+      }
+
+      &:disabled {
+        color: transparent;
+      }
+    }
+  }
+}
+
+@container (min-width: 50rem) {
+  .hl-subscribe {
+    grid-template-columns: auto 1fr 37%;
+    padding: 1rem 1.375rem;
+    gap: 1.25rem;
+
+    svg {
+      width: 5rem;
+    }
+
+    /* 圖示與說明跨兩列，右欄的表單與小字疊在一起，整組垂直置中 */
+    > svg, > div:first-of-type {
+      grid-row: span 2;
+    }
+
+    .newsletter {
+      grid-column: auto;
+      align-self: end;
+    }
+
+    .hl-note {
+      grid-column: 3;
+      align-self: start;
+      margin-top: -0.75rem;
+    }
+  }
+}
+
+/* 手機寬度：訂閱列縮成一行，只留名稱與表單，自我介紹才不會被推到畫面下方。
+   說明與小字在 /newsletter/ 頁都看得到；表單維持 44px 高，好點按。 */
+@container (width < 36rem) {
+  .hl-subscribe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.625rem 0.75rem;
+
+    > svg, > div:first-of-type p, .hl-note {
+      display: none;
+    }
+
+    /* 名稱可折成兩行，把寬度讓給輸入框，英文的 placeholder 才不會被截斷 */
+    > div:first-of-type {
+      width: min-content;
+      overflow-wrap: normal;
+      word-break: keep-all;
+    }
+
+    strong {
+      display: block;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .newsletter {
+      flex: 1 1 12rem;
+      min-width: 0;
+    }
+  }
+}
