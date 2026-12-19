@@ -45,10 +45,10 @@ The build reads Git history to find when each post last changed, so do not use a
 Before you submit a change, run the same checks as CI:
 
 ```bash
-bash tools/test.sh
+bash tools/test.sh --e2e
 ```
 
-The script checks posts, tabs, and locale keys across all three languages, and relative links in the docs, before building the site in production mode. It then checks localized URLs, SEO output, and asset versions, and runs html-proofer on internal links.
+The script checks posts, tabs, and locale keys across all three languages, and relative links in the docs, before building the site in production mode. It then checks localized URLs, SEO output, and asset versions, and runs html-proofer on internal links. `--e2e` then runs the browser tests in `tools/e2e` against the build. They need `npm ci && npx playwright install chromium` once; see [browser tests](docs/local-development.md#瀏覽器測試). Without `--e2e`, the script does not need Node.js.
 
 ## Repository layout
 
@@ -75,7 +75,7 @@ Post file names use the `YYYY-MM-DD-title.md` format and go in `_posts/`. The Si
 
 ## Deployment
 
-After a push to `main` or `master`, GitHub Actions builds the site with Ruby 4.0, runs the same checks as `tools/test.sh`, and confirms that `assets/lib` matches `package-lock.json`. The workflow deploys to GitHub Pages only after all of these pass. A push that changes only `README.md`, `README.zh-TW.md`, `LICENSE`, or `.gitignore` does not trigger a deployment. Pull requests run the build and the checks, but do not deploy. You can also run the workflow manually from the Actions tab.
+After a push to `main` or `master`, GitHub Actions builds the site with Ruby 4.0, runs the same checks as `tools/test.sh --e2e`, and confirms that `assets/lib` matches `package-lock.json`. The workflow deploys to GitHub Pages only after all of these pass. A push that changes only `README.md`, `README.zh-TW.md`, `LICENSE`, or `.gitignore` does not trigger a deployment. Pull requests run the build and the checks, but do not deploy. You can also run the workflow manually from the Actions tab.
 
 During the build, `tools/indexnow.rb` compares the new sitemaps with the live ones and lists the URLs that are new, updated, or removed. After the deployment, the `indexnow` job sends these URLs to [IndexNow](https://www.indexnow.org/), so that Bing and other search engines crawl them again sooner. The `<key>.txt` file in the repository root, whose name matches its content, is the IndexNow verification key. Do not rename it or change its content.
 

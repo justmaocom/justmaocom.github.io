@@ -4,7 +4,7 @@
 
 - 每個語系一份清單，UUID 在 `_data/newsletter.yml`。表單字串（含送出後的 `success`、`error` 提示）與 ALTCHA 元件的 `strings` 在 `_data/locales/<lang>.yml` 的 `newsletter`。
 - 元件驗證完後，`assets/js/newsletter.js` 以 fetch 送出、不帶 `next`，依回應在表單下方的 `.newsletter-status` 顯示提示，讀者留在原頁，沒有感謝頁。
-- 前端讀得到回應，是因為 listmonk 把 trusted URLs 的來源（`https://justmao.com`）當成 CORS 白名單；元件跨站取題目也靠它，所以本機預覽時驗證一定失敗，送出流程只能在正式站測。
+- 前端讀得到回應，是因為 listmonk 把 trusted URLs 的來源（`https://justmao.com`）當成 CORS 白名單；元件跨站取題目也靠它，所以本機預覽時驗證一定失敗。前端的送出流程（成功、被限流後重試、取題目失敗後重試）由 `tools/e2e/newsletter.spec.mjs` 在本機扮演 listmonk 測試，見[瀏覽器測試](local-development.md#瀏覽器測試)；listmonk 實際建立訂閱者、寄出確認信這一段，仍然只能在正式站測。
 - 對 news.justmao.com 的每次 POST 都會建立訂閱者並寄出確認信。已確認過的地址再訂閱同一份清單不會再收到信，測試要用沒訂閱過的地址。
 - `tools/check-i18n.rb` 逐頁檢查三語首頁與電子報頁各有一份表單，且清單 UUID 符合該語系。
 - ALTCHA 元件（`assets/lib/altcha`）的大版本跟著 listmonk 走，見[相依套件與部署](deps-and-deploy.md)。

@@ -53,9 +53,9 @@
 
 ## Mermaid
 
-`mermaid-render.js` 把 `mermaid` 程式碼區塊轉成 `<pre class="mermaid">`，以 `mermaid.initialize` 直接設定配色，樣式寫在 `themeCSS`。它依賴 Mermaid 節點的 class 與 SVG 結構，一變就會靜默退回 Mermaid 原本的配色，`tools/test.sh` 抓不到。
+`mermaid-render.js` 把 `mermaid` 程式碼區塊轉成 `<pre class="mermaid">`，以 `mermaid.initialize` 直接設定配色，樣式寫在 `themeCSS`。它依賴 Mermaid 節點的 class 與 SVG 結構，一變就會靜默退回 Mermaid 原本的配色。`tools/test.sh` 的靜態檢查抓不到，要靠 `--e2e` 的[瀏覽器測試](local-development.md#瀏覽器測試)：它檢查一般節點與判斷節點的實際填色，也檢查切換深色後重畫的配色。
 
-- 改 `mermaid-render.js` 或升級 mermaid 後，打開幾篇有圖的文章，確認仍是本站配色、判斷節點與 `pass`／`fail` 有上色，切換深淺色也跟著換。
+- 改 `mermaid-render.js` 或升級 mermaid 後，跑 `bash tools/test.sh --e2e`。瀏覽器測試沒有檢查 `pass`／`fail` 的上色與流程圖以外的圖表，這些要打開幾篇有圖的文章確認。
 - 要升到 mermaid 12 時，先確認 `assets/js/mermaid-render.js` 仍能畫圖與換色，再移除 `.github/dependabot.yml` 裡忽略 mermaid 大版本更新的設定。
 
 ## 刪掉用不到的樣式
