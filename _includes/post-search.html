@@ -11,6 +11,7 @@
   data-index="{{ site.baseurl }}{{ site.lang_prefix }}/assets/js/data/search.json"
   data-results="{{ site.data.locales[include.lang].search.results | escape }}"
   data-empty="{{ site.data.locales[include.lang].search.no_results | escape }}"
+  data-error="{{ site.data.locales[include.lang].search.load_error | escape }}"
 >
   <div class="post-search-box">
     <i class="fas fa-search fa-fw" aria-hidden="true"></i>
@@ -26,6 +27,9 @@
     </button>
   </div>
   <div class="post-search-status" role="status"></div>
+  <button type="button" class="post-search-retry" hidden>
+    {{- site.data.locales[include.lang].search.retry -}}
+  </button>
   <ul class="post-search-results"></ul>
 </div>
 <script defer src="{{ site.baseurl }}{{ '/assets/js/post-search.js' | versioned }}"></script>

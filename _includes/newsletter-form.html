@@ -34,6 +34,8 @@
       role="status"
       data-success="{{ newsletter.success | escape }}"
       data-error="{{ newsletter.error | escape }}"
+      data-loading="{{ newsletter.loading | escape }}"
+      data-widget-error="{{ newsletter.widget_error | escape }}"
     ></div>
   </form>
   <script defer src="{{ site.baseurl }}{{ '/assets/js/newsletter.js' | versioned }}"></script>

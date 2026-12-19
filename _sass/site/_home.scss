@@ -38,7 +38,7 @@
 
   .hl-muted { color: var(--text-muted-color); }
 
-  .post-search-results a {
+  .post-search-results a, .post-search-retry {
     color: var(--hl-accent);
 
     &:hover { text-decoration: underline; }

@@ -87,6 +87,34 @@ test('送出被限流：顯示錯誤並保留地址；再按一次會重新取�
   expect(calls.posts).toHaveLength(2);
 });
 
+test('元件載入失敗：顯示錯誤、不送出；網路恢復後再按一次訂閱，顯示載入中，載入完自動訂閱成功', async ({ page, context }) => {
+  const calls = await listmonk(context);
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  let loads = 0;
+  await page.route(/altcha\.min\.js$/, async (route) => {
+    if (loads++ === 0) return route.abort();
+    await held;
+    return route.continue();
+  });
+
+  await page.goto('newsletter/');
+  const form = page.locator('.newsletter-form');
+  const status = form.locator('.newsletter-status');
+  await form.locator('input[name="email"]').fill(EMAIL);
+  await expect(status).toHaveText(await status.getAttribute('data-widget-error'));
+
+  await form.locator('button[type="submit"]').click();
+  await expect(status).toHaveText(await status.getAttribute('data-loading'));
+  await form.locator('button[type="submit"]').click();
+  release();
+
+  await expect(status).toHaveText(await status.getAttribute('data-success'));
+  expect(loads).toBe(2);
+  expect(calls.challenges).toBe(1);
+  expect(calls.posts).toHaveLength(1);
+});
+
 test('取題目失敗：不送出表單；再按一次訂閱會重新驗證並成功', async ({ page, context }) => {
   const calls = await listmonk(context, { challenge: [500] });
   const f = await openForm(page);

@@ -90,6 +90,8 @@ newsletter:
   # 送出後顯示在表單下方；error 涵蓋 listmonk 拒絕與限流（429 讀不到內容，和斷線分不出來）
   success: 谢谢订阅！确认邮件已经发出，点击邮件里的确认链接，订阅才算完成。几分钟后还没收到的话，请检查垃圾邮件文件夹。
   error: 订阅没有成功。请确认电子邮箱地址，一分钟后再试一次。
+  loading: 正在加载验证组件…
+  widget_error: 验证组件没有加载。请检查网络连接，再点击订阅重试。
   altcha:
     label: 我不是机器人
     verifying: 验证中…
@@ -138,6 +140,8 @@ search:
   # _includes/post-search.html 文章列表搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
   clear: 清除
   results: "找到 :count 篇符合“:query”的文章"
+  load_error: 文章索引没有加载，请检查网络连接后重试。
+  retry: 重试
 
 # _includes/topbar.html 的 AI 搜尋按鈕；modal 是 <search-modal-snippet> 的 translations，沒列的沿用元件內建的英文。
 # 元件裡的「Powered by Cloudflare AI Search」寫死在元件內，不能翻譯

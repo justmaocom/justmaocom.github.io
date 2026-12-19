@@ -181,6 +181,20 @@
   }
 }
 
+.post-search-retry {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--link-color);
+  font-size: 0.875rem;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
 .post-search-results {
   margin: 0;
   padding: 0;

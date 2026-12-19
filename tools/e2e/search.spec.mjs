@@ -39,6 +39,25 @@ test.describe('文章列表的搜尋', () => {
     await expect(search.locator('.post-search-results li')).toHaveCount(0);
   });
 
+  test('search.json 下載失敗：顯示載入失敗而不是沒有結果；網路恢復後按重試列出結果', async ({ page }) => {
+    let offline = true;
+    await page.route(/search\.json$/, (route) => (offline ? route.abort() : route.continue()));
+    const post = ENTRIES[0];
+
+    await page.goto('blog/');
+    const search = page.locator('#post-search');
+    const retry = search.locator('.post-search-retry');
+    await page.locator('#post-search-input').fill(post.title);
+
+    await expect(search.locator('.post-search-status')).toHaveText(await search.getAttribute('data-error'));
+    await expect(search.locator('.post-search-results li')).toHaveCount(0);
+
+    offline = false;
+    await retry.click();
+    await expect(search.locator(`.post-search-results a[href="${post.url}"]`)).toHaveText(post.title);
+    await expect(retry).toBeHidden();
+  });
+
   test('清除鈕清空搜尋欄與結果', async ({ page }) => {
     await page.goto('blog/');
     const search = page.locator('#post-search');
