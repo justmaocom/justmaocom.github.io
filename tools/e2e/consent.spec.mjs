@@ -64,6 +64,45 @@ test.describe('歐洲時區', () => {
     expect(await page.evaluate(() => localStorage.getItem('analytics-consent'))).toBe('denied');
     expect(loaded(external)).toEqual([]);
   });
+
+  test.describe('頁尾的 Cookie 設定', () => {
+    test.use({ stored: { 'analytics-consent': 'denied' } });
+
+    const rewrite = (page, edit) =>
+      page.route(
+        (url) => url.pathname.endsWith('/'),
+        async (route) => {
+          const response = await route.fetch();
+          await route.fulfill({ response, body: edit(await response.text()) });
+        }
+      );
+
+    for (const [lang, locale] of [['', 'zh-TW'], ['zh-CN/', 'zh-CN'], ['en/', 'en-US']]) {
+      test.describe(() => {
+        test.use({ locale });
+
+        test(`頁尾前方多了段落仍接在版權列，可重新開啟橫幅（/${lang}）`, async ({ page }) => {
+          await rewrite(page, (html) => html.replace('<footer class="site-footer">', '$&<p>新段落</p>'));
+          await page.goto(lang);
+          await expect(page.locator('footer p').first()).toContainText('新段落');
+
+          const name = (await strings(page)).settings;
+          const settings = page.getByRole('button', { name, exact: true });
+          await expect(settings).toHaveCount(1);
+          await expect(page.locator('.footer-bottom').getByRole('button', { name, exact: true })).toHaveCount(1);
+          await settings.click();
+          await expect(page.locator('.consent-banner')).toBeVisible();
+        });
+      });
+    }
+
+    test('舊 HTML 沒有 data-consent-settings 時接在頁尾第一個 p', async ({ page }) => {
+      await rewrite(page, (html) => html.replace(' data-consent-settings', ''));
+      await page.goto('');
+      await expect(page.locator('[data-consent-settings]')).toHaveCount(0);
+      await expect(page.locator('.footer-bottom .consent-settings')).toHaveCount(1);
+    });
+  });
 });
 
 test('歐洲以外的時區直接載入分析工具，不顯示橫幅', async ({ page, external }) => {
