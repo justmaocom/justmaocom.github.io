@@ -19,7 +19,7 @@
 
 ## 部署
 
-`.github/workflows/pages-deploy.yml` 在 push 到 `main`/`master`（`paths-ignore`：`.gitignore`、`README.md`、`README.zh-TW.md`、`LICENSE`）或手動 `workflow_dispatch` 時觸發。它以 Ruby 4.0 先跑 `tools/check-content.rb` 比對三語來源，再跑 `tools/check-doc-links.rb` 檢查文件連結，通過後建置網站，再依序跑 `tools/check-i18n.rb`、`tools/check-seo.rb`、`tools/check-asset-version.rb` 與 html-proofer，再以 `upload-pages-artifact` 與 `deploy-pages` 部署。PR 只跑建置與檢查，不部署。
+`.github/workflows/pages-deploy.yml` 在 push 到 `main`/`master`（`paths-ignore`：`.gitignore`、`README.md`、`README.zh-TW.md`、`LICENSE`）或手動 `workflow_dispatch` 時觸發。build job 以 Ruby 4.0 執行 `bash tools/test.sh --baseurl <base_path>`，與本機推送前跑的是同一支腳本，檢查項目與順序見[本機執行指南](local-development.md#送出前驗證)。`<base_path>` 由 `configure-pages` 提供，自訂網域時是空字串，必須等於 `_config.yml` 的 `baseurl`，不一致時 html-proofer 會回報大量斷掉的連結。任一項檢查失敗，腳本就以非零結束碼結束，build job 不會列出 IndexNow 網址，也不會上傳成品，deploy job 因此不會執行。全部通過後，以 `upload-pages-artifact` 與 `deploy-pages` 部署。要新增或調整檢查，只改 `tools/test.sh`。PR 只跑建置與檢查，不部署。
 
 站台由 Actions 自行建置後上傳成品。`.nojekyll` 停用 GitHub Pages 內建的 Jekyll 流程，這也是 repo 內 `_plugins/` 能生效的前提。
 
