@@ -7,7 +7,7 @@
 - 三個語系共用[逐頁網址檢查](i18n.md#逐頁檢查)。一般頁面的 `title`、作者、描述、viewport、`og:title`、`og:description`、`og:image`、`og:type` 和 feed 連結各要有一個。只有文章輸出 `article:published_time`。分類明細頁不放 hreflang，其餘一般頁面每個語系和 `x-default` 各要一條，指向同一路徑的對應版本。
 - 舊分頁 `/pageN/` 只檢查 canonical、refresh 和 robots 各一次。前兩者要指向同語系且存在的 `/blog/pageN/`，頁碼取自舊路徑，robots 須為 `noindex`。
 - 逐頁檢查以外的規則放在 `tools/check-seo.rb` 的 `rules`，依功能分成結構化資料、標題與描述、版面、收錄、給 agent 的檔案五組，新規則放進對應的組。每條規則回傳 `{ 欄位 => [實際值, 預期值] }`，預期值以 `===` 比對，可以是值、Regexp，或 `tools/site-page.rb` 的 `StartsWith`、`EndsWith`、`Not`。
-- 建置後可另跑 `ruby tools/test-page-metadata.rb _site`。它在暫存副本刪除和複製不同頁的 `og:url`、改錯轉址頁碼與 `og:type`、移除搜尋索引路徑、電子報表單與一份 `llms.txt`，並弄壞一段 JSON-LD 與 AI 搜尋的設定，確認檢查會指出檔案、規則、預期與實際值，解析失敗時帶上原因。
+- 建置後可另跑 `ruby tools/test-page-metadata.rb _site`。它在暫存副本刪除和複製不同頁的 `og:url`、改錯轉址頁碼與 `og:type`、移除搜尋索引路徑、電子報表單與一份 `llms.txt`，弄壞一段 JSON-LD 與 AI 搜尋的設定，並在 `articles.json` 刪除、重複、對調文章，改錯網址與封面，確認檢查會指出檔案、規則、預期與實際值，解析失敗時帶上原因。
 
 ## _config.yml
 
@@ -34,6 +34,7 @@
 - 根目錄的 `llms.txt` 是給 coding agent 與 AI 瀏覽器讀的文章索引（格式見 llmstxt.org），從 `site.posts` 自動產生，新增文章不必手動維護。Google 明說不讀 `llms.txt`，它只服務會主動抓它的工具。
 - `## Posts` 的文章連結指向該篇的 `index.md`，不送 `Accept: text/markdown` 的工具也拿得到 Markdown；其餘連結仍指向 HTML 頁面。改了文章行的格式，要一起改週報程式，見[電子報](newsletter.md)。
 - 它不在 `exclude_from_localization`，所以三個語系各輸出一份，非預設語系的網址前綴由 `_plugins/i18n-hook.rb` 補上。`tools/check-seo.rb` 檢查它與建置出的文章頁一一對應，`tools/check-i18n.rb` 檢查語系前綴。
+- 給程式讀的文章索引是 `articles.json`，`llms.txt` 沒有連到它。欄位與版本規則見[電子報](newsletter.md#articlesjson)。
 - `llms-full.txt` 把每篇文章的 Markdown 依新到舊串成一份，每篇以 `# 標題` 與 `Source:` 網址開頭，`llms.txt` 的 `## Optional` 連到它。它由 `_plugins/markdown-hook.rb` 在建置最後寫出，三個語系各一份，每份約 1.3 MB。
 - 它不是 Liquid 頁面，因為 `_plugins/i18n-hook.rb` 會替非 HTML 輸出裡的所有網址補語系前綴，連內文引用的網址也會改掉。`Source:` 行的前綴由 markdown-hook 自己補。`tools/check-seo.rb` 檢查它收錄每篇文章、內文與該篇 `index.md` 相同，`tools/check-i18n.rb` 只檢查 `Source:` 開頭的行，所以文章內文不要有以 `Source: ` 開頭的行。
 
