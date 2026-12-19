@@ -145,6 +145,8 @@ search:
   # _includes/post-search.html 文章列表搜尋欄的字串；:count 是結果篇數，:query 是搜尋字詞
   clear: Clear
   results: "Results for “:query”: :count"
+  load_error: "Couldn't load the post index. Check your connection and retry."
+  retry: Retry
 
 # _includes/topbar.html 的 AI 搜尋按鈕；modal 是 <search-modal-snippet> 的 translations，沒列的沿用元件內建的英文。
 # 元件裡的「Powered by Cloudflare AI Search」寫死在元件內，不能翻譯

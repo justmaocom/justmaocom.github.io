@@ -26,7 +26,7 @@
 
 `_includes/topbar.html` 覆寫自 Chirpy 7.6.0，拿掉主題的搜尋按鈕、搜尋框與「取消」，右側的 `.topbar-actions` 放 AI 搜尋按鈕與從側欄移來的深淺色切換，`assets/js/i18n.js` 再把語系選單插在最左邊。
 
-首頁與文章列表（`/blog/` 與它的分頁）共用文章搜尋。首頁在 `_includes/home/hero.html` 的自介下方引入搜尋欄。`_layouts/home.html` 覆寫自 Chirpy 7.6.0，在 `#post-list` 前面 include `_includes/post-search.html`，與 7.6.0 的其他差異列在它的檔頭註解。`assets/js/post-search.js` 在搜尋欄第一次聚焦或輸入時才下載本語系的 `search.json`，篇數與標題連結列在搜尋欄下方，文章卡片照常留著。主題的 `search-loader.html` 與 simple-jekyll-search 已刪掉，主題不再在每一頁下載 `search.json`。`tools/check-i18n.rb` 的 search.json 路徑檢查，檢查的是首頁與文章列表搜尋欄的 `data-index`。
+首頁與文章列表（`/blog/` 與它的分頁）共用文章搜尋。首頁在 `_includes/home/hero.html` 的自介下方引入搜尋欄。`_layouts/home.html` 覆寫自 Chirpy 7.6.0，在 `#post-list` 前面 include `_includes/post-search.html`，與 7.6.0 的其他差異列在它的檔頭註解。`assets/js/post-search.js` 在搜尋欄第一次聚焦或輸入時才下載本語系的 `search.json`，篇數與標題連結列在搜尋欄下方，文章卡片照常留著。下載失敗時，搜尋欄下方顯示 `search.load_error` 與「重試」鈕，不顯示「沒有搜尋結果」。讀者按重試或再輸入時重新下載。主題的 `search-loader.html` 與 simple-jekyll-search 已刪掉，主題不再在每一頁下載 `search.json`。`tools/check-i18n.rb` 的 search.json 路徑檢查，檢查的是首頁與文章列表搜尋欄的 `data-index`。
 
 每一頁的 AI 搜尋：
 

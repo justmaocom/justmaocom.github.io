@@ -16,6 +16,7 @@
   const clear = root.querySelector('.post-search-clear');
   const status = root.querySelector('.post-search-status');
   const list = root.querySelector('.post-search-results');
+  const retry = root.querySelector('.post-search-retry');
 
   let entries = null;
 
@@ -34,8 +35,8 @@
           }))
         )
         .catch(() => {
-          entries = null; // 下次輸入時重新下載
-          return [];
+          entries = null;
+          return null;
         });
     }
     return entries;
@@ -43,6 +44,7 @@
 
   async function update() {
     clear.hidden = !input.value;
+    retry.hidden = true;
     const q = input.value.trim();
     if (!q) {
       status.textContent = '';
@@ -52,6 +54,12 @@
 
     const all = await load();
     if (input.value.trim() !== q) return; // 等資料時字又改了，交給較新的那次
+
+    if (!all) {
+      status.textContent = root.dataset.error;
+      retry.hidden = false;
+      return;
+    }
 
     const words = q.toLowerCase().split(/\s+/);
     const hits = all.filter((entry) => words.every((word) => entry.text.includes(word)));
@@ -82,5 +90,10 @@
     input.value = '';
     update();
     input.focus();
+  });
+  // update 一開始就藏起重試鈕，先把焦點移回搜尋欄，才不會掉到 body
+  retry.addEventListener('click', () => {
+    input.focus();
+    update();
   });
 })();
