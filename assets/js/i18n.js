@@ -11,6 +11,9 @@
  * 2. 在頂欄右側加上語系選單，選了之後記住該選擇。
  * 3. 上面沒導向、但瀏覽器語系和頁面不同的站外訪客，在視窗底部顯示提示列，
  *    由使用者自己決定要不要切換。點連結等同在選單選了該語系；關閉後不再顯示。
+ *
+ * 介面文字由 metadata-hook.html 從 _data/locales/<lang>.yml 的 language 放進 data-strings，
+ * 鍵是站台的各個語系。
  */
 (() => {
   'use strict';
@@ -20,29 +23,11 @@
   const defaultLang = script.dataset.defaultLang;
   const baseurl = script.dataset.baseurl || '';
 
+  // 部署後 10 分鐘內，快取裡的舊 HTML 沒有 data-strings，這一頁就不導向、不加選單
+  if (!script.dataset.strings) return;
+  const STRINGS = JSON.parse(script.dataset.strings);
+
   const KEY = 'site-lang';
-  const LANGS = {
-    'zh-TW': '繁體中文',
-    'zh-CN': '简体中文',
-    en: 'English'
-  };
-  // 按鈕上顯示目前語系的簡稱，讓使用者一眼看出這是語系切換
-  const SHORT = {
-    'zh-TW': '繁中',
-    'zh-CN': '简中',
-    en: 'EN'
-  };
-  const LABEL = {
-    'zh-TW': '切換語言',
-    'zh-CN': '切换语言',
-    en: 'Switch language'
-  };
-  // 提示列寫給看得懂目標語系的讀者，所以依目標語系取字串，不是依目前頁面
-  const HINT = {
-    'zh-TW': { text: '本頁也有繁體中文版。', link: '切換到繁體中文', close: '關閉' },
-    'zh-CN': { text: '本页也有简体中文版。', link: '切换到简体中文', close: '关闭' },
-    en: { text: 'This page is also available in English.', link: 'Switch to English', close: 'Close' }
-  };
   const HINT_KEY = 'site-lang-hint-dismissed';
   // 搜尋引擎與預覽機器人不做導向，讓它們依 hreflang 各自收錄
   // Search Console 的網址檢查與 Rich Results Test 用 Google-InspectionTool，UA 裡沒有 bot 字樣
@@ -52,7 +37,7 @@
   function stored() {
     try {
       const lang = localStorage.getItem(KEY);
-      return lang in LANGS ? lang : null;
+      return lang in STRINGS ? lang : null;
     } catch (e) {
       return null;
     }
@@ -88,7 +73,7 @@
     const map = {};
     document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => {
       const lang = link.getAttribute('hreflang');
-      if (lang in LANGS) map[lang] = new URL(link.href).pathname;
+      if (lang in STRINGS) map[lang] = new URL(link.href).pathname;
     });
     return map;
   }
@@ -133,25 +118,26 @@
     toggle.type = 'button';
     toggle.id = 'lang-toggle';
     toggle.className = 'btn btn-link';
-    toggle.title = LABEL[current] || LABEL.en;
+    toggle.title = STRINGS[current].toggle;
     toggle.setAttribute('aria-label', toggle.title);
     toggle.setAttribute('aria-expanded', 'false');
     toggle.dataset.bsToggle = 'dropdown';
     toggle.innerHTML =
       '<i class="fa-solid fa-globe"></i>' +
-      `<span class="lang-current">${SHORT[current] || SHORT.en}</span>` +
+      '<span class="lang-current"></span>' +
       '<i class="fa-solid fa-chevron-down lang-caret"></i>';
+    toggle.querySelector('.lang-current').textContent = STRINGS[current].short;
 
     const menu = document.createElement('ul');
     menu.className = 'dropdown-menu dropdown-menu-end mt-1 p-1';
 
-    Object.keys(LANGS).forEach((lang) => {
+    Object.keys(STRINGS).forEach((lang) => {
       const item = document.createElement('a');
       item.className = 'dropdown-item d-flex align-items-center';
       item.href = paths[lang] || home(lang);
       item.hreflang = lang;
       item.lang = lang;
-      item.textContent = LANGS[lang];
+      item.textContent = STRINGS[lang].name;
       if (lang === current) {
         item.classList.add('active');
         item.setAttribute('aria-current', 'true');
@@ -180,11 +166,12 @@
     const path = alternates()[target];
     if (target === current || !path) return;
 
-    const s = HINT[target];
+    // 提示列寫給看得懂目標語系的讀者，所以依目標語系取字串，不是依目前頁面
+    const s = STRINGS[target].hint;
     const hint = document.createElement('aside');
     hint.className = 'lang-hint';
     hint.lang = target;
-    hint.setAttribute('aria-label', LANGS[target]);
+    hint.setAttribute('aria-label', STRINGS[target].name);
 
     const text = document.createElement('span');
     text.textContent = s.text;

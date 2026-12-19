@@ -23,6 +23,9 @@ check = SiteCheck.new(site_dir, config)
 pinned = ->(s) { s.scan(%r{<article\b.*?</article>}m).select { |card| card.match?(/<div class="pin[ "]/) }.map { |card| card[%r{href="[^"]*/posts/([^/"]+)/"}, 1] }.sort }
 default_pinned = check.page("#{site_dir}/blog/index.html")&.then { |page| pinned[page.text] }
 share_count = YAML.load_file(File.expand_path('../_data/share.yml', __dir__)).fetch('platforms').size
+locales = config['languages'].to_h { |lang| [lang, YAML.load_file(File.expand_path("../_data/locales/#{lang}.yml", __dir__))] }
+# 順序就是語系選單的順序，所以比對成 [語系, 字串] 陣列
+switcher = locales.map { |lang, locale| [lang, locale.fetch('language')] }
 
 config['languages'].each do |lang|
   prefix = lang == config['default_lang'] ? '' : "/#{lang}"
@@ -78,6 +81,12 @@ config['languages'].each do |lang|
     end
     page.check('AI 搜尋的文章範圍', page.doc.css('button[data-request-options]'), folder) do |button|
       JSON.parse(button['data-request-options']).dig('body', 'ai_search_options', 'retrieval', 'filters', 'folder')
+    end
+    page.check('語系選單字串', page.head.css('script[src*="/assets/js/i18n.js"]'), switcher) do |script|
+      JSON.parse(script['data-strings'].to_s).to_a
+    end
+    page.check('Cookie 同意字串', page.head.css('script[src*="/assets/js/consent.js"]'), locales[lang].fetch('consent')) do |script|
+      JSON.parse(script['data-strings'].to_s)
     end
   end
   puts "#{lang}: 逐頁檢查 #{html_count} 個 HTML"

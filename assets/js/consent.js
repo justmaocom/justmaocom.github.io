@@ -5,6 +5,7 @@
  * 由本檔決定何時執行。Clarity 自 2025-10-31 起要求歐盟、英國、瑞士的訪客給出同意訊號，
  * 所以歐洲時區的訪客要先按「接受」才載入；其他地區照常直接載入，不顯示橫幅。
  * 頁尾的「Cookie 設定」可重新開啟橫幅；改為拒絕時清掉已寫入的 cookie。
+ * 介面文字由 metadata-hook.html 從 _data/locales/<lang>.yml 的 consent 放進 data-strings。
  */
 (() => {
   'use strict';
@@ -24,31 +25,8 @@
   }
 
   const KEY = 'analytics-consent';
-  // 介面文字跟著頁面語系（<html lang>）走，未列出的語系用繁中
-  const STRINGS = {
-    'zh-TW': {
-      label: 'Cookie 同意',
-      text: '本站使用 Google Analytics 與 Microsoft Clarity 的 cookie 分析點擊與捲動，同意後才啟用。',
-      accept: '接受',
-      decline: '拒絕',
-      settings: 'Cookie 設定'
-    },
-    'zh-CN': {
-      label: 'Cookie 同意',
-      text: '本站使用 Google Analytics 与 Microsoft Clarity 的 Cookie 分析点击与滚动，同意后才启用。',
-      accept: '接受',
-      decline: '拒绝',
-      settings: 'Cookie 设置'
-    },
-    en: {
-      label: 'Cookie consent',
-      text: 'This site uses Google Analytics and Microsoft Clarity cookies to analyze clicks and scrolling, only if you accept.',
-      accept: 'Accept',
-      decline: 'Decline',
-      settings: 'Cookie settings'
-    }
-  };
-  const t = STRINGS[document.documentElement.lang] || STRINGS['zh-TW'];
+  const { strings } = document.currentScript.dataset;
+  const t = strings && JSON.parse(strings);
 
   function stored() {
     try {
@@ -138,6 +116,8 @@
   });
 
   function init() {
+    // 部署後 10 分鐘內，快取裡的舊 HTML 沒有 data-strings：照已存的選擇執行，沒選過的不載入，也不顯示介面
+    if (!t) return;
     addSettings();
     if (choice !== 'granted' && choice !== 'denied') showBanner();
   }

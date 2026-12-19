@@ -169,3 +169,23 @@ theme:
   system: 跟随系统
   # _includes/topbar.html 深淺色按鈕的 aria-label
   toggle: 切换深浅色模式
+
+# assets/js/i18n.js 的語系選單與語系提示列；name 與 hint 也會顯示在其他語系的頁面上
+language:
+  name: 简体中文
+  # 按鈕上的目前語系簡稱，讓使用者一眼看出這是語系切換
+  short: 简中
+  # 按鈕的 title 與 aria-label
+  toggle: 切换语言
+  hint:
+    text: 本页也有简体中文版。
+    link: 切换到简体中文
+    close: 关闭
+
+# assets/js/consent.js 的 cookie 同意橫幅；settings 是頁尾重新開啟橫幅的按鈕
+consent:
+  label: Cookie 同意
+  text: 本站使用 Google Analytics 与 Microsoft Clarity 的 Cookie 分析点击与滚动，同意后才启用。
+  accept: 接受
+  decline: 拒绝
+  settings: Cookie 设置

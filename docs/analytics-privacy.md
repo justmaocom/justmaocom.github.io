@@ -6,6 +6,8 @@
 - 歐洲時區的訪客要在底部橫幅按「接受」才載入，選擇存在 localStorage 的 `analytics-consent`，頁尾的「Cookie 設定」可重新開啟橫幅。
 - Clarity 只在訪客按了接受時送出 `consentv2` 同意訊號。
 
+橫幅與「Cookie 設定」的文字寫在 `_data/locales/<lang>.yml` 的 `consent`，由 `_includes/metadata-hook.html` 放進 `consent.js` 的 `data-strings`。
+
 在 `analytics` 啟用其他平台時，要從 Chirpy v7.6.0 原始碼取回對應的 `_includes/analytics/<平台>.html`，改成同樣的寫法。repo 沒有這些檔案，直接啟用會讓建置失敗；照搬不改則會繞過同意橫幅直接載入。
 
 ## 隱私權政策

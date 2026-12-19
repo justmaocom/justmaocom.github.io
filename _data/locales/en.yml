@@ -176,3 +176,23 @@ theme:
   system: System
   # _includes/topbar.html 深淺色按鈕的 aria-label
   toggle: Switch color mode
+
+# assets/js/i18n.js 的語系選單與語系提示列；name 與 hint 也會顯示在其他語系的頁面上
+language:
+  name: English
+  # 按鈕上的目前語系簡稱，讓使用者一眼看出這是語系切換
+  short: EN
+  # 按鈕的 title 與 aria-label
+  toggle: Switch language
+  hint:
+    text: This page is also available in English.
+    link: Switch to English
+    close: Close
+
+# assets/js/consent.js 的 cookie 同意橫幅；settings 是頁尾重新開啟橫幅的按鈕
+consent:
+  label: Cookie consent
+  text: This site uses Google Analytics and Microsoft Clarity cookies to analyze clicks and scrolling, only if you accept.
+  accept: Accept
+  decline: Decline
+  settings: Cookie settings
