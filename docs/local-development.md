@@ -120,7 +120,7 @@ bundle exec htmlproofer _site/posts --disable-external
 
 ### 瀏覽器測試
 
-上面的檢查只看建置出來的檔案，讀者操作之後的狀態要在瀏覽器裡測。`tools/e2e/` 的 Playwright 測試對 production 建置的 `_site` 執行，涵蓋語系導向與切換、深淺色、手機版導覽、文章搜尋、AI 搜尋的快捷鍵、電子報表單、cookie 同意橫幅、Mermaid 配色，以及程式碼的複製鈕與換行鈕。
+上面的檢查只看建置出來的檔案，讀者操作之後的狀態要在瀏覽器裡測。`tools/e2e/` 的 Playwright 測試對 production 建置的 `_site` 執行，涵蓋語系導向與切換、深淺色、手機版導覽、文章搜尋、AI 搜尋的快捷鍵、電子報表單、cookie 同意橫幅、Mermaid 配色，以及程式碼的複製鈕與換行鈕。文章搜尋與電子報的測試以 `page.route` 讓 `search.json` 與 ALTCHA 元件第一次下載失敗，再恢復網路，檢查錯誤提示與重試。
 
 第一次執行前，安裝 npm 套件與 Chromium：
 
