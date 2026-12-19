@@ -16,12 +16,31 @@ rescue Errno::ENOENT
   []
 end
 
+# --cc 讓解衝突的合併 commit 也列出檔名，與逐篇 git log 的結果相同。
+# shortcut: git 依整個 pathspec 簡化合併歷史，分支上改過又還原、或合併時被捨棄的修改會算成修改（逐篇查詢不會），
+# 遇到時把那些 SHA 加進 .lastmod-ignore-revs。
+commits_by_path = nil
+
+Jekyll::Hooks.register :site, :after_reset do
+  commits_by_path = nil
+end
+
 Jekyll::Hooks.register :posts, :post_init do |post|
 
-  # 由新到舊，每行是「SHA 日期」；最舊的一筆是建立文章的 commit，不算修改
-  commits = IO.popen(['git', 'log', '--pretty=%H %ad', '--date=iso', '--', post.path], &:read).lines(chomp: true)
-  edits = commits[0...-1].reject { |line| IGNORED_REVS.include?(line[/\S+/]) }
+  commits_by_path ||= begin
+    commit = nil
+    IO.popen(['git', '-C', post.site.source, '-c', 'core.quotePath=false', 'log', '--cc', '--no-renames', '--relative', '--name-only',
+              '--pretty=format:%x00%H %ad', '--date=iso', '--', '_posts', '_drafts'], &:read)
+      .lines(chomp: true).each_with_object(Hash.new { |table, path| table[path] = [] }) do |line, table|
+        if line.start_with?("\0") then commit = line[1..].split(' ', 2)
+        elsif !line.empty? then table[line] << commit
+        end
+      end
+  end
 
-  post.data['last_modified_at'] = edits.first.split(' ', 2).last unless edits.empty?
+  *edits, _creation = commits_by_path[post.relative_path]
+  _sha, date = edits.find { |sha, _date| !IGNORED_REVS.include?(sha) }
+
+  post.data['last_modified_at'] = date if date
 
 end
