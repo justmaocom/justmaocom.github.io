@@ -1,27 +1,19 @@
 <!-- JS selector for site. -->
 {% comment %}
-  全部是 defer，依序執行。本站腳本寫在 jsdelivr-combine.html 之後，
-  因為它把 CDN 網址合併成一個 script 放在最後，關掉 self_host 時函式庫才會排在前面。
+  全部是 defer，依序執行。assets/lib 的函式庫排在本站腳本之前。
 {% endcomment %}
 
-{% assign urls = '' | split: ',' %}
-
 {% if page.layout == 'post' %}
-  {% assign urls = urls | push: site.data.origin[type].glightbox.js %}
+  <script defer src="{{ '/assets/lib/glightbox/glightbox.min.js' | relative_url }}"></script>
 {% endif %}
 
 {% include toc-status.html %}
 {% if enable_toc %}
-  {% assign urls = urls | push: site.data.origin[type].toc.js %}
+  <script defer src="{{ '/assets/lib/tocbot/tocbot.min.js' | relative_url }}"></script>
 {% endif %}
 
 {% if page.mermaid %}
-  {% assign urls = urls | push: site.data.origin[type].mermaid.js %}
-{% endif %}
-
-{% include jsdelivr-combine.html urls=urls %}
-
-{% if page.mermaid %}
+  <script defer src="{{ '/assets/lib/mermaid/mermaid.min.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/js/mermaid-render.js' | versioned | relative_url }}"></script>
   <script
     defer
@@ -34,18 +26,4 @@
   <script defer src="{{ '/assets/js/post.js' | versioned | relative_url }}"></script>
 {% elsif page.layout == 'categories' %}
   <script defer src="{{ '/assets/js/categories.js' | versioned | relative_url }}"></script>
-{% endif %}
-
-<!-- Pageviews -->
-{% if page.layout == 'post' %}
-  {% assign provider = site.pageviews.provider %}
-
-  {% if provider and provider != empty %}
-    {% case provider %}
-      {% when 'goatcounter' %}
-        {% if site.analytics[provider].id != empty and site.analytics[provider].id %}
-          {% include pageviews/{{ provider }}.html %}
-        {% endif %}
-    {% endcase %}
-  {% endif %}
 {% endif %}

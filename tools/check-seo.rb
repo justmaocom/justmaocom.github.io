@@ -69,9 +69,8 @@ config['languages'].each do |lang|
   root = lang == default_lang ? site_dir : "#{ site_dir }/#{ lang }"
   prefix = lang == default_lang ? '' : "/#{ lang }"
   local = "#{ origin }#{ prefix }"
-  suffix = config['title_suffix']
+  suffix = config.dig('i18n_site', lang, 'title') || config['title']
   suffixed = EndsWith[" | #{ suffix }"]
-  site_title = config.dig('i18n_site', lang, 'title') || config['title']
   home_title = config.dig('i18n_site', lang, 'home_title') || config['home_title']
   home_description = check.page("#{ root }/index.html")&.then { |page| description[page] }
   posts = Dir["#{ root }/posts/*/index.html"]
@@ -114,12 +113,8 @@ config['languages'].each do |lang|
        ->(page) { page.main_ld.then { |d| { '@type' => [d['@type'], 'BlogPosting'], 'author.name' => [d.dig('author', 'name'), author] } } }],
       ['文章 JSON-LD 的語言與發行者', posts,
        ->(page) { page.main_ld.then { |d| { 'inLanguage' => [d['inLanguage'], lang], 'publisher' => [d['publisher'], d.fetch('author')] } } }],
-      # 英文版在 i18n_site 把 alternate_name 留空，不輸出
-      ['首頁 WebSite 的 alternateName', ["#{ root }/index.html"],
-       ->(page) {
-         d = page.main_ld
-         { '@type' => [d['@type'], 'WebSite'], 'alternateName' => [d['alternateName'], config.dig('i18n_site', lang).to_h.fetch('alternate_name', config['alternate_name'])] }
-       }],
+      ['首頁是 WebSite', ["#{ root }/index.html"],
+       ->(page) { { '@type' => [page.main_ld['@type'], 'WebSite'] } }],
       ['tab 頁不是文章', tabs.map { |tab| "#{ root }/#{ tab }/index.html" },
        ->(page) { page.main_ld.then { |d| { '@type' => [d['@type'], Not['BlogPosting']], 'datePublished' => [d['datePublished'], nil] } } }],
       ['「關於」頁是 ProfilePage', ["#{ root }/about/index.html"],
@@ -158,7 +153,7 @@ config['languages'].each do |lang|
     ],
     '標題與描述' => [
       ['<title> 後綴', Dir["#{ root }/{posts/*,about,archives}/index.html"],
-       ->(page) { { 'title' => [title[page], suffixed], **(site_title == suffix ? {} : { 'title 的站名' => [title[page], Not[EndsWith[" | #{ site_title }"]]] }) } }],
+       ->(page) { { 'title' => [title[page], suffixed] } }],
       ['首頁標題', ["#{ root }/index.html"], ->(page) { { 'title' => [title[page], home_title] } }],
       ['文章列表有自己的標題與描述', ["#{ root }/blog/index.html"],
        ->(page) {

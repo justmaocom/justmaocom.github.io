@@ -5,12 +5,7 @@
   $theme: '{{ site.theme_mode }}'
 );
 
-/* prettier-ignore */
-@use 'main
-{%- if jekyll.environment == 'production' -%}
-  .bundle
-{%- endif -%}
-';
+@use 'main';
 
 /* append your custom style below */
 /* 自訂樣式依區塊拆在 _sass/site/，斷點與 mixin 在 _sass/site/_breakpoints.scss */

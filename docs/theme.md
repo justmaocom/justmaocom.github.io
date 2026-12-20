@@ -2,19 +2,20 @@
 
 ## 主題程式碼在 repo 裡，停在 Chirpy 7.6.0
 
-網站不再使用 `jekyll-theme-chirpy` gem。建置會讀到的 Chirpy 7.6.0 版型、include、Sass、`_data/origin/` 與 `assets/` 已原樣搬進 repo（#260），由本站自己維護，不再跟著上游更新。Chirpy 的授權全文在 `docs/licenses/jekyll-theme-chirpy.txt`，`LICENSE` 維持純 MIT。
+網站不再使用 `jekyll-theme-chirpy` gem。建置會讀到的 Chirpy 7.6.0 版型、include、Sass 與 `assets/` 已原樣搬進 repo（#260），由本站自己維護，不再跟著上游更新。Chirpy 的授權全文在 `docs/licenses/jekyll-theme-chirpy.txt`，`LICENSE` 維持純 MIT。
 
 - 要修改主題行為，直接改 repo 裡的檔案。檔頭寫「覆寫自 jekyll-theme-chirpy 7.6.0」的，是搬進來之前就改過的檔案，與 7.6.0 的差異寫在檔頭。
 - Chirpy 的三語 locale 已合併進 `_data/locales/<lang>.yml`。
-- 只搬了這份設定與內容用得到的檔案。其他分析平台、留言系統、`pageviews/`、`toc.html`，以及 Twitch、bilibili、Spotify 嵌入都沒有搬，要用時從 Chirpy v7.6.0 原始碼取回，少了它們建置會失敗。Disqus、utterances 與 Twitch、Spotify 嵌入的樣式也已在 #282 刪掉，取回時連 `_sass/` 裡的規則一起取回。本站沒有留言區，`_config.yml` 不設 `comments`。
+- 只搬了這份設定與內容用得到的檔案。其他分析平台、留言系統、`toc.html`，以及 Twitch、bilibili、Spotify 嵌入都沒有搬，要用時從 Chirpy v7.6.0 原始碼取回，少了它們建置會失敗。Disqus、utterances 與 Twitch、Spotify 嵌入的樣式也已在 #282 刪掉，取回時連 `_sass/` 裡的規則一起取回。本站沒有留言區，`_config.yml` 不設 `comments`。
 - 搬進來後沒有作用的部分已在 #262 刪掉：右側欄、主題搜尋結果（`search-results.html`）、`search-loader.html`、`comment.html`、simple-jekyll-search、lazy-loading polyfill、dayjs 的 relativeTime 與 MathJax。要寫數學式時，照[文章撰寫指南](chirpy-post-authoring.md)取回 MathJax。
 - 主題的 JS（`assets/js/dist` 的 bundle 與打包在裡面的 Bootstrap JS）已在 #264 換成本站的腳本並刪掉，dayjs 與 ClipboardJS 也一起移除。日期由 `_includes/datetime.html` 在建置時寫入，固定 Asia/Taipei。標記仍沿用 Bootstrap 的 `data-bs-toggle`、`data-bs-placement`，由本站的 `common.js` 讀取。
 - PWA（離線快取、更新提示、manifest）已在 #263 移除。`/sw.min.js` 改由 `assets/js/sw-unregister.js` 輸出，替回訪讀者刪掉主題的 `chirpy-` 快取並取消註冊舊的 service worker。這個檔案要永久保留：刪掉後，瀏覽器的更新檢查拿到 404，舊的 service worker 會一直留著，繼續給讀者快取裡的舊頁面。
+- 切換 CDN 與站內資源的那一層（`_data/origin/`、`origin-type.html`、`jsdelivr-combine.html`、`assets.self_host`）與瀏覽次數（`pageviews`）已刪掉。`assets/lib` 的路徑直接寫在 `_includes/head.html` 與 `_includes/js-selector.html`，樣式表在每種建置環境都包含 Bootstrap。
 - `Gemfile` 直接列出 Jekyll 與外掛：`jekyll-archives`、`jekyll-include-cache`、`jekyll-paginate`、`jekyll-polyglot`、`jekyll-seo-tag`、`jekyll-sitemap`。
 
 ## 本站的 JS
 
-每一頁都載入 `assets/js/common.js`，負責深淺色選單、兩個下拉選單、tooltip、回到頂端與 `.shimmer`。`<head>` 由 `_includes/head.html` 的內嵌腳本在渲染前套用深淺色。版型專用的腳本由 `_includes/js-selector.html` 載入，排在 CDN 函式庫之後：
+每一頁都載入 `assets/js/common.js`，負責深淺色選單、兩個下拉選單、tooltip、回到頂端與 `.shimmer`。`<head>` 由 `_includes/head.html` 的內嵌腳本在渲染前套用深淺色。版型專用的腳本由 `_includes/js-selector.html` 載入，排在 `assets/lib` 的函式庫之後：
 
 - 文章頁載 `assets/js/post.js`（目錄、燈箱、兩種複製按鈕、程式碼的換行鈕、LQIP）。程式碼區塊的複製鈕直接把按鈕文字換成「已複製」。換行鈕只在程式碼超出區塊寬度時出現，點了替 `.highlight` 加上 `wrap`。分享連結的複製鈕用 `common.js` 匯出的 `window.siteTooltip` 顯示「已複製連結」。
 - 文章頁頂端的閱讀進度條沒有 JS，寫在 `_sass/site/_post.scss`。`.post-page` 宣告 `view-timeline`。`::before` 是全寬的灰色底軌，顏色是文字色以 17% 混進頁面背景色。`::after` 是填色，用 scroll-driven animations 依文章的捲動位置伸長。文章頂端捲到視窗頂端時是 0，文章底部捲到視窗底部時填滿。填色是外觀的 `--hl-brand`，與目錄標示目前段落的色條相同。整段包在 `@supports (animation-timeline: view())` 裡，不支援的瀏覽器不顯示進度條。拿掉 `@supports` 的話，這些瀏覽器會把 0 秒的動畫停在最後一格，畫出一條永遠填滿的線。
@@ -60,7 +61,7 @@
 
 ## 刪掉用不到的樣式
 
-#265 已把工具找得到的樣式刪完，`unused-css.rb` 目前回報 0 個。之後要再刪時，兩支工具都要先以 `JEKYLL_ENV=production` 建置，否則樣式表不含 Bootstrap：
+#265 已把工具找得到的樣式刪完，`unused-css.rb` 目前回報 0 個。之後要再刪時，兩支工具都要先以 `JEKYLL_ENV=production` 建置：
 
 ```bash
 bundle exec ruby tools/unused-css.rb _site                  # 依來源 Sass 檔列出沒用到的 selector 與自訂屬性

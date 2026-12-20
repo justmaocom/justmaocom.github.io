@@ -17,6 +17,7 @@ exclude_from_localization:
   - assets/lib
   - assets/img
   - assets/projects
+  - assets/css
   - assets/js/common.js
   - assets/js/mermaid-render.js
   - assets/js/mermaid-zoom.js
@@ -55,9 +56,6 @@ timezone: Asia/Taipei
 # ↓ --------------------------
 
 title: JustMao # the main title
-
-# 首頁以外的 <title> 後綴（見 _plugins/seo-hook.rb）。目前與 title 相同，tools/check-seo.rb 仍讀這個鍵
-title_suffix: JustMao
 
 # 首頁的 <title>，比 title 多帶主題字詞。側欄、og:site_name 與 feed 仍用 title
 home_title: JustMao｜Coding Agent 工作流程、Skill 與資安
@@ -116,24 +114,8 @@ webmaster_verifications:
 analytics:
   google:
     id: G-LNZMJLP1HD # fill in your Google Analytics ID
-  goatcounter:
-    id: # fill in your GoatCounter ID
-  umami:
-    id: # fill in your Umami ID
-    domain: # fill in your Umami domain
-  matomo:
-    id: # fill in your Matomo ID
-    domain: # fill in your Matomo domain
-  cloudflare:
-    id: # fill in your Cloudflare Web Analytics token
-  fathom:
-    id: # fill in your Fathom Site ID
   clarity:
     id: zghhyulwvz # Microsoft Clarity project ID, rendered by _includes/analytics/clarity.html
-
-# Page views settings
-pageviews:
-  provider: # now only supports 'goatcounter'
 
 # Prefer color scheme setting.
 #
@@ -178,14 +160,6 @@ actions:
     # If `static_url` is false, the post's path will be appended to the `url` above as the final edit link.
     # Set to true if the URL should remain unchanged, which means each post will share the same edit link.
     static_url: false # [ true | false ]
-
-# Self-hosted static assets in assets/lib, synced from npm by tools/sync-lib.mjs › docs/local-development.md
-assets:
-  self_host:
-    enabled: true # boolean, keep empty means false
-    # specify the Jekyll environment, empty means both
-    # only works if `assets.self_host.enabled` is 'true'
-    # env: # [development | production]
 
 # 頂欄 AI 搜尋的 Cloudflare AI Search 端點（_includes/topbar.html），是 AI Search > Settings > Public endpoint > Custom domain 設的自訂網域
 ai_search_endpoint: https://search.justmao.com

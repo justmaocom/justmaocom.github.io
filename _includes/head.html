@@ -4,7 +4,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1b1e">
   <meta
     name="viewport"
-    content="width=device-width, user-scalable=no initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
+    content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
   >
 
   {%- capture seo_tags -%}
@@ -21,7 +21,11 @@
         {% include media-url.html src=src subpath=page.media_subpath absolute=true %}
       {%- endcapture -%}
 
-      {%- capture old_url -%}{{ src | absolute_url }}{%- endcapture -%}
+      {%- comment -%} jekyll-seo-tag 2.9 把相對的 image.path 接在本頁網址之後（有封面的頁面網址都以 / 結尾），以 / 開頭的接在站台根目錄 {%- endcomment -%}
+      {%- assign src_start = src | slice: 0 -%}
+      {%- capture old_url -%}
+        {%- if src_start == '/' -%}{{ src | absolute_url }}{%- else -%}{{ page.url | append: src | absolute_url }}{%- endif -%}
+      {%- endcapture -%}
       {%- capture new_url -%}{{ img_url }}{%- endcapture -%}
 
       {% assign seo_tags = seo_tags | replace: old_url, new_url %}
@@ -70,38 +74,24 @@
 
   {% include_cached favicons.html %}
 
-  <!-- Resource Hints -->
-  {% unless site.assets.self_host.enabled %}
-    {% for hint in site.data.origin.cors.resource_hints %}
-      {% for link in hint.links %}
-        <link rel="{{ link.rel }}" href="{{ hint.url }}" {{ link.opts | join: ' ' }}>
-      {% endfor %}
-    {% endfor %}
-  {% endunless %}
-
-  <!-- Bootstrap -->
-  {% unless jekyll.environment == 'production' %}
-    <link rel="stylesheet" href="{{ site.data.origin.cors.bootstrap.css }}">
-  {% endunless %}
-
   <!-- Theme style -->
   <link rel="stylesheet" href="{{ '/assets/css/jekyll-theme-chirpy.css' | versioned | relative_url }}">
 
   <!-- Web Font -->
-  <link rel="stylesheet" href="{{ site.data.origin[type].webfonts | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/lib/fonts/main.css' | relative_url }}">
 
   <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="{{ site.data.origin[type].fontawesome.css | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/lib/fontawesome-free/css/all.min.css' | relative_url }}">
 
   <!-- 3rd-party Dependencies -->
 
   {% if site.toc and page.toc %}
-    <link rel="stylesheet" href="{{ site.data.origin[type].toc.css | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/lib/tocbot/tocbot.min.css' | relative_url }}">
   {% endif %}
 
   {% if page.layout == 'post' %}
     <!-- Image Popup -->
-    <link rel="stylesheet" href="{{ site.data.origin[type].glightbox.css | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/lib/glightbox/glightbox.min.css' | relative_url }}">
   {% endif %}
 
   <!-- Scripts -->

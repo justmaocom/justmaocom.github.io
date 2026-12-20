@@ -5,7 +5,7 @@
 # - 標籤頁設為 noindex。它由 jekyll-archives 產生，不吃 front matter defaults，所以在這裡標記。
 #   標籤索引頁（/tags/）的 noindex 寫在 _tabs/tags.md。
 #   帶 noindex 的頁面一律移出 sitemap；<meta name="robots"> 由 _includes/metadata-hook.html 輸出。
-# - <title> 的站名後綴改用 _config.yml 的 title_suffix，首頁改用 home_title。
+# - 首頁的 <title> 改用 _config.yml 的 home_title。
 # - 文章列表（/blog/）、它的分頁與分類頁原本和別頁共用標題或描述：文章列表有自己的 <title> 與描述，分頁再補上頁碼；
 #   分類頁的 <title> 與描述依分類名稱、文章數與最新一篇產生。文字樣板在 _data/locales/<lang>.yml 的 seo。
 # - tab 頁是 collection 文件，Jekyll 會拿建置時間當它的 date，
@@ -17,15 +17,14 @@
 # - seo-tag 把圖片型別寫成 imageObject，schema.org 的型別名稱有分大小寫，改成 ImageObject。
 # - 文章頁另外輸出一段 BreadcrumbList JSON-LD（首頁 → 分類 → 子分類 → 文章），分類網址取自
 #   jekyll-archives 產生的分類頁。
-# - 主題的 viewport 帶 user-scalable=no，使用者無法放大頁面，這裡拿掉。
-# - 補上 seo-tag 沒輸出的結構化資料：文章的 inLanguage 與 publisher、首頁 WebSite 的 alternateName、
+# - 補上 seo-tag 沒輸出的結構化資料：文章的 inLanguage 與 publisher、
 #   「關於」頁 Person 的 description。不加 @id：check-i18n 要求 @id 都是本頁網址。
 # - 文章封面的 ImageObject 補上 contentUrl、license、creator、creditText、copyrightNotice 與
 #   acquireLicensePage，Google 圖片才能顯示授權資訊。license 與頁尾的授權標示同一來源（主題 locale 的
 #   copyright.license.link），acquireLicensePage 指向帶著這個標示的文章本頁。
 #
 # JSON-LD 解析後只改上面列的欄位（structured_data），與 seo-tag 輸出的空白和鍵的順序無關，見 tools/test-json-ld.rb。
-# <title>、封面、viewport 與 tab 頁的 meta 仍以精確字串比對改寫，成品由 tools/check-seo.rb 檢查。
+# <title>、封面與 tab 頁的 meta 仍以精確字串比對改寫，成品由 tools/check-seo.rb 檢查。
 
 require 'cgi'
 require 'json'
@@ -93,7 +92,7 @@ module SeoHook
   # 首頁、文章列表與它的分頁、分類頁與有 seo.<tab>_title 的 tab 頁各自的 <title>；其他頁面回傳 nil，維持主題的輸出
   def listing_title(doc)
     site = doc.site
-    suffix = site.config['title_suffix'] || site.config['title']
+    suffix = site.config['title']
 
     if doc.data['layout'] == 'category'
       "#{ fill(strings(site)['category_title'], name: doc.title) } | #{ suffix }"
@@ -111,22 +110,10 @@ module SeoHook
     doc.output = doc.output.sub(%r{<title>.*?</title>}m) { "<title>#{ CGI.escapeHTML(title) }</title>" }
   end
 
-  def shorten_title(doc)
-    site = doc.site
-    suffix = site.config['title_suffix'].to_s
-    return if suffix.empty?
-
-    doc.output = doc.output.sub(" | #{ site.config['title'] }</title>", " | #{ suffix }</title>")
-  end
-
   # shimmer 要一起拿掉：載入中的動畫要等 defer 的 assets/js/common.js 執行後才會移除，
   # 封面立即載入，不必等腳本。
   def prioritize_cover(doc)
     doc.output = doc.output.sub(COVER, '\1\2 fetchpriority="high"')
-  end
-
-  def allow_zoom(doc)
-    doc.output = doc.output.sub('user-scalable=no initial-scale=1', 'initial-scale=1')
   end
 
   # 沒有改動就保留原文：seo-tag 的 seo_json_escape 跳脫的字元比 JSON.generate 多。
@@ -142,10 +129,6 @@ module SeoHook
   def structured_data(doc, data)
     image = data['image']
     image['@type'] = 'ImageObject' if image.is_a?(Hash) && image['@type'] == 'imageObject'
-    # Google 決定搜尋結果上的站台名稱時，會參考首頁 WebSite 的 name 與 alternateName
-    if doc.url == '/' && data['@type'] == 'WebSite' && (name = doc.site.config['alternate_name'])
-      data['alternateName'] = name
-    end
     enrich_article(doc, data) if doc.data['layout'] == 'post'
     fix_tab_data(doc, data) if doc.is_a?(Jekyll::Document) && doc.collection.label == 'tabs'
   end
@@ -245,10 +228,8 @@ end
 Jekyll::Hooks.register [:documents, :pages], :post_render do |doc|
   next unless doc.output_ext == '.html'
 
-  SeoHook.shorten_title(doc)
   SeoHook.retitle_listing(doc)
   SeoHook.prioritize_cover(doc)
-  SeoHook.allow_zoom(doc)
   SeoHook.edit_json_ld(doc)
   SeoHook.add_breadcrumb(doc) if doc.data['layout'] == 'post'
   SeoHook.fix_tab(doc) if doc.is_a?(Jekyll::Document) && doc.collection.label == 'tabs'
