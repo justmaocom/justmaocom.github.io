@@ -20,13 +20,16 @@
 
 ## 部署
 
-`.github/workflows/pages-deploy.yml` 在 push 到 `main`/`master`（`paths-ignore`：`.gitignore`、`README.md`、`README.zh-TW.md`、`LICENSE`）或手動 `workflow_dispatch` 時觸發。build job 先用 runner 內建的 Node 執行 `npm ci` 並安裝 Chromium，再以 Ruby 4.0 執行 `bash tools/test.sh --baseurl <base_path> --e2e`，與本機推送前跑的是同一支腳本，檢查項目與順序見[本機執行指南](local-development.md#送出前驗證)。`<base_path>` 由 `configure-pages` 提供，自訂網域時是空字串，必須等於 `_config.yml` 的 `baseurl`，不一致時 html-proofer 會回報大量斷掉的連結。任一項檢查失敗，腳本就以非零結束碼結束，build job 不會列出 IndexNow 網址，也不會上傳成品，deploy job 因此不會執行。build job 失敗時，會把 Playwright 的 HTML 報告上傳成 `playwright-report` artifact，診斷方式見[本機執行指南](local-development.md#瀏覽器測試)。全部通過後，以 `upload-pages-artifact` 與 `deploy-pages` 部署。要新增或調整檢查，只改 `tools/test.sh`。PR 只跑建置與檢查，不部署。
+`.github/workflows/pages-deploy.yml` 在 push 到 `main`（`paths-ignore`：`.gitignore`、`README.md`、`README.zh-TW.md`、`LICENSE`、`docs/**`、`CLAUDE.md`、`AGENTS.md`）、開 PR 或手動 `workflow_dispatch` 時觸發。build job 先用 runner 內建的 Node 執行 `npm ci` 並安裝 Chromium，再以 Ruby 4.0 執行 `bash tools/test.sh --baseurl <base_path> --e2e`，與本機推送前跑的是同一支腳本，檢查項目與順序見[本機執行指南](local-development.md#送出前驗證)。`<base_path>` 由 `configure-pages` 提供，自訂網域時是空字串，必須等於 `_config.yml` 的 `baseurl`，不一致時 html-proofer 會回報大量斷掉的連結。任一項檢查失敗，腳本就以非零結束碼結束，build job 不會列出 IndexNow 網址，也不會上傳成品，deploy job 因此不會執行。build job 失敗時，會把 Playwright 的 HTML 報告上傳成 `playwright-report` artifact，診斷方式見[本機執行指南](local-development.md#瀏覽器測試)。全部通過後，以 `upload-pages-artifact` 與 `deploy-pages` 部署。要新增或調整檢查，只改 `tools/test.sh`。PR 只跑建置與檢查，不列 IndexNow 網址、不上傳成品，也不部署。
+
+只改 `paths-ignore` 所列檔案的 push 不跑整個 workflow。`pull_request` 刻意不設路徑過濾，純文件的 PR 照樣跑 `tools/check-doc-links.rb`，日後把 job 設成必要檢查時，也不會因為 workflow 被略過而一直等不到結果。純文件變更不開 PR、直接推到 `main` 時不會檢查連結，斷掉的連結要等下一次改到網站的 push 才會發現。`workflow_dispatch` 不看 `paths-ignore`；從 `main` 以外的分支手動執行時，`github-pages` environment 只允許 `main` 部署，deploy job 會被拒絕。
 
 站台由 Actions 自行建置後上傳成品。`.nojekyll` 停用 GitHub Pages 內建的 Jekyll 流程，這也是 repo 內 `_plugins/` 能生效的前提。
 
 ## IndexNow
 
-- build job 最後執行 `tools/indexnow.rb`，比對剛建好的三份 sitemap 與線上版本，列出新增、`lastmod` 改變或被移除的網址；做法與不整份重送的原因見檔頭註解。腳本本身不發請求，可以在本機以 `ruby tools/indexnow.rb _site` 重跑，看這次部署會送哪些網址。
+- `tools/test.sh` 每次建置後執行 `ruby tools/indexnow.rb --check`，只檢查金鑰檔與剛建好的三份 sitemap，不連網，所以 PR 與本機也跑。
+- push 與手動執行時，build job 最後執行 `tools/indexnow.rb`，比對剛建好的三份 sitemap 與線上版本，列出新增、`lastmod` 改變或被移除的網址；做法與不整份重送的原因見檔頭註解。腳本本身不發請求，可以在本機以 `ruby tools/indexnow.rb _site` 重跑，看這次部署會送哪些網址。
 - deploy 完成後，`indexnow` job（`permissions: {}`）把這份清單 POST 到 `api.indexnow.org`，轉給 Bing 等搜尋引擎。
 - 根目錄的 `<key>.txt`（檔名等於內容、不含換行）是驗證金鑰，已列在 `exclude_from_localization`。不要改名或讓編輯器補上換行，否則 build 會失敗。
 
