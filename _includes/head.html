@@ -4,7 +4,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1b1e">
   <meta
     name="viewport"
-    content="width=device-width, user-scalable=no initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
+    content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
   >
 
   {%- capture seo_tags -%}
@@ -21,7 +21,11 @@
         {% include media-url.html src=src subpath=page.media_subpath absolute=true %}
       {%- endcapture -%}
 
-      {%- capture old_url -%}{{ src | absolute_url }}{%- endcapture -%}
+      {%- comment -%} jekyll-seo-tag 2.9 把相對的 image.path 接在本頁網址之後（有封面的頁面網址都以 / 結尾），以 / 開頭的接在站台根目錄 {%- endcomment -%}
+      {%- assign src_start = src | slice: 0 -%}
+      {%- capture old_url -%}
+        {%- if src_start == '/' -%}{{ src | absolute_url }}{%- else -%}{{ page.url | append: src | absolute_url }}{%- endif -%}
+      {%- endcapture -%}
       {%- capture new_url -%}{{ img_url }}{%- endcapture -%}
 
       {% assign seo_tags = seo_tags | replace: old_url, new_url %}

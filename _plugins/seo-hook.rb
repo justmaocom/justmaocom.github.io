@@ -17,7 +17,6 @@
 # - seo-tag 把圖片型別寫成 imageObject，schema.org 的型別名稱有分大小寫，改成 ImageObject。
 # - 文章頁另外輸出一段 BreadcrumbList JSON-LD（首頁 → 分類 → 子分類 → 文章），分類網址取自
 #   jekyll-archives 產生的分類頁。
-# - 主題的 viewport 帶 user-scalable=no，使用者無法放大頁面，這裡拿掉。
 # - 補上 seo-tag 沒輸出的結構化資料：文章的 inLanguage 與 publisher、
 #   「關於」頁 Person 的 description。不加 @id：check-i18n 要求 @id 都是本頁網址。
 # - 文章封面的 ImageObject 補上 contentUrl、license、creator、creditText、copyrightNotice 與
@@ -25,7 +24,7 @@
 #   copyright.license.link），acquireLicensePage 指向帶著這個標示的文章本頁。
 #
 # JSON-LD 解析後只改上面列的欄位（structured_data），與 seo-tag 輸出的空白和鍵的順序無關，見 tools/test-json-ld.rb。
-# <title>、封面、viewport 與 tab 頁的 meta 仍以精確字串比對改寫，成品由 tools/check-seo.rb 檢查。
+# <title>、封面與 tab 頁的 meta 仍以精確字串比對改寫，成品由 tools/check-seo.rb 檢查。
 
 require 'cgi'
 require 'json'
@@ -115,10 +114,6 @@ module SeoHook
   # 封面立即載入，不必等腳本。
   def prioritize_cover(doc)
     doc.output = doc.output.sub(COVER, '\1\2 fetchpriority="high"')
-  end
-
-  def allow_zoom(doc)
-    doc.output = doc.output.sub('user-scalable=no initial-scale=1', 'initial-scale=1')
   end
 
   # 沒有改動就保留原文：seo-tag 的 seo_json_escape 跳脫的字元比 JSON.generate 多。
@@ -235,7 +230,6 @@ Jekyll::Hooks.register [:documents, :pages], :post_render do |doc|
 
   SeoHook.retitle_listing(doc)
   SeoHook.prioritize_cover(doc)
-  SeoHook.allow_zoom(doc)
   SeoHook.edit_json_ld(doc)
   SeoHook.add_breadcrumb(doc) if doc.data['layout'] == 'post'
   SeoHook.fix_tab(doc) if doc.is_a?(Jekyll::Document) && doc.collection.label == 'tabs'

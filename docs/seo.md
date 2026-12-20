@@ -17,11 +17,11 @@
 
 ## _plugins/seo-hook.rb
 
-補上 seo-tag 與主題沒處理的部分，逐項清單在檔頭註解：標籤頁 `noindex`、首頁的 `<title>`、文章列表、它的分頁與分類頁的標題與描述、tab 頁改回一般頁面、「關於」頁改成 `ProfilePage`、`ImageObject`、補上結構化資料欄位、`BreadcrumbList`、封面圖立即載入、viewport。檔頭沒寫到的細節：
+補上 seo-tag 與主題沒處理的部分，逐項清單在檔頭註解：標籤頁 `noindex`、首頁的 `<title>`、文章列表、它的分頁與分類頁的標題與描述、tab 頁改回一般頁面、「關於」頁改成 `ProfilePage`、`ImageObject`、補上結構化資料欄位、`BreadcrumbList`、封面圖立即載入。檔頭沒寫到的細節：
 
 - 文字樣板放在 `_data/locales/<lang>.yml` 的 `seo`，三個語系都要給。「彙整」與「分類」兩個 tab 沒有內文，描述也由這支 hook 補上，不然會沿用首頁的描述。分類頁保持可收錄。
 - tab 頁的 `og:title` 與 JSON-LD 的 `headline` 換成該語系的 tab 名稱。文章的 `publisher` 與作者相同。
-- JSON-LD 的修改都集中在 `structured_data`。hook 先解析 seo-tag 輸出的那段，改完欄位再寫回，沒有改動就保留原文，所以不受空白與鍵的順序影響。改了這部分後跑 `bundle exec ruby tools/test-json-ld.rb`，不必先建置。它把同一份資料寫成緊湊格式，以及加上空白、鍵的順序倒過來的格式，確認兩者結果相同，且只改了指定的欄位。`<title>`、封面、viewport 與 tab 頁的 meta 仍以精確字串比對改寫。
+- JSON-LD 的修改都集中在 `structured_data`。hook 先解析 seo-tag 輸出的那段，改完欄位再寫回，沒有改動就保留原文，所以不受空白與鍵的順序影響。改了這部分後跑 `bundle exec ruby tools/test-json-ld.rb`，不必先建置。它把同一份資料寫成緊湊格式，以及加上空白、鍵的順序倒過來的格式，確認兩者結果相同，且只改了指定的欄位。`<title>`、封面與 tab 頁的 meta 仍以精確字串比對改寫。
 - `BreadcrumbList`（首頁、分類、子分類、文章）與 `acquireLicensePage` 的語系前綴由 hook 以 `I18nHook.local_url` 補上，因為 polyglot 只改 `href`，而且它在 seo-hook 之後才執行，見 [hook 的執行順序](i18n.md#hook-的執行順序)。`tools/check-i18n.rb` 檢查前綴。
 - 每頁第一張封面（文章頁的預覽圖、文章列表第一張卡片）改成立即載入並加上 `fetchpriority="high"`，同時拿掉外層的 `shimmer`，因為主題的腳本只替 lazy 圖片補做「已載入」的檢查。使用 LQIP 的封面不處理。
 
