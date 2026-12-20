@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   封面範本，規則見 .claude/skills/post-images/SKILL.md。
-  複製到暫存目錄後改兩個地方：L 表、ACCENT。右側插畫是同一資料夾的 art.png，由 scripts/generate-art.sh 產生，三個語系共用。
+  複製到暫存目錄後改三個地方：L 表、ACCENT、PAPER。右側插畫是同一資料夾的 art.png，由 scripts/generate-art.sh 產生，三個語系共用。
   圖上所有文字都放在 L 表，字型才會先載入。再用 .claude/skills/post-images/scripts/render-image.sh 輸出三語 WebP。網址的 #zh-TW、#zh-CN、#en 決定語系，預設 zh-TW。
 -->
 <html lang="zh-TW">
@@ -19,6 +19,9 @@
     --clay: #A0574F;  --clay-tint: #E8BFB2;
     --plum: #655D8E;  --plum-tint: #D0C9E3;
     --blue: #456C8C;  --blue-tint: #BCD2E3;
+    --rust: #9E5329;  --rust-tint: #E9C3AC;
+    --olive: #566D36; --olive-tint: #CEDBB9;
+    --mauve: #8C4967; --mauve-tint: #E2C0CF;
     --mono: 'JetBrains Mono', var(--sans), monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -65,13 +68,38 @@ const L = {
   'en':    { sans: "'Noto Sans'", eyebrow: 'CLAUDE CODE · TUTORIAL', t1: 'Five features,', t2: 'five layers', tsize: 118,
              sub: 'What each layer stops, and what it misses', ssize: 42, chips: ['Tested on 2.1.332', 'Where settings go', '10 posts mapped'], csize: 26 },
 };
-// 強調色依文章的第一層分類決定，對照表在 .claude/skills/post-images/SKILL.md。
+// 強調色與底色紙張依主題與近期文章輪替決定，規則與對照表見 .claude/skills/post-images/SKILL.md。
 const ACCENT = 'sage';
+const PAPER = 'warm';
+
+const PAPERS = {
+  warm:  { paper: '#F5F2EA', paper2: '#EDE6D6', line: '#E2DDD3' },
+  mist:  { paper: '#EDF2F6', paper2: '#DDE6EE', line: '#D5DFE8' },
+  sage:  { paper: '#EEF3EF', paper2: '#DEE8E0', line: '#D5E0D7' },
+  sand:  { paper: '#F4EFE6', paper2: '#E9E0CF', line: '#E2D9C8' },
+  lilac: { paper: '#F2EFF6', paper2: '#E5DFEE', line: '#DDD6E8' },
+};
+const CHIP_TRIOS = {
+  sage:  ['sage',  'ochre', 'clay'],
+  ochre: ['ochre', 'blue',  'sage'],
+  clay:  ['clay',  'ochre', 'blue'],
+  plum:  ['plum',  'sage',  'ochre'],
+  blue:  ['blue',  'rust',  'sage'],
+  rust:  ['rust',  'blue',  'olive'],
+  olive: ['olive', 'ochre', 'plum'],
+  mauve: ['mauve', 'blue',  'ochre'],
+};
 
 const lang = decodeURIComponent(location.hash.slice(1)) || 'zh-TW', c = L[lang];
 const root = document.documentElement;
 root.lang = lang;
 root.style.setProperty('--sans', `${c.sans}, sans-serif`);
+const p = PAPERS[PAPER];
+if (p) {
+  root.style.setProperty('--paper', p.paper);
+  root.style.setProperty('--paper-2', p.paper2);
+  root.style.setProperty('--line', p.line);
+}
 root.style.setProperty('--accent', `var(--${ACCENT})`);
 root.style.setProperty('--accent-tint', `var(--${ACCENT}-tint)`);
 eyebrow.textContent = c.eyebrow;
@@ -80,7 +108,7 @@ t2.textContent = c.t2;
 document.querySelector('.title').style.fontSize = `${c.tsize}px`;
 sub.textContent = c.sub;
 sub.style.fontSize = `${c.ssize}px`;
-const ORDER = ['sage', 'ochre', 'clay'];
+const ORDER = CHIP_TRIOS[ACCENT] || ['sage', 'ochre', 'clay'];
 c.chips.forEach((text, i) => {
   const e = document.createElement('span');
   e.className = 'chip';
@@ -95,6 +123,8 @@ const loaded = family => [...document.fonts].some(f => f.family.replace(/["']/g,
 const texts = () => [...document.querySelectorAll('body *:not(script):not(style)')]
   .filter(e => !e.closest('.alert') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
 function check() {
+  if (!PAPERS[PAPER]) return `INVALID PAPER: "${PAPER}"`;
+  if (!CHIP_TRIOS[ACCENT]) return `INVALID ACCENT: "${ACCENT}"`;
   const missing = [c.sans.replace(/'/g, ''), 'JetBrains Mono'].filter(f => !loaded(f));
   if (missing.length) return `FONT MISSING: ${missing.join(', ')}`;
   const broken = [...document.images].find(i => !i.naturalWidth);
