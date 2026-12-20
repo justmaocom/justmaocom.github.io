@@ -62,50 +62,68 @@ description: 本站文章封面與文內插圖的風格規則與製作流程。�
 
 ## 風格的組成
 
-米白底、深灰藍字、五個低飽和的強調色。範本排的元件只有扁平的卡片、膠囊與箭頭，邊緣用細框線。插畫的規則在下一節。
+低飽和淺紙底、深灰藍字、八個低飽和的強調色。封面支援五種冷暖紙底以拉開首頁卡片色調；文內插圖固定用暖米紙（`warm`）。範本排的元件只有扁平的卡片、膠囊與箭頭，邊緣用細框線。插畫的規則在下一節。
 
 ### 顏色
 
 | Token | 色碼 | 用途 | 可以當字色 |
 | --- | --- | --- | --- |
-| `paper` | `#F5F2EA` | 整張圖的底色 | 否 |
-| `paper-2` | `#EDE6D6` | 封面右上角的裝飾圓 | 否 |
+| `paper` | `#F5F2EA`（預設 `warm`） | 整張圖的底色 | 否 |
+| `paper-2` | `#EDE6D6`（預設 `warm`） | 封面右上角的裝飾圓 | 否 |
 | `card` | `#FFFFFF` | 卡片、膠囊的底 | 否 |
-| `line` | `#E2DDD3` | 卡片與膠囊的框線 | 否 |
+| `line` | `#E2DDD3`（預設 `warm`） | 卡片與膠囊的框線 | 否 |
 | `ink` | `#24313B` | 大標、內文、結論膠囊的底、插畫的外框線 | 是 |
 | `ink-2` | `#5E6971` | 副標、說明文字、插圖的 eyebrow | 是 |
 | `mute` | `#9AA1A6` | 箭頭、中性卡片的頂條 | 否 |
-| `sage` | `#3A7569` | 強調色 | 是 |
-| `ochre` | `#876830` | 強調色 | 是 |
-| `clay` | `#A0574F` | 強調色 | 是 |
-| `plum` | `#655D8E` | 強調色 | 是 |
-| `blue` | `#456C8C` | 強調色 | 是 |
+| `sage` | `#3A7569` | 強調色（鼠尾草綠） | 是 |
+| `ochre` | `#876830` | 強調色（暖赭黃） | 是 |
+| `clay` | `#A0574F` | 強調色（陶紅） | 是 |
+| `plum` | `#655D8E` | 強調色（梅紫） | 是 |
+| `blue` | `#456C8C` | 強調色（石板藍） | 是 |
+| `rust` | `#9E5329` | 強調色（赤陶橘） | 是 |
+| `olive` | `#566D36` | 強調色（橄欖綠） | 是 |
+| `mauve` | `#8C4967` | 強調色（暮紫紅） | 是 |
 
-每個強調色都有一個淺色，名稱加上 `-tint`：`sage-tint` `#C1D6CA`、`ochre-tint` `#EDDDB5`、`clay-tint` `#E8BFB2`、`plum-tint` `#D0C9E3`、`blue-tint` `#BCD2E3`。
+每個強調色都有一個淺色，名稱加上 `-tint`：`sage-tint` `#C1D6CA`、`ochre-tint` `#EDDDB5`、`clay-tint` `#E8BFB2`、`plum-tint` `#D0C9E3`、`blue-tint` `#BCD2E3`、`rust-tint` `#E9C3AC`、`olive-tint` `#CEDBB9`、`mauve-tint` `#E2C0CF`。
+
+封面可另外切換 `PAPER` 底色預設（會同步切換 `--paper`、`--paper-2`、`--line`），共五組冷暖紙張：
+
+| `PAPER` | `--paper` | `--paper-2` | `--line` | 調性 |
+| --- | --- | --- | --- | --- |
+| `warm` | `#F5F2EA` | `#EDE6D6` | `#E2DDD3` | 經典暖米紙（文內插圖固定用這組） |
+| `mist` | `#EDF2F6` | `#DDE6EE` | `#D5DFE8` | 冷霧藍灰紙 |
+| `sage` | `#EEF3EF` | `#DEE8E0` | `#D5E0D7` | 淡鼠尾草紙 |
+| `sand` | `#F4EFE6` | `#E9E0CF` | `#E2D9C8` | 暖燕麥沙紙 |
+| `lilac` | `#F2EFF6` | `#E5DFEE` | `#DDD6E8` | 淡薰衣草灰紙 |
 
 - 淺色只當填色，例如封面左下角的裝飾圓、插畫的色塊。淺色上的字一律用 `ink`。
-- 「可以當字色」的顏色，在 `paper` 上的對比度都在 4.5 以上（`ink` 11.9、`ink-2` 5.0，強調色 4.6 到 5.4）。`mute` 只有 2.3，不能拿來寫字。
-- 強調色當底、上面放白字（例如插圖的 `tag`）時，對比度也在 4.5 以上。`mute` 當底放白字只有 2.6，不能當 `tag` 的底。
-- 輸出的 WebP 都是不透明的 `paper` 底，在網站的深色模式下也是一張完整的淺色圖。
+- 「可以當字色」的顏色，在五種 `PAPER` 底上的對比度都在 4.5 以上（`ink` ≥ 11.6、`ink-2` ≥ 4.9，八個強調色 4.52 到 5.62）。`mute` 只有 2.3，不能拿來寫字。
+- 強調色當底、上面放白字（例如插圖的 `tag`）時，對比度也在 5.1 以上。`mute` 當底放白字只有 2.6，不能當 `tag` 的底。
+- 輸出的 WebP 都是不透明的紙張底，在網站的深色模式下也是一張完整的淺色圖。
 
 圖上只用這張表的顏色。範本的 `:root` 定義了全部 token，畫圖時引用 token，不寫新的色碼。
 
-### 強調色依分類決定
+### 強調色與底色怎麼選
 
-分類強調色用在封面的三個地方：eyebrow、大標第二行、左下角裝飾圓。封面插畫的主色也要包含它。顏色依文章 `categories` 的第一層決定：
+封面的 `ACCENT` 與 `PAPER` **不鎖死在第一層分類**（因為 `AI` 文章佔多數，只看第一層會讓首頁連續多張都變成綠色暖底）。改依**二級主題或主角工具**挑選，並**避開最近 2 篇文章剛用過的 `ACCENT` 與 `PAPER`**：
 
-| 第一層分類 | 強調色 |
-| --- | --- |
-| `AI` | `sage` |
-| `資訊安全` | `clay` |
-| `軟體開發` | `blue` |
-| `軟體工程` | `ochre` |
+| 主題／二級分類／主角 | `ACCENT` 候選 | `PAPER` 候選 |
+| --- | --- | --- |
+| Claude Code／Anthropic 工作流 | `rust`、`sage`、`mauve` | `warm`、`sand`、`sage` |
+| Skills／Plugin／評測（eval）／規格 | `plum`、`ochre`、`mauve` | `lilac`、`sand`、`warm` |
+| 多 Agent／CLI／工作流工具（herdr、Codex、browser 等） | `blue`、`olive`、`sage` | `mist`、`sage`、`warm` |
+| 資訊安全／CVE／供應鏈／權限隔離 | `clay`、`rust`、`ochre` | `sand`、`warm`、`mist` |
+| 軟體開發／Web／架構／實作 | `blue`、`ochre`、`sage` | `mist`、`warm`、`sage` |
+| 軟體工程／方法論／文件維護 | `ochre`、`mauve`、`plum` | `sand`、`lilac`、`warm` |
 
-遇到表上沒有的第一層分類，先用還沒分配的 `plum`，並在表上補一列。
+挑選順序：
+1. 先看最近 2–3 篇已發布文章的封面，記下它們剛用過的 `ACCENT` 與 `PAPER`。
+2. 從上表對應主題的候選中，挑一個**和上一篇不同 `ACCENT` 且不同 `PAPER`** 的組合（冷暖底交替更好，例如上一篇 `warm` 這篇改 `mist` 或 `lilac`）。
+3. `ACCENT` 用在封面的三個地方：eyebrow、大標第二行、左下角裝飾圓；`cover.html` 的 `CHIP_TRIOS` 會自動讓第一個事實膠囊圓點跟著 `ACCENT`，其餘兩個配對比色。封面插畫的主色也用這個 `ACCENT`。
 
-插圖的卡片與事實膠囊的色點不跟分類走。並列的項目要分顏色時，依 `sage`、`ochre`、`clay`、`plum`、`blue` 的順序取色。一張圖最多四個主色，插畫也一樣。
+插圖（`figure.html`）固定使用 `warm` 底，卡片與事實膠囊的色點不跟分類走。並列的項目要分顏色時，依 `sage`、`ochre`、`clay`、`plum`、`blue`（有需要再接 `rust`、`olive`、`mauve`）的順序取色。一張文內插圖最多四個主色。
 
-插畫、插圖與 Mermaid 圖裡有「通過」與「失敗」時，固定用 `sage` 表示通過、`clay` 表示失敗、風險或被擋下，不受順序影響。這個意思只在插畫、插圖與 Mermaid 圖裡成立。資訊安全文章的大標用 `clay`，不代表失敗。
+插畫、插圖與 Mermaid 圖裡有「通過」與「失敗」時，固定用 `sage` 表示通過、`clay` 表示失敗、風險或被擋下，不受順序影響。這個意思只在插畫、插圖與 Mermaid 圖裡成立。資訊安全文章的大標用 `clay`，不代表失敗。Mermaid 僅用核心語意色，新增封面色票與紙底時不需修改 `assets/js/mermaid-render.js`。
 
 ### 字型
 
@@ -127,7 +145,8 @@ description: 本站文章封面與文內插圖的風格規則與製作流程。�
 - 極簡、幾何、像工程圖一樣乾淨的線條，用概念隱喻說明想法。
 - 清楚的 `ink` 外框線、扁平色塊，色塊內有很淡的印刷顆粒。
 - 調性成熟、理性、克制，可以有一點幽默。
-- 一張圖用 3 到 4 個主色，從五個強調色挑，可以加上它們的淺色與白色。色彩低飽和，整張圖沒有漸層。
+- **封面插畫走「單主色」**：以該篇的 `ACCENT` 為主色，搭配它的 `-tint`、白色與 `ink`。只有概念本身需要對比（例如安全 vs 風險）時才多加 1 個輔色（最多 2 個強調色），讓每張封面的色調主次分明。
+- **文內插圖插畫**可用 1 到 3 個強調色（最多 4 個），從八個強調色挑，加上它們的淺色與白色。色彩低飽和，整張圖沒有漸層。
 - 需要人物時，畫成沒有五官細節的扁平人形。
 - 風格一致，構圖各自設計。同一系列可以共用一個母題，例如同一種物件，但每張的構圖不同。
 
@@ -221,7 +240,7 @@ eyebrow 寫 `<主角> · <文章類型>`。主角是工具或產品，CVE 文章
 
 副標是一行，補充大標沒說的範圍，繁中約 18 字、英文約 45 字元以內。
 
-事實膠囊最多三個，排成一行，寫讀者在意的事實，例如實測的版本號、文章附了什麼。色點依序是 `sage`、`ochre`、`clay`。英文三個加起來約 48 字元以內放得下，最後以寬度檢查為準。
+事實膠囊最多三個，排成一行，寫讀者在意的事實，例如實測的版本號、文章附了什麼。色點依 `cover.html` 的 `CHIP_TRIOS[ACCENT]` 自動配對，第一個圓點與該篇 `ACCENT` 同色。英文三個加起來約 48 字元以內放得下，最後以寬度檢查為準。
 
 ### 縮圖
 
@@ -318,7 +337,7 @@ bash .claude/skills/post-images/scripts/frame-screenshot.sh <暫存目錄>/<name
 
    slug 用 front matter 裡 `media_subpath` 的資料夾名。還沒有 `media_subpath` 時，用檔名去掉日期的部分，例如 `2026-11-29-claude-code-complete-guide.md` 的 slug 是 `claude-code-complete-guide`。
 
-2. 列出要畫的圖：封面一張，插圖依「哪些圖要畫」逐節判斷種類與畫法。使用者指定了要畫哪幾張，就照使用者的。
+2. 列出要畫的圖：封面一張，插圖依「哪些圖要畫」逐節判斷種類與畫法。使用者指定了要畫哪幾張，就照使用者的。同時依「強調色與底色怎麼選」先決定這張封面的 `ACCENT` 與 `PAPER`（避開最近 2 篇已用過的組合）。
 
 3. 把範本複製到暫存目錄：
 
@@ -333,36 +352,36 @@ bash .claude/skills/post-images/scripts/frame-screenshot.sh <暫存目錄>/<name
 
    - Concept：用什麼隱喻說明文章的哪個觀點。
    - 畫面：有哪些物件，它們的關係與動作。
-   - Main colors：3 到 4 個主色的色碼，各自用在哪裡。
+   - Main colors：封面寫 1 個主色（與 `ACCENT` 相同）和它的淺色，必要時最多加 1 個輔色；文內插圖寫 1 到 3 個色碼，各自用在哪裡。
 
-   風格、底色、無字與禁用元素由腳本附上。例如封面的 `<暫存目錄>/<slug>/cover-prompt.txt`：
+   風格、底色、無字與禁用元素由腳本附上。例如封面的 `<暫存目錄>/<slug>/cover-prompt.txt`（假設選用 `blue` + `mist`）：
 
    ```text
    Concept: a coding agent's safety comes from five different features, each guarding its own layer, and none of them catches everything. Show five flat sieve trays stacked vertically with a small gap between them, each tray with a different mesh pattern. A few small round and square pebbles fall from above. Each tray catches some pebbles and lets others drop through to the next tray. Only one tiny pebble reaches the bottom.
-   Main colors: sage #3A7569 (the trays), ochre #876830 (the round pebbles), clay #A0574F (the square pebbles), with their light tints.
+   Main colors: slate blue #456C8C and its light tint #BCD2E3 (the trays and frame), with white and #24313B outlines; small accents in clay #A0574F only for the single pebble that slips through.
    ```
 
-   產生插畫。封面範本讀同一資料夾的 `art.png`：
+   產生插畫。封面範本讀同一資料夾的 `art.png`，最後一個參數傳入和 `PAPER` 相同的預設名稱（或 `#RRGGBB` 色碼，省略時預設為 `warm` `#F5F2EA`）：
 
    ```bash
-   bash .claude/skills/post-images/scripts/generate-art.sh <暫存目錄>/<slug>/cover-prompt.txt <暫存目錄>/<slug>/art.png portrait
+   bash .claude/skills/post-images/scripts/generate-art.sh <暫存目錄>/<slug>/cover-prompt.txt <暫存目錄>/<slug>/art.png portrait mist
    ```
 
-   插圖改用 `landscape`，輸出檔名用插圖名稱，例如 `<暫存目錄>/<slug>/hook-timing-art.png`。每張約一到兩分鐘。底色離 `paper` 太遠或去背失敗時，腳本會報錯，改寫提示詞重跑。
+   插圖改用 `landscape`（不傳第四個參數，固定用 `warm`），輸出檔名用插圖名稱，例如 `<暫存目錄>/<slug>/hook-timing-art.png`。每張約一到兩分鐘。底色離目標色太遠或去背失敗時，腳本會報錯，改寫提示詞重跑。
 
 5. 用 Read 看每張插畫的原圖 `<name>.raw.png`，例如 `<暫存目錄>/<slug>/art.raw.png`。有下列任一情況就改提示詞重畫：
 
    - 有字、字母、數字，或像字的筆畫。
    - 有「不要畫的東西」裡的元素。
    - 畫了文章沒提到的元件、流程或結論，或看不出和文章的關係。
-   - 主色超過四個，或用了色票以外的色相。
+   - 封面插畫用了超過 2 個強調色（或沒有以 `ACCENT` 為主色），或用了色票以外的色相。
    - 縮小後認不出主體。
 
    同一張重畫三次還不行，停下來回報使用者。
 
 6. 改 HTML：
 
-   - 封面改兩個地方：`L` 表的三語文案與 `ACCENT`（依分類表）。
+   - 封面改三個地方：`L` 表的三語文案、`ACCENT`、`PAPER`（依「強調色與底色怎麼選」）。
    - 概念圖、情境圖：`#body` 只放 `<img class="art" src="hook-timing-art.png" alt="">`，清空 `drawExtras()`。`L` 表只留 `sans`、`eyebrow`、`title`、`caption`。
    - 比較圖、技術圖改標著「這張範例專用」的四個地方：`<style>` 最後的版面 CSS、`L` 表、`COLORS` 與 `#body` 的 HTML，以及 `drawExtras()`。主體外沒有線條時，把 `drawExtras()` 清空。
 
