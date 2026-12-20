@@ -22,18 +22,24 @@ faq:
     answer: "Since 2.1, openspec init installs globally by default. Add --scope project if you want the skill version to follow the repo, so teammates get the skills when they clone it."
 ---
 
-Superpowers and mattpocock/skills both write a spec before the AI builds anything, so what does OpenSpec add? I ran two changes with OpenSpec 2.4.1 on a small project, and the difference is in the last step, archive. It merges the change's spec into a main spec under `openspec/specs/`, and the next change edits entries in that spec.
+When I asked Claude Code to fix a bug in my filename generator's `--max-length` option, it pointed me to a rule it had written when we added the option. The rule already said what to do with an invalid value. All we needed to do was define an upper limit and spell out what the user should see if they exceeded it.
 
-The other two packs write a spec for one change, and it stays with that change. They never merge into a single spec. So before you decide whether OpenSpec's extra step is worth it, ask whether your project keeps changing the same behavior.
+I ran both changes with OpenSpec 2.4.1. The first added a length limit to a filename generator. The second fixed a bug in that new option. My test suite grew from 21 tests to 24, but the spec still had seven requirements. We'd revised one of them.
 
-OpenSpec is an open source spec workflow from Fission AI. It has an `openspec` CLI and a set of skills. Once installed, your coding agent (an AI that edits files and runs commands on its own) first writes each change as four documents, then builds from the task list in them.
+When I chose to sync during the first `archive` step, OpenSpec merged the requirements into a main spec under `openspec/specs/`. That's where Claude Code found the rule on the second run.
+
+Superpowers and mattpocock/skills also write specs before the AI starts coding, but each change gets its own document. Whether I'd spend the extra time maintaining a main spec depends on how often I expect to revisit the same rules.
+
+OpenSpec is an open source tool from Fission AI. It combines a command-line interface (CLI) called `openspec` with a set of skills. The skills guide your coding agent (an AI that edits files and runs commands on its own) through writing a proposal, a spec, a design and a task list. The agent then works through that list.
 
 > This post covers OpenSpec [v2.4.1](https://github.com/Fission-AI/OpenSpec/releases/tag/v2.4.1), released on 2026-12-12. I tested it on 2026-12-20 with Claude Code 2.1.353 and Opus 5.5.
 {: .prompt-info }
 
-## Since 2.0, the `/opsx:` Commands Are Skills With New Names
+## What replaced `/opsx:propose` in OpenSpec 2.0?
 
-Tutorials written before 2.0 use `/opsx:propose`, and so does the old `docs/` folder in the OpenSpec repo. Version 2.0, released on 2026-11-11, removed those command files. Skills now do the same work. The [upgrade guide](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/help/upgrade-to-2.md) maps them like this:
+If you're following an older tutorial that tells you to run `/opsx:propose`, type `/openspec-propose` in Claude Code or `$openspec-propose` in Codex.
+
+You'll still see the old commands in the OpenSpec repo's `docs/` folder. Version 2.0, released on 2026-11-11, removed the command files. The [upgrade guide](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/help/upgrade-to-2.md) lists the skill that took over each command's job.
 
 - `/opsx:propose` → `openspec-propose`
 - `/opsx:apply` → `openspec-apply-change`
@@ -42,30 +48,32 @@ Tutorials written before 2.0 use `/opsx:propose`, and so does the old `docs/` fo
 - `/opsx:update` → `openspec-update-change`
 - `/opsx:sync` → `openspec-sync-specs`
 
-Type `/openspec-propose` in Claude Code to call a skill. In Codex, write `$openspec-propose`.
+The default core profile includes those six workflows and a seventh skill, `openspec`, that routes requests.
 
-The skills also moved. 2.0 keeps one copy in `.agents/skills/`, and tools like Claude Code get links to it. Running `openspec update` in a 1.x project switches it to the new layout. It replaces each built-in skill folder whole, so save any edits you made first.
+As of 2.0, OpenSpec keeps a single copy of each skill in `.agents/skills/`. Tools like Claude Code link to that copy.
 
-The default core profile installs 6 workflows: explore, propose, apply, update, sync and archive. Add the `openspec` skill that routes requests, and you get 7.
+If you're upgrading a 1.x project, **back up any changes you've made to the built-in skills** before running `openspec update`. The update removes the old command files and replaces each built-in skill directory as it switches to the new layout.
 
-## Install With `--scope project` to Keep the Skills in the Repo
+## Install the CLI and choose where to keep the skills
 
-The npm package needs Node.js 22.20 or newer. I installed it with npm:
+You'll need Node.js 22.20 or later. I installed the OpenSpec CLI with npm.
 
 ```bash
 npm install -g @fission-ai/openspec@latest
 ```
 
-Next, initialize the project root. Since 2.1, `openspec init` installs the skills globally in `~/.agents/skills/` by default, so every project on the machine uses them. I wanted the skill version to follow the repo, so teammates get the skills when they clone it. So I added `--scope project`:
+Next, switch to the root of your project. Since 2.1, `openspec init` has installed skills globally by default, under `~/.agents/skills/`. All projects on the machine can share them.
+
+I wanted my teammates to get the same version of the skills when they cloned the repo, so I added `--scope project`.
 
 ```bash
 openspec init --scope project --tools claude
 ```
 
-![Actual terminal output: openspec init creates the structure, writes 7 skills to .agents/skills/ (also in .claude/skills/), uses openspec/config.yaml as the config, and ends by saying it saved skillsScope: project and that you should commit it for your team](term-init.webp){: w="885" h="596" }
-_init writes 7 skills and a config file (actual output)._
+![The terminal shows openspec init installing seven skills in .agents/skills/ (also in .claude/skills/) and saving skillsScope: project in openspec/config.yaml. It prompts me to commit the configuration for my team.](term-init.webp){: w="885" h="596" }
+_The seven skills and the configuration file created by `openspec init` (actual output)._
 
-The choice is saved in `openspec/config.yaml`. Commit it, and teammates aren't asked again when they run `openspec update`. After init, the layout looks like this:
+OpenSpec saves that choice in `openspec/config.yaml`. Commit the file so your teammates won't have to choose a scope when they run `openspec update`. Here's what initialization added to my project.
 
 ```text
 post-filename/
@@ -78,17 +86,17 @@ post-filename/
         └── archive/      finished changes
 ```
 
-The CLI sends anonymous usage stats by default. Per the [README](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/README.md#other), it sends only command names and the version. To turn it off, set this environment variable in your shell:
+By default, the OpenSpec CLI sends anonymous usage statistics. According to the [README](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/README.md#other), these include only command names and the version. To turn reporting off, set this environment variable in your shell.
 
 ```bash
 export OPENSPEC_TELEMETRY=0
 ```
 
-## One Change Takes Four Steps, and the Spec Ends Up in `openspec/specs/`
+## The first change limits the length of a filename
 
-I tested with `post-filename`, a small tool I wrote that turns a post title and date into a Jekyll post filename. For example, `Hello World!` and `2026-12-20` become `2026-12-20-hello-world.md`. It has a CLI and 5 tests, and no dependencies.
+I tried OpenSpec on `post-filename`, a little tool I wrote to generate Jekyll filenames. Give it the title `Hello World!` and the date `2026-12-20` and you get `2026-12-20-hello-world.md`. It has a CLI, five tests and no dependencies.
 
-The feature to add was `maxLength`, so long titles give shorter filenames. OpenSpec calls each unit of work a change, and each change goes through these steps:
+Long titles make for long filenames. I wanted a `maxLength` option so callers could set a limit. In OpenSpec terms, adding that option is one *change*. Here's how I took it from a proposal through review, implementation and archiving.
 
 ```mermaid
 flowchart LR
@@ -101,38 +109,43 @@ flowchart LR
   S -.->|Next propose reads| P
 ```
 
-The delta in the diagram is what this change adds, removes or modifies in the spec. It lives in the change folder. Archive merges the delta into the main spec, so the main spec always describes what the code does now.
+The *delta* in the diagram is the set of additions, edits and deletions you're proposing to the spec. It lives in the folder for that change. If you choose to sync when you archive the change, OpenSpec merges the delta into the main spec. That's the file the agent can consult next time.
 
-The terminal screenshots are images rendered from the recorded screen text. I removed Claude Code's header, input box and status line, and had it reply in English. The rest is raw output.
+I rendered the terminal screenshots from recorded screen text. I asked Claude Code to reply in English and removed its header, input box and status line. The rest is the original output.
 
-## propose: Two Questions, Then Four Documents
+## Propose the change and decide what counts toward the limit
 
-In Claude Code, type:
+I started with this request in Claude Code.
 
 ```text
 /openspec-propose add a maxLength option so long titles give shorter filenames
 ```
 
-It read 6 files and ran 2 commands. Then it asked me two things: should the limit count only the slug (the part of the filename made from the title) or the whole filename, and should the CLI get a flag too.
+Claude Code read six files, ran two commands and asked me two questions. I took its recommendation both times.
+
+1. **Should the limit apply to the whole filename or just the slug?** I chose the slug (the part of the filename made from the title). In this example that's `hello-world`. The date prefix and `.md` add another 14 characters.
+2. **Should the CLI support the option too?** Yes. That gave me `maxLength` in the function call and `--max-length` on the command line.
 
 ![Actual terminal output: propose asks what maxLength should count. Option one, marked recommended, counts only the slug, so the full filename is at most maxLength plus 14 characters. Option two counts the whole filename and rejects values of 15 or less](term-propose-question.webp){: w="973" h="497" }
-_propose first asks which part the limit counts (actual output)._
+_Claude Code shows how the two limits would affect the same filename._
 
-I picked the recommended answer for both. After 2 minutes 38 seconds, it wrote four documents in `openspec/changes/add-max-length-option/`, with the spec under `specs/post-filename/`:
+The proposal took 2 minutes 38 seconds. Claude Code wrote four documents in `openspec/changes/add-max-length-option/`. The spec is in the subdirectory `specs/post-filename/`.
 
 | File | Lines | Contents |
 | --- | --- | --- |
-| `proposal.md` | 30 | Why and what |
-| `spec.md` | 104 | 7 requirements |
-| `design.md` | 65 | 5 decisions |
-| `tasks.md` | 28 | 8 tasks |
+| `proposal.md` | 30 | What to change and why |
+| `spec.md` | 104 | 7 requirements with example scenarios |
+| `design.md` | 65 | 5 technical decisions |
+| `tasks.md` | 28 | 8 implementation and verification tasks |
 
-Its report lists my two choices apart from the details it decided on its own. For example, it chose to write its own argument parser instead of Node's built-in `util.parseArgs`. The built-in one would treat a title that starts with a dash, like `"-5 Tips"`, as a flag.
+The report separated my two choices from the decisions Claude Code made on its own. One of those concerned titles like `"-5 Tips"`. Node's built-in `util.parseArgs` would interpret the leading dash as the start of a flag, so Claude Code planned to write a small parser to keep those titles working.
 
-![Actual terminal output: the report lists my two choices, then the behavior it chose itself: off by default, words aren't split, bad values throw a TypeError, its own parser keeps -5 Tips working as a title, slugify stays the same. It ends by describing each of the four files](term-proposed.webp){: w="971" h="820" }
-_It lists the behavior it chose itself, for me to review (actual output)._
+![Claude Code lists my two choices, then its own decisions. The limit defaults to off. The tool keeps whole words unless the first word alone is too long. The library throws a TypeError for invalid values. A custom parser preserves titles like -5 Tips and slugify stays unchanged. The report ends with a summary of the four files.](term-proposed.webp){: w="971" h="820" }
+_I could review Claude Code's decisions before it wrote any code._
 
-Each requirement in `spec.md` states a rule with SHALL, followed by testable scenarios written as WHEN and THEN. Everything in this delta is new, so it sits under `## ADDED Requirements`. Here is one requirement:
+All seven requirements were new, so they went under `## ADDED Requirements` in `spec.md`. Each uses `SHALL` to state a rule, then `WHEN` and `THEN` to give an input and the expected result.
+
+Take `hello-world`. Counting the hyphen, that's 11 characters. With a limit of 10, the last word won't fit. The example below tells us to drop `world` entirely, leaving `hello`.
 
 ```markdown
 ### Requirement: Shortening keeps whole words
@@ -143,45 +156,54 @@ When the slug is longer than the limit, the builder SHALL keep the longest run o
 - **THEN** the result is `2026-12-20-hello.md`
 ```
 
-The project had no specs at all. Even so, `proposal.md` says this change specifies only the new length limit, and it didn't also write down the existing slug and date rules. That matches the [official advice for existing projects](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs/existing-projects.md): write specs only for the behavior you are changing, and don't back-fill the whole system. The docs' reason is that back-filled specs go stale, because no change pushes them to stay current.
+The project had no spec when I started. The approach in `proposal.md` matches the [official advice for existing projects](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs/existing-projects.md). The proposal covered only the new length limit. It left the existing slug and date rules alone. The docs explain that specs written in advance can quickly go stale if nobody revisits them.
 
-I reviewed in the order the [quickstart](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/start/quickstart.md#step-4-apply) gives. First read `specs/` and ask whether you'd accept these requirements as done. Then check that `tasks.md` covers the spec and nothing more. To change something, edit the files or tell the AI what's wrong, and it revises them. This time I read them and changed nothing.
+### Review the spec before the task list
 
-## apply: Start a New Session and Check Off `tasks.md`
+I followed the [quickstart](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/start/quickstart.md#step-4-apply) and read the change's `specs/` directory first. Would I accept the feature if it did exactly what these scenarios described? For instance, was `2026-12-20-hello.md` really the filename I wanted at a limit of 10?
 
-The quickstart suggests running apply in a new session, so implementation starts from a clean context. I ran `/clear` first, then typed:
+Then I checked `tasks.md` for missing work and anything outside the spec. You can edit the files directly or tell the agent what to revise. This time I left them as they were.
+
+## Apply the change in a fresh session
+
+The quickstart recommends starting a new session so the agent can work from the reviewed files with a clean context. I ran `/clear`, then gave the apply skill the name of the change folder.
 
 ```text
 /openspec-apply-change add-max-length-option
 ```
 
-It ran the existing tests first as a baseline. Then it wrote code in the order of `tasks.md` and checked off each task as it finished. After 2 minutes 48 seconds, all 8 tasks were done, the tests went from 5 to 21, and `openspec validate --strict` passed.
+Claude Code ran the five existing tests to establish a baseline, then worked through `tasks.md` in order, checking off each task as it went. It finished all eight in 2 minutes 48 seconds. All 21 tests passed under `npm test`, and `openspec validate --strict` passed too.
 
-![Actual terminal output: Implementation complete, 8/8 tasks done, a line for each task from 1.1 to 3.1, ending with all 21 npm test tests passing and openspec validate --strict reporting the change as valid](term-applied.webp){: w="972" h="638" }
-_apply reports on all 8 tasks (actual output)._
+![The implementation report lists all eight completed tasks, from 1.1 to 3.1. All 21 tests passed and openspec validate --strict found the change valid.](term-applied.webp){: w="972" h="638" }
+_The report shows what changed for each of the eight tasks._
 
-I used Claude Code's acceptEdits mode, so file edits needed no confirmation. But every `npm test` or `node` run asked for approval, about a dozen times during apply. Picking `Yes, and don’t ask again for: npm test *` in the prompt cuts that down.
+I used Claude Code's `acceptEdits` mode, so file edits went through automatically. I still had to approve every `npm test` and `node` invocation, about a dozen prompts in all. Choosing `Yes, and don’t ask again for: npm test *` cuts down on those prompts.
 
-The report ended with a "Things to know when reviewing" section listing three points. One was a gap: a `--max-length` value hundreds of digits long becomes `Infinity` and ends in a stack trace (the call log a program prints when it crashes). The design listed that kind of error as out of scope, so it didn't fix it.
+Even with all 21 tests passing, Claude Code flagged three issues under “Things to know when reviewing”. One of them gave me my second change.
 
-apply doesn't commit. I read the diff and committed it myself.
+Pass a large enough number to `--max-length` and it converts to `Infinity`. The CLI then prints a stack trace (the call log a program prints when it crashes). The design had left that case out of scope, so Claude Code left it unfixed.
 
-## archive: Merge the Delta Into the Main Spec, Then File the Change
+The apply skill doesn't commit changes. I reviewed the diff and committed the code myself.
 
-Once every task is checked off, type:
+## Archive the change and choose whether to sync
+
+With all eight tasks checked off, I ran the archive skill.
 
 ```text
 /openspec-archive-change add-max-length-option
 ```
 
-It first confirms that all 4 documents and 8 tasks are complete. Then it asks whether to sync the delta into the main spec. The second option only moves the folder and leaves `openspec/specs/` empty.
+Claude Code checked that all four documents and eight tasks were complete. Then it asked how to archive the change. The first two choices have different consequences for the next proposal.
+
+- **Sync now** merges the seven requirements into the main spec before moving the change folder.
+- **Archive without syncing** moves the folder only. Since this project started without a spec, `openspec/specs/` would still be empty.
 
 ![Actual terminal output: archive confirms the 4 artifacts and 8 tasks are complete, compares the delta with the main spec, then asks how to archive: sync now (recommended), archive without syncing, or cancel](term-archive-sync.webp){: w="972" h="761" }
-_archive first asks whether to sync the main spec (actual output)._
+_This is where I chose to make the requirements available to the next proposal._
 
-I chose to sync. It then called another skill, `openspec-sync-specs`, so Claude Code asked once whether to allow that skill. After the sync, it checked the result with `openspec validate --specs` and moved the change folder into the archive. That took 49 seconds.
+I chose to sync. Claude Code asked me to approve one more skill, `openspec-sync-specs`. After syncing, it ran `openspec validate --specs` and moved the change folder into the archive. The whole step took 49 seconds.
 
-The main spec is the delta itself. Only the title at the top changed, and `## ADDED Requirements` became `## Requirements`. It has 7 requirements and 19 scenarios, and `openspec/` now looks like this:
+I now had two files named `spec.md`. The one under `specs/` was the main spec, with seven requirements and 19 scenarios. The archived copy preserved the original delta. On this first sync, only the file title and one heading changed. In the main spec, `## ADDED Requirements` became `## Requirements`.
 
 ```text
 openspec/
@@ -195,26 +217,30 @@ openspec/
         └── specs/post-filename/spec.md
 ```
 
-Per the [official review guide](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/guides/review-the-plan.md#review-the-results), archive doesn't check whether tests passed, and a checked task doesn't prove a test passed. If test results must gate a release, enforce that in CI or your release process. archive doesn't commit either.
+The [official review guide](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/guides/review-the-plan.md#review-the-results) points out that a check mark on a task tells you nothing about whether its tests passed. The archive skill doesn't check test results or commit changes. If passing tests are a release requirement, enforce that in CI or your release process.
 
-## The Second Change: MODIFIED Rewrites One Requirement in the Main Spec
+## The second change revises one of the seven requirements
 
-With a main spec in place, the next change can show how specs accumulate. I took the gap from apply's report and proposed a new change:
+I went back to the stack trace from the first run. I wanted the CLI to handle an oversized number the same way it handled any other invalid value for `--max-length`.
 
 ```text
 /openspec-propose --max-length with a huge number like 1e400 digits crashes with a stack trace. It should fail with the same clean flag error as other bad values.
 ```
 
-It reproduced the problem first: a value of 309 or more digits becomes `Infinity`. Then it asked two questions. The first was whether the upper bound should be 2^53−1, or whether to reject only values that overflow. The second said it had found two other inputs that also print a stack trace, and asked whether to fix them too.
+Claude Code reproduced the crash. An integer can overflow to `Infinity` once it reaches 309 digits. Should the CLI reject only values that overflow, or set the cap at 2⁵³ − 1, JavaScript's largest safe integer?
+
+Claude Code also found that a malformed date (`2026-1-1`) and a title with no letters or digits (`!!!`) both triggered a stack trace. It asked if I wanted to fix those too.
 
 ![Actual terminal output: propose reports two other inputs that also crash with a stack trace, a malformed date and a title with no letters or digits, and asks whether to fix them too, recommending only --max-length](term-second-question.webp){: w="973" h="428" }
-_It found problems outside the scope and recommended leaving them for later (actual output)._
+_Claude Code recommended keeping this fix to `--max-length`._
 
-I picked the recommended answer for both, so the new `proposal.md` lists the other two problems as out of scope.
+I took both recommendations. The fix covered only `--max-length`, which would accept integers from 1 through 9007199254740991. The new `proposal.md` recorded the other two problems as out of scope.
 
-The proposal's "Modified Capabilities" names the existing requirement to change: "CLI rejects an invalid flag value". It could point to that requirement because the main spec now exists.
+Under “Modified Capabilities,” the proposal named the existing requirement “CLI rejects an invalid flag value.” The first version called for a positive integer. Now the rule also needed an upper bound and an explicit ban on printing a stack trace for a bad flag value.
 
-This delta sits under `## MODIFIED Requirements`. It rewrites the whole requirement, copies the 3 old scenarios, and adds 3 new ones. apply took 54 seconds, and the tests grew to 24. archive took 46 seconds and changed only that one requirement in the main spec:
+Under `## MODIFIED Requirements`, Claude Code wrote out the full revised requirement. It kept the three original scenarios and added three more to cover the largest accepted value, one above it, and a 1 followed by 400 zeros.
+
+Applying the change took 54 seconds and brought the test count to 24. Archiving it took 46 seconds. Here's the entire diff for the main spec.
 
 ```diff
 @@ -89,7 +89,7 @@ The command-line tool SHALL accept a `--max-length <n>` flag, also written `--ma
@@ -243,7 +269,7 @@ This delta sits under `## MODIFIED Requirements`. It rewrites the whole requirem
 +- **THEN** it prints `2026-12-20-hello-world.md` and exits with status 0
 ```
 
-There are still 7 requirements:
+All three new scenarios belong to the same existing requirement. That's why `openspec list --specs` still reports seven.
 
 ```text
 $ openspec list --specs
@@ -251,29 +277,29 @@ Specs:
   post-filename     requirements 7
 ```
 
-The proposals and designs of both changes stay in `changes/archive/`, each recording why the change was made. To know what the code does now, you only read `openspec/specs/`.
+To check what values `--max-length` accepts today, I can open `openspec/specs/post-filename/spec.md`. To find out why the first change left overflow unhandled, I can go back to `openspec/changes/archive/`. Both proposals and their designs are still there.
 
-## Compared With Superpowers and mattpocock/skills: What Happens After the Spec Is Written
+## When is a main spec worth maintaining?
 
-The planning step looks alike in all three. Each reads the repo, asks questions, then writes a plan. Like Superpowers, OpenSpec's propose also lists the details it decided on its own. The difference is where the spec lives once it's written:
+OpenSpec, Superpowers and mattpocock/skills all start by reading the repo, asking questions and writing a plan. Like Superpowers, OpenSpec also calls out decisions the agent made on its own. Where the three differ is what you have to work with the next time a rule changes.
 
-| | Spec | Next time |
+| Tool | Where the spec lives | When the same rule changes again |
 | --- | --- | --- |
-| OpenSpec | Main spec | Edits it |
-| Superpowers | Per change | Adds one |
-| mattpocock | Issue/file | Adds one |
+| OpenSpec | Main spec after sync | Revise the existing requirement |
+| Superpowers | Dated design document | Write a new design document |
+| mattpocock/skills | Issue or Markdown file | Write a new spec |
 
-In the table, mattpocock means mattpocock/skills. Superpowers writes each design as a dated file under `docs/superpowers/specs/`, one per change. mattpocock/skills' `to-spec` publishes the spec to your issue tracker, or writes it as a Markdown file in the project folder, depending on your setup.
+Superpowers keeps a dated file for each change under `docs/superpowers/specs/`. The `to-spec` skill in mattpocock/skills publishes to your issue tracker or writes a Markdown file in the project, depending on your configuration.
 
-With those two, to learn what the code does now, you read the code or flip through several dated documents. With OpenSpec, the main spec is the answer, and the second propose used it to find which requirement to change.
+With either of those, I'd have to read the code or work through several documents to reconstruct the current rules. With OpenSpec, Claude Code found the rule for invalid values in the main spec as soon as I proposed the second change.
 
-The strongest objection is that tests already describe the behavior, so the main spec is one more document to keep in sync. I think that's half right.
+If the tests already describe the behavior, isn't a main spec just one more file to keep in sync? I think that's half right.
 
-This time, apply wrote 16 tests from the scenarios in the spec. What the spec adds is the rules in plain language, plus the reason for each change in the archive. But if anyone changes the code without going through OpenSpec, the main spec falls behind, and archive won't notice.
+On the first run, Claude Code wrote 16 new tests based on the scenarios in the spec. What I get from the main spec is a plain-language account of the rules. The archive tells me why they changed. The catch is that anyone can change the code outside OpenSpec and leave the spec out of date. The archive step won't catch that.
 
-I'd use OpenSpec on a project that keeps changing the same behavior, such as the flag rules of a CLI tool. For a small feature you'll change once and never touch again, just ask the AI to build it. The three steps of my first change alone took over 6 minutes.
+I'd use OpenSpec for rules I expect to revisit, like the values a CLI flag accepts. For a small feature I'll touch once, I'd just ask the AI to build it. Proposing, applying and archiving that first change took over six minutes on their own.
 
-To try it, pick a small feature you'll change again, and propose a second change after the first archive. If propose names the requirement in the main spec that it will change, the spec is accumulating.
+To try it yourself, pick a small feature you expect to change again. Sync the spec when you archive the first change. Then propose the next one and see if the agent can point to the exact requirement it needs to revise.
 
 ## FAQ
 

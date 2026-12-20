@@ -22,18 +22,24 @@ faq:
     answer: "从 2.1 起，openspec init 默认装在全局。想让 skill 的版本跟着 repo 走，队友 clone 下来就能用，就加上 --scope project。"
 ---
 
-Superpowers 和 mattpocock/skills 都会先写规格再让 AI 实现，那 OpenSpec 多做了什么？我用 OpenSpec 2.4.1 在一个小项目里连跑两次改动，差别出在最后一步 archive。它把这次的规格合进 `openspec/specs/` 里的主规格，下一次改动直接改写其中的条目。
+给生成文件名的工具加一个长度限制，需要写几条需求？我用 OpenSpec 2.4.1 在 Claude Code 里试了一次，写了 7 条。接着我又改了同一个参数的取值范围。测试从 21 个增加到 24 个，需求还是 7 条。
 
-另外两套的规格只描述一次改动，写完就留在那次改动里，不会合成一份。所以要判断 OpenSpec 值不值得多走这一步，得先看你的项目会不会反复修改同一块行为。
+第二次提案时，Claude Code 找到了上次写的那条规则，里面已经规定了参数值无效时该怎么报错。这次只要更新这条规则，再补上几个例子就行了。
 
-OpenSpec 是 Fission AI 开源的规格流程工具。它由一个 `openspec` CLI 和一组 skill 组成。装好之后，coding agent（会自己改文件、运行命令的 AI）会先把每次改动写成四份文档，再按其中的任务清单实现。
+第一次归档（archive）时，我选择了同步。OpenSpec 把这次写的需求合并到 `openspec/specs/` 下的主规格里，供下次提案时查阅。
+
+Superpowers 和 mattpocock/skills 也会先写规格再让 AI 写代码，但每次改动各写一份。要不要多花时间维护主规格，我会看以后还会不会反复改同一条规则。
+
+OpenSpec 是 Fission AI 开源的工具，包含命令行工具（CLI）`openspec` 和一组 skill。这些 skill 会引导 coding agent（会自己改文件、运行命令的 AI）先写提案、规格、设计和任务清单，再按清单写代码。
 
 > 以 OpenSpec [v2.4.1](https://github.com/Fission-AI/OpenSpec/releases/tag/v2.4.1)（2026-12-12 发布）为准。我在 2026-12-20 用 Claude Code 2.1.353 搭配 Opus 5.5 实测。
 {: .prompt-info }
 
-## 2.0 起 `/opsx:` 命令改成了 skill，名称也换了
+## 旧教程里的 `/opsx:propose` 现在怎么用？
 
-2.0 以前的 OpenSpec 教程都写 `/opsx:propose`，OpenSpec repo 里旧的 `docs/` 文件夹到现在也还这样写。2026-11-11 发布的 2.0 去掉了这些命令文件，同样的工作改由 skill 完成。根据[升级说明](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/help/upgrade-to-2.md)，对照如下：
+在 Claude Code 里输入 `/openspec-propose`，在 Codex 里输入 `$openspec-propose`。旧教程和 OpenSpec 仓库的 `docs/` 目录里还能看到 `/opsx:propose`，但 2026-11-11 发布的 2.0 已经移除了旧命令文件。
+
+原来的命令都改由 skill 完成。根据[升级说明](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/help/upgrade-to-2.md)，可以用下面的列表查到对应的 skill 名称。
 
 - `/opsx:propose` → `openspec-propose`
 - `/opsx:apply` → `openspec-apply-change`
@@ -42,21 +48,23 @@ OpenSpec 是 Fission AI 开源的规格流程工具。它由一个 `openspec` CL
 - `/opsx:update` → `openspec-update-change`
 - `/opsx:sync` → `openspec-sync-specs`
 
-在 Claude Code 输入 `/openspec-propose` 就能调用 skill，在 Codex 里则写成 `$openspec-propose`。
+默认的 core 配置包含上面 6 个流程，另有一个负责分派任务的 `openspec`，总共 7 个 skill。
 
-skill 的位置也变了。2.0 只在 `.agents/skills/` 放一份，Claude Code 这类工具另外拿到指向它的链接。1.x 的项目运行 `openspec update` 就会换成新结构，但它会整个覆盖内置的 skill 文件夹，你改过的内容要先保存好。
+从 2.0 开始，每个 skill 在 `.agents/skills/` 下只存一份，Claude Code 等工具通过链接访问同一份文件。
 
-默认安装的 core 配置有 6 个流程：explore、propose、apply、update、sync、archive。再加上一个负责分派的 `openspec` skill，一共 7 个。
+如果项目还在用 1.x，**先备份你改过的内置 skill**，再运行 `openspec update`。升级时会删除旧命令文件，切换到新目录结构，并覆盖整个内置 skill 目录。
 
-## 安装时加上 `--scope project`，skill 才会留在 repo 里
+## 安装 CLI，再选择把 skill 装在哪里
 
-OpenSpec 的 npm 包需要 Node.js 22.20 以上。我用 npm 安装：
+OpenSpec 的 npm 包要求 Node.js 22.20 或更高版本。先在终端里安装 CLI。
 
 ```bash
 npm install -g @fission-ai/openspec@latest
 ```
 
-接着在项目根目录初始化。从 2.1 起，`openspec init` 默认把 skill 装在全局的 `~/.agents/skills/`，这台电脑上的每个项目都会用到。我想让 skill 的版本跟着 repo 走，队友 clone 下来就能用，所以加上 `--scope project`：
+接下来切换到项目根目录。从 2.1 开始，`openspec init` 默认把 skill 装在全局目录 `~/.agents/skills/`，本机的各个项目都能用。
+
+我希望团队成员克隆仓库后就能用上同一版本的 skill，所以初始化时加了 `--scope project`。
 
 ```bash
 openspec init --scope project --tools claude
@@ -65,7 +73,7 @@ openspec init --scope project --tools claude
 ![终端实际输出：openspec init 建好结构，把 7 个 skill 写到 .agents/skills/（也在 .claude/skills/），配置文件是 openspec/config.yaml，最后提示已把 skillsScope: project 存进配置，要 commit 给队友](term-init.webp){: w="885" h="596" }
 _init 写出 7 个 skill 和配置文件（实际输出）_
 
-这个选择保存在 `openspec/config.yaml`，commit 之后队友运行 `openspec update` 就不会再被问一次。初始化后的结构如下：
+初始化后，打开 `openspec/config.yaml` 就能看到 `skillsScope: project`。把这个配置文件一起提交到仓库，其他人运行 `openspec update` 时就不用重新选择安装位置了。下面是初始化后的目录结构。
 
 ```text
 post-filename/
@@ -78,17 +86,17 @@ post-filename/
         └── archive/      做完的改动
 ```
 
-OpenSpec 的 CLI 默认会发送匿名使用统计，根据 [README](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/README.md#other)，内容只有命令名称和版本。不想发送的话，在 shell 里设置这个环境变量：
+根据 [README](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/README.md#other)，OpenSpec CLI 默认会发送匿名使用统计，只包含命令名称和版本。要关闭统计，可以在 shell 里设置这个环境变量。
 
 ```bash
 export OPENSPEC_TELEMETRY=0
 ```
 
-## 一次改动走四步，规格最后合进 `openspec/specs/`
+## 第一次改动，给文件名加上长度限制
 
-我用自己写的小工具 `post-filename` 实测，它把文章标题和日期转成 Jekyll 的文章文件名。例如 `Hello World!` 和 `2026-12-20` 会变成 `2026-12-20-hello-world.md`。它有一个 CLI 和 5 个测试，没有任何依赖包。
+我用自己写的 `post-filename` 做了个实验。这个小工具能根据文章标题和日期生成 Jekyll 文件名。比如，输入 `Hello World!` 和 `2026-12-20`，就会得到 `2026-12-20-hello-world.md`。它有一个命令行接口和 5 个测试，没有第三方依赖。
 
-这次要加的功能是 `maxLength`，让很长的标题生成比较短的文件名。OpenSpec 把一次改动叫做 change，一个 change 会依次经过下面这几步：
+标题太长，文件名也跟着变长。我想加个 `maxLength` 选项，让用户能限制长度。在 OpenSpec 里，这样的一次改动叫作 change。我先让 Claude Code 写提案（propose），自己审核后再让它写代码（apply），最后归档（archive）。
 
 ```mermaid
 flowchart LR
@@ -101,38 +109,45 @@ flowchart LR
   S -.->|下次 propose 先读| P
 ```
 
-图中的 delta 指这次改动对规格的增、删、改，放在 change 文件夹里。archive 把 delta 合进主规格，主规格因此始终描述代码当前的行为。
+图里的 delta 指这次要新增、修改或删除的规格内容，保存在这次改动的目录里。归档时选择同步，OpenSpec 就会把这些变化合并到主规格。下次再提需求，Claude Code 可以先查主规格，看看原来的规则是怎么写的。
 
 文中的终端截图是把录下的屏幕文字排成图片。我去掉了 Claude Code 的标题栏、输入框和状态栏，并让它用英文回复，其余是原始输出。
 
-## propose：先问两个问题，再写出四份文档
+## propose 先问清楚，长度限制算哪一段？
 
-在 Claude Code 输入：
+我在 Claude Code 里输入了这条要求。
 
 ```text
 /openspec-propose add a maxLength option so long titles give shorter filenames
 ```
 
-它读了 6 个文件、运行了 2 个命令，然后问我两件事：长度上限只算 slug（文件名中间由标题转成的那段），还是整个文件名；CLI 要不要一起加参数。
+Claude Code 读了 6 个文件，运行了 2 条命令，然后让我确认两个细节。
+
+1. **限制整个文件名，还是只限制 slug？** 我选了只限制 slug（文件名中间由标题转成的那段），这里就是 `hello-world`。日期前缀和 `.md` 另占 14 个字符。
+2. **命令行也要支持这个选项吗？** 我选了支持。这样，调用函数时可以传入 `maxLength`，在命令行里可以用 `--max-length`。
 
 ![终端实际输出：propose 问 maxLength 要算什么，选项一是只算 slug 并标为推荐，说明完整文件名最多是 maxLength 加 14 个字符；选项二是算整个文件名，15 以下的值会被拒绝](term-propose-question.webp){: w="973" h="497" }
 _propose 先问长度上限要算哪一段（实际输出）_
 
-两题我都选了它推荐的答案。2 分 38 秒后，它在 `openspec/changes/add-max-length-option/` 写出四份文档，规格放在其中的 `specs/post-filename/` 下面：
+这两项都是 Claude Code 推荐的选项。提案用了 2 分 38 秒。
+
+四份文档都在 `openspec/changes/add-max-length-option/` 下。其中 `spec.md` 在子目录 `specs/post-filename/` 里。
 
 | 文件 | 行数 | 内容 |
 | --- | --- | --- |
 | `proposal.md` | 30 | 为什么改、改什么 |
 | `spec.md` | 104 | 7 条需求 |
-| `design.md` | 65 | 5 个技术决定 |
+| `design.md` | 65 | 5 项技术决策 |
 | `tasks.md` | 28 | 8 个任务 |
 
-它的汇报把我做的两个选择，和它自己决定的细节分开列。例如它决定自己写参数解析，不用 Node 内置的 `util.parseArgs`，因为内置的会把 `"-5 Tips"` 这种以减号开头的标题当成参数。
+报告里，我确认的两项和 Claude Code 自己做的决定分开列出。比如，`"-5 Tips"` 原本是个有效的标题，但它以减号开头，Node 内置的 `util.parseArgs` 会把它当成命令行选项。为了兼容这类标题，Claude Code 决定自己写解析参数的逻辑。
 
-![终端实际输出：汇报先列我选的两项，再列它自己决定的行为：默认不限制、不拆开单词、不合法的值抛出 TypeError、自己写参数解析让 -5 Tips 仍能当标题、slugify 不变，最后说明四个文件各写了什么](term-proposed.webp){: w="971" h="820" }
-_它自己决定的行为另外列出来，等我审阅（实际输出）_
+![终端实际输出：汇报先列我选的两项，再列它自己决定的行为：默认不限制、尽量保留完整单词，只有第一个单词就超出上限时才会截断、函数收到无效值时抛出 TypeError、自己写参数解析让 -5 Tips 仍能当标题、slugify 不变，最后说明四个文件各写了什么](term-proposed.webp){: w="971" h="820" }
+_写代码之前，我还能逐项检查 Claude Code 自己做的决定（实际输出）_
 
-`spec.md` 里每条需求用 SHALL 写规则，下面用 WHEN、THEN 写可以验证的场景。这次的 delta 都是新增，所以放在 `## ADDED Requirements` 下面，其中一条是：
+打开 `spec.md`，就能在 `## ADDED Requirements` 下看到这次新增的 7 条需求。每条需求先用 `SHALL` 写明程序必须遵守的规则，再用 `WHEN` 描述输入条件，用 `THEN` 写出预期结果。
+
+比如，`hello-world` 连同中间的短横线一共 11 个字符。把上限设为 10 时，`world` 放不下。按照下面这条规则，程序会舍弃整个单词，最后生成 `2026-12-20-hello.md`。
 
 ```markdown
 ### Requirement: Shortening keeps whole words
@@ -143,45 +158,59 @@ When the slug is longer than the limit, the builder SHALL keep the longest run o
 - **THEN** the result is `2026-12-20-hello.md`
 ```
 
-这个项目原本没有任何规格，`proposal.md` 写明这次只规范新的长度限制，没有顺手补写已有的 slug 和日期规则。这和[官方对已有项目的建议](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs/existing-projects.md)一致：只为要改的行为写规格，不要回头补写整个系统。官方的理由是，补写的规格没有改动推着它更新，很快就会过时。
+项目之前没有规格。`proposal.md` 明确把范围限定在新增的长度限制上，原来生成 slug 和处理日期的规则都没补写。按照[官方对已有项目的建议](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs/existing-projects.md)，改到哪部分就写哪部分。官方给出的理由是，如果后续没有相关改动，提前补写的规格很容易过时。
 
-审阅的顺序按照[快速入门](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/start/quickstart.md#step-4-apply)：先读 `specs/`，判断这些需求做到了能不能算完成；再看 `tasks.md` 是否刚好覆盖规格。要修改的话，直接改文件，或者告诉 AI 哪里不对，它会改写文档。这次我读完没有改。
+### 写代码前，先审核规格和任务清单
 
-## apply：开新对话，按 `tasks.md` 一项一项打勾
+我按[快速入门](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/start/quickstart.md#step-4-apply)里的顺序检查了两件事。
 
-快速入门建议 apply 时开新对话，让实现从干净的上下文开始。我先运行 `/clear`，再输入：
+1. 先读这次改动目录下的 `specs/`。如果每个场景都得到了预期结果，这个功能就能验收吗？比如上限是 10 时，只保留 `hello` 是否符合预期？
+2. 再对照 `tasks.md`。每条需求都安排了任务吗？有没有超出范围的工作？
+
+如果发现问题，可以直接改文档，也可以告诉 AI 哪里需要调整，让它重写。这次我看完没改。
+
+## apply 在新对话里按清单写代码
+
+快速入门建议另开对话，让 Claude Code 从审核过的文档开始实现功能。我先运行 `/clear` 清空之前的对话，再把这次改动的目录名传给 `/openspec-apply-change`。
 
 ```text
 /openspec-apply-change add-max-length-option
 ```
 
-它先跑一次已有测试作为基准，再按 `tasks.md` 的顺序写代码，每做完一项就在那项的方框里打勾。2 分 48 秒后 8 个任务全部完成，测试从 5 个变成 21 个，`openspec validate --strict` 也通过了。
+Claude Code 先运行原有的 5 个测试作为基准，再按 `tasks.md` 的顺序写代码，每完成一项就打勾。2 分 48 秒后，8 个任务全部完成。`npm test` 跑了 21 个测试，全部通过，`openspec validate --strict` 也通过了。
 
 ![终端实际输出：Implementation complete，8/8 个任务完成，逐项说明 1.1 到 3.1 做了什么，最后 npm test 的 21 个测试全部通过、openspec validate --strict 报告合法](term-applied.webp){: w="972" h="638" }
 _apply 逐项汇报 8 个任务（实际输出）_
 
 我用的是 Claude Code 的 acceptEdits 模式，改文件不用确认，但它每次运行 `npm test` 或 `node` 都要我点同意，整个 apply 点了十来次。在确认菜单里选 `Yes, and don’t ask again for: npm test *`，可以少点几次。
 
-汇报最后有一段“Things to know when reviewing”，列出三件需要我注意的事。其中一件是缺口：`--max-length` 给一个几百位的数时，会变成 `Infinity`，最后打印出 stack trace（程序出错时的调用记录）。设计文档把这类错误列为不处理，所以它没有修。
+虽然测试都通过了，报告末尾的“Things to know when reviewing”还是列出了三件需要注意的事。其中一个问题正好可以留到下一轮处理。
 
-apply 不会 commit。我看过 diff 才自己 commit。
+如果给 `--max-length` 传入一个几百位的大整数，数值可能溢出，变成 `Infinity`。这时命令行会打印 stack trace（程序出错时的调用记录）。设计文档明确把这类错误排除在本次改动之外，所以 Claude Code 没有修复。
 
-## archive：把 delta 合进主规格，再把 change 收进 archive
+apply 不会自动提交代码。我看过 diff 后才手动提交。
 
-所有任务都打勾之后，输入：
+## archive 归档时，记得选择同步主规格
+
+任务全部完成后，我在 Claude Code 里运行了归档命令。
 
 ```text
 /openspec-archive-change add-max-length-option
 ```
 
-它先确认 4 份文档和 8 个任务都已完成，再问要不要把 delta 同步进主规格。选第二项只会移动文件夹，`openspec/specs/` 保持为空。
+Claude Code 检查了 4 份文档和 8 个任务的完成情况，然后让我选归档方式。这里有两个选项容易混淆。
+
+- 选 **Sync now**（立即同步），会先把这次新增的 7 条需求写进主规格，再归档。
+- 选 **Archive without syncing**（归档但不同步），只会移动目录。这个项目之前没有主规格，所以选了这一项，`openspec/specs/` 仍然是空的。
 
 ![终端实际输出：archive 确认 4 份文档和 8 个任务都已完成，比对 delta 与主规格后，问要怎么归档：立即同步（推荐）、归档但不同步、取消](term-archive-sync.webp){: w="972" h="761" }
 _archive 先问要不要同步主规格（实际输出）_
 
-我选了同步。它接着调用另一个 skill `openspec-sync-specs`，Claude Code 因此弹出一次确认，问要不要让它使用这个 skill。同步完，它用 `openspec validate --specs` 检查，再把 change 文件夹移进 archive，花了 49 秒。
+我选了第一项。Claude Code 又弹出一次确认框，询问是否允许调用 `openspec-sync-specs`。同步完成后，它用 `openspec validate --specs` 检查主规格，再把这次改动的目录移到 `changes/archive/` 下。整个归档过程用了 49 秒。
 
-主规格的内容就是 delta，只改了文件开头的标题，并把 `## ADDED Requirements` 改成 `## Requirements`。它一共有 7 条需求、19 个场景，`openspec/` 变成这样：
+现在目录里有两份 `spec.md`。`specs/` 下的是主规格，共 7 条需求、19 个场景。`changes/archive/` 下的文件保留了这次的 delta。
+
+第一次同步后，两份文件只有两处区别，分别是文件开头的标题和需求部分的标题。主规格把 `## ADDED Requirements` 改成了 `## Requirements`。
 
 ```text
 openspec/
@@ -195,26 +224,30 @@ openspec/
         └── specs/post-filename/spec.md
 ```
 
-根据[官方的审阅说明](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/guides/review-the-plan.md#review-the-results)，archive 不会检查测试有没有通过，任务打勾也不代表测试真的过了。要以测试结果为准，得在 CI 或发布流程里另外拦。archive 同样不会 commit。
+根据[官方的审阅说明](https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/guides/review-the-plan.md#review-the-results)，archive 不会检查测试结果。即使所有任务都打了勾，也不能据此判断测试是否通过。如果要求测试全部通过才能发布，需要在 CI 或发布流程里单独检查。archive 也不会自动提交。
 
-## 第二次改动：MODIFIED 只改写主规格里的一条
+## 第二次改动，为什么需求还是 7 条？
 
-主规格有了内容，下一次改动才看得出累积的效果。我拿 apply 汇报的那个缺口提了一个新改动：
+第一次实现时，给 `--max-length` 传一个过大的数会打印一长串调用记录。我希望它跟处理其他无效值一样，只提示哪个选项有问题。于是我又提了一次需求。
 
 ```text
 /openspec-propose --max-length with a huge number like 1e400 digits crashes with a stack trace. It should fail with the same clean flag error as other bad values.
 ```
 
-它先复现问题：309 位以上的数会变成 `Infinity`。接着问了两题。第一题是上限要设在 2^53−1，还是只拦会溢出的值。第二题提到它另外找到两个也会打印出 stack trace 的输入，问要不要一起修。
+Claude Code 复现了这个问题。整数达到 309 位时，就有可能溢出，变成 `Infinity`。它问我要把上限设为 JavaScript 的最大安全整数 2⁵³ − 1，还是只拒绝会溢出的值。
+
+它还发现，日期写成 `2026-1-1` 或者标题全是标点（比如 `!!!`）时，也会打印调用记录。第二个问题是要不要一起修。
 
 ![终端实际输出：propose 汇报另外找到两个会打印出 stack trace 的输入，日期格式错误和没有字母数字的标题，问要不要一起修，推荐只修 --max-length](term-second-question.webp){: w="973" h="428" }
-_它找到范围外的问题，推荐先不修（实际输出）_
+_Claude Code 建议这次只修复 `--max-length` 的问题（实际输出）_
 
-两题我都选推荐的答案，新的 `proposal.md` 因此把另外两个问题列为不处理。
+我接受了这两项建议。`--max-length` 只接受 1 到 9007199254740991 之间的整数，包含两端。新的 `proposal.md` 也记录了另外两个问题，注明这次不处理。
 
-提案的“Modified Capabilities”写明，要改的是已有需求“CLI rejects an invalid flag value”。它能指出这一条，是因为主规格已经有了。
+提案在“Modified Capabilities”一栏点出了要改的需求。主规格里已经有一条“CLI rejects an invalid flag value”，写的就是命令行该如何拒绝无效的参数值。
 
-这次的 delta 放在 `## MODIFIED Requirements` 下面。它把整条需求重写一遍，原来的 3 个场景照抄，再加 3 个新的。apply 花了 54 秒，测试变成 24 个。archive 花了 46 秒，主规格只改了这一条：
+原来的规则只要求参数值是正整数。现在还得写清楚上限，并规定任何情况下都不能因为这个参数打印调用记录。Claude Code 在 `## MODIFIED Requirements` 下写出了修改后的完整需求，保留原来的 3 个场景，再加上 3 个新场景。
+
+新增的场景分别测试上限值、比上限大 1 的值，以及 1 后面跟 400 个零的数。apply 用了 54 秒，测试增加到 24 个。归档用了 46 秒，下面的 diff 显示主规格只改了这一条。
 
 ```diff
 @@ -89,7 +89,7 @@ The command-line tool SHALL accept a `--max-length <n>` flag, also written `--ma
@@ -243,7 +276,7 @@ _它找到范围外的问题，推荐先不修（实际输出）_
 +- **THEN** it prints `2026-12-20-hello-world.md` and exits with status 0
 ```
 
-需求数量还是 7 条：
+新增的 3 个场景都属于同一条已有需求，所以 `openspec list --specs` 显示的需求总数仍然是 7。
 
 ```text
 $ openspec list --specs
@@ -251,29 +284,29 @@ Specs:
   post-filename     requirements 7
 ```
 
-两次改动的提案和设计都留在 `changes/archive/`，各自记下当时为什么这样改。代码当前的行为只要读 `openspec/specs/` 这一份。
+现在想查 `--max-length` 的取值范围，只要打开 `openspec/specs/post-filename/spec.md`。想知道第一次为什么没处理溢出，就去 `openspec/changes/archive/` 翻当时的提案和设计。两次改动的记录都在。
 
-## 和 Superpowers、mattpocock/skills 比：差在规格写完之后
+## 和 Superpowers、mattpocock/skills 相比，维护主规格值得吗？
 
-规划那一步三套很像，都会先读 repo、提问，再写出计划。OpenSpec 的 propose 也和 Superpowers 一样，会把自己决定的细节另外列出来。差别在规格写完之后放在哪里：
+这三套工具都会先读代码仓库、提问，再写计划。和 Superpowers 一样，OpenSpec 的 propose 还会单独列出 AI 自己做的决定。等到下次再改同一个功能，规格的存放方式就会影响你去哪里查原来的规则。
 
-| | 规格放哪 | 下次改动 |
+| 工具 | 规格保存在哪里 | 下次改同一条规则时 |
 | --- | --- | --- |
-| OpenSpec | 主规格 | 改同一份 |
-| Superpowers | 每次一份 | 再写一份 |
-| mattpocock | issue 或文件 | 再写一份 |
+| OpenSpec | 同步到主规格 | 更新已有需求 |
+| Superpowers | 按日期命名的设计文档 | 新建设计文档 |
+| mattpocock/skills | 工单或 Markdown 文件 | 另写一份规格 |
 
-表中的 mattpocock 指 mattpocock/skills。Superpowers 把设计写成 `docs/superpowers/specs/` 下以日期开头的文件，一次改动一份。mattpocock/skills 的 `to-spec` 把规格发布到工作跟踪工具，或按配置写成项目文件夹里的 Markdown 文件。
+Superpowers 把每次改动的设计文档放在 `docs/superpowers/specs/` 下。mattpocock/skills 的 `to-spec` 根据配置，把规格发布到工单系统，或者写成项目目录里的 Markdown 文件。
 
-这两套要了解代码当前的行为，得读代码，或者按日期翻好几份文档。OpenSpec 的主规格就是答案，第二次 propose 也直接从它找出要改哪一条。
+用这两套工具，要弄清楚某个参数现在怎么用，得查看代码，或者按日期翻几份文档。这次用 OpenSpec，第二次提案时 Claude Code 就从主规格里找到了要改的规则。
 
-最有力的反对意见是：测试已经描述了行为，主规格只是多一份要同步的文档。我认为这点对了一半。
+既然测试已经说明程序应该怎么运行，维护主规格是不是多了一份工作？我认为这个担心有一半道理。
 
-这次 apply 按规格里的场景写了 16 个测试，规格多出来的是用白话写的规则，以及 archive 里每次改动的理由。但只要有人绕过 OpenSpec 直接改代码，主规格就会落后，archive 也不会发现。
+第一次 apply 就根据规格里的场景写了 16 个测试。有了主规格，我可以直接读到用自然语言写的规则，还能从归档的文档里查到每次修改的原因。但如果有人绕过 OpenSpec 直接改代码，主规格就可能过时，archive 也发现不了。
 
-会反复修改同一块行为的项目，例如 CLI 工具的参数规则，我会用 OpenSpec。只改一次就不再碰的小功能，直接让 AI 做就够了，因为这次第一个改动光是三步就花了 6 分多钟。
+如果项目里的规则经常变，比如命令行参数的取值范围，我会用 OpenSpec。只改一次的小功能，直接让 AI 写就够了。这次光是第一轮的 propose、apply 和 archive，加起来就用了 6 分多钟。
 
-想试的话，挑一个之后还会再改的小功能，跑完 archive 再提第二个改动。看 propose 有没有指出要改主规格的哪一条，就知道规格有没有在累积。
+想自己试试，可以挑一个以后还会改的小功能，第一次归档时选同步。第二次提案时，看看 Claude Code 能不能指出主规格里具体要改哪条需求。
 
 ## 常见问题
 
