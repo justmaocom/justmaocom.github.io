@@ -23,7 +23,11 @@
 
 {% if page.mermaid %}
   <script defer src="{{ '/assets/js/mermaid-render.js' | versioned | relative_url }}"></script>
-  <script defer src="{{ '/assets/js/mermaid-zoom.js' | versioned | relative_url }}"></script>
+  <script
+    defer
+    src="{{ '/assets/js/mermaid-zoom.js' | versioned | relative_url }}"
+    data-strings="{{ site.data.locales[include.lang].mermaid_zoom | jsonify | escape }}"
+  ></script>
 {% endif %}
 
 {% if page.layout == 'post' %}
