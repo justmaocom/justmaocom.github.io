@@ -12,6 +12,7 @@
 require 'bundler/setup'
 require 'cgi'
 require 'json'
+require 'time'
 require 'uri'
 require 'yaml'
 require_relative 'site-page'
@@ -28,6 +29,7 @@ check = SiteCheck.new(site_dir, config)
 author = config.dig('author', 'name')
 byline = config.dig('social', 'name')
 license = 'https://creativecommons.org/licenses/by/4.0/'
+social_preview = "#{ origin }#{ config['social_preview_image'] }"
 
 # 文章會在程式碼區塊展示 HTML 原始碼，所以 <!DOCTYPE 不看已閉合的 fenced code；未閉合的整段保留
 def markdown_without_closed_fences(text)
@@ -78,6 +80,8 @@ config['languages'].each do |lang|
   every_post = ->(slugs) {
     { '缺少的文章' => [post_slugs - slugs, []], '多出的文章' => [slugs - post_slugs, []], '重複的文章' => [slugs.select { |slug| slugs.count(slug) > 1 }.uniq, []] }
   }
+  article_slug = ->(url) { url.to_s[%r{\A#{ Regexp.escape(local) }/posts/([^/]+)/\z}, 1] }
+  articles = ->(page) { JSON.parse(page.text, allow_duplicate_key: false) }
 
   check.each_page(lang) do |page|
     head = page.head
@@ -263,6 +267,35 @@ config['languages'].each do |lang|
     '給 agent 的檔案' => [
       ['llms.txt 列出每篇文章', ["#{ root }/llms.txt"],
        ->(page) { every_post[page.text.scan(%r{\]\(#{ Regexp.escape(local) }/posts/([^/)]+)/index\.md\)}).flatten] }],
+      ['articles.json 列出每篇文章', ["#{ root }/articles.json"],
+       ->(page) {
+         data = articles[page]
+         entries = data['posts']
+         urls = entries.map { |entry| entry['url'] }
+         unordered = entries.each_cons(2).select { |a, b| Time.iso8601(a['date']) < Time.iso8601(b['date']) }
+         { 'version' => [data['version'], 1], 'language' => [data['language'], lang], **every_post[urls.filter_map(&article_slug)],
+           '不是本語系文章頁的網址' => [urls.reject(&article_slug), []],
+           '日期沒有由新到舊' => [unordered.map { |a, b| "#{ article_slug[a['url']] } 排在較新的 #{ article_slug[b['url']] } 前面" }, []] }
+       }],
+      ['articles.json 與 llms.txt、文章頁相同', ["#{ root }/articles.json"],
+       ->(page) {
+         llms = check.page("#{ root }/llms.txt")&.text.to_s
+         entries = articles[page]['posts']
+         differ = entries.flat_map do |entry|
+           slug = article_slug[entry['url']] or next []
+           line = llms.match(/^- \[(.*)\]\(#{ Regexp.escape("#{ local }/posts/#{ slug }/index.md") }\): (.*) \((\d{4}-\d{2}-\d{2})\)$/)
+           next ["#{ slug }: llms.txt 的文章行"] unless line
+
+           image, alt = %w(image image:alt).map { |name| og[check.page("#{ root }/posts/#{ slug }/index.html"), name]&.then { |value| CGI.unescapeHTML(value) } }
+           cover = { 'url' => image, 'alt' => alt }.compact if image && image != social_preview
+           want = { 'title' => line[1], 'url' => "#{ local }/posts/#{ slug }/", 'date' => line[3], 'description' => (line[2] unless line[2].empty?), 'image' => cover }.compact
+           got = entry.merge('date' => entry['date'].to_s[0, 10])
+           (want.keys | got.keys).reject { |key| want.key?(key) == got.key?(key) && want[key] == got[key] }.map { |key| "#{ slug }: #{ key }" }
+         end
+         images = entries.filter_map { |entry| entry.dig('image', 'url') }
+         { '與 llms.txt、文章頁不同的欄位' => [differ, []], '不是共用路徑的封面圖' => [images.reject { |url| url.start_with?("#{ origin }/assets/") }, []],
+           '不存在的封面圖' => [images.reject { |url| File.file?("#{ site_dir }#{ url.delete_prefix(origin) }") }, []] }
+       }],
       ['llms-full.txt 收錄每篇文章的全文', ["#{ root }/llms-full.txt"],
        ->(page) {
          slugs = page.text.scan(%r{^Source: #{ Regexp.escape(local) }/posts/([^/\s]+)/$}).flatten
