@@ -75,9 +75,9 @@ index.html       首頁入口（文章列表在 blog/index.html）
 
 ## 部署
 
-推送到 `main` 或 `master` 後，GitHub Actions 使用 Ruby 4.0 建置網站，執行與 `tools/test.sh --e2e` 相同的檢查，並確認 `assets/lib` 與 `package-lock.json` 一致。全部通過後才部署到 GitHub Pages。只改動 `README.md`、`README.zh-TW.md`、`LICENSE` 或 `.gitignore` 的推送不會觸發部署。Pull request 只跑建置與檢查，不部署。工作流程也可從 Actions 頁面手動執行。
+推送到 `main` 後，GitHub Actions 使用 Ruby 4.0 建置網站，執行與 `tools/test.sh --e2e` 相同的檢查，並確認 `assets/lib` 與 `package-lock.json` 一致。全部通過後才部署到 GitHub Pages。只改動 `README.md`、`README.zh-TW.md`、`LICENSE`、`.gitignore` 或 `docs/` 內檔案的推送不會觸發部署。Pull request 只跑建置與檢查，不部署。工作流程也可從 Actions 頁面手動執行。
 
-建置時，`tools/indexnow.rb` 比對新建置與線上的 sitemap，找出新增、更新或移除的網址。部署完成後，`indexnow` job 把這些網址送給 [IndexNow](https://www.indexnow.org/)，讓 Bing 等搜尋引擎提早重新抓取。根目錄檔名與內容相同的 `<key>.txt` 是 IndexNow 的驗證金鑰，不要改名或修改內容。
+每次部署前，`tools/indexnow.rb` 比對新建置與線上的 sitemap，找出新增、更新或移除的網址。部署完成後，`indexnow` job 把這些網址送給 [IndexNow](https://www.indexnow.org/)，讓 Bing 等搜尋引擎提早重新抓取。根目錄檔名與內容相同的 `<key>.txt` 是 IndexNow 的驗證金鑰，不要改名或修改內容。
 
 文章的最後更新時間來自 Git 歷史。沒有動到文章內容的批次 commit，例如圖片轉檔或全站改路徑，合併進 `main` 後要把它的完整 SHA 加進 `.lastmod-ignore-revs`。否則所有文章都會顯示成剛更新過，sitemap 的 `lastmod` 也跟著失準。SHA 要等合併後再填，因為 rebase 會改變它。
 
