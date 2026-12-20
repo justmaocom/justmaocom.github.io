@@ -193,3 +193,14 @@ consent:
   accept: 接受
   decline: 拒絕
   settings: Cookie 設定
+
+# assets/js/mermaid-zoom.js 的圖表全螢幕檢視。open 是圖表本身的 aria-label，dialog 是檢視層的名稱，
+# out、reset、in、close 是工具列按鈕的 aria-label，resetText 是重設鈕上的字
+mermaid_zoom:
+  open: 放大檢視圖表
+  dialog: 圖表放大檢視
+  out: 縮小
+  reset: 重設縮放
+  resetText: 重設
+  in: 放大
+  close: 關閉

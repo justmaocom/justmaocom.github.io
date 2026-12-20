@@ -4,9 +4,15 @@
  * assets/js/mermaid-render.js 會把 mermaid 程式碼區塊轉成 <pre class="mermaid">，
  * 再由 mermaid 畫成 inline SVG；切換淺／深色時整批重新渲染。
  * 因此這裡用事件委派與 MutationObserver，不綁定在初次載入時的節點上。
+ * 介面文字由 _includes/js-selector.html 從 _data/locales/<lang>.yml 的 mermaid_zoom 放進 data-strings。
  */
 (() => {
   'use strict';
+
+  const { strings } = document.currentScript.dataset;
+  // 部署後快取裡的舊 HTML 沒有 data-strings，那一頁不加放大檢視，圖表照常顯示
+  if (!strings) return;
+  const t = JSON.parse(strings);
 
   const DIAGRAM = 'pre.mermaid';
   const MIN_SCALE = 0.1;
@@ -14,14 +20,6 @@
   const STEP = 1.4;
 
   const clamp = (value, lo, hi) => Math.min(Math.max(value, lo), hi);
-
-  // 介面文字跟著頁面語系（<html lang>）走，未列出的語系用繁中
-  const STRINGS = {
-    'zh-TW': { dialog: '圖表放大檢視', out: '縮小', reset: '重設縮放', resetText: '重設', in: '放大', close: '關閉', open: '放大檢視圖表' },
-    'zh-CN': { dialog: '图表放大查看', out: '缩小', reset: '重置缩放', resetText: '重置', in: '放大', close: '关闭', open: '放大查看图表' },
-    en: { dialog: 'Diagram viewer', out: 'Zoom out', reset: 'Reset zoom', resetText: 'Reset', in: 'Zoom in', close: 'Close', open: 'Open diagram viewer' }
-  };
-  const t = STRINGS[document.documentElement.lang] || STRINGS['zh-TW'];
 
   let ui = null;
   let opener = null; // 觸發開啟的圖表，關閉後把焦點還回去
@@ -47,16 +45,19 @@
       '<div class="mermaid-zoom__canvas"></div>',
       '</div>',
       '<div class="mermaid-zoom__toolbar">',
-      `<button type="button" data-act="out" aria-label="${t.out}">&minus;</button>`,
-      `<button type="button" data-act="reset" aria-label="${t.reset}">${t.resetText}</button>`,
-      `<button type="button" data-act="in" aria-label="${t.in}">&plus;</button>`,
-      `<button type="button" data-act="close" aria-label="${t.close}">&times;</button>`,
+      '<button type="button" data-act="out">&minus;</button>',
+      '<button type="button" data-act="reset"></button>',
+      '<button type="button" data-act="in">&plus;</button>',
+      '<button type="button" data-act="close">&times;</button>',
       '</div>'
     ].join('');
 
     const stage = root.querySelector('.mermaid-zoom__stage');
     const canvas = root.querySelector('.mermaid-zoom__canvas');
     const toolbar = root.querySelector('.mermaid-zoom__toolbar');
+    // 按鈕的 aria-label 取 locale 裡與 data-act 同名的字串
+    toolbar.querySelectorAll('button').forEach((btn) => btn.setAttribute('aria-label', t[btn.dataset.act]));
+    toolbar.querySelector('[data-act="reset"]').textContent = t.resetText;
 
     toolbar.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-act]');

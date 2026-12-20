@@ -43,6 +43,24 @@ test('Mermaid 圖用本站配色，切換深色時改用深色配色重畫', asy
   await expect.poll(decision).toBe(rgb(PALETTE.dark.decision));
 });
 
+// data-strings 與 locale 相同由 tools/check-i18n.rb 檢查，這裡確認腳本把它們放到對的地方
+test('點 Mermaid 圖開啟放大檢視，介面文字取自 data-strings，Esc 關閉後焦點回到圖上', async ({ page }) => {
+  await page.goto(MERMAID_POST);
+  const t = JSON.parse(await page.locator('script[src*="/assets/js/mermaid-zoom.js"]').getAttribute('data-strings'));
+  const diagram = page.getByRole('button', { name: t.open, exact: true }).first();
+
+  await diagram.click();
+  const dialog = page.getByRole('dialog', { name: t.dialog, exact: true });
+  await expect(dialog).toBeVisible();
+  for (const name of [t.out, t.in]) await expect(dialog.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: t.reset, exact: true })).toHaveText(t.resetText);
+  await expect(dialog.getByRole('button', { name: t.close, exact: true })).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(diagram).toBeFocused();
+});
+
 test.describe('程式碼區塊', () => {
   test('複製鈕把程式碼放進剪貼簿，按鈕暫時顯示已複製', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);

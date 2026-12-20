@@ -88,6 +88,10 @@ config['languages'].each do |lang|
     page.check('Cookie 同意字串', page.head.css('script[src*="/assets/js/consent.js"]'), locales[lang].fetch('consent')) do |script|
       JSON.parse(script['data-strings'].to_s)
     end
+    mermaid = page.doc.at_css('code.language-mermaid') ? 1 : 0
+    page.check('Mermaid 放大檢視字串', page.head.css('script[src*="/assets/js/mermaid-zoom.js"]'), locales[lang].fetch('mermaid_zoom'), count: mermaid) do |script|
+      JSON.parse(script['data-strings'].to_s)
+    end
   end
   puts "#{lang}: 逐頁檢查 #{html_count} 個 HTML"
   next if prefix.empty?
