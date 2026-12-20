@@ -8,7 +8,9 @@
 # 這支腳本不發請求。有變動時在 stdout 印一行 JSON，由 .github/workflows/pages-deploy.yml 在部署後送出。
 # 沒有變動或抓不到線上 sitemap 時什麼都不印，寧可漏送也不整份重送。
 #
-# Usage: ruby tools/indexnow.rb [site_dir]
+# 帶 --check 時只檢查金鑰檔與剛建置的 sitemap，不連網。tools/test.sh 每次建置後都這樣跑，PR 與本機也是。
+#
+# Usage: ruby tools/indexnow.rb [--check] [site_dir]
 #   site_dir 是 _site 加上 baseurl，預設 _site
 
 require 'cgi'
@@ -16,6 +18,7 @@ require 'json'
 require 'net/http'
 require 'yaml'
 
+check = ARGV.delete('--check')
 config = YAML.load_file(File.expand_path('../_config.yml', __dir__))
 site_dir = ARGV.fetch(0, '_site')
 origin = "#{ config['url'] }#{ config['baseurl'] }"
@@ -39,6 +42,11 @@ parse = lambda do |xml, source|
 end
 
 built = sitemaps.map { |path| parse[File.read("#{ site_dir }/#{ path }", encoding: 'UTF-8'), "#{ site_dir }/#{ path }"] }.reduce(:merge)
+
+if check
+  puts "sitemap: #{ sitemaps.size } 份共 #{ built.size } 個網址，IndexNow 金鑰檔正確"
+  exit
+end
 
 live = begin
   sitemaps.map do |path|

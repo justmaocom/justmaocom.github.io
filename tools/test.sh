@@ -51,6 +51,7 @@ main() {
 
   ruby tools/check-i18n.rb "$SITE_DIR$_baseurl"
   ruby tools/check-seo.rb "$SITE_DIR$_baseurl"
+  ruby tools/indexnow.rb --check "$SITE_DIR$_baseurl"
   bundle exec ruby tools/check-asset-version.rb
 
   # test

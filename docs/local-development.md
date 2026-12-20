@@ -111,7 +111,7 @@ CI 的 build job 執行同一支腳本，以 `--baseurl` 傳入 GitHub Pages 的
 
 再來執行 `bundle exec ruby tools/check-doc-links.rb`，檢查 `docs/`、README 與 skill 文件裡的相對連結。連結的目標要是 git 追蹤的檔案或目錄，`#` 後面的錨點要對得上目標文件的標題。程式碼區塊裡的連結不檢查。`_posts/`、`_drafts/` 與 `_tabs/` 的連結是站內網址，這支腳本不檢查。修改這支腳本後，執行 `bundle exec ruby tools/test-doc-links.rb`，用暫存資料確認它會回報錯誤。
 
-這些檢查通過後，測試腳本會刪除舊的 `_site/`、重新建置網站，以 `tools/check-i18n.rb`、`tools/check-seo.rb` 與 `tools/check-asset-version.rb` 檢查語系網址、SEO 輸出與 CSS、JS 版本，再用 html-proofer 檢查產生的 HTML。外部網址不在檢查範圍內。指令成功結束且沒有錯誤訊息，才算通過驗證。
+這些檢查通過後，測試腳本會刪除舊的 `_site/`、重新建置網站，以 `tools/check-i18n.rb`、`tools/check-seo.rb`、`tools/indexnow.rb --check` 與 `tools/check-asset-version.rb` 檢查語系網址、SEO 輸出、[IndexNow](deps-and-deploy.md#indexnow) 金鑰檔與 sitemap，以及 CSS、JS 版本，再用 html-proofer 檢查產生的 HTML。外部網址不在檢查範圍內。指令成功結束且沒有錯誤訊息，才算通過驗證。
 
 只想檢查部分輸出時，可先建置，再指定 `_site/` 內的目錄或 HTML 檔：
 
