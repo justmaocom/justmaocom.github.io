@@ -12,7 +12,7 @@
 # 經由 @extend 合併進同一條規則的 selector，來源會指到 placeholder 所在的檔案。
 #
 # Usage: bundle exec ruby tools/unused-css.rb [site_dir]
-#   site_dir 是 _site 加上 baseurl，預設 _site；要先以 JEKYLL_ENV=production 建置，非 production 不含 Bootstrap
+#   site_dir 是 _site 加上 baseurl，預設 _site；要先以 JEKYLL_ENV=production 建置
 
 require 'json'
 require 'nokogiri'
@@ -190,8 +190,6 @@ site = File.expand_path(ARGV.fetch(0, '_site'))
 css_path = File.join(site, CSS)
 fail_with "#{css_path} 不存在，先以 JEKYLL_ENV=production 建置" unless File.file?(css_path)
 css = File.read(css_path, encoding: 'UTF-8')
-# shortcut: 以有沒有 Bootstrap 判斷是不是 production 建置，拿掉 Bootstrap 時這行一起拿掉
-fail_with '樣式表沒有 Bootstrap，請以 JEKYLL_ENV=production 建置' unless css.include?('Bootstrap')
 maps = mappings(JSON.parse(File.read("#{css_path}.map")))
 rules, decls = parse(css)
 

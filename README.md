@@ -60,7 +60,7 @@ _includes/       Partials, from Chirpy 7.6.0 or written for this site
 _layouts/        Layouts, from Chirpy 7.6.0 or written for this site
 _sass/           Chirpy 7.6.0 styles, with this site's own styles in site/
 _plugins/        Custom Jekyll plugins, such as localized URL rewriting and SEO fixes
-_data/           Contact links, the share menu, home page content, project page data, newsletter list UUIDs, front-end library paths, and UI strings per language
+_data/           Contact links, the share menu, home page content, project page data, newsletter list UUIDs, and UI strings per language
 assets/img/      Site and post images
 assets/js/       Custom front-end scripts
 assets/lib/      Front-end assets for Chirpy, the ALTCHA widget, and the AI search widget, copied from npm packages by tools/sync-lib.mjs

@@ -107,7 +107,6 @@ post:
   posted: 發布於
   updated: 更新於
   words: 字
-  pageview_measure: 次瀏覽
   read_time:
     unit: 分鐘
     prompt: 閱讀

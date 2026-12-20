@@ -5,7 +5,7 @@
 // compare：比對兩次 shoot 的頁面事實、只出現在第二次的 console 錯誤，以及每張 PNG 的位元組。
 // 位元組相同就是像素相同；位元組不同只會多報差異，不會漏報。
 //
-// 兩份成品都要以 JEKYLL_ENV=production 建置，否則樣式表不含 Bootstrap，改從 CDN 載入。
+// 兩份成品都要以 JEKYLL_ENV=production 建置，與正式站相同。
 // 同一份成品拍兩次再 compare 應該全部相同，可用來確認這台機器拍得穩定。
 //
 // Usage: node tools/screenshot-diff.mjs shoot <site-dir> <out-dir> [網址過濾字串]

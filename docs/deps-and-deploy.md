@@ -2,7 +2,7 @@
 
 ## assets/lib 由 npm 鎖定版本，檔案提交在 repo
 
-`_config.yml` 開啟 `assets.self_host.enabled: true`，前端資源（fontawesome、mermaid、glightbox、tocbot…）改由站內 `assets/lib` 提供，路徑由 `_data/origin/basic.yml` 決定。非 production 建置另外從 `_data/origin/cors.yml` 讀完整 Bootstrap CSS 的網址。這些檔案直接提交在 repo。
+前端資源（fontawesome、mermaid、glightbox、tocbot…）由站內 `assets/lib` 提供，路徑直接寫在 `_includes/head.html` 與 `_includes/js-selector.html`。這些檔案直接提交在 repo。
 
 - 版本寫在根目錄 `package.json`（exact），`package-lock.json` 記錄 sha512。`.npmrc` 設了 `ignore-scripts` 與 `save-exact`。
 - `tools/sync-lib.mjs` 以一張「npm 套件、來源檔、`assets/lib` 目的路徑」的表，把檔案從 `node_modules` 複製到暫存目錄 `assets/.lib-staging`。表內列出的頂層目錄因此整個重建，舊版多出來的檔案不會留下。`fonts/`、`LICENSE` 等不在表內的項目原樣複製過去。全部成功後，暫存目錄才換成 `assets/lib`。主題新增需要的檔案時，在表內補一筆。

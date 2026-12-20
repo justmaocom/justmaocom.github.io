@@ -116,10 +116,6 @@ analytics:
   clarity:
     id: zghhyulwvz # Microsoft Clarity project ID, rendered by _includes/analytics/clarity.html
 
-# Page views settings
-pageviews:
-  provider: # now only supports 'goatcounter'
-
 # Prefer color scheme setting.
 #
 # Note: Keep empty will follow the system prefer color by default,
@@ -163,14 +159,6 @@ actions:
     # If `static_url` is false, the post's path will be appended to the `url` above as the final edit link.
     # Set to true if the URL should remain unchanged, which means each post will share the same edit link.
     static_url: false # [ true | false ]
-
-# Self-hosted static assets in assets/lib, synced from npm by tools/sync-lib.mjs › docs/local-development.md
-assets:
-  self_host:
-    enabled: true # boolean, keep empty means false
-    # specify the Jekyll environment, empty means both
-    # only works if `assets.self_host.enabled` is 'true'
-    # env: # [development | production]
 
 # 頂欄 AI 搜尋的 Cloudflare AI Search 端點（_includes/topbar.html），是 AI Search > Settings > Public endpoint > Custom domain 設的自訂網域
 ai_search_endpoint: https://search.justmao.com
