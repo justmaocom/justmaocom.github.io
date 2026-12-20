@@ -113,18 +113,6 @@ webmaster_verifications:
 analytics:
   google:
     id: G-LNZMJLP1HD # fill in your Google Analytics ID
-  goatcounter:
-    id: # fill in your GoatCounter ID
-  umami:
-    id: # fill in your Umami ID
-    domain: # fill in your Umami domain
-  matomo:
-    id: # fill in your Matomo ID
-    domain: # fill in your Matomo domain
-  cloudflare:
-    id: # fill in your Cloudflare Web Analytics token
-  fathom:
-    id: # fill in your Fathom Site ID
   clarity:
     id: zghhyulwvz # Microsoft Clarity project ID, rendered by _includes/analytics/clarity.html
 

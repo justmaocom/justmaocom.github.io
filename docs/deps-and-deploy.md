@@ -24,7 +24,7 @@
 
 只改 `paths-ignore` 所列檔案的 push 不跑整個 workflow。`pull_request` 刻意不設路徑過濾，純文件的 PR 照樣跑 `tools/check-doc-links.rb`，日後把 job 設成必要檢查時，也不會因為 workflow 被略過而一直等不到結果。純文件變更不開 PR、直接推到 `main` 時不會檢查連結，斷掉的連結要等下一次改到網站的 push 才會發現。`workflow_dispatch` 不看 `paths-ignore`；從 `main` 以外的分支手動執行時，`github-pages` environment 只允許 `main` 部署，deploy job 會被拒絕。
 
-站台由 Actions 自行建置後上傳成品。`.nojekyll` 停用 GitHub Pages 內建的 Jekyll 流程，這也是 repo 內 `_plugins/` 能生效的前提。
+站台由 Actions 自行建置後上傳成品。repo 設定的 Pages 來源是 GitHub Actions，GitHub Pages 內建的 Jekyll 流程不會執行，這也是 repo 內 `_plugins/` 能生效的前提。
 
 ## IndexNow
 
