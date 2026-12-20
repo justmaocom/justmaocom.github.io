@@ -58,13 +58,6 @@ expect('關於頁：空白與鍵的順序不同', compact == spaced)
 expect('關於頁：改成 ProfilePage', compact['@type'] == 'ProfilePage' && !compact.key?('datePublished') &&
                                  compact['mainEntity'] == author.merge('name' => 'JustMao', 'description' => 'About'))
 
-home = site.pages.find { |page| page.url == '/' }
-site.config['alternate_name'] = 'Alias'
-input = { '@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'JustMao', 'url' => "#{origin}/" }
-compact, spaced = render(home, input)
-expect('首頁：空白與鍵的順序不同', compact == spaced)
-expect('首頁：只補 alternateName', compact == input.merge('alternateName' => 'Alias'))
-
 page = site.pages.find { |page| page.url == '/404.html' }
 input = { '@context' => 'https://schema.org', '@type' => 'WebPage', 'headline' => 'A & B', 'url' => "#{origin}/404.html" }
 _, _, html = render(page, input)

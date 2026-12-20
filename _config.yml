@@ -56,9 +56,6 @@ timezone: Asia/Taipei
 
 title: JustMao # the main title
 
-# 首頁以外的 <title> 後綴（見 _plugins/seo-hook.rb）。目前與 title 相同，tools/check-seo.rb 仍讀這個鍵
-title_suffix: JustMao
-
 # 首頁的 <title>，比 title 多帶主題字詞。側欄、og:site_name 與 feed 仍用 title
 home_title: JustMao｜Coding Agent 工作流程、Skill 與資安
 

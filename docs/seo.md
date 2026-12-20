@@ -12,15 +12,15 @@
 ## _config.yml
 
 - `author` 是 jekyll-seo-tag 的預設作者（`<meta name="author">`、`twitter:creator`、JSON-LD 的 `author`），主題顯示的作者仍讀 `social.name`。
-- `title_suffix` 是首頁以外的 `<title>` 後綴。`home_title` 是首頁的 `<title>`，比 `title` 多帶主題字詞，各語系在 `i18n_site` 覆寫；頂欄的站名、`og:site_name` 與 feed 仍用 `title`。
+- `home_title` 是首頁的 `<title>`，比 `title` 多帶主題字詞，各語系在 `i18n_site` 覆寫。其他頁面 `<title>` 的後綴、頂欄的站名、`og:site_name` 與 feed 都用 `title`。
 - `defaults` 以 `sitemap: false` 把網站驗證檔與 `assets/img/posts` 下的獨立 HTML 排除在 sitemap 之外。
 
 ## _plugins/seo-hook.rb
 
-補上 seo-tag 與主題沒處理的部分，逐項清單在檔頭註解：標籤頁 `noindex`、`title_suffix`、文章列表、它的分頁與分類頁的標題與描述、tab 頁改回一般頁面、「關於」頁改成 `ProfilePage`、`ImageObject`、補上結構化資料欄位、`BreadcrumbList`、封面圖立即載入、viewport。檔頭沒寫到的細節：
+補上 seo-tag 與主題沒處理的部分，逐項清單在檔頭註解：標籤頁 `noindex`、首頁的 `<title>`、文章列表、它的分頁與分類頁的標題與描述、tab 頁改回一般頁面、「關於」頁改成 `ProfilePage`、`ImageObject`、補上結構化資料欄位、`BreadcrumbList`、封面圖立即載入、viewport。檔頭沒寫到的細節：
 
 - 文字樣板放在 `_data/locales/<lang>.yml` 的 `seo`，三個語系都要給。「彙整」與「分類」兩個 tab 沒有內文，描述也由這支 hook 補上，不然會沿用首頁的描述。分類頁保持可收錄。
-- tab 頁的 `og:title` 與 JSON-LD 的 `headline` 換成該語系的 tab 名稱。文章的 `publisher` 與作者相同。首頁 `WebSite` 的 `alternateName` 取自 `_config.yml` 的 `alternate_name`；目前沒有設這個鍵，所以不輸出。
+- tab 頁的 `og:title` 與 JSON-LD 的 `headline` 換成該語系的 tab 名稱。文章的 `publisher` 與作者相同。
 - JSON-LD 的修改都集中在 `structured_data`。hook 先解析 seo-tag 輸出的那段，改完欄位再寫回，沒有改動就保留原文，所以不受空白與鍵的順序影響。改了這部分後跑 `bundle exec ruby tools/test-json-ld.rb`，不必先建置。它把同一份資料寫成緊湊格式，以及加上空白、鍵的順序倒過來的格式，確認兩者結果相同，且只改了指定的欄位。`<title>`、封面、viewport 與 tab 頁的 meta 仍以精確字串比對改寫。
 - `BreadcrumbList`（首頁、分類、子分類、文章）與 `acquireLicensePage` 的語系前綴由 hook 以 `I18nHook.local_url` 補上，因為 polyglot 只改 `href`，而且它在 seo-hook 之後才執行，見 [hook 的執行順序](i18n.md#hook-的執行順序)。`tools/check-i18n.rb` 檢查前綴。
 - 每頁第一張封面（文章頁的預覽圖、文章列表第一張卡片）改成立即載入並加上 `fetchpriority="high"`，同時拿掉外層的 `shimmer`，因為主題的腳本只替 lazy 圖片補做「已載入」的檢查。使用 LQIP 的封面不處理。
