@@ -9,11 +9,11 @@
 - 對 news.justmao.com 的每次 POST 都會建立訂閱者並寄出確認信。已確認過的地址再訂閱同一份清單不會再收到信，測試要用沒訂閱過的地址。
 - `tools/check-i18n.rb` 逐頁檢查三語首頁與電子報頁各有一份表單，且清單 UUID 符合該語系。
 - ALTCHA 元件（`assets/lib/altcha`）的大版本跟著 listmonk 走，見[相依套件與部署](deps-and-deploy.md)。
-- 週報程式每天解析三個語系 `llms.txt` 的 `## Posts` 文章行，挑出上週的文章寄出。文章行連到 `index.md`，週報程式去掉結尾的 `index.md`，才從 HTML 頁面取得信裡的連結與封面圖。改了 `llms.txt` 的文章行格式，週報程式要一起改。週報程式之後改讀下面的 `articles.json`，改完之前這條仍然成立。
+- 週報程式讀三個語系的 `articles.json`，挑出上週發表的文章寄出。信裡每篇的標題、連結、日期、描述與封面圖都取自它，格式與改版規則見下一節。週報不讀 `llms.txt`，改 `llms.txt` 不影響週報。
 
 ## articles.json
 
-`articles.json` 是給程式讀的文章索引。週報程式改讀它之後，不必解析 `llms.txt` 的文章行，也不必逐篇抓文章頁找封面。它由根目錄的 `articles.json`（Liquid 頁面）產生，每個語系一份：
+`articles.json` 是給程式讀的文章索引，目前的讀取端是週報程式。它由根目錄的 `articles.json`（Liquid 頁面）產生，每個語系一份：
 
 - 正體中文：`https://justmao.com/articles.json`
 - 簡體中文：`https://justmao.com/zh-CN/articles.json`
@@ -49,5 +49,5 @@
 選填欄位沒有值時不輸出這個鍵，不會是 `null` 或空字串。
 
 - 新增選填欄位時 `version` 不變，讀取端要略過不認得的鍵。刪除或改名欄位、改變欄位的意義或格式時，`version` 加一，並先改好讀取端。
-- `tools/check-seo.rb` 檢查每份都剛好列出每篇文章一次，網址是本語系的文章頁，日期由新到舊。它也逐篇對照舊來源：標題、描述、日期要等於 `llms.txt` 的文章行，封面要等於文章頁的 `og:image` 與 `og:image:alt`。`og:image` 是全站預覽圖（`_config.yml` 的 `social_preview_image`）的文章沒有自己的封面，不能有 `image`。所以每次建置都比對過新舊兩份清單。新增欄位時，這條規則也要一起改，否則新的鍵會被當成不符。
+- `tools/check-seo.rb` 檢查每份都剛好列出每篇文章一次，網址是本語系的文章頁，日期由新到舊。它也逐篇對照 `llms.txt` 與文章頁：標題、描述、日期要等於 `llms.txt` 的文章行，封面要等於文章頁的 `og:image` 與 `og:image:alt`。`og:image` 是全站預覽圖（`_config.yml` 的 `social_preview_image`）的文章沒有自己的封面，不能有 `image`。新增欄位時，這條規則也要一起改，否則新的鍵會被當成不符。
 - `tools/check-i18n.rb` 檢查非預設語系那兩份的網址前綴。
