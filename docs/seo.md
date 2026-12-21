@@ -32,7 +32,7 @@
 ## llms.txt 與 llms-full.txt
 
 - 根目錄的 `llms.txt` 是給 coding agent 與 AI 瀏覽器讀的文章索引（格式見 llmstxt.org），從 `site.posts` 自動產生，新增文章不必手動維護。Google 明說不讀 `llms.txt`，它只服務會主動抓它的工具。
-- `## Posts` 的文章連結指向該篇的 `index.md`，不送 `Accept: text/markdown` 的工具也拿得到 Markdown；其餘連結仍指向 HTML 頁面。改了文章行的格式，要一起改週報程式，見[電子報](newsletter.md)。
+- `## Posts` 的文章連結指向該篇的 `index.md`，不送 `Accept: text/markdown` 的工具也拿得到 Markdown；其餘連結仍指向 HTML 頁面。改了文章行的格式，`tools/check-seo.rb` 解析文章行的 regex 要一起改，否則建置會失敗。週報讀的是 `articles.json`，不受影響。
 - 它不在 `exclude_from_localization`，所以三個語系各輸出一份，非預設語系的網址前綴由 `_plugins/i18n-hook.rb` 補上。`tools/check-seo.rb` 檢查它與建置出的文章頁一一對應，`tools/check-i18n.rb` 檢查語系前綴。
 - 給程式讀的文章索引是 `articles.json`，`llms.txt` 沒有連到它。欄位與版本規則見[電子報](newsletter.md#articlesjson)。
 - `llms-full.txt` 把每篇文章的 Markdown 依新到舊串成一份，每篇以 `# 標題` 與 `Source:` 網址開頭，`llms.txt` 的 `## Optional` 連到它。它由 `_plugins/markdown-hook.rb` 在建置最後寫出，三個語系各一份，每份約 1.3 MB。
