@@ -11,31 +11,27 @@ image:
 mermaid: true
 faq:
   - question: "Does Compound Engineering cost anything?"
-    answer: "No. Compound Engineering is an MIT-licensed open-source plugin. You only pay for your coding agent's usage."
+    answer: "No. Compound Engineering is open source under the MIT license. You only pay for the coding agent you use."
   - question: "Can I use ce-compound without the full workflow?"
-    answer: "Yes. After you fix a problem, run /ce-compound with a one-line note. It first decides whether the lesson is worth keeping, and writes nothing if it isn't."
+    answer: "Yes. After fixing a bug, run /ce-compound with a sentence describing the fix. If it finds nothing worth recording, it won't write anything."
   - question: "Should I commit docs/solutions/?"
-    answer: "Yes. The next session and your teammates read these notes from the repo. ce-compound writes files but doesn't commit them. In my test, ce-debug put the note and the fix in the same commit."
-  - question: "Does the plugin add tokens to every session?"
-    answer: "Yes. claude plugin details estimates about 3,695 tokens for the 39 skill descriptions. A skill's full content loads only when it runs."
+    answer: "Yes. Committing the notes makes them available to your teammates and the agent in future sessions. ce-compound writes the files but doesn't commit them. In my test, ce-debug committed the note along with the fix."
+  - question: "Does the plugin use extra tokens in every session?"
+    answer: "Yes. According to claude plugin details, the 39 skill descriptions take up about 3,695 tokens per session. Claude Code loads a skill's full instructions only when you use it."
   - question: "Which tools besides Claude Code does it support?"
-    answer: "The README lists 14 supported tools, including Cursor and Codex. In Codex, you call a skill as $ce-plan."
+    answer: "The README lists 14 supported tools, including Cursor and Codex. In Codex, you invoke skills with commands like $ce-plan."
 ---
 
-Does your coding agent remember the wrong turns from the last bug fix when you open a new session? I used Compound Engineering to fix a date bug that only showed up in US time zones. After the fix, ce-compound wrote the cause and two failed fixes to `docs/solutions/`.
-
-Then I added a date filter in a new session, and the plan cited that note and built the cutoff date by its rule. At the end of that run, ce-compound found that tests already covered the new lessons, so it wrote nothing. It only writes down what tests can't hold.
-
-The cost is time. The bug fix plus the note took 16 minutes, and one `--since` flag took 44 minutes from discussion to commit. I think it pays off only when the next task touches the same code.
-
-Compound Engineering is an open-source plugin from Every. In Claude Code it adds 39 skills. "Compound" means compound interest: after each piece of work, you write what you learned back to the repo so the next piece is easier.
+After you clear the chat, does your coding agent remember which fixes didn't work? I used Compound Engineering to fix a bug that made the archive list every post under the previous day's date, and `ce-compound` recorded two failed fixes. When I asked for a date filter in a fresh session, the plan cited that note in four places.
 
 > This post covers Compound Engineering [v3.41.0](https://github.com/EveryInc/compound-engineering-plugin/releases/tag/compound-engineering-v3.41.0), released on 2026-12-15. I tested it on 2026-12-21 with Claude Code 2.1.353 and Opus 5.5.
 {: .prompt-info }
 
-## Four steps, then one more that writes back to the repo
+## How Does a Bug Fix Find Its Way Into the Next Plan?
 
-Per the [README](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/README.md#the-loop), the core of Compound Engineering is four skills. A bug fix starts from `ce-debug` instead.
+Compound Engineering is an open-source Claude Code plugin from Every. The name comes from the idea of compound interest. As the [README](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/README.md#the-loop) puts it, “Run one teaches it. Run two remembers.”
+
+I tried it twice on the same project. In the first run, `ce-debug` fixed the bug and `ce-compound` left a note in `docs/solutions/`. The dotted arrows show where that note came up in the second run, first in the feature discussion and then in the plan.
 
 ```mermaid
 flowchart LR
@@ -48,93 +44,113 @@ flowchart LR
   S -.->|read next time| P
 ```
 
-`ce-brainstorm` pins down what to build, and `ce-plan` writes the implementation plan. `ce-work` writes the code from the plan, then simplifies, reviews and commits it. `ce-compound` writes lessons the code can't show to `docs/solutions/`, and the agent reads that folder before it plans next time.
+I used four skills to add the feature. I worked out the requirements with `ce-brainstorm`, then handed them to `ce-plan` for an implementation plan. `ce-work` wrote the code, simplified it, ran a review and committed the changes.
 
-The README sums up the loop in one line: "Run one teaches it. Run two remembers." So I ran it twice to see whether run two remembered.
+The fourth skill, `ce-compound`, decides what's worth saving. It only writes to `docs/solutions/` if it decides a note would help.
 
-I rendered the terminal screenshots from recorded screen text. I asked Claude Code to reply in English and removed its header, input box and status line. The rest is the original output.
+Fixing the bug and writing the note took 16 minutes. Adding a single flag, `--since`, took 44 minutes from the first discussion to the last commit.
 
-## Before you install, check which skills run commands without asking
+Was it worth the time? I think that depends on whether the next task takes you back to the same code.
 
-Run these two lines from your project root. The first adds Every's plugin marketplace, and the second installs the plugin.
+I recreated the terminal screenshots from the recorded output. I asked Claude Code to reply in English and left out the header, input box and status line. The rest of the text is unchanged.
+
+## Before You Install, Check Which Skills Can Run Commands Without Asking
+
+When I installed the plugin, Claude Code flagged four skills that can edit files or run commands without asking. I didn't use any of them in either run.
+
+| Skill | What it does | Who can start it |
+| --- | --- | --- |
+| `ce-product-pulse` | Generates product reports | Only you |
+| `ce-proof` | Publishes documents to Proof for sharing | You or Claude |
+| `ce-resolve-pr-feedback` | Handles review comments on a PR | You or Claude |
+| `ce-sweep` | Collects feedback from Slack and GitHub Issues | You or Claude |
+
+The installer's `allowed-tools` list showed that all four could create or change any file. It also gave `ce-resolve-pr-feedback` permission to run any `bash` or `python3` command. The other three could run any shell command.
+
+![Claude Code lists four skills that can run commands and edit files without asking. Only the user can start ce-product-pulse. Claude can start ce-proof, ce-resolve-pr-feedback and ce-sweep on its own.](term-install.webp){: w="969" h="495" }
+_The installer shows which skills Claude can start on its own._
+
+To try it in your own project, run these commands from the project root. The first adds Every's plugin marketplace, and the second installs the plugin.
 
 ```bash
 claude plugin marketplace add EveryInc/compound-engineering-plugin
 claude plugin install compound-engineering@compound-engineering-plugin --scope local
 ```
 
-`--scope local` turns the plugin on for this project on this machine only. Without the flag, the scope is `user`, which covers all your projects. Use `--scope project` if teammates should get it when they clone the repo.
+With `--scope local`, the plugin applies only to this project on this machine. Omit the flag and the default scope, `user`, enables it across all your projects. Use `--scope project` to share the setting with teammates who clone the repo.
 
-After the install, Claude Code lists four skills with broad permissions. Their `allowed-tools` let them run any command or change any file without asking. `ce-product-pulse` starts only when you call it yourself, but Claude can start the other three on its own.
-
-![Actual terminal output: after a successful install, Claude Code lists the permissions of four skills. ce-product-pulse starts only when you run it; ce-proof, ce-resolve-pr-feedback and ce-sweep can run commands or change files without asking, and Claude can choose to start them](term-install.webp){: w="969" h="495" }
-_The install lists the skills that can run commands without asking (actual output)._
-
-Here's what these four skills do. None of them ran in my test.
-
-- `ce-product-pulse`: generates product reports.
-- `ce-proof`: publishes documents to Proof for sharing.
-- `ce-resolve-pr-feedback`: handles review comments on a PR.
-- `ce-sweep`: collects feedback from Slack and GitHub Issues.
-
-To see the full list and the token cost, run this.
+To see the full list of skills and the estimated token count, run the following command.
 
 ```bash
 claude plugin details compound-engineering@compound-engineering-plugin
 ```
 
-The plugin has only skills, with no hooks, MCP servers or agent definitions. By its estimate, the 39 skill descriptions add about 3,695 tokens to every session. A skill's full content loads when you call it.
+The plugin includes 39 skills. It ships without hooks, MCP servers or custom agent definitions. According to `claude plugin details`, the skill descriptions alone take up about 3,695 tokens per session.
 
-## ce-setup added two rules to CLAUDE.md
+Claude Code loads the full instructions for a skill when you use it.
 
-I tested it on `post-archive`, a small Node.js tool I wrote. It reads a folder of Markdown posts and lists them by month, using the `date: 2026-12-01` line in each post's front matter. It has four tests and no dependencies.
+## How ce-setup Added Two Rules to CLAUDE.md
 
-After the install, run the setup once inside Claude Code.
+Start Claude Code in the same project directory and run `ce-setup` once.
 
 ```text
 /compound-engineering:ce-setup
 ```
 
-`ce-setup` checked optional tools and reported that `agent-browser` and `ast-grep` were missing, but it didn't install them. Then it changed these files.
+I tried it on `post-archive`, a small Node.js tool I wrote to list Markdown posts by month. It reads the date from each post's front matter, the block of metadata at the top of the file. A typical entry looks like `date: 2026-12-01`.
 
-- It created `.compound-engineering/config.yaml` and an example file, with every option commented out.
-- It added `.context/compound-engineering/`, the skills' scratch folder, to `.gitignore`.
-- It added a line to `CLAUDE.md` that says `docs/solutions/` holds solutions to past problems.
+In my project, `ce-setup` reported that two optional tools, `agent-browser` and `ast-grep`, were missing. It didn't install either one. It made three changes to the repo.
 
-Finally, it asked whether to add one more rule to `CLAUDE.md`: after fixing a problem, record the lesson as a test, a standard or a note in `docs/solutions/`.
+- It created `.compound-engineering/config.yaml` and an example file with all the options commented out.
+- It added `.context/compound-engineering/` to `.gitignore` so Git would ignore the skills' temporary files.
+- It added a line to `CLAUDE.md` explaining where to find solutions to past problems.
 
-![Actual terminal output: ce-setup adds a CLAUDE.md line that explains docs/solutions/, then asks whether to add a rule for recording lessons, with the options Ask first (recommended), Run automatically and No instruction](term-setup-lessons.webp){: w="973" h="698" }
-_ce-setup asks whether the agent should record lessons after a fix (actual output)._
+You can check for that line by looking for `docs/solutions/` in the project's `CLAUDE.md`. Next, `ce-setup` asked whether to add a rule for capturing lessons after a fix. Depending on the problem, the agent could add a test, update a coding standard or write a note.
 
-I picked the recommended **Ask first**. From then on, when the agent fixes a problem that overturned an earlier belief, it asks once at the end whether to run `ce-compound`. **Run automatically** runs it without asking.
+![After adding a line about docs/solutions/ to CLAUDE.md, ce-setup offers three options for recording lessons after a fix. Ask first is the recommended option. The others are Run automatically and No instruction.](term-setup-lessons.webp){: w="973" h="698" }
+_The setup prompt lets you decide when the agent needs your permission to record a lesson._
 
-It also offered a rule for plain-English reports, which I declined. The setup took about five minutes, including my answers, and `ce-commit` committed it.
+I chose **Ask first**. If the agent discovers that one of its assumptions was wrong while fixing a bug, it asks me at the end whether to run `ce-compound`. **Run automatically** skips that prompt.
 
-## Run one: a date bug that only shows up in Los Angeles
+I declined a separate suggestion to add a rule about writing reports in plain English. Setup took about five minutes, including the time I spent answering questions. Then `ce-commit` committed the changes.
 
-I planted a bug in `post-archive`. In Taipei everything looks right and `npm test` passes. In the Los Angeles time zone, every post shows up a day early.
+## Run One Finds a December Post Filed Under November
+
+The next two runs are from my own project, `post-archive`. That's where the paths `src/cli.js` and `examples/posts` come from. To try this in your repo, tell `ce-debug` how to reproduce a bug you've seen and what you expected to happen.
+
+I planted a bug in `post-archive`. The tool has no dependencies, and all four tests still passed when I ran `npm test` in Taipei. From the project root, I used `TZ` to run the same tool on Los Angeles time.
 
 ```bash
 TZ=America/Los_Angeles node src/cli.js examples/posts
 ```
 
-The post dated `2026-12-01` lands under `2026-11` as `2026-11-30`. I passed the symptom to `ce-debug` as is.
+Every post showed up a day early. The archive listed the December 1 post under November, with a date of `2026-11-30`. I told `ce-debug` exactly what I saw.
 
 ```text
 /compound-engineering:ce-debug A user in Los Angeles ran node src/cli.js examples/posts and the post dated 2026-12-01 shows up under 2026-11 as 2026-11-30. Every day is one day early for them. On my machine in Taipei the output is correct and npm test passes.
 ```
 
-`ce-debug` reproduced the bug with `TZ` and wrote out the causal chain. JavaScript reads `new Date('2026-12-01')` as UTC midnight, but the code reads it back with the local-time `getDate()`. Los Angeles is 8 hours behind UTC, so it gets 4 pm on November 30.
+`ce-debug` reproduced the bug with `TZ`. JavaScript interprets `new Date('2026-12-01')` as midnight UTC on December 1, but `getDate()` returns the day of the month in local time.
 
-It also tried another fix: switching to UTC getters such as `getUTCDate()`. Los Angeles came out right, but dates built in local time were now a day off in Taipei. The bug just moved to the other side of UTC.
+At that instant, it's 8 a.m. on December 1 in Taipei and 4 p.m. on November 30 in Los Angeles. Anywhere behind UTC, the archive lists the post under the previous day.
 
-Its proposed fix built local midnight with `new Date(y, m - 1, d)`. I chose "Fix it now." It first wrote a test that runs in five time zones and confirmed the old code failed it, then changed `src/posts.js`.
+Next, `ce-debug` tried reading the dates in UTC with methods like `getUTCDate()`. That fixed the dates in Los Angeles, but dates created in local time now showed up a day early in Taipei. The bug just moved to the other side of UTC.
 
-## The cleanup review caught a bug in the fix
+`ce-debug` suggested using `new Date(y, m - 1, d)` to create a date object set to midnight in the local time zone. I chose **Fix it now**. It wrote a test that runs in five time zones and made sure the old code failed it before editing `src/posts.js`.
 
-After the fix, `ce-debug` ran `ce-simplify-code` on its own. Five reviewers checked the change in parallel for duplicated code, quality, efficiency, test value and comments. All of them ran on Sonnet 5.5.
+## The Cleanup Review Caught a Bug in the Fix
 
-The duplicated-code reviewer suggested a shorter string form. It also pointed out a problem: `new Date(y, m, d)` adds 1900 to years 0 through 99. The date `0050-01-01` became 1950, while the old parser still gave year 50.
+After the fix, `ce-debug` automatically ran `ce-simplify-code`. Five agents, all running Sonnet 5.5, reviewed the changes in parallel. Each checked one aspect of the code.
+
+- Duplication
+- Code quality
+- Performance
+- Whether the tests were useful
+- Comments
+
+The agent checking for duplicate code suggested a shorter way to parse the date using a string. It also spotted a problem with the first fix. For years 0 through 99, `new Date(y, m, d)` adds 1900 to the year.
+
+The old parser read `0050-01-01` correctly as January 1 of the year 50. The new one put it in 1950.
 
 ```js
 // ce-debug's first version: 0050-01-01 becomes 1950
@@ -144,30 +160,34 @@ new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 new Date(`${value}T00:00`);
 ```
 
-The first version passed the tests in all five time zones, because the tests had no dates before year 100. Next, `ce-code-review` judged the change small and low-risk at 10 lines. It ran a single-pass lite review and found nothing.
+The first fix passed in all five time zones because none of the tests used dates before the year 100. After switching to the string form, `ce-debug` reran `npm test` in all five zones. It also checked how the parser handled years below 100 and reran the command that had exposed the bug.
 
-Because `CLAUDE.md` now had the Ask first rule, `ce-debug` stopped before the commit and asked whether to record the lesson. It listed three beliefs that turned out wrong: a green test run in Taipei meant the dates were right, UTC getters would fix it, and the first fix was safe for years 0 to 99.
+With only 10 lines changed, `ce-code-review` rated the risk low and used a single reviewer. The review turned up no further issues.
 
-![Actual terminal output: the post-fix quality check. Simplify switched to the T00:00 string form, which also fixed the first version turning years 0000 to 0099 into 1900 to 1999, and the review found no issues. Then it asks whether to run ce-compound to record the lesson, recommending Capture it](term-compound-offer.webp){: w="973" h="800" }
-_After the fix, ce-debug asks whether to record the lesson (actual output)._
+Before committing, `ce-debug` paused because of the **Ask first** rule in `CLAUDE.md`. Three assumptions had proved wrong, and it asked whether I wanted to record what we'd learned.
 
-## What does ce-compound write to docs/solutions?
+![ce-debug reports that appending T00:00 preserves years 0000 through 0099 instead of changing them to 1900 through 1999. The review found no other issues. The prompt offers Capture it or Skip before committing.](term-compound-offer.webp){: w="973" h="800" }
+_Choosing Capture it runs ce-compound before ce-debug commits the fix._
 
-I chose **Capture it**. Per [`form.md`](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/skills/ce-compound/references/form.md), `ce-compound` goes through these forms in order and takes the first one that would stop the same mistake.
+## What Does ce-compound Write to docs/solutions?
 
-1. **One way to do it**: the mistake came from two ways of doing the same thing. Fixing that changes product code, so it only reports it.
-2. **A check**: add a test or a lint rule.
-3. **A standard**: add a line to an existing `CODING_STANDARDS.md`. It never creates that file.
-4. **A note**: write to `docs/solutions/`, for reasoning that code, tests and standards can't carry.
+I chose **Capture it**. According to [`form.md`](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/skills/ce-compound/references/form.md), `ce-compound` considers four ways to prevent the same mistake. It stops at the first one that would work.
 
-Against these four, the cross-zone test was already in place from the fix, and the repo had no `CODING_STANDARDS.md`. It ended up writing a note with what the test can't say: the fixes that failed and why.
+1. **Standardize the approach.** If having two ways to do the same thing led to the mistake, `ce-compound` recommends settling on one. It leaves the change to the application code up to you.
+2. **Add a check.** Write a test or add a lint rule.
+3. **Update a coding standard.** Add a rule to `CODING_STANDARDS.md` if the file already exists. Otherwise, skip this step.
+4. **Write a note.** Use `docs/solutions/` to explain what a reader couldn't learn from the code, tests or standards alone.
+
+The fix already included a test that ran in multiple time zones, and the repo had no `CODING_STANDARDS.md`. The test tells you that a December 1 post belongs under December 1. But how would you know someone had already tried switching to UTC getters and ended up with the wrong dates in Taipei?
+
+`ce-compound` wrote a single note explaining why both fixes failed.
 
 ```text
 docs/solutions/logic-errors/
 └── date-only-front-matter-dates-shift-a-day-west-of-utc.md
 ```
 
-The note's YAML header records the module, problem type, root cause and tags, which help later searches. The body covers the problem, symptoms, what didn't work, the solution, why it works, prevention and related issues.
+The note starts with a searchable YAML header listing the module, problem type, root cause and tags. The body describes the symptoms, the failed attempts, the solution and why it works. It ends with advice on preventing a recurrence and a section on related issues.
 
 ```markdown
 ## What Didn't Work
@@ -180,26 +200,31 @@ The note's YAML header records the module, problem type, root cause and tags, wh
   - Review caught this before commit, and it was replaced with the string form below.
 ```
 
-This run used full mode, which added two subagents. One looked for overlapping notes in the repo. The other checked each claim in the note against the code.
+In full mode, `ce-compound` used two more agents. One searched the repo for notes that covered the same ground. The other checked each claim against the code.
 
-The checker found no errors and added one detail: west of UTC, year 50 also shifted back a day. `ce-compound` doesn't commit, so `ce-debug` put the fix, the test and the note in one commit. Run one took 15 minutes 46 seconds from command to commit.
+The second agent found no errors, but it did add one detail. In time zones behind UTC, the old code showed dates a day early even for the year 50.
 
-## Run two: in a new session, ce-brainstorm found the note
+`ce-compound` doesn't commit files. In this run, `ce-debug` committed the fix, test and note together. It took 15 minutes and 46 seconds from my first command to that commit.
 
-I cleared the session with `/clear` and asked for a new feature: list only posts from a given day on.
+## In Run Two, ce-brainstorm Finds the Note
+
+I cleared the conversation with `/clear` and asked for a `--since` flag. With `--since 2026-12-01`, I wanted to keep every post from December 1 onward. That includes the December 1 post and leaves out the one from November 30.
 
 ```text
 /compound-engineering:ce-brainstorm add a --since YYYY-MM-DD option that only lists posts dated on or after that day
 ```
 
-Right at the start, `ce-brainstorm` read `README.md`, the tests and the note under `docs/solutions/logic-errors/`. Its own instructions don't tell it to read that folder. My guess is that the line `ce-setup` added to `CLAUDE.md` told it to look there for date work.
+Right away, `ce-brainstorm` read `README.md`, the tests and the note in `docs/solutions/logic-errors/`. Its instructions don't tell it to check that directory. My guess is that the line `ce-setup` added to `CLAUDE.md` pointed it there.
 
-![Actual terminal output: ce-brainstorm judges the request clear and small and stays lightweight. It says it will write tests that run in several time zones, because the repo documents the same off-by-one-day issue, then recommends handing off to ce-plan](term-brainstorm.webp){: w="973" h="700" }
-_ce-brainstorm mentions the same issue documented in the repo (actual output)._
+![ce-brainstorm opts for a lightweight discussion because the request is straightforward. It proposes testing in multiple time zones, citing the one-day shift documented in the repo, and recommends passing the decisions to ce-plan.](term-brainstorm.webp){: w="973" h="700" }
+_The earlier bug came up as soon as ce-brainstorm started discussing tests for the filter._
 
-It judged the request clear, skipped a requirements doc and handed its decisions straight to `ce-plan`. The handoff named the note's path and its two rules: build dates at local midnight and read them in local time, and test new date code across time zones.
+The requirements were clear enough for `ce-brainstorm` to skip a separate requirements document. It passed the decisions straight to `ce-plan`, along with the path to the note and two rules from it.
 
-`ce-plan` wrote a 219-line plan in `docs/plans/` that cites the note in four places. The key one is how to build the cutoff.
+- Create date objects at midnight local time. Read the year, month and day in that same time zone.
+- Run tests in multiple time zones whenever you change how the code handles dates.
+
+`ce-plan` saved a 219-line plan in `docs/plans/`. One design decision, labeled KTD3, cites the note to explain how to interpret the date passed to `--since`.
 
 ```markdown
 - KTD3. **Build the cutoff at local midnight using the string form `parseDate` uses (`YYYY-MM-DDT00:00`), and keep posts whose date is on or after the cutoff (`date >= cutoff`).** Posts and cutoff then share one time frame, which is the rule the solutions doc sets. The alternatives each fail:
@@ -208,43 +233,69 @@ It judged the request clear, skipped a requirements doc and handed its decisions
   3. `toISOString()` reads the date in UTC.
 ```
 
-The plan's follow-up list also took one item from the note: run `npm test` once east of UTC and once west of it. The note recommended this in run one, but nobody did it then.
+Suppose you're in Taipei and want every post from December 1 onward. The December 1 post has a timestamp of midnight local time, but `new Date('2026-12-01')` sets the cutoff at 8 a.m. The filter would drop the very post you wanted to include.
 
-This result has two limits. The note's prevention section already named a date-filter flag as an example, and I picked a task in the same code on purpose. If the next task has nothing to do with dates, the note just sits in its folder.
+The plan calls for appending `T00:00` to the date, just as `parseDate` does. That puts the post and the cutoff at midnight in the same time zone, so the post stays in the list.
 
-Also, the code already had `parseDate` and a cross-zone test, so an agent that reads the code carefully might get it right anyway. What the note adds is the approaches that failed. The first wrong option in KTD3 is the run-one bug itself.
+The first run had already included tests in several time zones. The note recommended automating those runs so the full suite would always run both east and west of UTC. The plan deferred the change to the test script or continuous integration (CI) workflow.
 
-## Review and implementation took another 40-plus minutes
+The plan clearly drew on the note. But I deliberately chose a task in the same part of the code, and the note itself used a date filter as an example of where the bug might recur.
 
-After writing the plan, `ce-plan` handed it to `ce-doc-review`, which started with one lite reviewer. That reviewer saw that the plan makes some calls that work today fail, such as passing an extra argument. That changes the CLI's contract, so the review escalated to four reviewers.
+An agent could have figured out the right approach just by reading `parseDate` and the test that ran across time zones. The note also tells you which approaches failed and why. The first option KTD3 ruled out would have repeated the mistake from the first run.
 
-The four covered scope, coherence and feasibility, and the last one argued against the plan. The adversarial reviewer took longest, at 4 minutes 54 seconds. In the end only one phrase changed: "not earlier than the cutoff" became an explicit `date >= cutoff`.
+## Why Can “No Earlier Than” Keep Posts With Invalid Dates?
 
-I chose **Start ce-work**. `ce-work` wrote code and tests for the two implementation units, then ran the same five-reviewer simplify pass and a lite code review. The review caught a real problem: an empty string as the folder argument made the new code print a stack trace.
+`ce-plan` sent the plan to `ce-doc-review`. A single reviewer spotted a change to the command-line interface (CLI). Commands that used to work with an extra argument would now fail.
 
-![Actual terminal output: ce-work reports that --since is done and committed on feat/since-date-filter. It describes the behavior and the rejected inputs, 23 tests passing in three time zones, the empty-argument crash the review found and fixed, and four commits. Finally it asks whether to run ce-compound on three beliefs that turned out wrong](term-work-done.webp){: w="971" h="1145" }
-_ce-work's final report (actual output)._
+That triggered a review by four agents. Three checked scope, consistency and feasibility. The fourth looked for flaws in the plan and took the longest, at 4 minutes and 54 seconds.
 
-In the end, 23 tests passed in the default zone, Los Angeles and Taipei, with four commits on the `feat/since-date-filter` branch. The repo had no remote, so it didn't push or open a PR.
+In the end, the only change was to replace “no earlier than the start date” with `date >= cutoff`.
 
-## In run two, ce-compound wrote nothing
+The distinction matters when the date is invalid. In JavaScript, both `date < cutoff` and `date >= cutoff` return `false` for an invalid date. If you translate “no earlier than” into code by negating the first comparison, you get `true`.
 
-At the end, `ce-work` followed the `CLAUDE.md` rule again and asked whether to record lessons. This time it listed three beliefs that turned out wrong.
+| Filter | Result for an invalid date | Keep the post? |
+| --- | --- | --- |
+| `!(date < cutoff)` | `true` | Yes |
+| `date >= cutoff` | `false` | No |
 
-- The review caught the crash on an empty folder argument.
-- The plan's first wording of the date comparison would have kept posts with unreadable dates.
-- The first set of tests still passed after the date-format check was removed.
+I chose **Start ce-work**. `ce-work` implemented both parts of the plan and wrote tests for each. Five agents then looked for ways to simplify the code before a final lightweight code review.
 
-I said yes. `ce-compound` took 1 minute 8 seconds and decided to write nothing. A test already covered each lesson, and it confirmed that each test fails when its check is removed.
+That review caught another bug. Passing an empty string as the folder path used to print a usage message. The new version crashed and printed a stack trace.
 
-![Actual terminal output: ce-compound reports Nothing was written. A test already holds each of the three lessons, and a table lists each lesson, the test that holds it and how it confirmed the test works. It ends by saying the run-one date note is still accurate and needs no update](term-compound-nothing.webp){: w="1360" h="736" }
-_In run two, ce-compound finds the tests already hold the lessons and writes no note (actual output)._
+![ce-work reports four commits on feat/since-date-filter and lists the inputs that --since accepts and rejects. It fixed the crash on an empty folder path. All 23 tests passed in the default time zone, Los Angeles and Taipei. It asks whether to run ce-compound on the three issues that came up.](term-work-done.webp){: w="971" h="1145" }
+_The final report includes the fix for the empty folder path and the test that covers it._
 
-This is the second of the four forms above. A check already exists, so a note would only repeat what the tests say. It also reread the run-one note and found it still accurate.
+All 23 tests passed in the default time zone and with `TZ` set to Los Angeles and Taipei. The repo had no remote, so the four commits stayed on my local `feat/since-date-filter` branch. There was no push or pull request.
 
-The habit behind the third lesson is to break each check on its own and watch a test fail. It called that ordinary testing practice rather than something specific to this project, so it wrote nothing for it either.
+## Why ce-compound Wrote Nothing in Run Two
 
-Here's how long each step took, including the time I spent answering questions and approving prompts.
+Following the same rule in `CLAUDE.md`, `ce-work` asked whether I wanted to record what we'd learned. Along with the crash and the invalid dates that could slip through the filter, it flagged a third issue. The first batch of tests still passed even with the date-format check disabled.
+
+JavaScript's date parser already rejected every bad input in that first batch. A later test used `+002026-12-01`. JavaScript accepts it as a date, but the extra digits and plus sign put it outside the `YYYY-MM-DD` format that `--since` requires.
+
+With that test in place, removing the format check made the test fail. I agreed to let `ce-compound` go over all three cases. A minute and eight seconds later, it reported “Nothing was written.”
+
+![ce-compound reports “Nothing was written.” A table pairs each of the three issues with a test and shows how the agent verified that the test catches it. The note from the first run is still accurate and needs no update.](term-compound-nothing.webp){: w="1360" h="736" }
+_The existing tests already cover all three cases, so ce-compound skipped the note._
+
+Both runs added tests. Why did only the first need a note?
+
+```mermaid
+flowchart TD
+  C["ce-compound"] --> Q{"Do tests explain enough?"}
+  Q -->|Run one, no| A["Why two fixes failed"]
+  Q -->|Run two, yes| B["Tests cover all three"]
+  A --> N["Write a note"]
+  B --> S["Nothing to add"]
+```
+
+`ce-compound` confirmed that each time a safeguard was removed, the corresponding test failed. It also reread the note from the first run and found it still accurate.
+
+What about the idea of disabling one check at a time to see if a test fails? `ce-compound` considered that a general testing practice, so it left the technique out of the project notes.
+
+## Planning One Flag Took About as Long as Building It
+
+I've included the time I spent answering questions and approving prompts.
 
 | Step | Time | Subagents |
 | --- | --- | --- |
@@ -255,55 +306,55 @@ Here's how long each step took, including the time I spent answering questions a
 | Run two work | about 23 min | 5 |
 | Run two compound | 1 min 8 s | 0 |
 
-For a flag with only 48 lines of executable code, planning took about as long as building. Of the 18 subagents, 14 ran on Sonnet 5.5, one on Haiku 5.5, and three used the main session's Opus 5.5.
+Adding `--since` took just 48 lines of executable code. Planning the change alone took about 20 minutes. Of the 18 subagents across both runs, 14 used Sonnet 5.5, one used Haiku 5.5 and three used the same model as the main session, Opus 5.5.
 
-## Compared with Superpowers and OpenSpec, what does the next run read?
+## Which Document Would I Open Next Time?
 
-All three tools plan before they build. They differ in what each change leaves behind for the next one.
+I looked back at the files from my earlier trials of OpenSpec and Superpowers. Each tool left me with a way to answer a different question.
 
-| Tool | Leaves behind | Next time |
+| Tool | What I had after the run | What I could look up |
 | --- | --- | --- |
-| Compound Engineering | Plans and lesson notes | Reads notes first |
-| OpenSpec | A synced main spec | Edits a requirement |
-| Superpowers | Design docs and plans | Writes a new one |
+| Compound Engineering | The note about dates in `docs/solutions/` | Why switching to UTC getters still left dates a day off |
+| [OpenSpec](/posts/openspec-claude-code-tutorial/) | The main spec I chose to sync when I archived the change | Which values `--max-length` accepts now |
+| [Superpowers](/posts/superpowers-claude-code-tutorial/) | The design and implementation plan for monthly totals | How I planned to calculate each month's total |
 
-OpenSpec's main spec records how the system should work now. Compound Engineering's notes record where you got burned and why. I think they answer different questions and can live side by side.
+I think there's room for both OpenSpec's main spec and Compound Engineering's notes. The spec describes how the system should behave today. The notes explain what we tried and why it didn't work.
 
-The strongest objection is: why not just put it in `CLAUDE.md`? Every session reads `CLAUDE.md`, so it suits rules you follow every time.
+Why not just put the lesson in `CLAUDE.md`? The agent reads that file in every session, so that's where I'd put rules that always apply.
 
-Put one bug's backstory there, and every session reads a paragraph it mostly doesn't need. `ce-setup` itself only adds one line to `CLAUDE.md` that points to `docs/solutions/`, and the content stays in the notes.
+If I put the story of how the year 50 became 1950 in `CLAUDE.md`, the agent would read it even when working on a feature unrelated to dates. `ce-setup` uses one line to point the agent to `docs/solutions/`. The details stay in the note.
 
-I'd use `ce-compound` on its own. When a bug surprises me, I'd run it once after the fix and let it pick a test, a standard or a note. I'd save the full brainstorm-to-work flow for features that touch several files and need thinking up front.
+I'd use `ce-compound` on its own. After fixing a bug that surprised me, I'd run it once to see if a test, a coding standard or a note would help. For features that span several files and need some thought up front, I'd use the full workflow from brainstorming through implementation.
 
-To try it, pick a repo where you keep hitting the same kind of bug and run `ce-compound` after your next fix. When you next add a feature in that area, check whether `ce-plan` cites the note.
+Pick a repo where you keep running into the same kind of bug and run `ce-compound` after the next fix. If it writes a note, check the next plan for that part of the code. Did `ce-plan` cite the note and rule out an approach that failed last time?
 
 ## FAQ
 
 **Does Compound Engineering cost anything?**
 
-No. Compound Engineering is an MIT-licensed open-source plugin. You only pay for your coding agent's usage.
+No. Compound Engineering is open source under the MIT license. You only pay for the coding agent you use.
 
 **Can I use ce-compound without the full workflow?**
 
-Yes. After you fix a problem, run /ce-compound with a one-line note. It first decides whether the lesson is worth keeping, and writes nothing if it isn't.
+Yes. After fixing a bug, run /ce-compound with a sentence describing the fix. If it finds nothing worth recording, it won't write anything.
 
 **Should I commit docs/solutions/?**
 
-Yes. The next session and your teammates read these notes from the repo. ce-compound writes files but doesn't commit them. In my test, ce-debug put the note and the fix in the same commit.
+Yes. Committing the notes makes them available to your teammates and the agent in future sessions. ce-compound writes the files but doesn't commit them. In my test, ce-debug committed the note along with the fix.
 
-**Does the plugin add tokens to every session?**
+**Does the plugin use extra tokens in every session?**
 
-Yes. claude plugin details estimates about 3,695 tokens for the 39 skill descriptions. A skill's full content loads only when it runs.
+Yes. According to claude plugin details, the 39 skill descriptions take up about 3,695 tokens per session. Claude Code loads a skill's full instructions only when you use it.
 
 **Which tools besides Claude Code does it support?**
 
-The README lists 14 supported tools, including Cursor and Codex. In Codex, you call a skill as $ce-plan.
+The README lists 14 supported tools, including Cursor and Codex. In Codex, you invoke skills with commands like $ce-plan.
 
 ## Further Reading
 
-- [OpenSpec 2.0 Tutorial: From Propose to Archive, and How the Spec Grows](/posts/openspec-claude-code-tutorial/): another approach that merges each change's spec into a main spec.
-- [Superpowers for Claude Code: v7 Install and Full Workflow](/posts/superpowers-claude-code-tutorial/): a planning and building flow that hooks start for you.
-- [Addy Osmani's agent-skills Tutorial: From Spec to Ship](/posts/addyosmani-agent-skills-tutorial/): a workflow that starts from `SPEC.md`.
-- [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/): which rules belong in a file every session reads.
-- [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): the permissions and files to check before installing a plugin.
-- [Compound Engineering's ce-compound guide](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/docs/guides/ce-compound.md): the official write-up of the write-back step.
+- [OpenSpec 2.0 Tutorial: From Propose to Archive, and How the Spec Grows](/posts/openspec-claude-code-tutorial/) shows how to merge each change into the main spec.
+- [Superpowers for Claude Code: v7 Install and Full Workflow](/posts/superpowers-claude-code-tutorial/) explains how hooks start the planning and implementation workflow.
+- [Addy Osmani's agent-skills Tutorial: From Spec to Ship](/posts/addyosmani-agent-skills-tutorial/) starts with a `SPEC.md` file and follows a feature through development.
+- [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/) covers which rules the agent needs to read every time.
+- [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/) walks through the permissions and files to check before installation.
+- [Compound Engineering's ce-compound guide](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/docs/guides/ce-compound.md) explains how the skill decides which lessons to save.

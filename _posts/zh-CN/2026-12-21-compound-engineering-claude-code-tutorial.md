@@ -11,31 +11,27 @@ image:
 mermaid: true
 faq:
   - question: "Compound Engineering 要付费吗？"
-    answer: "不用。Compound Engineering 是 MIT 许可的开源 plugin，花费只有 coding agent 本身的用量。"
+    answer: "不用。Compound Engineering 是采用 MIT 许可证的开源插件，你只需要支付使用 coding agent 的费用。"
   - question: "只想用 ce-compound，可以不跑整套流程吗？"
-    answer: "可以。修完问题后输入 /ce-compound 加一句说明。它会先判断这次的教训值不值得留下，不值得就什么都不写。"
-  - question: "docs/solutions/ 要 commit 吗？"
-    answer: "要。下一个对话和队友都从 repo 读这些笔记。ce-compound 只写文件、不 commit，我实测时是 ce-debug 把笔记和修复放进同一个 commit。"
-  - question: "装了之后，每个对话都会多用 token 吗？"
-    answer: "会。按 claude plugin details 的估算，39 个 skill 的说明固定占约 3,695 token。调用某个 skill 时，才加载它的完整内容。"
-  - question: "除了 Claude Code，还能用在哪些工具里？"
-    answer: "README 列了 14 个支持的工具，包括 Cursor 和 Codex。在 Codex 里用 $ce-plan 这种写法调用 skill。"
+    answer: "可以。解决问题后，输入 /ce-compound，再用一句话说明刚才修复了什么。它会先判断这次的经验值不值得记录，不值得就什么都不写。"
+  - question: "需要把 docs/solutions/ 提交到代码仓库吗？"
+    answer: "需要。把笔记提交到代码仓库，下次新建对话时 agent 能找到，团队成员也能看到。ce-compound 只写文件，不会提交。我实测时是 ce-debug 把笔记和修复代码一起提交的。"
+  - question: "安装后，每次新建对话都会额外消耗 token 吗？"
+    answer: "会。按 claude plugin details 的估算，每次新建对话，39 个 skill 的说明就会占用约 3,695 个 token。调用某个 skill 时，才会加载它的完整内容。"
+  - question: "除了 Claude Code，还支持哪些工具？"
+    answer: "README 列出了 14 个支持的工具，包括 Cursor 和 Codex。在 Codex 里，输入 $ce-plan 就可以调用 ce-plan。"
 ---
 
-上次 AI 修 bug 时走错的路，下次开新对话它还记得吗？我用 Compound Engineering 修了一个只在美国时区出错的日期 bug。修完后，ce-compound 把原因和两个失败的修法写进 `docs/solutions/`。
-
-接着我开新对话加一个日期筛选，规划书引用了这份笔记，按笔记的规则建出截止日。这一轮收尾时，ce-compound 判断新的教训都已经有测试挡住，什么都没写。它只把测试装不下的事写成笔记。
-
-代价是时间。修 bug 加写笔记花了 16 分钟，加一个 `--since` 参数从讨论到 commit 花了 44 分钟。我认为值不值得，要看下一个任务会不会碰到同一块代码。
-
-Compound Engineering 是 Every 开源的 plugin，装进 Claude Code 后有 39 个 skill。名字里的 compound 是复利的意思：每做完一件事，就把学到的写回 repo，让下一件事更好做。
+上次修 bug 时，AI 试过哪些办法，换个对话它还记得吗？我用 Compound Engineering 修了个让文章日期提前一天的 bug，`ce-compound` 记下了两种没奏效的方案。我清空对话，让它加个日期筛选功能，结果新的实现计划里有 4 处引用了这份笔记。
 
 > 以 Compound Engineering [v3.41.0](https://github.com/EveryInc/compound-engineering-plugin/releases/tag/compound-engineering-v3.41.0)（2026-12-15 发布）为准。我在 2026-12-21 用 Claude Code 2.1.353 搭配 Opus 5.5 实测。
 {: .prompt-info }
 
-## 四个步骤之后，多一步写回 repo
+## 修完 bug 留下的笔记，下一次怎么用？
 
-按 [README](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/README.md#the-loop) 的说法，Compound Engineering 的核心是四个 skill。修 bug 时则从 `ce-debug` 开始。
+Compound Engineering 是 Every 开源的 Claude Code 插件，名字里的 compound 取自“复利”。[README](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/README.md#the-loop) 的原话是“Run one teaches it. Run two remembers.”
+
+我在同一个项目里试了两轮。第一轮让 `ce-debug` 修 bug，修好后 `ce-compound` 在 `docs/solutions/` 里留下了一份笔记。图中的两条虚线对应第二轮，讨论新功能和制定实现计划时都用到了这份笔记。
 
 ```mermaid
 flowchart LR
@@ -48,93 +44,109 @@ flowchart LR
   S -.->|下次先读| P
 ```
 
-`ce-brainstorm` 理清要做什么，`ce-plan` 写出实现计划。`ce-work` 按计划写代码，再简化、审查、commit。`ce-compound` 把代码里看不出来的教训写进 `docs/solutions/`，下一次规划时 agent 会先读这个文件夹。
+第二轮加功能时，我用了 4 个 skill。先跟 `ce-brainstorm` 理清需求，再让 `ce-plan` 制定实现计划。`ce-work` 按计划写代码，精简和审查完再提交。
 
-README 用一句话讲这个循环：“Run one teaches it. Run two remembers.”这篇就按这句话跑两轮，看第二轮记不记得。
+最后，`ce-compound` 会判断这次有哪些经验值得保留。如果需要写笔记，就把它保存到 `docs/solutions/`。
 
-文中的终端截图是把录下的屏幕文字排成图片。我去掉了 Claude Code 的标题栏、输入框和状态栏，并让它用英文回复，其余是原始输出。
+第一轮修 bug、写笔记，一共花了 16 分钟。第二轮只加了一个 `--since` 参数，从讨论到提交代码花了 44 分钟。
+
+花这么多时间值不值？我认为这取决于下次还会不会改到这块代码。
+
+我把录下来的终端输出重新排版，做成了文中的图片。我让 Claude Code 用英文回复，排版时去掉了标题栏、输入框和状态栏，其余文字都按原样保留。
 
 ## 安装前，先看哪几个 skill 不用问就能跑命令
 
-在项目根目录执行下面两行。第一行添加 Every 的 plugin 市场，第二行安装。
+安装时，Claude Code 提醒我有 4 个 skill 可以直接修改文件、执行命令，无需事先征得我的同意。这次实测没用到这 4 个 skill。
+
+| Skill | 用途 | 谁能启动 |
+| --- | --- | --- |
+| `ce-product-pulse` | 生成产品报告 | 只有你自己 |
+| `ce-proof` | 将文档发布到 Proof 并分享 | 你或 Claude |
+| `ce-resolve-pr-feedback` | 处理 PR 上的审查意见 | 你或 Claude |
+| `ce-sweep` | 整理 Slack 和 GitHub Issues 的反馈 | 你或 Claude |
+
+安装界面列出的 `allowed-tools` 权限显示，这 4 个 skill 都能创建或修改任意文件。`ce-resolve-pr-feedback` 能执行任意 `bash` 或 `python3` 命令，另外 3 个能执行任意 shell 命令。
+
+![Claude Code 安装成功后显示 4 个 skill 的权限。只有用户能启动 ce-product-pulse，Claude 可以自行启动 ce-proof、ce-resolve-pr-feedback 和 ce-sweep。启动后，这些 skill 都可以直接执行命令或修改文件。](term-install.webp){: w="969" h="495" }
+_安装时，Claude Code 会列出这些 skill 的权限。_
+
+想在自己的项目里试用，可以在项目根目录执行下面两条命令。第一条添加 Every 的插件市场，第二条安装插件。
 
 ```bash
 claude plugin marketplace add EveryInc/compound-engineering-plugin
 claude plugin install compound-engineering@compound-engineering-plugin --scope local
 ```
 
-`--scope local` 只在这个项目、这台电脑上启用。省略时默认是 `user`，会应用到你所有的项目。想让队友 clone 项目后也启用，改成 `--scope project`。
+`--scope local` 表示只在当前电脑的当前项目中启用插件。省略 `--scope` 时，默认值是 `user`，对你的所有项目都生效。想让团队成员克隆项目后也能用，就改成 `--scope project`。
 
-装完后 Claude Code 列出 4 个权限较大的 skill。它们的 `allowed-tools` 允许不经询问就跑任何命令或改任何文件。`ce-product-pulse` 只有你自己输入才会启动，另外三个 Claude 可以自己决定启动。
-
-![终端实际输出：安装成功后列出 4 个 skill 的权限，ce-product-pulse 只在你自己运行时启动，ce-proof、ce-resolve-pr-feedback、ce-sweep 可以不经询问就跑命令或改文件，而且 Claude 可以自己决定启动](term-install.webp){: w="969" h="495" }
-_安装时列出不用询问就能跑命令的 skill（实际输出）_
-
-这 4 个 skill 的用途如下，我这次实测的流程都没用到它们。
-
-- `ce-product-pulse`：生成产品报告。
-- `ce-proof`：把文档发布到 Proof 分享。
-- `ce-resolve-pr-feedback`：处理 PR 上的审查意见。
-- `ce-sweep`：整理 Slack 和 GitHub Issues 的反馈。
-
-想看完整清单和 token 成本，执行这行。
+安装完成后，执行下面的命令，查看完整的 skill 列表和预计消耗的 token 数。
 
 ```bash
 claude plugin details compound-engineering@compound-engineering-plugin
 ```
 
-这个 plugin 只有 skill，没有 hook、MCP 服务器或子代理定义。按它的估算，39 个 skill 的说明每个对话固定占约 3,695 token，调用某个 skill 时再加载那个 skill 的内容。
+这个插件包含 39 个 skill，没有 hook、MCP 服务器，也没有自定义子代理。按 `claude plugin details` 的估算，每次新建对话，光是这些 skill 的说明就会占用约 3,695 个 token。调用某个 skill 时，才会加载它的完整内容。
 
 ## ce-setup 在 CLAUDE.md 加了两条规则
 
-我拿自己写的 `post-archive` 来试。这个 Node.js 小工具读一个文件夹里的 Markdown 文章，按 front matter 里的 `date: 2026-12-01` 按月份列出文章。它有 4 个测试，没有任何依赖。
-
-装好之后，在 Claude Code 里先跑一次设置。
+在同一个项目的根目录启动 Claude Code，执行下面的命令完成初始化配置。
 
 ```text
 /compound-engineering:ce-setup
 ```
 
-`ce-setup` 检查了可选的工具，报告 `agent-browser` 和 `ast-grep` 没装，但没有替我装。接着它改了这些文件。
+我用自己写的 `post-archive` 做了测试。这个 Node.js 小工具读取指定目录下的 Markdown 文章，按月份分组显示。日期来自每篇文章开头的元数据（front matter），比如 `date: 2026-12-01`。
 
-- 创建 `.compound-engineering/config.yaml` 和示例文件，选项全部先注释掉。
-- 在 `.gitignore` 加上 `.context/compound-engineering/`，这是 skill 的临时文件夹。
-- 在 `CLAUDE.md` 加一行，说明 `docs/solutions/` 放的是过去问题的解法。
+`ce-setup` 提示我没装 `agent-browser` 和 `ast-grep`。这两个工具是可选的，它没有自动安装，接着对项目做了几处修改。
 
-最后它问我要不要在 `CLAUDE.md` 再加一条规则：修完问题后，把教训记成测试、规范或 `docs/solutions/` 里的笔记。
+- 创建 `.compound-engineering/config.yaml` 和示例文件，里面的配置项默认都被注释掉了。
+- 把 `.context/compound-engineering/` 加到 `.gitignore`，让 Git 忽略 skill 存放临时文件的目录。
+- 在 `CLAUDE.md` 里加了一行，说明 `docs/solutions/` 存放的是以往问题的解决方案。
 
-![终端实际输出：ce-setup 在 CLAUDE.md 加了一行说明 docs/solutions/ 的用途，接着问要不要加入记录教训的规则，选项是先问再记（推荐）、自动记录、不加规则](term-setup-lessons.webp){: w="973" h="698" }
-_ce-setup 问要不要让 agent 修完问题后记录教训（实际输出）_
+你可以打开项目根目录下的 `CLAUDE.md`，看看有没有这行说明。接着，`ce-setup` 问我要不要再加一条规则，让 agent 解决问题后，视情况补充测试、更新开发规范或写一份笔记。
 
-我选了推荐的 **Ask first**。之后 agent 修完一个问题，如果过程中推翻了原来的想法，会在收尾时问一次要不要跑 `ce-compound`。选 **Run automatically** 则不问直接跑。
+![ce-setup 在 CLAUDE.md 中说明 docs/solutions/ 的用途，接着询问解决问题后该如何记录经验。可选项包括先询问、自动记录和不添加这条规则。](term-setup-lessons.webp){: w="973" h="698" }
+_ce-setup 推荐选择 Ask first，让 agent 记录之前先征求你的意见。_
 
-它还问了要不要加一条“汇报用大白话写”的规则，我没加。整个设置约 5 分钟，含我回答问题的时间，最后由 `ce-commit` 提交。
+我选了 **Ask first**。这样一来，排查问题时如果发现之前的判断有误，agent 就会在收尾时问我要不要运行 `ce-compound`。选 **Run automatically** 就会跳过确认，直接运行。
 
-## 第一轮：只在洛杉矶早一天的日期 bug
+它还问我要不要加一条规则，要求 agent 用通俗易懂的语言汇报结果。这条我没加。算上我回答问题的时间，整个配置过程大约花了 5 分钟，最后由 `ce-commit` 提交更改。
 
-我在 `post-archive` 里埋了一个 bug。在台北跑一切正常，`npm test` 也全部通过，换成洛杉矶时区每篇文章就早一天。
+## 第一轮，为什么 12 月的文章在洛杉矶跑到了 11 月？
+
+接下来是我在 `post-archive` 里做的两轮测试。命令中的 `src/cli.js` 和 `examples/posts` 都是这个项目里的路径。想在自己的项目里试，可以挑一个遇到过的 bug，把复现步骤和预期结果告诉 `ce-debug`。
+
+`post-archive` 没有外部依赖，原来有 4 个测试。我在代码里埋了一个 bug，在台北运行 `npm test`，4 个测试依然全部通过。接着我在项目根目录执行下面的命令，用 `TZ` 把这次运行的时区设为洛杉矶。
 
 ```bash
 TZ=America/Los_Angeles node src/cli.js examples/posts
 ```
 
-日期是 `2026-12-01` 的文章，被列在 `2026-11` 下面，显示成 `2026-11-30`。我把现象原封不动交给 `ce-debug`。
+结果，每篇文章的日期都提前了一天。`2026-12-01` 那篇显示成了 `2026-11-30`，还被归到了 11 月。我把看到的现象直接告诉了 `ce-debug`。
 
 ```text
 /compound-engineering:ce-debug A user in Los Angeles ran node src/cli.js examples/posts and the post dated 2026-12-01 shows up under 2026-11 as 2026-11-30. Every day is one day early for them. On my machine in Taipei the output is correct and npm test passes.
 ```
 
-`ce-debug` 先用 `TZ` 复现问题，再写出因果链。JavaScript 把 `new Date('2026-12-01')` 当成 UTC 午夜，程序却用本地时间的 `getDate()` 读回来。洛杉矶比 UTC 慢 8 小时，读到的是 11 月 30 日下午 4 点。
+`ce-debug` 用 `TZ` 复现了问题。JavaScript 把 `new Date('2026-12-01')` 解析为 UTC 时间 12 月 1 日零点，程序却调用 `getDate()` 按本地时间读取日期。
 
-它还试了另一个修法：改用 `getUTCDate()` 这类 UTC 读法。洛杉矶对了，但用本地时间创建的日期，换成在台北差一天。bug 只是搬到了 UTC 的另一边。
+同一时刻，台北是 12 月 1 日早上 8 点，洛杉矶是 11 月 30 日下午 4 点。只要本地时间比 UTC 慢，程序就会把文章归到前一天。
 
-它提出的修法是用 `new Date(y, m - 1, d)` 建出本地午夜。我选了“Fix it now”。它先写一个在 5 个时区跑的测试，确认旧代码会失败，再改 `src/posts.js`。
+它还尝试了另一种修复方案，改用 `getUTCDate()` 这类方法按 UTC 读取日期。洛杉矶的结果对了，可一碰到按本地时间创建的日期，台北的结果又提前了一天。这个 bug 只是从 UTC 的一边搬到了另一边。
+
+`ce-debug` 建议改用 `new Date(y, m - 1, d)`，将时间设为本地时间零点。我选了 **Fix it now**。它先写了一个会在 5 个时区运行的测试，确认原来的代码无法通过，再修改 `src/posts.js`。
 
 ## 简化审查抓到修法本身的 bug
 
-改完之后，`ce-debug` 自动跑 `ce-simplify-code`。5 个审查员并行检查这次的修改，分别看重复代码、质量、效率、测试价值和注释，都跑在 Sonnet 5.5 上。
+改完后，`ce-debug` 自动运行了 `ce-simplify-code`，让 5 个 agent 同时审查这次改动。它们都用 Sonnet 5.5，各自负责检查一项。
 
-看重复代码的审查员建议改用字符串写法，更短。它顺便指出一个问题：`new Date(y, m, d)` 遇到 0 到 99 年会自动加上 1900。日期 `0050-01-01` 会变成 1950 年，旧代码解析出来的还是公元 50 年。
+- 有没有重复代码
+- 代码质量如何
+- 执行效率如何
+- 测试是否有用
+- 注释是否恰当
+
+负责检查重复代码的 agent 建议直接用字符串，写起来更简洁。它还发现，年份在 0 到 99 之间时，`new Date(y, m, d)` 会自动给年份加上 1900。原来能正确解析为公元 50 年的 `0050-01-01`，改完就变成了 1950 年。
 
 ```js
 // ce-debug 的第一版：0050-01-01 变成 1950 年
@@ -144,30 +156,34 @@ new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 new Date(`${value}T00:00`);
 ```
 
-第一版在 5 个时区的测试都通过了，因为测试里没有 100 年以前的日期。接着 `ce-code-review` 判断改动只有 10 行、没有风险，用单人的轻量模式审查，没有发现问题。
+第一版修复方案在 5 个时区都通过了测试，因为测试数据里没有公元 100 年以前的日期。改用字符串后，`ce-debug` 又在 5 个时区分别运行了一次 `npm test`。它还重新验证了公元 100 年以前的日期能否正确解析，随后再次执行了最初出错的命令。
 
-因为 `CLAUDE.md` 里有 Ask first 那条规则，`ce-debug` 在 commit 前停下来问我要不要记录教训。它列出三个被推翻的想法：台北测试全过不代表日期正确、改用 UTC 读法只会搬走 bug、第一版修法改掉了 0 到 99 年。
+`ce-code-review` 判断这次只改了 10 行代码，风险较低，于是只派了一个 agent 做轻量级审查，没发现问题。
 
-![终端实际输出：修复后的质量检查，简化改用 T00:00 字符串写法，也修好了第一版把 0000 到 0099 年变成 1900 到 1999 年的问题，审查没有发现问题；接着问要不要跑 ce-compound 记录教训，推荐 Capture it](term-compound-offer.webp){: w="973" h="800" }
-_修完 bug 后，ce-debug 问要不要记录教训（实际输出）_
+根据 `CLAUDE.md` 里的 Ask first 规则，`ce-debug` 在提交前停下来，问我要不要记下这次发现的三个错误假设。
+
+![ce-debug 报告改用 T00:00 后，0000 到 0099 年不会再被当成 1900 到 1999 年。代码审查没有发现其他问题。提交前可以选择 Capture it 或 Skip。](term-compound-offer.webp){: w="973" h="800" }
+_选中 Capture it，ce-debug 就会在提交前运行 ce-compound。_
 
 ## ce-compound 写进 docs/solutions 的是什么？
 
-我选了 **Capture it**。按 [`form.md`](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/skills/ce-compound/references/form.md) 的规则，`ce-compound` 会按下面的顺序，挑第一个挡得住同样错误的形式。
+我选了 **Capture it**。根据 [`form.md`](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/skills/ce-compound/references/form.md)，`ce-compound` 会依次评估下面 4 种方案，找到能避免同类错误再次发生的方案就停下来。
 
-1. **统一写法**：错误来自同一件事有两种做法。这要改产品代码，所以只报告，不动手。
-2. **检查**：加一个测试或 lint 规则。
-3. **规范**：在已有的 `CODING_STANDARDS.md` 加一条。文件不存在时不会新建。
-4. **笔记**：写进 `docs/solutions/`，记录代码、测试和规范装不下的理由。
+1. **统一写法**。如果同一件事有两种写法，容易用错，就考虑统一。由于这需要修改产品代码，`ce-compound` 只提建议，不会直接改。
+2. **增加检查**。补一个测试或一条 lint 规则。
+3. **补充规范**。在现有的 `CODING_STANDARDS.md` 里加一条规则。如果项目里没有这个文件，就跳过这一步。
+4. **写笔记**。把光看代码、测试和规范也看不出来的原因记在 `docs/solutions/` 里。
 
-对照这四条，跨时区的测试已经在修 bug 时加进去了，repo 也没有 `CODING_STANDARDS.md`。它最后写了一份笔记，记下测试说不出来的事：试过但失败的修法，以及为什么失败。
+修 bug 时已经加了跨时区测试，代码仓库里也没有 `CODING_STANDARDS.md`。从测试能看出，12 月 1 日的文章就该归到 12 月 1 日。可下次有人想按 UTC 读取日期，怎么知道这个方案已经试过，还会让台北的日期出错？
+
+`ce-compound` 在同一份笔记里写下了试过的两种修复方案，以及它们各自失败的原因。
 
 ```text
 docs/solutions/logic-errors/
 └── date-only-front-matter-dates-shift-a-day-west-of-utc.md
 ```
 
-笔记开头的 YAML 记录模块、问题类型、根本原因和标签，下次搜索时用得上。正文分成问题、症状、失败的做法、解法、原理、预防和相关问题。
+笔记开头的 YAML 记录了模块、问题类型、根本原因和标签，方便以后搜索。正文先描述问题和症状，接着解释试过哪些方案、最终怎么解决、为什么有效。最后还列出了预防措施和相关问题。
 
 ```markdown
 ## What Didn't Work
@@ -180,26 +196,33 @@ docs/solutions/logic-errors/
   - Review caught this before commit, and it was replaced with the string form below.
 ```
 
-这次跑的是完整模式，多了两个子代理。一个找 repo 里有没有重叠的旧笔记，一个逐条核对笔记里的说法和代码是否一致。
+这次 `ce-compound` 用的是完整模式，额外启动了两个子代理。一个在代码仓库里查找有没有记录过类似问题的笔记，另一个对照代码逐条核实笔记的内容。
 
-核对的子代理没有找到错误，只补了一个细节：公元 50 年在 UTC 以西也会早一天。`ce-compound` 不会 commit，最后由 `ce-debug` 把修复、测试和笔记放进同一个 commit。第一轮从下命令到 commit 花了 15 分 46 秒。
+负责核实的子代理没有发现错误，只补充了一个细节。在本地时间比 UTC 慢的时区，即使把年份换成公元 50 年，原来的程序显示的日期也会提前一天。
+
+`ce-compound` 只写文件，不会提交。最后，`ce-debug` 把修复代码、测试和笔记一起提交了。从我输入命令到它提交代码，第一轮一共花了 15 分 46 秒。
 
 ## 第二轮：新对话里，ce-brainstorm 先翻出这份笔记
 
-我用 `/clear` 清掉对话，请它加一个新功能：只列出某天之后的文章。
+我用 `/clear` 清空对话，让它加一个 `--since` 参数。比如指定 `2026-12-01`，就只列出 12 月 1 日及之后的文章。12 月 1 日那篇要保留，11 月 30 日的就不列了。
 
 ```text
 /compound-engineering:ce-brainstorm add a --since YYYY-MM-DD option that only lists posts dated on or after that day
 ```
 
-`ce-brainstorm` 一开始就读了 `README.md`、测试，以及 `docs/solutions/logic-errors/` 下的笔记。它的说明文档没有要求它读这个文件夹。我推测是 `ce-setup` 加进 `CLAUDE.md` 的那一行，让它知道日期相关的工作该先看这里。
+`ce-brainstorm` 一上来就读了 `README.md`、测试和 `docs/solutions/logic-errors/` 里的笔记。
 
-![终端实际输出：ce-brainstorm 判断需求清楚、改动小，用轻量模式，汇报会写在多个时区运行的测试，因为 repo 里记录过同样差一天的问题；接着推荐交给 ce-plan 写实现计划](term-brainstorm.webp){: w="973" h="700" }
-_ce-brainstorm 提到 repo 里记录过同样的问题（实际输出）_
+它的说明文档并没有要求它去查这个目录。我推测是 `ce-setup` 在 `CLAUDE.md` 里加的那一行，提示它可以来这里找线索。
 
-它判断需求清楚，不另外写需求文档，直接把决定交给 `ce-plan`。交接的内容里写明了笔记的路径，以及笔记的两条规则：日期在本地午夜创建、用本地时间读，新的日期代码要在多个时区跑测试。
+![ce-brainstorm 判断需求明确、改动小，采用轻量模式。它提到项目里记录过日期相差一天的问题，因此打算在多个时区运行测试，并建议将讨论结果交给 ce-plan。](term-brainstorm.webp){: w="973" h="700" }
+_ce-brainstorm 主动提起上次的日期问题，建议这次也做跨时区测试。_
 
-`ce-plan` 写出 219 行的计划，放在 `docs/plans/`，其中 4 处引用这份笔记。最关键的是截止日怎么建。
+`ce-brainstorm` 认为需求已经足够明确，就没再写需求文档，直接把讨论结果交给了 `ce-plan`。交接时还附上了笔记的路径和两条规则。
+
+- 创建 `Date` 对象时，把时间设为本地时间零点。读取年月日时也要用本地时区。
+- 修改日期处理逻辑后，要在多个时区运行测试。
+
+`ce-plan` 写了一份 219 行的实现计划，保存在 `docs/plans/`。其中编号为 KTD3 的技术决策引用了这份笔记，解释了如何确定 `--since` 的起始日期。
 
 ```markdown
 - KTD3. **Build the cutoff at local midnight using the string form `parseDate` uses (`YYYY-MM-DDT00:00`), and keep posts whose date is on or after the cutoff (`date >= cutoff`).** Posts and cutoff then share one time frame, which is the rule the solutions doc sets. The alternatives each fail:
@@ -208,43 +231,67 @@ _ce-brainstorm 提到 repo 里记录过同样的问题（实际输出）_
   3. `toISOString()` reads the date in UTC.
 ```
 
-计划的“留待之后”也按笔记写了一条：让 `npm test` 在 UTC 以东和以西各跑一次。这是第一轮笔记推荐、但当时没做的事。
+假设我在台北，要筛选 12 月 1 日及之后的文章。12 月 1 日那篇的时间是当天零点，但如果用 `new Date('2026-12-01')` 设定起始时间，就得从早上 8 点算起。这样一来，12 月 1 日那篇反而会被过滤掉。
 
-这次结果有两个限制。笔记的预防部分本来就拿“日期筛选参数”当例子，而我是故意挑同一块代码来测。下一个任务如果和日期无关，这份笔记只会躺在文件夹里。
+因此，计划沿用了 `parseDate` 的做法，在日期后面加上 `T00:00`。文章日期和筛选的起始日都按本地时间零点计算，12 月 1 日那篇就能保留下来。
 
-另外，代码里已经有 `parseDate` 和跨时区测试，仔细读代码的 agent 也可能做对。笔记多给的是失败过的做法。KTD3 列出的第一个错误选项，就是第一轮的 bug 本身。
+第一轮已经在多个时区跑过测试。笔记还建议把这一步加到测试脚本或持续集成（CI）流程里，让整套测试每次都自动在 UTC 以东和以西各跑一次。第二轮的计划把这项工作留到了以后。
 
-## 规划和实现又花了 40 多分钟
+这次 `ce-plan` 确实用到了笔记，不过我特意选了同一块代码来测。笔记里讲到如何预防同类问题时，举的例子恰好就是“日期筛选参数”。
 
-计划写完后，`ce-plan` 交给 `ce-doc-review` 审。它先派一个轻量审查员。审查员发现计划会让原本能跑的命令失败，例如多给一个参数，这算改了 CLI 的行为约定，于是升级成 4 人审查。
+即使没有笔记，仔细读过 `parseDate` 和跨时区测试的 agent 也可能做对。笔记还记录了哪些方案试过但没成功。KTD3 排除的第一个选项，正是第一轮出错的写法。
 
-4 个审查员分别看范围、一致性、可行性，最后一个专门挑毛病。跑得最久的是挑毛病的那个，花了 4 分 54 秒。最后只改了一处用词，把“不早于截止日”改成明确的 `date >= cutoff`。
+## 为什么“不早于”会留下日期无效的文章？
 
-我选了 **Start ce-work**。`ce-work` 按两个实现单元写代码和测试，再跑同样 5 人的简化审查与轻量 code review。审查抓到一个真问题：文件夹参数传空字符串时，新代码会打印 stack trace。
+`ce-plan` 把计划交给 `ce-doc-review`，起初只有一个 agent 负责审查。它发现，原来多传一个参数也能运行的命令，按计划改完就会报错。由于这会改变命令行工具（CLI）的行为，`ce-doc-review` 改用 4 个 agent 一起审查。
 
-![终端实际输出：ce-work 汇报 --since 完成并提交到 feat/since-date-filter，说明行为、被拒绝的输入、23 个测试在三个时区都通过、审查发现空字符串参数会崩溃并已修好、4 个 commit，最后问要不要跑 ce-compound 记录三个被推翻的想法](term-work-done.webp){: w="971" h="1145" }
-_ce-work 的最终汇报（实际输出）_
+其中 3 个分别检查改动范围、一致性和可行性，第 4 个专门挑毛病。挑毛病的那个用时最长，花了 4 分 54 秒。最后计划只改了一句话，把“不早于起始日”明确写成了 `date >= cutoff`。
 
-最后 23 个测试在默认时区、洛杉矶和台北都通过，4 个 commit 留在 `feat/since-date-filter` 分支。这个 repo 没有设置远程仓库，所以它没有推送或开 PR。
+这两种写法差在哪儿？用 JavaScript 把无效日期和起始日期作比较，无论用 `<` 还是 `>=`，结果都是 `false`。如果先判断“早于”，再用 `!` 取反，结果就变成了 `true`。
+
+| 筛选条件 | 日期无效时的结果 | 文章会保留吗？ |
+| --- | --- | --- |
+| `!(date < cutoff)` | `true` | 会 |
+| `date >= cutoff` | `false` | 不会 |
+
+我选了 **Start ce-work**。`ce-work` 按计划分两部分写代码和测试，再让 5 个 agent 检查哪些代码可以精简，最后做一次轻量级代码审查。
+
+这次审查又发现了一个 bug。传入的目录路径为空字符串时，原来的程序会显示用法，新版却会崩溃，打印出堆栈跟踪（stack trace）。
+
+![ce-work 汇报已在 feat/since-date-filter 分支完成 4 次提交，并列出 --since 的用法和不接受的输入。空字符串导致的崩溃已修复，23 个测试在默认时区、洛杉矶和台北都通过了。最后它询问是否要让 ce-compound 检查这次发现的三个问题。](term-work-done.webp){: w="971" h="1145" }
+_ce-work 修复了空字符串导致的崩溃，还补了测试。_
+
+最后，23 个测试在默认时区、洛杉矶和台北都通过了。项目没有配置远程仓库，所以 4 次提交都留在本地的 `feat/since-date-filter` 分支上，没有推送，也没发起 PR。
 
 ## 第二轮的 ce-compound 什么都没写
 
-`ce-work` 收尾时，同样按 `CLAUDE.md` 的规则问我要不要记录教训。这次它列出三个被推翻的想法。
+按照 `CLAUDE.md` 里的规则，`ce-work` 收尾时也问我要不要记录这次的经验。除了空字符串导致程序崩溃、无效日期可能通过筛选，它还提到了第三个问题。即使去掉日期格式检查，第一批测试仍然全部通过。
 
-- 审查抓到空字符串参数会让程序崩溃。
-- 计划第一版的比较写法，会留下读不出日期的文章。
-- 第一批测试在去掉日期格式检查后，仍然全部通过。
+原来，第一批测试选的错误日期，JavaScript 的日期解析器本身就会拒绝。后来补充的测试用例 `+002026-12-01` 就不同了。JavaScript 能解析这个日期，但它不符合 `--since` 要求的 `YYYY-MM-DD` 格式。
 
-我答应后，`ce-compound` 花了 1 分 8 秒，结论是不写。三个教训都已经有测试挡住，它也确认去掉对应的检查时，测试会失败。
+加上这个用例后，再去掉格式检查，测试就通不过了。我同意让 `ce-compound` 检查这三个问题。1 分 8 秒后，它回复“Nothing was written”。
 
-![终端实际输出：ce-compound 报告 Nothing was written，三个教训都已有测试挡住，表格列出每个教训、对应的测试，以及怎么确认测试挡得住；最后说明第一轮的日期笔记仍然正确，不需要更新](term-compound-nothing.webp){: w="1360" h="736" }
-_第二轮的 ce-compound 判断测试已经挡住，不写笔记（实际输出）_
+![ce-compound 显示 Nothing was written。表格逐项列出三个问题、对应的测试用例，以及验证这些测试是否有效的方法。第一轮的日期笔记仍然准确，无需更新。](term-compound-nothing.webp){: w="1360" h="736" }
+_现有测试已经覆盖了这三种情况，ce-compound 没有再写笔记。_
 
-这对应前面四种形式的第 2 种。检查已经存在，再写笔记只会重复测试说过的事。它也重读了第一轮的笔记，判断内容仍然正确，不需要更新。
+两轮都加了测试，为什么只有第一轮需要写笔记？
 
-第三个教训背后的习惯是“每个检查单独弄坏一次，看测试会不会失败”。它认为这是一般的测试习惯，不是这个项目特有的事，所以也不写。
+```mermaid
+flowchart TD
+  C["ce-compound"] --> Q{"测试说清楚了吗？"}
+  Q -->|第一轮，还没| A["两种修法为何失败"]
+  Q -->|第二轮，说清楚了| B["三个错误都有测试"]
+  A --> N["写一份笔记"]
+  B --> S["不必再写"]
+```
 
-两轮实测的时间如下，含我回答问题、点同意的时间。
+`ce-compound` 确认，只要移除其中一项检查，对应的测试就会失败。它还重新读了第一轮的笔记，确认内容依然准确，无需更新。
+
+至于“逐项移除检查逻辑，验证测试能否发现问题”，`ce-compound` 认为这是通用的测试方法，所以也没写进项目笔记。
+
+## 加一个参数，规划和实现花的时间差不多
+
+下面是两轮实测的耗时，包括我回答问题和点击确认的时间。
 
 | 步骤 | 时间 | 子代理 |
 | --- | --- | --- |
@@ -255,55 +302,55 @@ _第二轮的 ce-compound 判断测试已经挡住，不写笔记（实际输出
 | 第二轮 work | 约 23 分 | 5 |
 | 第二轮 compound | 1 分 8 秒 | 0 |
 
-一个只有 48 行可执行代码的参数，规划和实现的时间差不多。18 个子代理有 14 个跑在 Sonnet 5.5，1 个用 Haiku 5.5，另外 3 个沿用主对话的 Opus 5.5。
+加一个 `--since` 参数只多了 48 行可执行代码，光是制定计划就花了约 20 分钟。两轮一共用了 18 个子代理，其中 14 个用 Sonnet 5.5，1 个用 Haiku 5.5，另外 3 个沿用了主对话的 Opus 5.5。
 
-## 和 Superpowers、OpenSpec 比，下一次会读到什么？
+## 下次再改同一块代码，该翻哪份文档？
 
-三套工具都会先规划再实现，区别在做完之后留下什么，给下一次用。
+我之前还测过 OpenSpec 和 Superpowers。下次再改同一块代码时，三次实测留下的文档各能帮我解决什么问题？
 
-| 工具 | 每次留下 | 下一次怎么用 |
+| 工具 | 那次实测留下的文档 | 能查到什么？ |
 | --- | --- | --- |
-| Compound Engineering | 计划与教训笔记 | 规划前先读笔记 |
-| OpenSpec | 同步进主规格 | 提案时改原需求 |
-| Superpowers | 设计文档与计划 | 每次写新的一份 |
+| Compound Engineering | `docs/solutions/` 里的日期笔记 | 为什么改用 UTC 读取日期还是会差一天 |
+| [OpenSpec](/posts/openspec-claude-code-tutorial/) | 归档时选择同步的主规格 | `--max-length` 现在接受哪些值 |
+| [Superpowers](/posts/superpowers-claude-code-tutorial/) | 按月汇总功能的设计文档和实现计划 | 当初打算怎么计算每个月的总额 |
 
-OpenSpec 的主规格记的是系统现在该怎么运作。Compound Engineering 的笔记记的是哪里踩过坑、为什么。我认为两者回答的是不同的问题，可以并存。
+我认为 OpenSpec 的主规格和 Compound Engineering 的笔记可以同时保留。一份说明系统现在应该怎么运行，另一份记录试过哪些方案、为什么行不通。
 
-最有力的反对意见是：写进 `CLAUDE.md` 不就好了？`CLAUDE.md` 每个对话都会读，适合每次都要遵守的规则。
+直接把经验写进 `CLAUDE.md` 不就行了吗？每次新建对话，agent 都会读取 `CLAUDE.md`。我会把每次都要遵守的规则写在里面。
 
-一次 bug 的来龙去脉放进 `CLAUDE.md`，每个对话都得多读一段多半用不到的文字。`ce-setup` 也只在 `CLAUDE.md` 放一行指向 `docs/solutions/`，内容留在笔记里。
+如果连公元 50 年怎么变成 1950 年都写进去，下次改一个跟日期无关的功能也得读完这段。`ce-setup` 只用一行告诉 agent 去哪里找笔记，具体经过留在 `docs/solutions/` 里。
 
-我会把 `ce-compound` 单独拿来用。修完一个让我意外的 bug，就跑一次，让它决定要写测试、规范还是笔记。整套从 brainstorm 到 work 的流程，我留给会碰到多个文件、要先想清楚的功能。
+我会单独用 `ce-compound`。遇到一个出乎意料的 bug，修好后就运行一次，看看有没有必要补测试、更新规范或写笔记。至于从 brainstorm 到 work 的整套流程，我会留给那些涉及多个文件、动手前需要仔细考虑的功能。
 
-想试的话，在一个常踩同类坑的 repo 里，修完下一个 bug 时跑 `ce-compound`。等下次在同一块代码加功能，看 `ce-plan` 有没有引用那份笔记。
+想试的话，找一个经常遇到同类问题的项目，修完下一个 bug 后运行 `ce-compound`。如果它写了笔记，下次再改到这块代码时，看看 `ce-plan` 有没有引用这份笔记，排除上次试过但没成功的方案。
 
 ## 常见问题
 
 **Compound Engineering 要付费吗？**
 
-不用。Compound Engineering 是 MIT 许可的开源 plugin，花费只有 coding agent 本身的用量。
+不用。Compound Engineering 是采用 MIT 许可证的开源插件，你只需要支付使用 coding agent 的费用。
 
 **只想用 ce-compound，可以不跑整套流程吗？**
 
-可以。修完问题后输入 /ce-compound 加一句说明。它会先判断这次的教训值不值得留下，不值得就什么都不写。
+可以。解决问题后，输入 /ce-compound，再用一句话说明刚才修复了什么。它会先判断这次的经验值不值得记录，不值得就什么都不写。
 
-**docs/solutions/ 要 commit 吗？**
+**需要把 docs/solutions/ 提交到代码仓库吗？**
 
-要。下一个对话和队友都从 repo 读这些笔记。ce-compound 只写文件、不 commit，我实测时是 ce-debug 把笔记和修复放进同一个 commit。
+需要。把笔记提交到代码仓库，下次新建对话时 agent 能找到，团队成员也能看到。ce-compound 只写文件，不会提交。我实测时是 ce-debug 把笔记和修复代码一起提交的。
 
-**装了之后，每个对话都会多用 token 吗？**
+**安装后，每次新建对话都会额外消耗 token 吗？**
 
-会。按 claude plugin details 的估算，39 个 skill 的说明固定占约 3,695 token。调用某个 skill 时，才加载它的完整内容。
+会。按 claude plugin details 的估算，每次新建对话，39 个 skill 的说明就会占用约 3,695 个 token。调用某个 skill 时，才会加载它的完整内容。
 
-**除了 Claude Code，还能用在哪些工具里？**
+**除了 Claude Code，还支持哪些工具？**
 
-README 列了 14 个支持的工具，包括 Cursor 和 Codex。在 Codex 里用 $ce-plan 这种写法调用 skill。
+README 列出了 14 个支持的工具，包括 Cursor 和 Codex。在 Codex 里，输入 $ce-plan 就可以调用 ce-plan。
 
 ## 延伸阅读
 
-- [OpenSpec 2.0 教程：从 propose 跑到 archive，看规格怎么累积](/posts/openspec-claude-code-tutorial/)：把每次的规格合进主规格的另一种做法。
-- [Superpowers 教程：v7 的安装与完整流程，对照 pstack、mattpocock/skills](/posts/superpowers-claude-code-tutorial/)：靠 hook 自动接手的规划与实现流程。
-- [Addy Osmani 的 agent-skills 教程：从 spec 跑到 ship](/posts/addyosmani-agent-skills-tutorial/)：从 `SPEC.md` 开始的开发流程。
-- [AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)：哪些规则该放进每次都读的文件。
-- [Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)：装 plugin 前要看的权限与文件。
-- [Compound Engineering 的 ce-compound 说明](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/docs/guides/ce-compound.md)：官方对写回这一步的说明。
+- [OpenSpec 2.0 教程：从 propose 跑到 archive，看规格怎么累积](/posts/openspec-claude-code-tutorial/)，介绍如何把每次变更的规格合并到主规格里。
+- [Superpowers 教程：v7 的安装与完整流程，对照 pstack、mattpocock/skills](/posts/superpowers-claude-code-tutorial/)，介绍如何通过 hook 自动启动规划和实现流程。
+- [Addy Osmani 的 agent-skills 教程：从 spec 跑到 ship](/posts/addyosmani-agent-skills-tutorial/)，从 `SPEC.md` 开始介绍开发流程。
+- [AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)，讲解哪些规则值得让 agent 在每次对话时都读一遍。
+- [Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)，列出安装插件前要检查的权限和文件。
+- [Compound Engineering 的 ce-compound 说明](https://github.com/EveryInc/compound-engineering-plugin/blob/6ac8fc35e542f97f803031191513d17d99ba4999/docs/guides/ce-compound.md)，介绍它如何判断哪些经验值得保留。
