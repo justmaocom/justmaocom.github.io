@@ -9,7 +9,7 @@
 #   tech: [技術, 清單]          # 選填
 #   github: https://github.com/<owner>/<repo>   # github、website 至少填一個；還在開發、沒有對外連結時可以都不填
 #   website: https://example.com
-#   image: /assets/img/projects/<name>.webp   # 選填，網站截圖，寬 1200px、4:3（比 4:3 高的部分會從底部裁掉）；不填時顯示骨架畫面
+#   icon: <name>.svg          # 選填，卡片右上的像素圖示，檔案放在 _includes/projects/，viewBox 用 0 0 86 72，根元素加 class="project-icon" 與 aria-hidden="true"；不填時只有文字
 #   post: <slug>               # 選填，介紹文章的 slug（_posts 檔名去掉日期），連到 /posts/<slug>/
 
 - name:
@@ -22,7 +22,7 @@
     en: An agent skill for Claude Code and Codex that turns a portrait, pet photo, landscape, or brand logo into a Lunar New Year doufang in one of 12 styles, checking every character of the greeting and signature and redrawing when one comes out wrong.
   tech: [Agent Skills, Claude Code, Codex]
   github: https://github.com/justmaocom/doufu
-  image: /assets/projects/doufu/preview.webp
+  icon: doufu.svg
   post: doufu-doufang-red-envelope
 
 - name:
@@ -36,5 +36,5 @@
   tech: [Python, pdfplumber, JavaScript, GitHub Pages]
   github: https://github.com/justmaocom/gpa-question-webapp
   website: https://justmao.com/gpa-question-webapp/
-  image: /assets/projects/gpa-question-webapp/preview.webp
+  icon: gpa-question-webapp.svg
   post: gpa-question-webapp-study-loop

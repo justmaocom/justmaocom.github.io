@@ -39,4 +39,6 @@
 
 ## 專案頁
 
-「專案」頁（`_tabs/projects.md`）的內容來自 `_data/projects.yml`，由 `_includes/projects.html` 輸出，一個專案一列（左截圖、右文字），樣式在 `_sass/site/_projects.scss` 的 `.projects`。新增專案時只要在 YAML 加一筆，欄位說明寫在該檔開頭，要填的三語欄位見[三語翻譯規則](translation-guide.md)。還在開發的專案填 `status: wip`。
+「專案」頁（`_tabs/projects.md`）的內容來自 `_data/projects.yml`，由 `_includes/projects.html` 輸出，一個專案一張卡片，底色與首頁的完整教學卡片（`_sass/site/home/_series.scss` 的 `.hl-hub`）相同，樣式在 `_sass/site/_projects.scss` 的 `.projects`。新增專案時只要在 YAML 加一筆，欄位說明寫在該檔開頭，要填的三語欄位見[三語翻譯規則](translation-guide.md)。還在開發的專案填 `status: wip`。
+
+卡片右上的像素圖示選填，YAML 的 `icon` 填 `_includes/projects/` 裡的檔名，不填時卡片只有文字。圖示的 `viewBox` 與首頁教學卡片的圖示（`assets/img/home/`）同為 `0 0 86 72`，根元素要有 `class="project-icon"` 與 `aria-hidden="true"`。圖示內嵌在頁面裡，因為主題的 `refactor-content.html` 會替內文的 `<img>` 包一層燈箱連結。
