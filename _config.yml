@@ -16,7 +16,6 @@ lang_vars: [lang]
 exclude_from_localization:
   - assets/lib
   - assets/img
-  - assets/projects
   - assets/css
   - assets/js/common.js
   - assets/js/mermaid-render.js

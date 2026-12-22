@@ -41,7 +41,7 @@
 - `art.html` 收到的 `scene` 是 tab 的路徑名稱，由 `_layouts/page.html` 決定：`about` 換成 `desk`，其餘照原樣傳入，例如 `archives`、`categories`、`privacy`、`newsletter`、`projects`、`tags` 與 `404`。首頁傳 `desk`，文章列表傳 `books`。`cat` 與 `2026-xmas` 遇到沒畫的場景就畫 `books`，新外觀也要有這樣的預設圖，之後新增 tab 才不會出現空白。
 - 標題區的 SVG 寬度撐滿欄位，高度依 `viewBox` 的比例。`cat` 的比例是 112×66，比例不同時，標題區的高度跟著改變。頁尾圖的寬度由 `_sass/site/_footer.scss` 的 `.footer-art` 決定。
 - 每套外觀都要有深淺兩組配色。標題區的 SVG 內嵌在頁面裡，可以用 `currentColor` 與 CSS 變數跟著深淺色換色。只有這套像素圖用到的顏色也寫在配色檔，例如 `2026-xmas` 雪花的 `--hl-snow`。頁尾是 `<img>`，讀不到頁面的 CSS 變數，所以深淺色各要一張圖檔。
-- 文章封面、社群預覽圖、Mermaid 配色、頭像、favicon 與首頁教學卡片的圖示（`assets/img/home/`）不屬於外觀，換外觀時不會改變。`<head>` 的 `theme-color` 也還寫死在 `_includes/head.html`。
+- 文章封面、社群預覽圖、Mermaid 配色、頭像、favicon、首頁教學卡片的圖示（`assets/img/home/`）與專案卡片的圖示（`_includes/projects/`）不屬於外觀，換外觀時不會改變。`<head>` 的 `theme-color` 也還寫死在 `_includes/head.html`。
 
 新增一套外觀時，沒有要換的部分寫一行轉給 `cat`：
 
