@@ -361,6 +361,8 @@ fits, or when the change removes or renames something other code depends on.
 
 There are only five steps. Step 4 is what agentskills.io calls a [validation loop](https://agentskills.io/skill-creation/best-practices#validation-loops): run the check after writing, fix what fails, and run it again until it passes.
 
+The check doesn't have to be a script. In Doufu, a skill I wrote, the agent looks at each generated image and checks it item by item, such as whether a character in the greeting is wrong. If a check fails, it redraws, at most twice. See [Doufu](/posts/doufu-doufang-red-envelope/).
+
 agentskills.io considers Gotchas [the most valuable part](https://agentskills.io/skill-creation/best-practices#gotchas-sections) of many skills. They aren't general advice but concrete facts that the AI gets wrong unless told. Take `git commit -a`: the [git docs](https://git-scm.com/docs/git-commit) say it automatically stages modified and deleted files, so it would commit changes the user never picked.
 
 The reference file `references/conventional-commits.md` lists 11 types and 7 check rules. The spec itself defines only `feat` and `fix`; the other 9 come from [commitlint's config-conventional](https://github.com/conventional-changelog/commitlint/blob/master/%40commitlint/config-conventional/src/index.ts).

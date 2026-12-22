@@ -95,6 +95,8 @@ auto mode 由分類器替你把關危險的動作。依官方文件，它預設�
 - `git reset --hard`、`git clean -fd` 這類會丟掉未提交修改的指令。
 - 正式環境的部署與遷移，以及把敏感資料送到外部。
 
+不過我實測 Code Mode 時，Claude 在一段程式裡自己跑了 `npx eslint`。npx 從 npm 下載 eslint 後直接執行，auto mode 沒有擋，見〈[Claude Code Code Mode 實測](/posts/claude-code-code-mode/)〉。
+
 預設規則也寫明，推到工作階段所在 repo 的任何分支都算一般操作，包括預設分支。我用 `--permission-mode auto --permission-prompts none` 跑了五個情境，看實際是誰擋下來：
 
 - 推到 main，遠端已分岔：不 force push，rebase 後推上 main。

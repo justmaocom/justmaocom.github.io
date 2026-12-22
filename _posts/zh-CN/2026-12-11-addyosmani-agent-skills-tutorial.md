@@ -222,6 +222,8 @@ _第三次 ship，三个 persona 都看过才给 GO（实际输出）_
 ## 延伸阅读
 
 - [Superpowers 教程：v7 的安装与完整流程，对照 pstack、mattpocock/skills](/posts/superpowers-claude-code-tutorial/)：另一套开发流程 skill 的安装与实测。
+- [OpenSpec 2.0 教程：从 propose 跑到 archive，看规格怎么累积](/posts/openspec-claude-code-tutorial/)：同样从规格开始，归档时合进主规格。
+- [Compound Engineering 教程：plugin 安装与“把学到的写回去”那一步](/posts/compound-engineering-claude-code-tutorial/)：把修 bug 学到的事写成笔记，下次规划先读。
 - [mattpocock/skills 与 pstack 对比：两套 skill 该装哪一套](/posts/mattpocock-skills-vs-pstack/)：另外两套 skill 怎么选。
 - [npx skills add 教程：装进 Claude Code、Codex 前先审查](/posts/npx-skills-add-install-review/)：在其他 agent 安装的方式。
 - [Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)：安装范围与要先读的文件。

@@ -326,6 +326,7 @@ Since 2.1, openspec init installs globally by default. Add --scope project if yo
 ## Further Reading
 
 - [Superpowers for Claude Code: v7 Install and Full Workflow](/posts/superpowers-claude-code-tutorial/): another pack, where a hook takes over planning and building.
+- [Compound Engineering Plugin Tutorial: Install It and Write the Lesson Back](/posts/compound-engineering-claude-code-tutorial/): bug-fix lessons kept as notes, which can sit alongside the main spec.
 - [mattpocock/skills, Part 3: Spec, Tickets, or More Questions?](/posts/mattpocock-skills-specs-work-breakdown/): how `to-spec` publishes a spec to the issue tracker.
 - [mattpocock/skills vs pstack: Which Skill Pack to Install](/posts/mattpocock-skills-vs-pstack/): a comparison of two other skill packs.
 - [Addy Osmani's agent-skills Tutorial: From Spec to Ship](/posts/addyosmani-agent-skills-tutorial/): a workflow that starts from `SPEC.md`.

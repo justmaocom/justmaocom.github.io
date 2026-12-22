@@ -324,6 +324,7 @@ CLI 預設會送匿名使用統計，只有指令名稱與版本，在 CI 裡自
 ## 延伸閱讀
 
 - [Superpowers 教學：v7 的安裝與完整流程，對照 pstack、mattpocock/skills](/posts/superpowers-claude-code-tutorial/)：規劃與實作由 hook 自動接手的另一套。
+- [Compound Engineering 教學：plugin 安裝與「把學到的寫回去」那一步](/posts/compound-engineering-claude-code-tutorial/)：把修 bug 學到的事寫成筆記，可以和主規格並存。
 - [mattpocock/skills 系列（3）：先找出缺口，再決定要寫規格還是拆工作單](/posts/mattpocock-skills-specs-work-breakdown/)：`to-spec` 怎麼把規格發到工作追蹤工具。
 - [mattpocock/skills 與 pstack 比較：兩套 skill 該裝哪一套](/posts/mattpocock-skills-vs-pstack/)：另外兩套 skill 的對照。
 - [Addy Osmani 的 agent-skills 教學：從 spec 跑到 ship](/posts/addyosmani-agent-skills-tutorial/)：從 `SPEC.md` 開始的開發流程。
