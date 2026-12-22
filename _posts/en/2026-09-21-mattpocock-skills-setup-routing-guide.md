@@ -272,3 +272,4 @@ In this post I checked the design and usage of version `1.2.3`; that doesn't mea
 - [`setup-matt-pocock-skills`](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/setup-matt-pocock-skills/SKILL.md#L9-L116): see which files it reads and writes.
 - [`ask-matt`](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/ask-matt/SKILL.md#L9-L90): see which next step fits each situation.
 - [OpenAI Codex skills](https://developers.openai.com/codex/skills/): verify how Codex selects and invokes skills.
+- [LeaderboardCoup: Check Your skills.sh Installs for Malware](/posts/skills-sh-leaderboardcoup-check/): the risk of installing skills from a leaderboard, with a check script.

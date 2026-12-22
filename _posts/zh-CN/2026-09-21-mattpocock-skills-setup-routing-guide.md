@@ -272,3 +272,4 @@ flowchart TD
 - [`setup-matt-pocock-skills`](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/setup-matt-pocock-skills/SKILL.md#L9-L116)：查看它读取与写入哪些文件。
 - [`ask-matt`](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/ask-matt/SKILL.md#L9-L90)：查看不同状况各自适合哪个下一步。
 - [OpenAI Codex skills](https://developers.openai.com/codex/skills/)：核对 Codex 的 skill 选择与启动方式。
+- [skills.sh 榜首是恶意 skill](/posts/skills-sh-leaderboardcoup-check/)：从榜单安装 skill 的风险，附检查脚本。

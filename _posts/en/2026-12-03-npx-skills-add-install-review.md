@@ -24,6 +24,8 @@ Each skill has a `SKILL.md` that tells the agent when to use it and what to do. 
 
 Vercel lists the supported agents in the [1.10.0 README](https://github.com/vercel-labs/skills/blob/v1.10.0/README.md), including OpenCode. You can search for public skills on [skills.sh](https://skills.sh).
 
+Don't go by rank and install count alone. On December 21, 2026, malicious skills with implausible install counts and the names of official skills reached the top of its leaderboards. See [LeaderboardCoup: Check Your skills.sh Installs for Malware](/posts/skills-sh-leaderboardcoup-check/) for how it worked and how to check your own installs.
+
 | Command | What it does |
 | --- | --- |
 | `add <source> --list` | Lists the skills in a source without installing |
@@ -87,7 +89,7 @@ In this repo, `web-design-guidelines` ships with its review rules. `writing-guid
 | --- | --- | --- |
 | Rule file | `references/command.md`, bundled with the skill | WebFetch reads `command.md` from the GitHub `main` branch on each run |
 | How the rules are pinned | Records the upstream commit and SHA-256 hash and tells the agent to use the bundled file | Reads whatever is on `main` at the time |
-| Snyk rating on skills.sh | Low Risk | Med Risk, 2 issues |
+| Snyk rating on December 3 | Low Risk | Med Risk, 2 issues |
 
 The `SKILL.md` for `writing-guidelines` says "Fetch fresh guidelines before each review." If that `command.md` changes on GitHub, your next review picks up the new rules even if you haven't reinstalled the skill.
 
@@ -96,7 +98,9 @@ Snyk's review of this Vercel skill flags two issues.
 - Third-party content can carry indirect prompt injection (instructions hidden in content the agent reads).
 - The skill leaves the remote rules unpinned, so you can't tell from the installed files which version the agent will get next time.
 
-I use findings like these to decide what to read before installing. The `skills-lock.json` example below pins the files that go into your project. The rules `writing-guidelines` fetches during a review sit outside that lock.
+I use findings like these to decide what to read before installing. Ratings change, too: when I looked again on December 22, Snyk's result for `writing-guidelines` on skills.sh had become a Fail.
+
+The `skills-lock.json` example below pins the files that go into your project. The rules `writing-guidelines` fetches during a review sit outside that lock.
 
 ## Install One Skill for Three Agents With `--skill` and `-a`
 
@@ -223,6 +227,9 @@ Pass both `--skill` and `-a` when you ask an agent to run the install or use `-y
 
 ## Do Security Ratings Block an Install?
 
+> **Updated December 22, 2026**: The results below are from 1.10.0. Per the [1.12.1 release notes](https://github.com/vercel-labs/skills/releases/tag/v1.12.1), installs run by an agent or without an interactive terminal are now blocked for skills rated `CRITICAL`, while medium and high ratings only warn. `-y` or `--bypass-audit` skips the check, and restoring from the lock file with `skills install` isn't audited.
+{: .prompt-info }
+
 In my tests, a flag changed the default answer at the confirmation prompt. If the CLI skipped the prompt, it still installed the skill. The ratings come from skills.sh and combine results from Gen Agent Trust Hub, Socket, and Snyk.
 
 - I tried installing `writing-guidelines`, which Snyk rates Med Risk, in a terminal. The confirmation defaulted to No, so pressing Enter canceled the install.
@@ -234,7 +241,7 @@ _A flag adds a "Review before installing" section below the ratings._
 
 The Review links show the findings and their dates. Snyk's June 12, 2026 review of `writing-guidelines` flags the rule file the skill downloads from GitHub on every run.
 
-According to the [CLI docs](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry), the CLI sends anonymous usage data by default. For public GitHub repos, that includes repo and skill names. Other remote sources may also send names. Setting either `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` also turns off security rating lookups.
+According to the [CLI docs](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry), the CLI sends anonymous usage data by default. For public GitHub repos, that includes repo and skill names. Other remote sources may also send names. Setting either `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` also turns off security rating lookups. In 1.12.1, I found that adding `--audit` still looks up ratings with telemetry off.
 
 ```bash
 DO_NOT_TRACK=1 npx skills add vercel-labs/agent-skills --skill writing-guidelines -a codex
@@ -363,6 +370,7 @@ When I install a skill for a team, I pin the commit I've read and commit `skills
 
 ## Further Reading
 
+- [LeaderboardCoup: Check Your skills.sh Installs for Malware](/posts/skills-sh-leaderboardcoup-check/)
 - Every skills CLI command and option. [CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
 - [How to Write an Agent Skill: SKILL.md, Triggers, Tests](/posts/agent-skill-authoring-guide/)
 - [SkillEvaluator Tutorial: Check a Skill Before You Ship It](/posts/skillevaluator-check-skill-before-publish/)
