@@ -420,11 +420,12 @@ _Three stages: before, during, and after._
 
 Willison is skeptical of those 95% claims too: in web application security, he says, 95% is very much a failing grade.
 
-If you want to act on this, I wrote eight posts that each cover one piece:
+If you want to act on this, I wrote nine posts that each cover one piece:
 
 - [OWASP Agentic Top 10 checklist](/posts/owasp-agentic-top-10-ai-workflow-checklist/): audits your whole workflow with ten questions.
 - [Claude Code sandbox setup](/posts/claude-code-sandbox-setup/): puts the commands Claude runs in a sandbox and keeps keys and tokens out.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): which files to open before you install a plugin.
+- [LeaderboardCoup: Check Your skills.sh Installs for Malware](/posts/skills-sh-leaderboardcoup-check/): how a gamed leaderboard spread malicious skills, with a check script.
 - [Claude Code hooks](/posts/claude-code-hooks-automate-checks/): runs checks automatically at fixed points.
 - [Claude Code and Codex: What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/): which project settings run before your first prompt, and which flags stop them.
 - [npm Trusted Publishing With GitHub Actions: A Setup Guide](/posts/npm-trusted-publishing-github-actions/): how publishers avoid long-lived tokens, and where the provenance on a package page comes from.

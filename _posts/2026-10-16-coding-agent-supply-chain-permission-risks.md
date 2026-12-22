@@ -420,11 +420,12 @@ _清單分三段，各自對應不同的時間點。_
 
 Willison 對 95% 這類宣稱也很懷疑，他的說法是：在 Web 安全裡，95% 是不及格的分數。
 
-要動手做的話，我另外寫了八篇，各處理其中一塊：
+要動手做的話，我另外寫了九篇，各處理其中一塊：
 
 - [OWASP Agentic Top 10 檢查表](/posts/owasp-agentic-top-10-ai-workflow-checklist/)：用十題盤點整個工作流。
 - [Claude Code 沙箱設定教學](/posts/claude-code-sandbox-setup/)：把 Claude 跑的指令關進沙箱，並把金鑰和 token 擋在外面。
 - [Claude Code plugin 安全安裝](/posts/claude-code-plugin-safe-install/)：安裝 plugin 前要先看哪些檔案。
+- [skills.sh 榜首是惡意 skill](/posts/skills-sh-leaderboardcoup-check/)：灌水的榜單怎麼散布惡意 skill，附檢查腳本。
 - [Claude Code hooks 教學](/posts/claude-code-hooks-automate-checks/)：在固定時機自動做檢查。
 - [打開陌生 repo 之前](/posts/claude-code-codex-untrusted-repo/)：Claude Code 與 Codex 在你開口前會執行哪些專案設定，哪些參數擋得住。
 - [npm Trusted Publishing 設定教學](/posts/npm-trusted-publishing-github-actions/)：發布者怎麼不放長期 token，套件頁的 provenance 又是怎麼來的。

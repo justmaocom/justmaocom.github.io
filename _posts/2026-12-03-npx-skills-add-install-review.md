@@ -24,6 +24,8 @@ mermaid: true
 
 Vercel 在 [1.10.0 版的 README](https://github.com/vercel-labs/skills/blob/v1.10.0/README.md) 列了支援清單，OpenCode 也在裡面。要找公開的 skill，可以到 [skills.sh](https://skills.sh) 搜尋。
 
+搜尋時別只看名次和安裝數。2026 年 12 月 21 日，安裝數很不自然的惡意 skill 登上了榜首，用的還是官方 skill 的名稱。手法和檢查方式見〈[skills.sh 榜首是惡意 skill：LeaderboardCoup 手法與檢查方法](/posts/skills-sh-leaderboardcoup-check/)〉。
+
 | 指令 | 做什麼 |
 | --- | --- |
 | `add <來源> --list` | 列出來源裡有哪些 skill，不安裝 |
@@ -87,7 +89,7 @@ agent 採用 skill 裡的指示時，會用它當下的權限執行。我會先�
 | --- | --- | --- |
 | 規則從哪來 | 隨 skill 附上的 `references/command.md` | 每次執行用 WebFetch 抓 GitHub `main` 分支上的 `command.md` |
 | 怎麼固定規則版本 | 附上上游 commit 與 SHA-256（內容雜湊），並要求使用隨附的檔案 | 每次讀取當時的 `main` |
-| skills.sh 上的 Snyk 評估 | Low Risk | Med Risk，2 個問題 |
+| 12 月 3 日的 Snyk 評估 | Low Risk | Med Risk，2 個問題 |
 
 `writing-guidelines` 的 `SKILL.md` 寫著「Fetch fresh guidelines before each review」。因此 GitHub 上的 `command.md` 一改，即使你沒有重新安裝 skill，agent 下次也會讀到新的規則。
 
@@ -96,7 +98,9 @@ Snyk 在 Vercel 的這個 skill 上標了兩個問題。
 - 第三方內容可能帶來間接提示注入（prompt injection，把指令藏在 agent 會讀到的內容裡）。
 - skill 沒有固定外部規則的版本，事前無法從安裝的檔案核對下次會讀到什麼。
 
-我會把這類評估當成審查線索。就算用後面的 `skills-lock.json` 固定 `writing-guidelines` 的版本，也只鎖住裝進專案的檔案。
+我會把這類評估當成審查線索。結果也會變，我在 12 月 22 日再看，skills.sh 上 `writing-guidelines` 的 Snyk 結果已經變成 Fail。
+
+就算用後面的 `skills-lock.json` 固定 `writing-guidelines` 的版本，也只鎖住裝進專案的檔案。
 
 ## 指定 `--skill` 和 `-a`，一份 skill 裝給三個 agent
 
@@ -221,6 +225,9 @@ flowchart TD
 
 ## 安全評分會擋下安裝嗎？
 
+> **2026 年 12 月 22 日更新**：下面是 1.10.0 的結果。依 [1.12.1 的發布說明](https://github.com/vercel-labs/skills/releases/tag/v1.12.1)，在 agent 裡或沒有終端機互動時，評為 `CRITICAL` 的 skill 會被擋下，中、高風險只警告。加上 `-y` 或 `--bypass-audit` 會略過這道檢查，用 `skills install` 從 lock 檔還原時也不審查。
+{: .prompt-info }
+
 在這次測試裡，風險標記只影響確認畫面的預設選項。跳過確認時，CLI 還是會安裝。安全評分來自 skills.sh，彙整了 Gen Agent Trust Hub、Socket 和 Snyk 的結果。
 
 - 我在終端機試著裝 Snyk 評為 Med Risk 的 `writing-guidelines`。確認畫面預設選 No，按 Enter 就取消了安裝。
@@ -232,7 +239,7 @@ _有風險標記時，評分表下會出現「Review before installing」區塊�
 
 點 Review 連結可以看評估內容和日期。Snyk 在 2026 年 6 月 12 日的評估裡指出，`writing-guidelines` 每次使用都會從 GitHub 下載規則。
 
-依[官方說明](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry)，CLI 預設會送匿名使用資料，包含公開 GitHub repo 和 skill 的名稱。其他類型的遠端來源也可能送出名稱。可以設 `DISABLE_TELEMETRY=1` 或 `DO_NOT_TRACK=1`，兩種寫法都會一起停用安全評估查詢。
+依[官方說明](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry)，CLI 預設會送匿名使用資料，包含公開 GitHub repo 和 skill 的名稱。其他類型的遠端來源也可能送出名稱。可以設 `DISABLE_TELEMETRY=1` 或 `DO_NOT_TRACK=1`，兩種寫法都會一起停用安全評估查詢。我在 1.12.1 試過，關掉遙測後加上 `--audit`，CLI 還是會查評分。
 
 ```bash
 DO_NOT_TRACK=1 npx skills add vercel-labs/agent-skills --skill writing-guidelines -a codex
@@ -361,6 +368,7 @@ npx skills remove web-design-guidelines
 
 ## 延伸閱讀
 
+- 〈[skills.sh 榜首是惡意 skill：LeaderboardCoup 手法與檢查方法](/posts/skills-sh-leaderboardcoup-check/)〉
 - skills CLI 的完整指令與選項。[CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
 - 〈[自己寫 Agent Skill：從 SKILL.md 結構到觸發測試與維護](/posts/agent-skill-authoring-guide/)〉
 - 〈[SkillEvaluator 教學：發佈 skill 前先驗證它會不會幫倒忙](/posts/skillevaluator-check-skill-before-publish/)〉
