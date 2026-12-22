@@ -1,7 +1,7 @@
 ---
 title: "Doufu 斗福：用 Claude Code 或 Codex 把照片做成新年斗方紅包"
 description: "Doufu 是我做的 agent skill，能把人像、寵物、風景照或 Logo 做成農曆新年的斗方紅包圖。我用一張虎斑貓照片在 Claude Code 實測三種風格，看它怎麼依照片排版、自己抓出寫錯的字，以及一張要等多久。"
-date: 2026-12-21 21:00:00 +0800
+date: 2026-12-22 09:00:00 +0800
 categories: [AI, skills]
 tags: [agent-skills, claude-code, codex, side-project, image-generation]
 media_subpath: /assets/img/posts/doufu-doufang-red-envelope/

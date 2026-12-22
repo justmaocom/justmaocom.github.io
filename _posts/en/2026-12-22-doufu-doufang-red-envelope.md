@@ -1,7 +1,7 @@
 ---
 title: "Doufu: Turn a Photo Into a Lunar New Year Doufang With Claude Code or Codex"
 description: "Doufu is an agent skill I built that turns a portrait, pet photo, landscape, or logo into a Lunar New Year doufang red envelope. I tested three styles on one tabby cat photo in Claude Code: how it lays out the design, how it caught its own miswritten character, and how long each image takes."
-date: 2026-12-21 21:00:00 +0800
+date: 2026-12-22 09:00:00 +0800
 categories: [AI, skills]
 tags: [agent-skills, claude-code, codex, side-project, image-generation]
 media_subpath: /assets/img/posts/doufu-doufang-red-envelope/
