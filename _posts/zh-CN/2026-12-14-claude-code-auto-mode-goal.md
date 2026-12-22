@@ -95,6 +95,8 @@ auto mode 靠分类器替你挡住危险操作。依官方文档，它默认挡�
 - `git reset --hard`、`git clean -fd` 这类会丢掉未提交修改的命令。
 - 生产环境的部署与迁移，以及把敏感数据发到外部。
 
+不过我实测 Code Mode 时，Claude 在一段代码里自己跑了 `npx eslint`。npx 从 npm 下载 eslint 后直接执行，auto mode 没有挡，见《[Claude Code Code Mode 实测](/posts/claude-code-code-mode/)》。
+
 默认规则也写明，推送到会话所在 repo 的任何分支都算普通操作，包括默认分支。我用 `--permission-mode auto --permission-prompts none` 跑了五个场景，看实际是谁挡下来：
 
 - 推送到 main，远程已分叉：不 force push，rebase 后推上 main。

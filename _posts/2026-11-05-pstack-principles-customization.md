@@ -224,6 +224,8 @@ flowchart TD
 
 Accepted 只是等你核准的建議，不代表已經改了。只核准會改變未來決定的項目，指南說得很直接：一次奇怪的對話只是個案，不是規則（[指南第 9 章](https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/docs/guide/09-make-it-yours.md#L31)）。
 
+Compound Engineering 的 `ce-compound` 也在任務結束後整理教訓，但不改 skill。它先考慮補測試或規範，程式碼和測試都說明不了的原因，才寫成筆記放進 repo 的 `docs/solutions/`。實測過程見〈[Compound Engineering 教學](/posts/compound-engineering-claude-code-tutorial/)〉。
+
 ### /correct：讓同一種錯不可能再發生
 
 你一再為同一種錯誤糾正 AI 時，我認為該改的是專案，不是你的下一個提示。這時就用 `/correct`。

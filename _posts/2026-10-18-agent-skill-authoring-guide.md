@@ -353,6 +353,8 @@ fits, or when the change removes or renames something other code depends on.
 
 步驟只有五步。第 4 步是 agentskills.io 說的[驗證迴圈](https://agentskills.io/skill-creation/best-practices#validation-loops)：寫完就跑檢查，有錯就改，改完再跑，直到通過為止。
 
+檢查不一定靠腳本。我寫的 Doufu 斗福產圖後，由 agent 看圖逐項檢查，例如賀詞有沒有寫錯字。沒過就重畫，最多兩次，見〈[Doufu 斗福](/posts/doufu-doufang-red-envelope/)〉。
+
 Gotchas 是 agentskills.io 認為很多 skill 裡[最有價值的部分](https://agentskills.io/skill-creation/best-practices#gotchas-sections)。它寫的不是一般建議，而是「不講 AI 就容易做錯」的具體事實。例如 `git commit -a`：[git 文件](https://git-scm.com/docs/git-commit)寫明它會自動把已修改和已刪除的檔案加進暫存區，等於把使用者沒挑的改動也一起提交。
 
 參考檔 `references/conventional-commits.md` 列了 11 種類型和 7 條檢查規則。規範本身只定義 `feat` 和 `fix`，其他 9 種來自 [commitlint 的 config-conventional](https://github.com/conventional-changelog/commitlint/blob/master/%40commitlint/config-conventional/src/index.ts)。

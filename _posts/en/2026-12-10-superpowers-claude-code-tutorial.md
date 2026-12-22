@@ -265,6 +265,8 @@ All three can live in the same Claude Code. But with Superpowers in the user sco
 
 - [mattpocock/skills vs pstack: Which Skill Pack to Install](/posts/mattpocock-skills-vs-pstack/): a comparison of the other two packs.
 - [Addy Osmani's agent-skills Tutorial: From Spec to Ship](/posts/addyosmani-agent-skills-tutorial/): another workflow skill pack, with no hooks, driven by commands you type.
+- [OpenSpec 2.0 Tutorial: From Propose to Archive, and How the Spec Grows](/posts/openspec-claude-code-tutorial/): archiving merges each change's spec into the main spec, with a comparison to Superpowers.
+- [Compound Engineering Plugin Tutorial: Install It and Write the Lesson Back](/posts/compound-engineering-claude-code-tutorial/): lessons from a bug fix go into `docs/solutions/`, and the next plan reads them first.
 - [pstack Series Guide: What It Is and Where to Start](/posts/pstack-series-guide/): four parts in workflow order.
 - [mattpocock/skills Series Guide: What It Is, How to Start](/posts/mattpocock-skills-series-guide/): six parts in development order.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): hooks run outside the sandbox.

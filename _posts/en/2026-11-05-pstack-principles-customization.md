@@ -224,6 +224,8 @@ Here is what the three lists hold:
 
 Accepted items are only proposals waiting for your approval; nothing has changed yet. Approve only the items that would change a future decision. The guide is blunt: one weird session is an anecdote, not a rule ([guide chapter 9](https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/docs/guide/09-make-it-yours.md#L31)).
 
+Compound Engineering's `ce-compound` also collects lessons after a task, but it doesn't edit skills. It first considers adding a test or a coding rule. Only reasons that the code and tests can't explain go into a note in the repo's `docs/solutions/`. See the [Compound Engineering Plugin Tutorial](/posts/compound-engineering-claude-code-tutorial/) for a full run.
+
 ### /correct: Make the Same Mistake Impossible
 
 When you keep correcting the AI for the same kind of mistake, I think the fix belongs in the repo, not in your next prompt. That's when you use `/correct`.

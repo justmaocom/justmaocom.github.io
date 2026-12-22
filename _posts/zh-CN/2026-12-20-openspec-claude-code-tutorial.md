@@ -333,6 +333,7 @@ CLI 默认会发送匿名使用统计，只有命令名称和版本，在 CI 里
 ## 延伸阅读
 
 - [Superpowers 教程：v7 的安装与完整流程，对照 pstack、mattpocock/skills](/posts/superpowers-claude-code-tutorial/)：规划与实现由 hook 自动接手的另一套。
+- [Compound Engineering 教程：plugin 安装与“把学到的写回去”那一步](/posts/compound-engineering-claude-code-tutorial/)：把修 bug 学到的事写成笔记，可以和主规格并存。
 - [mattpocock/skills 系列（3）：先找出缺口，再决定要写规格还是拆工作单](/posts/mattpocock-skills-specs-work-breakdown/)：`to-spec` 怎么把规格发布到工作跟踪工具。
 - [mattpocock/skills 与 pstack 对比：两套 skill 该装哪一套](/posts/mattpocock-skills-vs-pstack/)：另外两套 skill 的对照。
 - [Addy Osmani 的 agent-skills 教程：从 spec 跑到 ship](/posts/addyosmani-agent-skills-tutorial/)：从 `SPEC.md` 开始的开发流程。

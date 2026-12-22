@@ -222,6 +222,8 @@ Once it's installed, type the commands yourself in order: spec, build, review, s
 ## Further Reading
 
 - [Superpowers for Claude Code: v7 Install and Full Workflow](/posts/superpowers-claude-code-tutorial/): installing and testing another workflow skill pack.
+- [OpenSpec 2.0 Tutorial: From Propose to Archive, and How the Spec Grows](/posts/openspec-claude-code-tutorial/): another spec-first workflow; archiving merges each change into the main spec.
+- [Compound Engineering Plugin Tutorial: Install It and Write the Lesson Back](/posts/compound-engineering-claude-code-tutorial/): bug-fix lessons saved as notes that the next plan reads first.
 - [mattpocock/skills vs pstack: Which Skill Pack to Install](/posts/mattpocock-skills-vs-pstack/): choosing between two other skill packs.
 - [npx skills add Tutorial: Review Skills Before You Install](/posts/npx-skills-add-install-review/): installing skills in other agents.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): install scopes and the files to read first.

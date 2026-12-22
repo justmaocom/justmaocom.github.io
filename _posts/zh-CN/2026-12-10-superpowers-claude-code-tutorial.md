@@ -265,6 +265,8 @@ figure out what went wrong with superpowers in this session
 
 - [mattpocock/skills 与 pstack 对比：两套 skill 该装哪一套](/posts/mattpocock-skills-vs-pstack/)：另外两套 skill 的对照。
 - [Addy Osmani 的 agent-skills 教程：从 spec 跑到 ship](/posts/addyosmani-agent-skills-tutorial/)：另一套开发流程 skill，没有 hook，要自己输入命令。
+- [OpenSpec 2.0 教程：从 propose 跑到 archive，看规格怎么累积](/posts/openspec-claude-code-tutorial/)：归档时把这次的规格合进主规格，文中也和 Superpowers 对照。
+- [Compound Engineering 教程：plugin 安装与“把学到的写回去”那一步](/posts/compound-engineering-claude-code-tutorial/)：修完 bug 把教训写进 `docs/solutions/`，下次规划先读。
 - [pstack 系列导读：这套 skill 是什么、四篇该怎么读](/posts/pstack-series-guide/)：四篇按工作流程排。
 - [mattpocock/skills 系列导读：这套 skill 是什么、六篇该怎么读](/posts/mattpocock-skills-series-guide/)：六篇按开发顺序排。
 - [Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)：hook 会在沙箱外执行。

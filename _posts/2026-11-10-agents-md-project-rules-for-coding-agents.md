@@ -435,4 +435,5 @@ my-project/              ← 根目錄
 - AGENTS.md 怎麼和 hooks、沙箱、plugin、worktree 分工：見 [Claude Code 完整教學：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)。
 - Codex 的沙箱、核准、rules 與 hook 怎麼分層：見 [Codex CLI 完整教學：沙箱、核准、rules、codex exec](/posts/codex-cli-complete-guide/)。
 - 完整的架構說明這類長篇內容，我認為不適合放進 AGENTS.md。把它整理成 repo 內的 wiki、再由 AGENTS.md 指過去的做法，我在 [OpenWiki 追得到程式碼變更，卻證明不了文件正確](/posts/openwiki-agent-docs-maintenance/)裡談過。
+- 修 bug 時試過哪些做法、為什麼行不通，我也不會寫進 AGENTS.md。Compound Engineering 把這類教訓寫進 `docs/solutions/`，`CLAUDE.md` 只用一行指過去，見 [Compound Engineering 教學：plugin 安裝與「把學到的寫回去」那一步](/posts/compound-engineering-claude-code-tutorial/)。
 - 官方說明：[Codex 的 AGENTS.md 文件](https://learn.chatgpt.com/docs/agent-configuration/agents-md)、[Claude Code 的記憶說明](https://code.claude.com/docs/en/memory#agents-md)，以及 [AGENTS.md 格式官網](https://agents.md/)。

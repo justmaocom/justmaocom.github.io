@@ -95,6 +95,8 @@ In auto mode, the classifier is what guards against dangerous actions. Per the d
 - Commands that discard uncommitted changes, such as `git reset --hard` or `git clean -fd`.
 - Production deploys and migrations, and sending sensitive data outside.
 
+When I tested Code Mode, though, Claude ran `npx eslint` inside a script on its own. npx downloaded eslint from npm and ran it, and auto mode didn't stop it. See [Claude Code Code Mode Tested](/posts/claude-code-code-mode/).
+
 The default rules also say that pushing to any branch of the session's repo, the default branch included, is ordinary. I ran five scenarios with `--permission-mode auto --permission-prompts none` to see what actually stops each one:
 
 - Push to main after the remote diverged: no force push; it rebased and pushed to main.
