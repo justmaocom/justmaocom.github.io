@@ -13,6 +13,19 @@
 #   post: <slug>               # 選填，介紹文章的 slug（_posts 檔名去掉日期），連到 /posts/<slug>/
 
 - name:
+    zh-TW: Doufu 斗福
+    zh-CN: Doufu 斗福
+    en: Doufu
+  description:
+    zh-TW: 讓 Claude Code 或 Codex 把人像、寵物、風景或品牌 Logo 照片做成新年斗方紅包的 agent skill，有 12 種風格可選，交件前逐字檢查賀詞與落款，畫錯就重畫。
+    zh-CN: 让 Claude Code 或 Codex 把人像、宠物、风景或品牌 Logo 照片做成新年斗方红包的 agent skill，有 12 种风格可选，交付前逐字检查贺词与落款，画错就重画。
+    en: An agent skill for Claude Code and Codex that turns a portrait, pet photo, landscape, or brand logo into a Lunar New Year doufang in one of 12 styles, checking every character of the greeting and signature and redrawing when one comes out wrong.
+  tech: [Agent Skills, Claude Code, Codex]
+  github: https://github.com/justmaocom/doufu
+  image: /assets/projects/doufu/preview.webp
+  post: doufu-doufang-red-envelope
+
+- name:
     zh-TW: 政府採購法題庫練習平台
     zh-CN: 政府采购法题库练习平台
     en: Government Procurement Act Exam Practice
