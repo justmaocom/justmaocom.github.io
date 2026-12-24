@@ -59,7 +59,7 @@ _概念图：GitHub Actions 先出示身份证明，npm 核对设置后才换发
 
 **现在就换，是因为能绕过 2FA（两步验证）的 token 快要不能直接发布了。** [npm 文档写明](https://docs.npmjs.com/about-access-tokens)，旧式（legacy）token 已于 2025 年 11 月移除，现在只剩 granular access token。granular token 是细粒度令牌，可以限定它能访问哪些包、有哪些权限、何时到期。
 
-能绕过 2FA 直接发布的 granular token，npm 的目标是在 2027 年 2 月 28 日让它自动过期。文档仍写 1 月，我以较新的 [2026-12-14 公告](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)为准。我的理解是，CI 若靠这种 token 发布，到时候就得换成 [npm 建议](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow)的 trusted publishing，或用新 token 提交暂存版本，由维护者用 2FA 批准。
+能绕过 2FA 直接发布的 granular token，npm 的目标是在 2027 年 2 月 28 日让它自动过期。文档仍写 1 月，我以较新的 [2026-12-14 公告](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)为准。我的理解是，靠这种 token 发布的 CI，要在那之前换成 [npm 建议](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow)的 trusted publishing，或只能提交暂存版本、由维护者用 2FA 批准的新 token。
 
 文档目前列出的支持平台有三种：
 

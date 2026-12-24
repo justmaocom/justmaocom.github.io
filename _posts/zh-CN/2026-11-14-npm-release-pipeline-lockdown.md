@@ -215,7 +215,7 @@ flowchart LR
 
 清单第 2 项逐个检查 publisher，就是为了关掉“仍可直接发布的 publisher”这条路。第 4 项的 Publishing access 配置只限制传统 token。它不会停用 OIDC publisher，也不会把每个 publisher 自动改成 stage-only。
 
-能绕过 2FA 直接发布的 granular token，npm 的目标是在 2027 年 2 月 28 日让它自动过期。[2026-07-08 预告](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/)和 [npm 文档](https://docs.npmjs.com/about-access-tokens)写的都是 1 月，我以较新的 [2026-12-14 公告](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)为准。我认为不必等到那时才收紧权限：CI 若还靠这种 token，可以换成 trusted publishing，或用新 token 提交暂存版本。
+能绕过 2FA 直接发布的 granular token，npm 的目标是在 2027 年 2 月 28 日让它自动过期。[7 月的预告](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/)说约在 1 月，[npm 文档](https://docs.npmjs.com/about-access-tokens)仍写 1 月，我以较新的 [2026-12-14 公告](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)为准。我认为不必等到那时才收紧权限：CI 若还靠这种 token，可以换成 trusted publishing，或 stage-only 的新 token。
 
 ![CI 用 OIDC 提交暂存版本，维护者在 npm 审查与批准后才公开](stage-approve.zh-CN.webp){: w="1600" h="900" }
 _图中的权限分工以 stage-only publisher 为前提；若还有直接发布的 publisher 或其他发布凭据，就不能保证每条路径都会经过暂存。_
