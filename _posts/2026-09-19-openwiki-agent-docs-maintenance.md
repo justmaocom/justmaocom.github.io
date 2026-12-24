@@ -1,91 +1,106 @@
 ---
 title: OpenWiki 追得到程式碼變更，卻證明不了文件正確
-description: OpenWiki 用 Git 變更與 Grounded Claims 找出該更新的 repo wiki 頁面，但來源檢查全綠只代表引用沒過期。從 0.5.2 原始碼拆解它做到哪裡，以及導入要付的成本。
+description: "實測 LangChain 的 OpenWiki 0.11.0 搭配 Claude Code，給想用 coding agent 維護 repo 文件的團隊參考：它找得出引用過期的頁面，但我故意交出的錯誤敘述照樣過關，內容對不對仍要人核對。"
 date: 2026-09-19 08:20:00 +0800
 categories: [AI, 文件維護]
 tags: [openwiki, coding-agent, documentation]
 media_subpath: /assets/img/posts/openwiki-agent-docs-maintenance/
 image:
   path: cover.webp
-  alt: "來源檢查全綠只代表引用的程式碼沒過期，敘述對不對仍要人來審。"
+  alt: "來源檢查全部通過，只代表引用的程式碼沒變，文件裡的錯誤數字一樣會留下來。"
 mermaid: true
+faq:
+  - question: "OpenWiki 是什麼？"
+    answer: "OpenWiki 是 LangChain 的開源命令列工具，替 coding agent 產生 repo 文件，放在 repo 的 openwiki/ 資料夾裡。程式碼改了以後，它會檢查每條敘述引用的程式碼，找出該重看的頁面。"
+  - question: "OpenWiki 的檢查全部通過，代表文件正確嗎？"
+    answer: "不代表，只表示引用的程式碼沒有變。我在 0.11.0 故意把 8 小時寫成 12 小時交出去，它照樣收下，下一次更新也判定沒事可做。敘述對不對，要打開引用的那幾行程式碼比對。"
+  - question: "OpenWiki 怎麼安裝？"
+    answer: "先準備 Node.js 22.22.0 以上，用 npm install -g openwiki 安裝。接著執行 openwiki integrations install claude，就能接上 Claude Code。只想在一個 repo 試用，就在第二個指令後面加上 --project 和 repo 路徑，才不會改到使用者層級的設定。"
+  - question: "OpenWiki 可以搭配 Claude Code 嗎？要另外付 API 費用嗎？"
+    answer: "可以，它沿用 Claude Code 的登入，用的是訂閱額度，不必另外設定 API 金鑰。我的專案初始化一次約用 345 萬 tokens，其中 321 萬是快取讀取。直接執行 openwiki --init 或開排程 workflow，才要另外設定模型服務商。"
+  - question: "OpenWiki 會改到我的哪些檔案？"
+    answer: "初始化會新增 openwiki/ 資料夾，在 AGENTS.md 寫入一個區塊，並建立一個 GitHub Actions 排程。已經有 CLAUDE.md 的話，裡面也會多一個只寫著 @AGENTS.md 的區塊。初始化完要看整份 diff，不能只看 wiki。"
 ---
 
-`AGENTS.md` 適合放建置指令與工作規則，放不下完整的架構說明。coding agent 接手陌生 repo 時，還是得從原始碼和測試找出模組關係、資料流與失敗處理。
+我把 repo 文件裡的一個時間上限從 8 小時故意改成 12 小時，照 LangChain OpenWiki 的更新流程交出去，它照樣收下。下一次更新只花 5 秒，就回報 wiki 已是最新，錯的數字還留在頁面上。所以 OpenWiki 追得到引用的程式碼有沒有變，但不能保證文件寫得對。
 
-OpenWiki 把這些資訊整理成 repo 內的 wiki，讓 agent 需要時再讀。我想查的是，程式碼改變後，它怎麼找出要重寫的頁面，以及更新結果能信到什麼程度。寫這篇時我主要讀原始碼，並在本機確認過 CLI 能啟動。
+它擅長的是縮小範圍。我把程式裡的一個冷卻時間從 30 秒改成 45 秒，它標出 1 條引用過期的敘述，11 頁裡只改寫了 1 頁。我建議有人會在每次更新後抽查敘述時再採用，因為寫錯的頁面也會標成剛驗證過。
 
-[LangChain 發表 OpenWiki 時](https://www.langchain.com/blog/introducing-openwiki-an-open-source-agent-for-repo-documentation)主張，agent 指引檔只要指向 repo wiki，coding agent 就能按需取用文件，不必把大量說明塞進單一指引檔。這讓指引檔維持簡短，卻多了一份會隨程式碼過期的 wiki。
-
-> 這篇分析的是 OpenWiki `0.5.2`。2026-10-19 查證時，npm 上最新已是 `0.7.2`（2026-10-10）。
+> 2026-12-24（台北時間）實測 OpenWiki `0.11.0`，接在 Claude Code `2.1.356` 裡跑，模型是 Opus 5.6，用訂閱登入。電腦是 macOS 27.2，Node.js 是 25.2.1。測試對象是我的公開專案 [herdr-buddy](https://github.com/justmaocom/herdr-buddy)，有 17 個 JavaScript 檔，其中 6 個是測試。
 >
-> [`0.6.0`](https://github.com/langchain-ai/openwiki/releases/tag/v0.6.0) 起，原生 CLI 可以用 `OPENWIKI_PAGE_CONCURRENCY` [同時處理多個頁面](https://github.com/langchain-ai/openwiki/blob/27b3c76cb9b28bc3bb31ccbeb4f0192b0802cf96/README.md#parallel-page-workers)。預設值仍是 1，要調高才會平行處理，透過 coding agent 整合執行時也仍然逐頁處理。只有調高這個設定時，下文說的 page job「依序處理」、worker「一次只處理目前排到的 page job」才不成立。是否全面更新這篇，我之後會另行評估。
+> 每種情況只跑一次。其中一次更新失敗，因為我直接手改了 wiki 頁面，經過寫在「檢查全部通過，錯的敘述還是留著」那節。原生 CLI 的 `openwiki --init` 和排程 workflow 都沒有試過。
 {: .prompt-info }
 
-## OpenWiki 把 repo 文件做成可更新的 wiki
+## OpenWiki 是什麼：放在 repo 裡、跟著程式碼更新的 wiki
 
-OpenWiki 是產生與維護 repo wiki 的命令列工具。我查證的是原始碼 commit [`715109a`](https://github.com/langchain-ai/openwiki/tree/715109a8ab1cda6d47680fcc8170e203c751bf61)。該版本的 [`package.json`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/package.json) 標示為 `0.5.2`，要求 Node.js `22.22.0` 以上，並採用 [`MIT License`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/LICENSE#L1)。
+OpenWiki 是 LangChain 的開源命令列工具，替 coding agent 產生 repo 文件，放在 repo 的 `openwiki/` 資料夾裡一起做版本控制。它採用 [MIT License](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/LICENSE#L1)，要求 [Node.js `22.22.0` 以上](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/package.json)。
 
-我關注的是 code mode，也就是把生成的文件放回原 repo，一起納入版本控制。在 code mode 執行初始化時，OpenWiki 會：
-
-- 建立 `openwiki/` 目錄。
-- 在 `AGENTS.md` 與 `CLAUDE.md` 寫入由它管理的指引區塊。
-- repo 還沒有更新 workflow 時，建立 `.github/workflows/openwiki-update.yml`。
-
-所以 `--init` 不只讀取程式碼，也會修改 agent 指引，還可能改動 GitHub Actions 設定。這些行為可在 [`ensureCodeModeRepoSetup`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/ingestion/code-mode.ts#L47) 與 [`writeCodeModeAgentSnippets`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/ingestion/code-mode.ts#L192) 查到。
-
-OpenWiki 寫入的指引，把 `openwiki/` 定位成按需查閱的 evidence index。agent 先用 wiki 找到相關系統與檔案，再回到原始碼和測試確認，wiki 本身不是最終依據。這項限制寫在 [`createCodeModeAgentsSnippet`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/ingestion/code-mode.ts#L423) 產生的指引中。
+`AGENTS.md` 是給 coding agent 看的專案規則檔，適合放建置指令和工作規則，放不下完整的架構說明。[LangChain 發表 OpenWiki 時](https://www.langchain.com/blog/introducing-openwiki-an-open-source-agent-for-repo-documentation)主張讓這份檔案只負責指路，架構說明放進 wiki，agent 需要時再讀。
 
 ![短指引指向 repo wiki，wiki 再連回原始碼與測試](agents-md-points-to-wiki.webp){: width="800" height="430" }
 _AGENTS.md 只負責指路；wiki 是按需查閱的 evidence index，仍要回到程式碼確認。_
 
-## 一次更新如何決定要改哪些頁面
+代價是 repo 裡多了一份會隨程式碼過期的文件，所以後面要看的是它怎麼更新。跑 OpenWiki 有兩種方式：
 
-OpenWiki 產生 wiki 頁面時，也會為頁面中的重要敘述建立 Claim，記錄支持該敘述的原始碼位置。Claims 不寫在 wiki 正文裡，而是另外存成 sidecar 中繼資料檔。每一頁連同它的 Claims 是一個 page job，依序處理。
+| 方式 | 模型 | 這次 |
+| :- | :- | :- |
+| 接在 agent 裡 | 沿用它的登入 | 測過 |
+| 原生 CLI | 自己選服務商 | 沒試過 |
 
-一次 repo 更新依序經過四個階段：
+[README](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md#quick-start) 建議第一種，Claude Code、Codex、Cursor 等工具都能接。[第二種](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md#run-openwiki-directly)是執行 `openwiki --init`，由 OpenWiki 自己呼叫模型。
+
+### 初始化會多出哪些檔案
+
+我請 Claude Code 初始化這個專案，花了 6 分 51 秒，包含等我批准指令的時間。它寫了 11 個內容頁和 6 個索引頁，另外還在 `openwiki/` 外面新增兩個檔案：
+
+- `AGENTS.md`：寫入由 OpenWiki 管理的區塊，告訴 agent 什麼時候該查 wiki。
+- `.github/workflows/openwiki-update.yml`：每天更新一次 wiki 的 GitHub Actions 排程，進了預設分支就會照時間執行。
+
+專案原本沒有 `CLAUDE.md`，初始化後也沒有多出來。依[原始碼](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/ingestion/code-mode.ts#L74-L85)，OpenWiki 只在缺少 `AGENTS.md` 時新建它。已經有 `CLAUDE.md` 的話，裡面會多一個只寫著 `@AGENTS.md` 的區塊。
+
+[寫進 `AGENTS.md` 的指引](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/ingestion/code-mode.ts#L704)說得很清楚：以原始碼和測試為準，也不要手改產生的頁面。
+
+## 一次更新會改哪些頁面：先看 Git，再看引用
+
+每頁的重要敘述都會另外存成 Claim，也就是一句敘述加上它引用的程式碼行號，放在 `openwiki/.claims/`。這次初始化寫了 59 條 Claims，共 116 筆引用。更新時，OpenWiki 靠 Git 變更和這些引用，走完四個步驟：
 
 ![OpenWiki 更新流程：Git 變更、planner、page job 與收尾檢查](openwiki-update-pipeline.webp){: width="800" height="430" }
 _一次更新先看程式碼改了什麼，再決定頁面、寫入 Claims，最後才做整批檢查。_
 
-**Git 變更。** `getRepositoryChangedPaths` 比較上次記錄的 Git commit 與目前 checkout 的 `HEAD`。尚未提交的變更也會納入：
+**Git 變更。** [`getRepositoryChangedPaths`](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/agent/utils.ts#L1063) 比較上次更新的 commit 和目前的 `HEAD`，還沒提交的變更也算在內。它會排除 `openwiki/` 自己，以及 `.openwikiignore` 列出的路徑。
 
-- 已加入 Git index 的 staged 檔案
-- 尚未加入 index 的 unstaged 檔案
-- Git 尚未追蹤的新檔案
+**Planner。** 規劃時要決定改寫哪些頁面，依系統邊界和跨系統的流程安排，[給 planner 的提示](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/agent/repository-prompts.ts#L43)禁止照原始碼目錄逐檔列清單。從 `0.8.0` 起，它也會看每頁上次更新之後的 [commit 訊息](https://github.com/langchain-ai/openwiki/pull/1103)。
 
-它會排除 OpenWiki 自己產生的 `openwiki/`，以及 `.openwikiignore` 指定的路徑，以免把文件產物當成程式碼變更。實際使用的 Git 指令列在 [`src/agent/utils.ts`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/agent/utils.ts#L909)。
+**Page job。** 每頁是一個 page job，寫完後要交代哪些 Claims 是新增、確認、修訂或撤回。提交時，[`submitRepositoryPage`](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/repository-run.ts#L1511) 會檢查引用找不找得到。接在 coding agent 裡時一頁一頁來，原生 CLI 可以[同時處理最多 8 頁](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md#parallel-page-workers)，預設是 1。
 
-**Planner。** 負責規劃的 planner 決定 wiki 該有哪些頁面。它讀取 `package.json` 這類 manifest、程式進入點、主要目錄與代表性測試，再依系統邊界、執行環境與跨系統流程安排頁面。
+**收尾檢查。** 全部寫完後，[`finalizeWikiArtifacts`](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/agent/wiki-finalizer.ts#L271) 檢查 Mermaid 圖、索引、內部連結和 Claim 來源。每完成一頁就存一次進度，全部通過後 [`finishRepositoryRun`](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/repository-run.ts#L1848) 才移除這份執行狀態，所以中途失敗可以接著跑。
 
-給 planner 的 prompt 明確禁止照原始碼目錄逐檔列清單，因為目標是解釋系統如何運作，不是複製檔案樹。這段要求可在 [`createRepositoryPlannerPrompt`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/agent/repository-prompts.ts#L43) 查到。
+### 四種變更，各跑一次更新
 
-**Page job。** 負責寫頁面的 worker 一次只處理目前排到的 page job。寫完頁面後，它還要列出哪些 Claims 是新增、修訂、確認或撤回，讓 OpenWiki 知道既有敘述的狀態：
+我依序做了四種變更，每次都開新的 Claude Code 對話，用同一句話請它更新：
 
-| 動作 | 代表 |
-| --- | --- |
-| 新增 | 新的敘述 |
-| 確認 | 既有敘述仍然成立 |
-| 修訂 | 既有敘述的內容需要修改 |
-| 撤回 | 既有敘述應該從文件移除 |
+| 變更 | 檢查結果 | 改寫 | 耗時 |
+| :- | :- | -: | -: |
+| 提交初始化產物 | 0 條過期 | 0 頁 | 20 秒 |
+| 沒有新變更 | 直接跳過 | 0 頁 | 7 秒 |
+| 上方加 4 行 | 0 條過期 | 0 頁 | 23 秒 |
+| 冷卻 30→45 秒 | 1 條過期 | 1 頁 | 33 秒 |
 
-[`submitRepositoryPage`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/generation/repository-run.ts#L1184) 會拒絕不按佇列順序提交的頁面，並在接受前確認頁面檔案可讀。
+第一次更新沒有直接跳過，和我預期的不同。原因是初始化產生的 `AGENTS.md` 和 workflow 在 `openwiki/` 外面，提交後也算變更。Claude Code 看過後沒改任何頁面，再跑一次才是真正的 no-op，也就是判定沒事可做、直接結束。
 
-寫入頁面和 Claims 時，OpenWiki 先檢查 worker 讀到的頁面版本是否仍是最新版，以免覆蓋其他更新。接著確認 sidecar 裡的 Claim 找得到所引用的程式碼，通過後才把這個 page job 標成完成。
+第三種只在兩個程式檔的最上方加註解，讓下面的行號往後移。OpenWiki 用[引用內容的雜湊值](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/evidence/repository/resolver.ts#L424)找回新位置，沒有誤報過期。但它不會把新行號寫回去，更新後有 17 筆引用的行號指到別行，所以審查時要核對內容，不能只看行號。
 
-**收尾檢查。** 所有頁面處理完後，[`finalizeWikiArtifacts`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/agent/wiki-finalizer.ts#L248) 還會檢查 Mermaid 圖、wiki 索引、內部連結、Claim 來源與本次生成紀錄。
+### 標成過期的敘述，不一定寫錯
 
-每完成一頁，OpenWiki 就把結果寫進本次更新的 checkpoint，所以程序中途失敗時，已完成頁面的紀錄不會跟著消失。全部頁面通過驗證、寫入本次生成紀錄後，[`finishRepositoryRun`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/generation/repository-run.ts#L1487) 才會移除這份執行狀態。中斷時能保留部分進度，不代表未完成的 wiki 已經可以合併。
+改冷卻時間那次，被標成過期的 Claim 說「除了清潔，每個照顧動作都會叫醒睡著的寵物」。這句話其實還是對的，只是它引用的那幾行剛好被改到。
 
-## Claims 能檢查到哪裡
+真正過時的「30 s」寫在頁面的表格裡，沒有任何 Claim 涵蓋。它是 Claude Code 讀 diff 時自己發現並改掉的，還補上一條 Claim。它也回報 `README.md`、`RECIPE.md` 和規格檔仍寫著 30 秒，但沒有動它們，因為那些檔案不屬於 wiki。
 
-Grounded Claims 讓重要的文件敘述可以回查原始碼。每條 Claim 都連到一個 `repo://` URI，範圍可以是整個檔案，也可以縮小到一段行號。
+所以「過期」只負責把你帶到該看的頁面，頁面裡哪一句要改，還是得讀過才知道。
 
-行號移動了也找得回來。除了行號，repository resolver 還會計算引用內容的 SHA-256，並保存首尾行與相鄰內容的 hash。有人在檔案上方插入程式碼、原本的行號整段往後移時，resolver 會用原內容與前後文找出新的位置。
+## 檢查全部通過，錯的敘述還是留著
 
-這段邏輯見 [`resolveLineRangeEvidence`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/claims/evidence/repository/resolver.ts#L294) 與 [`locateUnchangedLineRange`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/claims/evidence/repository/resolver.ts#L404)。
-
-每次更新前，`runClaimsPreflight` 會解析每條 Claim 引用的程式碼，結果分成三種：
+每次更新前，[`runClaimsPreflight`](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/brains/code/preflight.ts#L40) 會解析每條 Claim 引用的程式碼，結果分成三種：
 
 ```mermaid
 flowchart TD
@@ -98,108 +113,150 @@ flowchart TD
   class U,S fail
 ```
 
-三個條件都成立時，OpenWiki 才把這次執行判定為 `no-op`，也就是不重新生成文件：
+這裡只比對引用的位置和內容，不看敘述和程式碼的意思合不合。從 `0.10.1` 起，新增和修訂的 Claim [一定要寫行號範圍](https://github.com/langchain-ai/openwiki/pull/1268)，不能再引用整個檔案，審查時要讀的範圍因此變小。
 
-- Git 檢查沒有發現必須處理的變更。
-- 所有 Claims 都沒有問題。
-- 每頁都已有 Claims，可以當作覆蓋基準。
+### 照流程交出一個錯的數字
 
-[`preflight.ts`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/claims/brains/code/preflight.ts#L40) 與 [`repository-run.ts`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/generation/repository-run.ts#L410) 實作了這兩層判定。
+我用一個錯的數字測試這件事。這個專案在離線時最多只計 8 小時，程式碼是這樣寫的：
 
-這項檢查只回答兩個問題：引用的位置是否還在，以及那個位置的內容有沒有改。它不會重新判斷文件裡的自然語言是否正確。
+```js
+export const AWAY_CAP_MS = 8 * 60 * MINUTE_MS;
+```
+{: file="mods/herdr-buddy/lib/constants.js" .nolineno }
 
-假設文件寫著「重試三次後會寫入失敗訊息佇列」，但被引用的程式碼其實只重試兩次。只要那段程式碼沒有修改，保存的 hash 就仍然相同，`stale` 與 `unresolved` 都不會出現。
+我把頁面和 Claim 裡的 8 小時都改成 12 小時，引用仍然指著上面這一行，再寫一支小腳本，呼叫 OpenWiki 自己的提交工具交出去。這個錯是我故意放的，不是 OpenWiki 寫錯，用來模擬 agent 讀錯數字。
 
-所以，來源檢查全綠只代表 Claim 仍連得到當初引用的內容。我認為審查者仍要讀該段程式碼與相關測試，確認文件沒有誤解條件、數量或執行順序。
+提交成功，頁面的驗證時間也更新了。接著我請 Claude Code 照常更新，OpenWiki 判定 no-op，5 秒就結束，頁面變成這樣（`...` 是我省略的內容）：
+
+```markdown
+verified:
+  - by: openwiki/0.11.0
+    at: 2026-12-24T02:43:59.628Z
+...
+- **Away cap.** At most 12 hours count.
+```
+{: file="openwiki/concepts/care-and-time.md" .nolineno }
+
+會判定 no-op，是因為[三個條件](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/repository-run.ts#L560-L616)都成立，但它們都不檢查敘述對不對：
+
+- [Git 檢查](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/agent/utils.ts#L147)沒有發現要處理的變更。
+- 所有 Claims 的引用都沒有問題。
+- 每頁都有上次完成時的紀錄。
+
+### 直接手改頁面，不一定會被擋下
+
+我也試過只改 Markdown，不動 Claim。這次更新直接失敗，因為 OpenWiki [記了每頁的雜湊值](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/page-manifest.ts#L462)，對不上就不往下跑：
+
+```console
+invalid_state: Cannot advance page coverage for /openwiki/concepts/care-and-time.md; Markdown and verified Claims are not durable.
+```
+
+它認的是檔案有沒有被動過。我把同一句改寫成意思一樣、仍然正確的說法，也被同一個訊息擋下。
+
+反過來，手改和一行程式碼註解放在同一個 commit 時，更新順利完成，錯的頁面被記成新版本，下一次就是 no-op。這兩個對照我用腳本跑，沒有經過模型。
+
+被擋下那次，Claude Code 自己去查原始碼、測試和規格，發現都寫 8 小時，然後停下來問我該用哪個數字。抓到錯誤的是「回頭讀程式碼」這個動作，所以我認為審查者要做的也是這件事：打開引用的那幾行，和敘述比一次。
 
 ![CI 面板顯示來源檢查全綠，開發者詢問文件是否正確，審查者拿出紅筆](claims-green-review-red-pen.webp){: width="800" height="430" }
-_Claims 全綠後，仍需人工核對文件敘述。_
+_文件寫重試三次，程式碼只重試兩次。只要那段程式碼沒改，來源檢查就會一直是綠的。_
 
-## 放進日常工作，差別在哪裡
+## 日常工作用在哪裡：隔很久再接手、跨團隊改介面
 
 ### 個人專案隔幾個月後再維護
 
-維護個人專案時，你同時是開發者和文件審查者。幾個月沒碰專案，回來修登入錯誤時，你可能還記得功能在哪個目錄，卻忘了這些細節：
+幾個月沒碰專案，回來修登入錯誤時，你可能還記得功能在哪個目錄，卻忘了這些細節：
 
 - session 在哪裡續期
 - 逾時由哪些測試覆蓋
 - 部署時讀取哪個環境變數
 
-若 wiki 有一頁說明登入流程，並用 Claims 連到 session 程式碼、測試與部署設定，coding agent 就能先讀這幾個位置，不必在整個 repo 搜尋關鍵字。
-
-個人使用也容易省略審查，因為沒有人會退回錯誤的文件 PR。專案已分成多個模組，或每次維護相隔數月，我會建議把抽查 Claims 納入每次更新的例行工作。專案只有少量檔案，而且你每週都在修改，直接讀原始碼與測試通常更省時間。
+如果 wiki 有一頁說明登入流程，並用 Claims 連到這幾個位置，coding agent 就能從那裡開始讀，不必在整個 repo 搜尋關鍵字。不過個人專案沒有人會退回錯誤的文件 PR，所以我會建議把抽查 Claims 排進每次更新。
 
 ### 企業值班與跨團隊修改
 
-假設值班工程師收到訂單重複建立的告警，原作者卻正在休假。他要先找出三個位置：接收訂單的 API、發生重試的地方，以及服務產生和檢查冪等鍵的地方。
+假設值班工程師收到訂單重複建立的告警，原作者正在休假。如果 wiki 的訂單流程頁已經連到接收訂單的 API、重試的地方和檢查冪等鍵的程式，他就能從引用位置開始查。wiki 不會判斷事故的根因，但能先確認請求經過哪些服務。
 
-若 wiki 的訂單流程頁已連到這些程式碼和測試，工程師與 coding agent 可以直接從引用位置開始查。wiki 不會判斷這次事故的根因，但能幫工程師確認請求經過哪些服務，不必先等原作者上線。
+跨團隊改介面時，文件落後的代價更明顯。假設付款團隊替事件格式加了必填的版本欄位，OpenWiki 可以從 Git 變更和既有 Claims 找出要重看的頁面。舊版事件還能不能用、測試有沒有涵蓋新舊格式，仍要審查者確認。
 
-跨團隊修改時，文件落後的代價更明顯。假設付款團隊替事件格式加入必填的版本欄位，訂單與通知服務都要更新解析程式。OpenWiki 可以依 Git 變更與既有 Claims，找出可能需要改寫的頁面，並提出文件 PR。
+從 `0.6.0` 起，agent 也能用 `openwiki_search` [搜尋 wiki](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md#search-your-wiki)，或把[多個 repo 的 wiki](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md#create-wiki-workspaces) 連成一組來查。搜尋的效果我這次沒有測。
 
-審查者仍要確認文件是否寫清楚舊版事件能否繼續使用，以及測試是否涵蓋新舊格式。團隊也得先指定文件 PR 的審查人、處理期限，以及生成中斷時是否接受部分結果。沒有這些安排，自動產生的 PR 只會留在佇列裡。
+## 值不值得導入：先算額度、權限和審查時間
 
-專案是個人還是企業的，並不直接決定需不需要 repo wiki。每次接手都要重新找一遍入口、流程與測試，而且有人負責核對文件，wiki 才有機會省下重複查找的時間。
+導入前，我至少會確認這三項由誰承擔：
 
-## 什麼樣的 repo 值得承擔維護成本
+- **額度或 API 費用。** 接在 Claude Code 裡用的是訂閱額度。這次初始化合計約 345 萬 tokens，其中 321 萬是快取讀取，輸出約 3.5 萬。五小時額度從 21% 變成 24%，但當時 `/usage` 標著 2x 加倍額度，帳號也有別的工作在跑，這個百分比只能粗略參考。
+- **CI 權限。** 產生的 workflow 需要 `contents: write`、`pull-requests: write`，以及一把 `OPENAI_API_KEY`，費用另計。不打算用排程，就在合併前刪掉這個檔案。
+- **人工審查。** 團隊要先指定誰審文件 PR、多久內處理。沒有這些安排，自動產生的 PR 只會一直排隊。
 
-OpenWiki 會增加模型呼叫、CI 設定與人工審查。導入前，我至少會確認下列成本由誰承擔：
+### 限制與不適合的情況
 
-- **模型費用。** 每次生成與更新都會呼叫模型，[README 的 quick start](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/README.md#quick-start) 要求設定模型服務商、API 金鑰與模型名稱。帳單、執行時間和輸出品質會隨模型與 repo 內容改變。
-- **CI 權限。** 官方的 [`openwiki-update.yml`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/examples/openwiki-update.yml#L1) 會取回完整 Git history，讓 OpenWiki 能比較前後 commit。它也需要模型金鑰，以及 `contents: write` 和 `pull-requests: write` 權限，用來提交文件變更與建立 PR。這些權限要和其他能寫入 repo 的自動化一樣接受審查。
-- **初始化的 diff。** `--init` 會改到 wiki 以外的檔案，第一次執行後，審查範圍要包含所有 diff，不只是生成的 wiki 頁面。
-- **人工審查。** Claims 會把文件敘述帶到確切的原始碼位置，但點開連結不等於完成審查。審查者仍要比較敘述、引用範圍與相關測試。
+- **小型 repo。** 只有幾個進入點時，我建議直接讀原始碼和測試，規則寫進 `AGENTS.md` 就夠了，不必多維護一份內容相近的 wiki。
+- **不能出錯的數字。** 我建議寫成測試。我只改冷卻時間、不改測試時，174 個測試立刻有 2 個失敗；wiki 裡的 12 小時卻沒有任何檢查會失敗。
+- **沒有人力審查。** 我不會開排程更新，因為每次執行只會再多一個等待處理的 PR。
 
-適合導入的 repo 包含多個子系統，coding agent 經常要修改陌生區域，而且團隊願意審查自動文件 PR。這時 wiki 可以集中記錄各系統的入口與互動方式。
+這次測試也有範圍。專案很小，每種情況只跑一次，只用 Claude Code 和 Opus 5.6，所以耗時和用量不能直接套到你的 repo。
 
-小型 repo 只有幾個進入點，原始碼和測試已能直接說明行為，就不必再維護一份內容相近的 wiki。沒有審查人力時，我也不會開啟排程更新，因為每次執行只會再多一個等待處理的 PR。
+### 不該交給模型的檔案
 
-企業 repo 還要先排除不該交給模型處理的路徑。`.openwikiignore` 會阻止 OpenWiki 的檔案工具讀取指定內容。啟用忽略規則後，OpenWiki 的本機執行後端也會拒絕任意 shell command，因為 shell 可能繞過檔案工具，直接讀取被忽略的檔案。
+`.openwikiignore` 可以[列出不要讀的路徑](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md#ignoring-paths)。原生 CLI 由 OpenWiki 自己的檔案工具執行這項限制，shell 也[只放行 `pwd` 和 `git rev-parse HEAD`](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/agent/docs-only-backend.ts#L87-L90)。
 
-這項限制實作在 [`OpenWikiLocalShellBackend.execute`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/agent/docs-only-backend.ts#L481)。`.openwikiignore` 只限制 OpenWiki 的工具，不能取代 repo 存取權限，也不能補救已提交到 Git 的機密。
+接在 Claude Code 裡就不同了，讀檔的是 Claude Code 自己的工具。依[原始碼](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/evidence/repository/resolver.ts#L195-L199)，我推論 OpenWiki 這時只能拒絕引用這些路徑的 Claim，擋不住 agent 讀檔。
 
-## 先用一個 repo 驗證更新流程
+我另外用一個假專案試了一次，Claude Code 有照規則略過被忽略的資料夾，裡面的假資料也沒出現在 wiki。只跑一次不能保證每次都這樣，所以我建議敏感路徑再用 agent 自己的權限設定擋一層。
 
-先確認 CLI 能在本機啟動。下面的指令把 OpenWiki 安裝到 `/tmp` 下的新目錄，不會改動測試 repo 的相依套件，也不會寫進 npm 平常使用的全域安裝位置。這組指令我在 macOS arm64、Node.js `25.2.1`、npm `11.6.2` 實際執行過。
+OpenWiki 的[遙測預設開啟](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md#telemetry)，README 說只收匿名的使用統計。不想送的話，把環境變數 `OPENWIKI_TELEMETRY_DISABLED` 設成 `1`。
 
-OpenWiki 用 Ink 做互動式終端介面，所以要在 Terminal 這類有 PTY 的環境執行。若 stdin 不支援 raw mode，Ink 會直接印出錯誤。
+## 在自己的 repo 試跑一次
+
+安裝整合時要加 `--project`。不加的話，它會[裝在使用者層級](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/integrations/install/registry.ts#L51-L52)，寫進 `~/.claude/skills/openwiki` 和 `~/.claude.json`，之後每個專案都會載入。
+
+下面的指令在家目錄建一個新資料夾，把 OpenWiki 和一份 repo 都放進去，再拿掉 remote，避免不小心推送。把第一行換成你自己的 repo：
 
 ```bash
-check_prefix="$(mktemp -d /tmp/openwiki-check.XXXXXX)"
-npm install --global --prefix "$check_prefix" openwiki@0.5.2 --no-audit --no-fund
-PATH="$check_prefix/bin:$PATH" openwiki --help
+REPO=https://github.com/justmaocom/herdr-buddy.git
+LAB="$(mktemp -d ~/openwiki-lab.XXXXXX)"
+npm install --global --prefix "$LAB/tool" openwiki@0.11.0 --no-audit --no-fund
+git clone "$REPO" "$LAB/repo"
+cd "$LAB/repo"
+git switch -c openwiki-lab
+git remote remove origin
+
+export PATH="$LAB/tool/bin:$PATH"
+export OPENWIKI_CONFIG_DIR="$LAB/state" OPENWIKI_TELEMETRY_DISABLED=1
+openwiki integrations install claude --project "$LAB/repo"
+git add -A
+git commit -m "chore: add OpenWiki integration"
+claude
 ```
 {: .nolineno }
 
-安裝成功時，輸出會顯示版本 `0.5.2` 和 `Usage` 區塊。中間的省略號是我截短的內容：
+Claude Code 會先問你信不信任這個資料夾，再問要不要用 `.mcp.json` 裡的 openwiki。第二題預設是不用，要改選 `Use this MCP server`。這個檔案是你剛才自己裝的，可以放心用；別人的 repo 附的就要先看過，原因見[用 Claude Code 和 Codex 開陌生 repo 的測試](/posts/claude-code-codex-untrusted-repo/)。
 
-```console
->_ OpenWiki v0.5.2 agent docs for codebases
-...
-# Usage
-   openwiki [--init|--update] [message]
+接著貼上 README 給的這句話，請它初始化：
+
+```text
+Initialize this repository's OpenWiki from the current source and tests.
 ```
 
-這篇我驗證了 CLI 能啟動。下面的 `--init` 與 `--update` 是專案 [`README`](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/README.md#quick-start) 列出的原始指令。`--init` 會修改 agent 指引並可能新增 workflow，所以我建議第一次測試放在可丟棄的 repo，或沒有其他變更的測試分支：
+完成後先提交，改一個有測試的行為再提交一次，然後請它更新：
 
-```bash
-openwiki --init
-
-# 修改並提交一個有測試覆蓋的行為後
-openwiki --update
+```text
+Update this repository's OpenWiki for changes since its last successful run.
 ```
-{: .nolineno }
 
-指令回傳成功只代表程序跑完。要判斷值不值得採用，我還會檢查以下結果：
+兩次跑完，照這個順序看：
 
-1. 看 `openwiki/`、`AGENTS.md`、`CLAUDE.md` 和新增 workflow 的完整 diff。確認 OpenWiki 改了哪些檔案，以及 workflow 取得哪些權限。
-2. 從 wiki 挑一頁熟悉的功能，檢查它有沒有漏掉主要入口、例外處理或代表性測試。
-3. 從該頁抽查幾條 Claims，逐條確認文件敘述是否精確、`repo://` 範圍是否真的支持它，以及相關測試是否符合敘述。
-4. 記錄生成耗時、模型用量、錯誤敘述數量與人工修改時間。有了這些數字，才能和手動維護文件的時間比較。
+1. 看整份 diff，包括 `AGENTS.md` 和 workflow，確認它改了哪些檔案、要了哪些權限。
+2. 挑一頁你熟悉的功能，看它有沒有漏掉主要入口、例外處理或代表性測試。
+3. 抽幾條 Claims，打開引用的程式碼和測試逐條比對。記下寫錯幾條、花了多少時間。
 
-## 文件維護該自動化到哪一步
+確定要用以後，README 的裝法是 `npm install -g openwiki`，不必再放進臨時資料夾。
 
-前面引用的原始碼能查證 OpenWiki 怎麼追蹤來源，但不能證明它替每個團隊省錢或省時間。所以我會分階段導入，排程 workflow 放到最後才開：
+## 自動化到哪一步：排程放最後
+
+這次的初稿品質不差。我用固定的亂數種子從 59 條 Claims 抽出 10 條，由另一個 AI agent 逐條比對敘述、引用範圍和測試，沒有找到寫錯的。其中一條只引用文件，沒有程式碼可以佐證，另一條少寫了一個條件。
+
+LangChain 在 `0.4.0` 版[自己做的評測](https://www.langchain.com/blog/self-correcting-memory-openwiki)裡，2,000 條敘述有 97.8% 得到程式碼支持，1.7% 無法確認。這兩組數字都不能替你的 repo 擔保，所以我會分階段導入，排程放到最後才開：
 
 ```mermaid
 flowchart TD
@@ -215,15 +272,35 @@ flowchart TD
   class X fail
 ```
 
-OpenWiki 會保存每條 Claim 引用的程式碼位置與內容版本，所以審查者查得出來源是否仍然存在。只看文件最後生成的時間，做不到這項檢查。
+我覺得最該記的數字是抽查花掉的時間。如果它比你直接改文件還久，自動化只是把時間移到 PR 審查。
 
-我認為團隊審查時，還是要記錄抽查發現多少錯誤敘述、哪些主要流程沒有寫進 wiki，以及每次文件 PR 需要多少人工修改。若這些審查花的時間比原本手動更新文件還多，自動化只是把時間移到 PR review。
+## 常見問題
+
+**OpenWiki 是什麼？**
+
+OpenWiki 是 LangChain 的開源命令列工具，替 coding agent 產生 repo 文件，放在 repo 的 `openwiki/` 資料夾裡。程式碼改了以後，它會檢查每條敘述引用的程式碼，找出該重看的頁面。
+
+**OpenWiki 的檢查全部通過，代表文件正確嗎？**
+
+不代表，只表示引用的程式碼沒有變。我在 `0.11.0` 故意把 8 小時寫成 12 小時交出去，它照樣收下，下一次更新也判定沒事可做。敘述對不對，要打開引用的那幾行程式碼比對。
+
+**OpenWiki 怎麼安裝？**
+
+先準備 Node.js `22.22.0` 以上，用 `npm install -g openwiki` 安裝。接著執行 `openwiki integrations install claude`，就能接上 Claude Code。只想在一個 repo 試用，就在第二個指令後面加上 `--project` 和 repo 路徑，才不會改到使用者層級的設定。
+
+**OpenWiki 可以搭配 Claude Code 嗎？要另外付 API 費用嗎？**
+
+可以，它沿用 Claude Code 的登入，用的是訂閱額度，不必另外設定 API 金鑰。我的專案初始化一次約用 345 萬 tokens，其中 321 萬是快取讀取。直接執行 `openwiki --init` 或開排程 workflow，才要另外設定模型服務商。
+
+**OpenWiki 會改到我的哪些檔案？**
+
+初始化會新增 `openwiki/` 資料夾，在 `AGENTS.md` 寫入一個區塊，並建立一個 GitHub Actions 排程。已經有 `CLAUDE.md` 的話，裡面也會多一個只寫著 `@AGENTS.md` 的區塊。初始化完要看整份 diff，不能只看 wiki。
 
 ## 延伸閱讀
 
 - [Introducing OpenWiki](https://www.langchain.com/blog/introducing-openwiki-an-open-source-agent-for-repo-documentation)：首發時為何用短 agent 指引連到大型 repo wiki。
-- [OpenWiki README](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/README.md)：CLI、code mode、Grounded Claims 與排程更新的用法。
-- [Claims preflight 實作](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/claims/brains/code/preflight.ts)：`stale` 與 `unresolved` 的實際判定。
-- [Repository evidence resolver](https://github.com/langchain-ai/openwiki/blob/715109a8ab1cda6d47680fcc8170e203c751bf61/src/claims/evidence/repository/resolver.ts)：行號移動後，如何用內容 hash 與上下文重新定位 evidence。
+- [OpenWiki README](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md)：安裝、Grounded Claims、忽略規則與排程更新的用法。
+- [Claims preflight 實作](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/brains/code/preflight.ts)：`stale` 與 `unresolved` 的實際判定。
+- [Repository evidence resolver](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/evidence/repository/resolver.ts)：行號移動後，如何用內容雜湊與上下文重新定位。
 - [AGENTS.md 怎麼寫：讓 Coding Agent 讀懂你的專案規則](/posts/agents-md-project-rules-for-coding-agents/)：OpenWiki 寫入指引區塊的那份檔案，本身該放什麼、不該放什麼。
 - [用 GitHub Actions 加 AI Agent 自動化審查：以本站 PR 為例](/posts/github-actions-ai-agent-pr-review/)：自動產生的文件 PR 一樣要有人審，這篇整理了自動檢查、AI 審查與人工核准各看什麼。
