@@ -236,6 +236,8 @@ Each of the five features has its own post with the full setup:
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): you want to install someone else's plugin.
 - [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/): you want two AIs working separately in one repo.
 
+If you haven't decided between Codex and Claude Code, start with the test results in [Codex vs Claude Code: Same Bug, Three Runs Each, Compared](/posts/claude-code-vs-codex-hands-on-comparison/).
+
 To run several AIs at once, let one run unattended, or connect AI to the rest of your workflow, read these eight:
 
 - [Claude Code Agent Teams vs Subagents vs Dynamic Workflows](/posts/claude-code-subagents-agent-teams-workflows/): you want Claude Code itself to split work across several agents.

@@ -311,6 +311,7 @@ Project config takes precedence over `~/.codex/config.toml` and can override the
 ## Examples for common Codex tasks
 
 - Share project instructions between Codex and Claude Code. [What Is AGENTS.md? Write One for Codex and Claude Code](/posts/agents-md-project-rules-for-coding-agents/)
+- Decide whether to give a task to Codex or Claude Code. [Codex vs Claude Code: Same Bug, Three Runs Each, Compared](/posts/claude-code-vs-codex-hands-on-comparison/)
 - Check what loads when you trust a repo. [Claude Code and Codex: What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/)
 - Set up Codex to review PRs on GitHub. [AI PR Review With Codex and GitHub Actions: A Real PR](/posts/github-actions-ai-agent-pr-review/)
 - Scan your own code. [Codex Security Tutorial: Scan Your Own Repo With cs scan](/posts/codex-security-cs-scan-repo/)

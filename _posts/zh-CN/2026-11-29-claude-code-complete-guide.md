@@ -240,6 +240,8 @@ created
 - [Claude Code plugin 安全安装：装之前先看哪些文件](/posts/claude-code-plugin-safe-install/)：想装别人写的 plugin。
 - [git worktree 教程：让两个 AI 在同一个 repo 分开工作](/posts/git-worktree-parallel-ai-agents/)：想让两个 AI 在同一个仓库里独立工作。
 
+如果还没想好用 Codex 还是 Claude Code，可以先看看《[Codex 和 Claude Code 对比实测：修同一个 bug 的耗时和额度](/posts/claude-code-vs-codex-hands-on-comparison/)》里的实测数据。
+
 想同时跑好几个 AI、让它无人值守地跑，或把整个开发流程接上 AI，看这八篇：
 
 - [Claude Code 子代理、Agent Teams、动态工作流怎么选](/posts/claude-code-subagents-agent-teams-workflows/)：想让 Claude Code 自己派好几个 agent 分工。

@@ -58,7 +58,7 @@ claude --effort high
 
 換一個起點，焦點就能留住，但是起點換得不對，之後更新時，按鈕就可能跑到 `<span>` 後面。我先故意寫了兩種這樣的錯誤修法，其中一種連 hono 官方附的 2 個測試都能通過。
 
-所以只跑官方的測試不夠。我另外準備了一套 Claude 看不到的測試，共 39 個，在三種 JSX 設定下各跑一次，合計 117 項。
+所以只跑這 2 個測試不夠。我另外準備了一套 Claude 看不到的測試，共 39 個，在三種 JSX 設定下各跑一次，合計 117 項。
 
 - hono 官方修正時附的 2 個測試。
 - 36 個新增、刪除、插入的測試，原本的按鈕都不能被搬動。
@@ -239,6 +239,7 @@ jq '{total_cost_usd, duration_ms, result}' result.json
 - [Claude Code /eval-builder 實測：11 個舊 bug 抓到 10 個](/posts/claude-code-eval-builder/)：用專案的舊 bug 評測程式碼審查。
 - [Claude Code Code Mode 實測：沒有變快，輸入 token 少了 40% 到 59%](/posts/claude-code-code-mode/)：另一個會影響 token 用量的設定。
 - [Claude Code 子代理、Agent Teams、動態工作流怎麼選](/posts/claude-code-subagents-agent-teams-workflows/)：ultracode 會用到的動態工作流。
+- [Codex 與 Claude Code 比較：同一個 bug 各修三次，差在哪](/posts/claude-code-vs-codex-hands-on-comparison/)：同一個 bug 也交給 Codex 修，比時間、費用和寫出來的測試。
 - [Claude Code 完整教學：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：其他功能的分篇導覽。
 - [Claude Code 官方文件：Adjust effort level](https://code.claude.com/docs/en/model-config#adjust-effort-level)：各模型支援的等級與預設值。
 - [Using Claude Code: Spending your effort](https://claude.dev/blog/spending-your-effort/)：官方部落格比較各等級的成績與費用。
