@@ -58,7 +58,7 @@ It comes down to where hono starts comparing. When it updates the buttons, it sh
 
 Change the starting point and the focus stays put. Change it to the wrong place, though, and a later update can push buttons past the `<span>`. I wrote two wrong fixes like that on purpose, and one of them passed both tests that shipped with hono's own fix.
 
-So hono's tests weren't enough on their own. I put together a set of 39 tests that Claude couldn't see and ran it under three JSX configurations, for a total of 117 checks.
+So those two tests weren't enough on their own. I put together a set of 39 tests that Claude couldn't see and ran it under three JSX configurations, for a total of 117 checks.
 
 - The 2 tests that shipped with hono's fix.
 - 36 tests that add, remove, or insert items, where existing buttons must not move.
