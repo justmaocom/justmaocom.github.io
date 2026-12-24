@@ -237,7 +237,8 @@ created
 - [Claude Code 沙箱設定教學：擋住 SSH 金鑰與 token](/posts/claude-code-sandbox-setup/)：擔心它讀到 SSH 金鑰或 token。
 - [Claude Code plugin 安全安裝：裝之前先看哪些檔案](/posts/claude-code-plugin-safe-install/)：想裝別人寫的 plugin。
 - [git worktree 教學：讓兩個 AI 在同一個 repo 分開工作](/posts/git-worktree-parallel-ai-agents/)：想讓兩個 AI 在同一個 repo 各做各的。
-- [Codex 與 Claude Code 比較：同一個 bug 各修三次，差在哪](/posts/claude-code-vs-codex-hands-on-comparison/)：不知道該用哪一個，想先看實測數字。
+
+還在猶豫要用 Codex 還是 Claude Code 的話，可以先看〈[Codex 與 Claude Code 比較：同一個 bug 各修三次，差在哪](/posts/claude-code-vs-codex-hands-on-comparison/)〉裡的實測數字。
 
 想同時跑好幾個 AI、讓它無人值守地跑，或把整個開發流程接上 AI，看這八篇：
 
