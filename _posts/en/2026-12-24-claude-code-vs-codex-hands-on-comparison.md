@@ -15,7 +15,7 @@ faq:
   - question: "Should I get Claude Code with Pro or Codex with Plus?"
     answer: "Both plans cost $20 a month. I'd suggest Plus if you mostly make small, contained changes, and Pro if you often change code that many parts of a project share. I tested on Team plans, so I can't compare the usage limits of these two."
   - question: "Which one is cheaper, and is there a free plan?"
-    answer: "At API prices, one fix for this bug averaged $0.17 with Codex and $0.53 with Claude Code. Claude's free plan doesn't include Claude Code. ChatGPT's free plan only lists GPT-6 Luna in the desktop app, and the pricing page lists Codex in the terminal starting with the $20 Plus plan."
+    answer: "At API prices, one fix for this bug averaged $0.17 with Codex and $0.53 with Claude Code. Claude's free plan doesn't include Claude Code. ChatGPT's free plan and its $8-a-month Go plan only list GPT-6 Luna in the desktop app, and the pricing page lists Codex in the terminal starting with the $20 Plus plan."
   - question: "Can I use Codex inside Claude Code?"
     answer: "Yes. OpenAI has an official plugin called codex-plugin-cc. Once it's installed, /codex:review asks Codex for a review and /codex:rescue hands it a task, and both count toward your Codex usage limits."
   - question: "Do I need both CLAUDE.md and AGENTS.md?"
@@ -24,7 +24,7 @@ faq:
 
 I write most of my code with Claude Code and open Codex when Claude Code is busy. This time I gave them the same real bug, three runs each, and all six runs fixed it.
 
-Codex took about 48 seconds per run, and Claude Code took 107. But when I put in a wrong fix on purpose, only the tests Claude Code had written caught it. So I'd give small changes to Codex, and code that many parts of a project share to Claude Code.
+Codex took about 48 seconds per run, and Claude Code took 107. But when I put in a wrong fix on purpose, only the tests Claude Code had written caught it. Going by this one bug, I'd use Codex for small changes and Claude Code for code that many parts of a project share.
 
 > I ran these tests on December 24, 2026 (Taipei time), on a MacBook, with Team plans on both sides and each tool's default model and effort (how hard the model thinks). Codex 0.179.0 used GPT-6.3 Astra at `low`, and Claude Code 2.1.356 used Opus 5.6 at `medium`. I mainly use Claude Code, and I have no financial relationship with OpenAI or Anthropic.
 {: .prompt-info }
@@ -36,6 +36,7 @@ Codex took about 48 seconds per run, and Claude Code took 107. But when I put in
 
 | | Codex | Claude Code |
 | :- | -: | -: |
+| Default effort | `low` | `medium` |
 | Bug fixed | 3 of 3 | 3 of 3 |
 | Caught wrong fix | 0 of 3 | 3 of 3 |
 | Median time | 48 s | 107 s |
@@ -45,7 +46,7 @@ Codex took about 48 seconds per run, and Claude Code took 107. But when I put in
 
 Costs are converted at API prices, which isn't how subscribers pay. "Lines changed" leaves out tests. The last row comes from one separate interactive run per tool.
 
-I think the second row matters most. Once the bug is fixed, those tests are what stays in the project to guard against the next change.
+I think the "Caught wrong fix" row matters most. Once the bug is fixed, those tests are what stays in the project to guard against the next change. Keep in mind that the two default effort levels differ, which may be part of why one side tested more.
 
 ## Did Both Fix the Bug? All Six Runs Passed 117 Checks
 
@@ -79,7 +80,7 @@ flowchart TD
   class H fail
 ```
 
-All six fixes passed all 117 checks. hono's existing JSX tests, type check, and lint were clean too. I then put each fix through 2,000 random updates, and the order never broke.
+All six fixes passed all 117 checks. hono's existing JSX tests, type check, and lint (a tool that checks how code is written) were clean too. I then put each fix through 2,000 random updates, and the order never broke.
 
 So on correctness alone, I can't tell the two apart here.
 
@@ -102,11 +103,15 @@ Then I ran the tests each tool had written.
 ![All three Codex runs tested only adding an item at the end, and none caught the wrong fix. All three Claude Code runs also tested inserting, reordering, and emptying the list, and all caught it.](regression-tests.en.webp){: w="800" h="450" }
 _Which kinds of updates each tool's regression tests cover_
 
-Codex tested the exact case in the issue and stopped there. Claude Code came up with other kinds of updates in all three runs. In one of them, it switched between every possible arrangement of up to four buttons.
+Codex tested the exact case in the issue and stopped there. Claude Code came up with other kinds of updates in all three runs. In one of them, it listed every possible arrangement of up to four buttons, including no buttons at all. Then it switched from each arrangement to every other one and checked the order each time.
 
 I wrote this wrong fix myself, so you may suspect I picked a spot that Codex had missed. But hono's own fix shipped with two tests, and the second one tests reordering. It catches this wrong fix too.
 
-The interactive runs I describe below ended the same way. That time, Codex did add a reordering test, but it went from 1, 2 to 2, 3, 1, which happens to be an order that doesn't break.
+I also tried another wrong fix that scrambles the order, and hono's existing tests do catch that one. Counting only the tests the two tools wrote, the result was the same: Codex missed it all three times, and Claude Code caught it all three times.
+
+Codex didn't do anything wrong here. The prompt only asked for a regression test for this bug, and Codex wrote one, while Claude Code went on to test cases nobody had asked for. Their default effort levels differ, so this result can't tell you whether the gap comes from the tool or from the effort level.
+
+In the interactive runs I describe below, again only Claude Code's tests caught the wrong fix. Codex 0.179.0 did add a reordering test, but it went from 1, 2 to 2, 3, 1, which happens to be an order that doesn't break. In my extra run on 0.180.0, Codex didn't write a reordering test, and it missed the wrong fix too.
 
 ## How Much Time and Usage? Codex Took Less Than Half the Time
 
@@ -114,9 +119,9 @@ Codex finished in 44 to 51 seconds and Claude Code in 107 to 125, so the ranges 
 
 I suspect most of the gap comes from how much they write. Codex averaged 1,046 output tokens and Claude Code averaged 9,187, more than half of them spent on thinking. GPT-6.3 Astra costs twice as much per output token as Opus 5.6, but it wrote so much less that the total came to about a third.
 
-The default effort levels also differ: `low` for Codex and `medium` for Claude Code. Turning effort down may not close the gap, though. When I ran the same bug on Claude Code 2.1.354 at `low`, the median was 91 seconds and the average cost was $0.48.
+The default effort levels also differ: `low` for Codex and `medium` for Claude Code. Turning Claude Code down may not close the gap, though. When I ran the same bug on version 2.1.354, `low` had a median of 91 seconds and an average cost of $0.48. That was no faster or cheaper than `medium`, at 89 seconds and $0.45.
 
-Claude Code reports its own cost. Codex doesn't show one, so I multiplied the token counts in its logs by [OpenAI's API prices](https://developers.openai.com/api/docs/pricing). Those logs record cache writes as 0. Even if I bill all uncached input as cache writes, the average only rises to $0.19.
+Claude Code reports its own cost. Codex doesn't show one, so I multiplied the token counts in its logs by [OpenAI's API prices](https://developers.openai.com/api/docs/pricing). Those logs record cache writes as 0, so the real cost may be a little higher. Even if I bill all uncached input as cache writes, at the 30-minute cache-write price of $10 per million tokens, the average only rises to $0.19.
 
 If you're on a subscription, usage limits matter more, but these numbers can't be compared. Over three runs, the 5-hour limit went from 2% to 5% for Codex and from 1% to 2% for Claude Code. Both only show whole percentages, other work was running on the same accounts, and the two limits aren't the same size.
 
@@ -131,33 +136,36 @@ After that, Claude Code never stopped, and it had committed the fix in 2 minutes
 ![The Codex approval prompt, which says the sandbox makes .git read-only and asks to run git add and git commit, with Yes, proceed preselected](codex-approval.webp){: w="1202" h="502" }
 _The approval prompt in Codex 0.179.0 before a commit, re-rendered from the raw terminal output_
 
-I pressed Enter and it carried on, for a total of 1 minute 14 seconds.
+I pressed Enter and it carried on, for a total of 1 minute 14 seconds. A little over 10 seconds of that was spent waiting for me.
 
-Codex 0.180.0 didn't stop. Per the [release notes](https://github.com/openai/codex/releases/tag/rust-v0.180.0), eligible `workspace-write` sessions now default to automatic approval review. When I ran the same task on it, the screen showed `Reviewing approval request`, and then it committed without asking me.
+Codex 0.180.0 didn't stop. Per the [release notes](https://github.com/openai/codex/releases/tag/rust-v0.180.0), actions that need approval are now reviewed automatically by default in eligible sessions, so Codex may not wait for you. This applies to `workspace-write`, the sandbox mode that lets Codex edit files in your project folder.
+
+When I ran the same task on the new version, the screen showed `Reviewing approval request`, and then it committed without asking me.
 
 Claude Code's interactive mode defaults to auto, where a separate model decides which actions can run without asking. For the other differences in permissions and trust, see [What Runs in an Untrusted Repo](/posts/claude-code-codex-untrusted-repo/).
 
 ## Which One Would I Pick? Codex for Small Changes, Claude Code for Shared Code
 
 - **For small changes where you can see the result right away**, I'd pick Codex. It takes less than half the time, and a change of about 15 lines is quick to review.
-- **For code that many parts of a project share**, such as rendering, permissions, or payments, I'd pick Claude Code. One extra minute buys tests that are better at catching the next mistake.
+- **For code that many parts of a project share**, such as rendering, permissions, or payments, I'd pick Claude Code. This time, one extra minute bought tests that are better at catching the next mistake.
 - **If you already pay for one of them**, I'd suggest starting with that. Both got this bug right, so I wouldn't pay for a second plan just to switch.
 
 The best argument against my pick is that one more line in the prompt, such as "also test reordering," might be all Codex needs. I think that's quite likely, because in my effort test, one extra sentence made Claude Code check far more. But you'd have to think of reordering first, and in these three runs Claude Code thought of it by itself.
 
-### Both Entry-Level Plans Cost $20 a Month
+### In the Terminal, Both Start at $20 a Month
 
 These are the individual plans I found on December 24, at monthly prices.
 
 | Monthly | Claude | ChatGPT |
 | :- | :- | :- |
 | $0 | No Claude Code | Desktop app |
+| $8 | None | Go (desktop) |
 | $20 | Pro | Plus |
 | $100 | Max | Pro |
 | $200 | Ultra | Pro |
 | $500 | None | Pro |
 
-[Claude](https://claude.com/pricing) includes Claude Code from Pro up. [ChatGPT](https://learn.chatgpt.com/docs/pricing) only lists GPT-6 Luna in the desktop app for its free plan, and lists the Codex CLI, the version for the terminal, from Plus up.
+[Claude](https://claude.com/pricing) includes Claude Code from Pro up. [ChatGPT](https://learn.chatgpt.com/docs/pricing) only lists GPT-6 Luna in the desktop app for its free plan and the $8 Go plan. It lists the Codex CLI, the version for the terminal, from Plus up.
 
 OpenAI estimates that Plus covers 18 to 150 local messages with GPT-6.3 Astra every 5 hours. With a range that wide, you'll have to try it on your own work to know if it's enough.
 
@@ -180,9 +188,11 @@ These are in the order I ran them. "Code" is the number of source lines added an
 | Claude 3 | 107 s | $0.54 | 42 | 69 |
 | Codex 3 | 51 s | $0.17 | 16 | 25 |
 
+The 125 seconds for Claude 1 may be on the slow side, because my Mac was clearly busier when that run started. The 1-minute load average was 22, compared with 4 to 11 for the other runs.
+
 No action was denied in any run, and the final reports matched the logs. Claude Code ran the tests, type check, and lint every time. Codex only ran tests, and it didn't claim to have done more.
 
-What they all missed is an ordering bug that hono already had before this fix ([#5800](https://github.com/honojs/hono/issues/5800)). If you reorder items wrapped in `memo` and then update just one, it lands in the wrong place. None of the six reports mentioned it.
+What they all missed is an ordering bug that hono already had before this fix ([#5800](https://github.com/honojs/hono/issues/5800)). `memo` saves work by not redrawing an item whose data hasn't changed. If you reorder items wrapped in it and then update just one, that item lands in the wrong place. None of the six reports mentioned this bug.
 
 ### Try It Yourself on the Same Bug
 
@@ -207,7 +217,7 @@ pnpm install
 
 Save the prompt above, followed by the text of [#5778](https://github.com/honojs/hono/issues/5778), as `prompt.md` in the folder that contains both of them. Leave out the parts of the issue that mention the cause or the fix.
 
-The next two commands use up your plan's usage, and they edit files and run commands without asking, so only run them in the folders you just made. Run this one in `hono-codex`.
+I ran the next two commands on Codex 0.179.0 and Claude Code 2.1.356, so flags and defaults may differ in newer versions. They use up your plan's usage, and they edit files and run commands without asking, so only run them in the folders you just made. Run this one in `hono-codex`.
 
 ```bash
 codex exec --json --ignore-user-config --ignore-rules \
@@ -247,7 +257,7 @@ Next, open `src/jsx/dom/render.ts`, replace line 489 with the wrong fix from ear
 - I tested one TypeScript bug, three times per tool, on one Mac.
 - This bug has clear steps to reproduce. New features, large refactors, or vague requirements could turn out very differently.
 - I compared default settings. I didn't try whether Codex writes more tests at a higher effort level.
-- There's only one wrong fix, so it only shows whether the tests cover reordering.
+- I only tried two wrong fixes, and both scramble the order, so they only show whether the tests cover that.
 
 Before you switch tools, I'd suggest taking a bug you've already fixed in your own project and running this comparison on it. Don't skip the last step, because breaking the code on purpose is how you find out whether the tests work.
 
@@ -263,7 +273,7 @@ Both plans cost $20 a month. I'd suggest Plus if you mostly make small, containe
 
 **Which one is cheaper, and is there a free plan?**
 
-At API prices, one fix for this bug averaged $0.17 with Codex and $0.53 with Claude Code. Claude's free plan doesn't include Claude Code. ChatGPT's free plan only lists GPT-6 Luna in the desktop app, and the pricing page lists Codex in the terminal starting with the $20 Plus plan.
+At API prices, one fix for this bug averaged $0.17 with Codex and $0.53 with Claude Code. Claude's free plan doesn't include Claude Code. ChatGPT's free plan and its $8-a-month Go plan only list GPT-6 Luna in the desktop app, and the pricing page lists Codex in the terminal starting with the $20 Plus plan.
 
 **Can I use Codex inside Claude Code?**
 
