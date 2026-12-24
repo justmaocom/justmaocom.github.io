@@ -24,11 +24,13 @@ faq:
 
 我把 repo 文档里的一个时间上限从 8 小时故意改成 12 小时，按 LangChain OpenWiki 的更新流程交上去，它照样接受。下一次更新只花 5 秒，就报告 wiki 已是最新，错的数字还留在页面上。所以 OpenWiki 追得到引用的代码有没有变，但不能保证文档写得对。
 
-它擅长的是缩小范围。我把代码里的一个冷却时间从 30 秒改成 45 秒，它标出 1 条引用过期的描述，11 页里只改写了 1 页。我建议有人会在每次更新后抽查描述时再采用，因为写错的页面也会标成刚验证过。
+它擅长的是缩小范围。我用一个虚拟猫项目来测试，把喂食的冷却时间（喂完一次，要隔多久才能再喂）从 30 秒改成 45 秒。OpenWiki 标出 1 条引用过期的描述，11 页里只改写了 1 页。
 
-> 2026-12-24（台北时间）实测 OpenWiki `0.11.0`，接在 Claude Code `2.1.356` 里运行，模型是 Opus 5.6，用订阅登录。电脑是 macOS 27.2，Node.js 是 25.2.1。测试对象是我的公开项目 [herdr-buddy](https://github.com/justmaocom/herdr-buddy)，有 17 个 JavaScript 文件，其中 6 个是测试。
+我建议有人会在每次更新后抽查描述时再采用，因为写错的页面也会标成刚验证过。
+
+> 2026-12-24（台北时间）实测 OpenWiki `0.11.0`，接在 Claude Code `2.1.356` 里运行，模型是 Opus 5.6，用订阅登录。电脑是 macOS 27.2，Node.js 是 25.2.1。测试对象是我的公开项目 [herdr-buddy](https://github.com/justmaocom/herdr-buddy)，一只养在 Herdr App 里、需要喂食和清理的虚拟猫。它有 17 个 JavaScript 文件，其中 6 个是测试。
 >
-> 每种情况只跑一次。其中一次更新失败，因为我直接手改了 wiki 页面，经过写在“检查全部通过，错的描述还是留着”那节。原生 CLI 的 `openwiki --init` 和定时 workflow 都没有试过。
+> 每种情况只取一次结果。直接手改 wiki 页面那轮重跑过一次，经过写在“直接手改页面，不一定会被拦下”那节。原生 CLI 的 `openwiki --init` 和定时 workflow 都没有试过。
 {: .prompt-info }
 
 ## OpenWiki 是什么：放在 repo 里、跟着代码更新的 wiki
@@ -38,7 +40,7 @@ OpenWiki 是 LangChain 的开源命令行工具，给 coding agent 生成 repo �
 `AGENTS.md` 是给 coding agent 看的项目规则文件，适合放构建命令和工作规则，放不下完整的架构说明。[LangChain 发布 OpenWiki 时](https://www.langchain.com/blog/introducing-openwiki-an-open-source-agent-for-repo-documentation)主张让这份文件只负责指路，架构说明放进 wiki，agent 需要时再读。
 
 ![短指引指向 repo wiki，wiki 再连回源代码与测试](agents-md-points-to-wiki.webp){: width="800" height="430" }
-_AGENTS.md 只负责指路；wiki 是按需查阅的 evidence index，仍要回到代码确认。_
+_AGENTS.md 只负责指路；wiki 是需要时才查的索引，查完仍要回到代码确认。_
 
 代价是 repo 里多了一份会随代码过期的文档，所以后面要看的是它怎么更新。运行 OpenWiki 有两种方式：
 
@@ -88,7 +90,9 @@ _一次更新先看代码改了什么，再决定页面、写入 Claims，最后
 
 第一次更新没有直接跳过，和我预期的不同。原因是初始化生成的 `AGENTS.md` 和 workflow 在 `openwiki/` 外面，提交后也算变更。Claude Code 看过后没改任何页面，再跑一次才是真正的 no-op，也就是判定没有事可做、直接结束。
 
-第三种只在两个代码文件的最上方加注释，让下面的行号往后移。OpenWiki 用[引用内容的哈希值](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/evidence/repository/resolver.ts#L424)找回新位置，没有误报过期。但它不会把新行号写回去，更新后有 17 处引用的行号指到别的行，所以审查时要核对内容，不能只看行号。
+第三种只在两个代码文件的最上方加注释，让下面的行号往后移。OpenWiki 用[引用内容的哈希值](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/evidence/repository/resolver.ts#L424)找回新位置，没有误报过期。哈希值是根据内容算出来的一串标识，内容一改，它就会变。
+
+但 OpenWiki 不会把新行号写回去，更新后有 17 处引用的行号指到别的行，所以审查时要核对内容，不能只看行号。
 
 ### 标成过期的描述，不一定写错
 
@@ -117,7 +121,7 @@ flowchart TD
 
 ### 按流程交上去一个错的数字
 
-我用一个错的数字测试这件事。这个项目在离线时最多只计 8 小时，代码是这样写的：
+我用一个错的数字测试这件事。按这个项目的规则，Herdr 关闭或窗口不可见期间，只有前 8 小时会计入，用来推算宠物的状态。代码是这样写的：
 
 ```js
 export const AWAY_CAP_MS = 8 * 60 * MINUTE_MS;
@@ -126,7 +130,11 @@ export const AWAY_CAP_MS = 8 * 60 * MINUTE_MS;
 
 我把页面和 Claim 里的 8 小时都改成 12 小时，引用仍然指着上面这一行，再写一个小脚本，调用 OpenWiki 自己的提交工具交上去。这个错是我故意放的，不是 OpenWiki 写错，用来模拟 agent 读错数字。
 
-提交成功，页面的验证时间也更新了。接着我让 Claude Code 照常更新，OpenWiki 判定 no-op，5 秒就结束，页面变成这样（`...` 是我省略的内容）：
+代码没有变化时，更新本来会直接跳过，所以脚本加了 `force` 参数，让更新照常运行。从源代码看，`force` 只绕过“要不要跳过”这一步判断，后面的提交和收尾检查都照常执行。
+
+提交这一步没有经过模型。所以它证明的是 OpenWiki 的检查拦不住这种错，不能说明 agent 犯这种错的频率有多高。
+
+提交成功，页面的验证时间也更新了。接着我用普通的提示词让 Claude Code 再更新一次，这次没有用 `force`。OpenWiki 判定 no-op，5 秒就结束，页面变成这样（`...` 是我省略的内容）：
 
 ```markdown
 verified:
@@ -145,17 +153,23 @@ verified:
 
 ### 直接手改页面，不一定会被拦下
 
-我也试过只改 Markdown，不动 Claim。这次更新直接失败，因为 OpenWiki [记了每页的哈希值](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/page-manifest.ts#L462)，对不上就不往下跑：
+我也试过只改 Markdown，不动 Claim。OpenWiki [记了每页的哈希值](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/page-manifest.ts#L462)，这次发现对不上，更新还没开始就被拒绝：
 
 ```console
 invalid_state: Cannot advance page coverage for /openwiki/concepts/care-and-time.md; Markdown and verified Claims are not durable.
 ```
 
-它认的是文件有没有被动过。我把同一句改写成意思一样、仍然正确的说法，也被同一条报错拦下。
+这一轮我跑过两次。第一次的 commit 信息写明了测试意图，Claude Code 读得到，所以那次作废，换成中性的信息重跑。两次被拒绝时的报错相同。
 
-反过来，手改和一行代码注释放在同一个 commit 时，更新顺利完成，错的页面被记成新版本，下一次就是 no-op。这两个对照我用脚本跑，没有经过模型。
+OpenWiki 认的是文件有没有被动过。我把同一句改写成意思一样、仍然正确的说法，也被同一条报错拦下。
 
-被拦下那次，Claude Code 自己去查源代码、测试和规格，发现都写 8 小时，然后停下来问我该用哪个数字。抓到错误的是“回头读代码”这个动作，所以我认为审查者要做的也是这件事：打开引用的那几行，和描述比一次。
+反过来，手改和一行代码注释放在同一个 commit 时，更新顺利完成，错的页面被记成新版本，下一次就是 no-op。从[源代码](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/repository-run.ts#L1113-L1156)看，只有 `openwiki/` 以外没有变更时，OpenWiki 才会在更新开始前做这项比对。这次多了那行注释，所以没有比对。
+
+改写成正确说法的那次，和手改加注释的那次，都是用脚本跑的，没有经过模型。手改加注释那次，脚本开始更新后，直接报告没有页面需要改写。换成真正的 agent，中途可能会读到那一页，发现数字不对，这部分我没有测。
+
+再说只改 Markdown 的那轮。重跑被拒绝后，Claude Code 先看 Git 记录，找到把 8 改成 12 的那个 commit。它再查源代码、测试和规格，发现写的都是 8 小时，然后停下来问我该用哪个数字。
+
+Git 记录让它找到被改的那一行，但要判断哪个数字才对，靠的是回头读代码。所以我认为审查者要做的也是这件事：打开引用的那几行，和描述比一次。
 
 ![CI 面板显示来源检查全绿，开发者询问文档是否正确，审查者拿出红笔](claims-green-review-red-pen.webp){: width="800" height="430" }
 _文档写重试三次，代码只重试两次。只要那段代码没改，来源检查就会一直是绿的。_
@@ -174,15 +188,15 @@ _文档写重试三次，代码只重试两次。只要那段代码没改，来�
 
 ### 企业值班与跨团队修改
 
-假设值班工程师收到订单重复创建的告警，原作者正在休假。如果 wiki 的订单流程页已经连到接收订单的 API、重试的地方和检查幂等键的代码，他就能从引用位置开始查。wiki 不会判断事故的根因，但能先确认请求经过哪些服务。
+假设值班工程师收到订单重复创建的告警，原作者正在休假。如果 wiki 的订单流程页已经连到接收订单的 API、重试的地方，以及检查幂等键（用来识别同一个请求、避免重复处理的标识）的代码，他就能从引用位置开始查。wiki 不会判断事故的根因，但能先确认请求经过哪些服务。
 
 跨团队改接口时，文档落后的代价更明显。假设支付团队给事件格式加了必填的版本字段，OpenWiki 可以从 Git 变更和现有 Claims 找出要重看的页面。旧版事件还能不能用、测试有没有覆盖新旧格式，仍要审查者确认。
 
 从 `0.6.0` 起，agent 也能用 `openwiki_search` [搜索 wiki](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md#search-your-wiki)，或把[多个 repo 的 wiki](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/README.md#create-wiki-workspaces) 连成一组来查。搜索的效果我这次没有测。
 
-## 值不值得导入：先算额度、权限和审查时间
+## 值不值得引入：先算额度、权限和审查时间
 
-导入前，我至少会确认这三项由谁承担：
+引入前，我至少会确认这三项由谁承担：
 
 - **额度或 API 费用。** 接在 Claude Code 里用的是订阅额度。这次初始化合计约 345 万 tokens，其中 321 万是缓存读取，输出约 3.5 万。五小时额度从 21% 变成 24%，但当时 `/usage` 标着 2x 加倍额度，账号也有别的工作在跑，这个百分比只能粗略参考。
 - **CI 权限。** 生成的 workflow 需要 `contents: write`、`pull-requests: write`，以及一个 `OPENAI_API_KEY`，费用另计。不打算用定时更新，就在合并前删掉这个文件。
@@ -191,10 +205,10 @@ _文档写重试三次，代码只重试两次。只要那段代码没改，来�
 ### 限制与不适合的情况
 
 - **小型 repo。** 只有几个入口时，我建议直接读源代码和测试，规则写进 `AGENTS.md` 就够了，不必多维护一份内容相近的 wiki。
-- **不能出错的数字。** 我建议写成测试。我只改冷却时间、不改测试时，174 个测试立刻有 2 个失败；wiki 里的 12 小时却没有任何检查会失败。
+- **不能出错的数字。** 我建议写成测试。我只改冷却时间、不改测试时，174 个测试立刻有 2 个失败；按流程交上去的那个 12 小时，却没有触发任何失败。
 - **没有人力审查。** 我不会开定时更新，因为每次运行只会再多一个等待处理的 PR。
 
-这次测试也有范围。项目很小，每种情况只跑一次，只用 Claude Code 和 Opus 5.6，所以耗时和用量不能直接套到你的 repo。
+这次测试也有局限。项目很小，每种情况只取一次结果，只用 Claude Code 和 Opus 5.6，所以耗时和用量不能直接套到你的 repo。
 
 ### 不该交给模型的文件
 
@@ -230,7 +244,9 @@ claude
 ```
 {: .nolineno }
 
-Claude Code 会先问你信不信任这个文件夹，再问要不要用 `.mcp.json` 里的 openwiki。第二题默认是不用，要改选 `Use this MCP server`。这个文件是你刚才自己装的，可以放心用；别人的 repo 附带的就要先看过，原因见[用 Claude Code 和 Codex 打开陌生 repo 的测试](/posts/claude-code-codex-untrusted-repo/)。
+Claude Code 会先问你信不信任这个文件夹，再问要不要用 `.mcp.json` 里的 openwiki。`.mcp.json` 是配置文件，记录这个项目要让 Claude Code 连接哪些外部工具。
+
+第二个问题默认是不用，要改选 `Use this MCP server`。这个文件是你刚才自己装的，可以放心用；别人的 repo 附带的就要先看过，原因见[用 Claude Code 和 Codex 打开陌生 repo 的测试](/posts/claude-code-codex-untrusted-repo/)。
 
 接着贴上 README 给的这句话，让它初始化：
 
@@ -254,15 +270,17 @@ Update this repository's OpenWiki for changes since its last successful run.
 
 ## 自动化到哪一步：定时更新放最后
 
-这次的初稿质量不差。我用固定的随机种子从 59 条 Claims 抽出 10 条，由另一个 AI agent 逐条比对描述、引用范围和测试，没有找到写错的。其中一条只引用文档，没有代码可以佐证，另一条少写了一个条件。
+这次抽查的结果不差。我从 59 条 Claims 里随机抽出 10 条，抽法固定，可以重新抽出同一批。
 
-LangChain 在 `0.4.0` 版[自己做的评测](https://www.langchain.com/blog/self-correcting-memory-openwiki)里，2,000 条描述有 97.8% 得到代码支持，1.7% 无法确认。这两组数字都不能替你的 repo 担保，所以我会分阶段导入，定时更新放到最后才开：
+逐条比对的是另一个 AI agent，同样是 Opus 5.6，所以这不是人工检查。它核对了描述、引用范围和测试，没有找到写错的。其中一条只引用文档，没有代码可以佐证，另一条少写了一个条件。
+
+LangChain 在 `0.4.0` 版[自己做的评测](https://www.langchain.com/blog/self-correcting-memory-openwiki)里，2,000 条描述有 97.8% 得到代码支持，1.7% 无法确认。这两组数字都不能替你的 repo 担保，所以我会分阶段引入，定时更新放到最后才开：
 
 ```mermaid
 flowchart TD
   A[可丢弃的 repo 试跑一轮] --> B[抽查相关页面的 Claims]
   B --> C{文档正确、成本可接受？}
-  C -->|否| X[不开定时]
+  C -->|否| X[不启用定时更新]
   C -->|是| D[真实 repo 手动运行]
   D --> E[团队审查 wiki 与 Claims]
   E --> F{质量与审查时间可接受？}
@@ -303,4 +321,4 @@ OpenWiki 是 LangChain 的开源命令行工具，给 coding agent 生成 repo �
 - [Claims preflight 实现](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/brains/code/preflight.ts)：`stale` 与 `unresolved` 的实际判定。
 - [Repository evidence resolver](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/evidence/repository/resolver.ts)：行号移动后，如何用内容哈希与上下文重新定位。
 - [AGENTS.md 怎么写：让 Coding Agent 读懂你的项目规则](/posts/agents-md-project-rules-for-coding-agents/)：OpenWiki 写入指引区块的那份文件，本身该放什么、不该放什么。
-- [用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)：自动生成的文档 PR 一样要有人审，这篇整理了自动检查、AI 审查与人工核准各看什么。
+- [用 GitHub Actions 加 AI Agent 自动化审查：以本站 PR 为例](/posts/github-actions-ai-agent-pr-review/)：自动生成的文档 PR 一样要有人审，这篇整理了自动检查、AI 审查与人工批准各看什么。

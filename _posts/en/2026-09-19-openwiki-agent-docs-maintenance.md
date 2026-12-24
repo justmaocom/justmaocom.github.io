@@ -24,11 +24,13 @@ faq:
 
 I changed a time limit in my repo docs from 8 hours to 12, on purpose, and submitted it through the update flow of LangChain's OpenWiki, which accepted it. The next update took 5 seconds and reported the wiki as current, with the wrong number still on the page. OpenWiki can tell whether the code behind a statement changed, but it can't promise the statement is right.
 
-What it does well is narrow things down. When I changed a cooldown in the code from 30 to 45 seconds, it flagged 1 stale citation, and only 1 of 11 pages was rewritten. I'd adopt it only if someone will spot-check statements after each update, because a wrong page gets stamped as freshly verified too.
+What it does well is narrow things down. My test project is a virtual cat, and I changed its feeding cooldown (how long you wait before you can feed it again) from 30 to 45 seconds. OpenWiki flagged 1 stale citation, and only 1 of 11 pages was rewritten.
 
-> Tested on 2026-12-24 (Taipei time) with OpenWiki `0.11.0` running inside Claude Code `2.1.356`, using Opus 5.6 and a subscription login, on macOS 27.2 with Node.js 25.2.1. The test repo is my public project [herdr-buddy](https://github.com/justmaocom/herdr-buddy), which has 17 JavaScript files, 6 of them tests.
+I'd adopt it only if someone will spot-check statements after each update, because a wrong page gets stamped as freshly verified too.
+
+> Tested on 2026-12-24 (Taipei time) with OpenWiki `0.11.0` running inside Claude Code `2.1.356`, using Opus 5.6 and a subscription login, on macOS 27.2 with Node.js 25.2.1. The test repo is my public project [herdr-buddy](https://github.com/justmaocom/herdr-buddy), a virtual cat that lives in the Herdr App and needs feeding and cleaning up after. It has 17 JavaScript files, 6 of them tests.
 >
-> I ran each case once. One update failed because I had edited a wiki page by hand; the section "Every Check Passed and the Error Stayed" explains why. I didn't try `openwiki --init` in the native CLI or the scheduled workflow.
+> I counted one run per case. The one where I edited a wiki page by hand had to be redone; the section "Hand Edits Are Blocked Only Some of the Time" explains why. I didn't try `openwiki --init` in the native CLI or the scheduled workflow.
 {: .prompt-info }
 
 ## What Is OpenWiki? A Repo Wiki That Updates With the Code
@@ -38,7 +40,7 @@ OpenWiki is an open-source command-line tool from LangChain. It writes repo docs
 `AGENTS.md`, the file that tells coding agents your project rules, is a good place for build commands and working conventions. It has no room for a full architecture write-up. [When LangChain announced OpenWiki](https://www.langchain.com/blog/introducing-openwiki-an-open-source-agent-for-repo-documentation), it argued that this file should only point the way, with the architecture in a wiki that agents read when they need it.
 
 ![A short instruction file points to the repo wiki, and the wiki links back to source code and tests](agents-md-points-to-wiki.webp){: width="800" height="430" }
-_AGENTS.md only points the way; the wiki is an on-demand evidence index, and you still go back to the code to confirm._
+_AGENTS.md only points the way. The wiki is an index you open when you need it, and you still check the code to confirm._
 
 The price is one more document that goes stale along with the code, so what matters is how it gets updated. There are two ways to run OpenWiki:
 
@@ -81,14 +83,16 @@ I made four changes in turn. For each one I opened a new Claude Code session and
 
 | Change | Check | Pages | Time |
 | :- | :- | -: | -: |
-| Init committed | 0 stale | 0 | 20 s |
+| First wiki commit | 0 stale | 0 | 20 s |
 | Nothing new | Skipped | 0 | 7 s |
-| 4 lines on top | 0 stale | 0 | 23 s |
+| Added 4 lines | 0 stale | 0 | 23 s |
 | Cooldown 45 s | 1 stale | 1 | 33 s |
 
 The first update wasn't skipped, which surprised me: initialization had created `AGENTS.md` and the workflow outside `openwiki/`, so committing them counted as a change. Claude Code looked at them and rewrote nothing. Only the second run was a true no-op, meaning OpenWiki found nothing to do and stopped.
 
-The third change only added comments at the top of two source files, pushing every line below them down. OpenWiki found the new positions by [hashing the cited content](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/evidence/repository/resolver.ts#L424) and raised no false alarm, but it doesn't write the new line numbers back. After the update, 17 citations pointed at the wrong lines, so check the content when you review, not just the numbers.
+The third change only added comments at the top of two source files, pushing every line below them down. OpenWiki found the new positions by [hashing the cited content](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/claims/evidence/repository/resolver.ts#L424) and raised no false alarm. A hash is an ID calculated from the content, so any edit to the content changes it.
+
+OpenWiki doesn't write the new line numbers back, though. After the update, 17 citations pointed at the wrong lines, so check the content when you review, not just the numbers.
 
 ### A Stale Statement Isn't Always Wrong
 
@@ -117,7 +121,7 @@ This compares only the location and content of the citation. It never asks wheth
 
 ### Submitting a Wrong Number Through the Normal Flow
 
-I tested this with a wrong number. While the app is closed, this project counts at most 8 hours of elapsed time. The code says so:
+I tested this with a wrong number. When Herdr is closed or its window isn't visible, only the first 8 hours count toward the cat's condition. The code says so:
 
 ```js
 export const AWAY_CAP_MS = 8 * 60 * MINUTE_MS;
@@ -126,7 +130,11 @@ export const AWAY_CAP_MS = 8 * 60 * MINUTE_MS;
 
 I changed 8 hours to 12 in both the page and its Claim, left the citation pointing at that line, and used a small script to submit it through OpenWiki's own tools. I planted this error to imitate an agent misreading a number; OpenWiki didn't make it.
 
-The submission went through, and the page got a new verification time. Then I asked Claude Code for a normal update. OpenWiki called it a no-op and finished in 5 seconds. The page now looks like this (`...` marks what I left out):
+An update with no code changes would normally be skipped, so the script passed a `force` parameter to make it run anyway. In the source, `force` bypasses only that decision to skip. Submission and the final checks run as usual.
+
+No model took part in the submission. The result shows that OpenWiki's checks don't stop this kind of error; it says nothing about how often an agent would make one.
+
+The submission went through, and the page got a new verification time. Then I asked Claude Code for an update with the usual prompt, this time without `force`. OpenWiki called it a no-op and finished in 5 seconds. The page now looks like this (`...` marks what I left out):
 
 ```markdown
 verified:
@@ -145,17 +153,23 @@ It was a no-op because [three conditions](https://github.com/langchain-ai/openwi
 
 ### Hand Edits Are Blocked Only Some of the Time
 
-I also tried editing just the Markdown and leaving the Claim alone. That update failed outright, because OpenWiki [stores a hash of each page](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/page-manifest.ts#L462) and stops when it doesn't match:
+I also tried editing just the Markdown and leaving the Claim alone. OpenWiki [stores a hash of each page](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/page-manifest.ts#L462). This time the hash didn't match, and the update was refused before it started:
 
 ```console
 invalid_state: Cannot advance page coverage for /openwiki/concepts/care-and-time.md; Markdown and verified Claims are not durable.
 ```
 
-What it detects is that the file was touched. When I reworded the same sentence so that it stayed correct, the same message blocked that too.
+I ran this case twice. The first commit message gave away that it was a test, and Claude Code could read it, so I threw that run out and repeated it with a neutral message. OpenWiki refused both with the same error.
 
-It also lets hand edits through. When I put the wrong edit in the same commit as a one-line code comment, the update completed, OpenWiki recorded the wrong page as the new version, and the next run was a no-op. I ran these two comparisons with a script, without a model.
+What OpenWiki detects is that the file was touched. When I reworded the same sentence so that it stayed correct, the same message blocked that too.
 
-When the update was blocked, Claude Code went and read the source, tests, and spec, saw 8 hours everywhere, and stopped to ask me which number was right. Going back to the code is what caught the error. I think that's the reviewer's job too: open the cited lines and compare them with the statement.
+It also lets hand edits through. When I put the wrong edit in the same commit as a one-line code comment, the update completed, OpenWiki recorded the wrong page as the new version, and the next run was a no-op. According to [the source](https://github.com/langchain-ai/openwiki/blob/777fd9f70eb0aa11ffaee519167b99a3d2d34419/src/generation/repository-run.ts#L1113-L1156), OpenWiki makes that comparison before an update only when nothing outside `openwiki/` has changed. The code comment was such a change, so the comparison never ran.
+
+Both of these runs, the correct rewording and the edit with a code comment, came from a script with no model involved. In the second, the script started the update and immediately reported that no pages needed rewriting. A real agent might read that page along the way and notice the wrong number. I didn't test that.
+
+Back to the Markdown-only edit. When the repeat run was refused, Claude Code checked the Git history first and found the commit that changed 8 to 12. Then it read the source, tests, and spec, saw 8 hours in all of them, and stopped to ask me which number was right.
+
+Git history led it to the edited line, but going back to the code is how it could tell which number was right. I think that's the reviewer's job too: open the cited lines and compare them with the statement.
 
 ![A CI panel shows all-green source checks, a developer asks whether the docs are correct, and a reviewer pulls out a red pen](claims-green-review-red-pen.webp){: width="800" height="430" }
 _The docs say three retries; the code retries twice. As long as that code doesn't change, the source check stays green._
@@ -174,7 +188,7 @@ If the wiki has a page on the login flow with Claims linking to those spots, the
 
 ### On-Call and Cross-Team Changes at a Company
 
-Say an on-call engineer gets an alert about duplicate orders while the original author is on vacation. If the wiki's order-flow page already links to the API that receives orders, the retry logic, and the idempotency-key check, the engineer can start from those citations. The wiki won't find the root cause, but it shows which services the request passes through.
+Say an on-call engineer gets an alert about duplicate orders while the original author is on vacation. If the wiki's order-flow page already links to the API that receives orders, the retry logic, and the idempotency-key check, the engineer can start from those citations. (An idempotency key is an ID that marks repeat requests so they aren't processed twice.) The wiki won't find the root cause, but it shows which services the request passes through.
 
 Stale docs cost more when several teams share an interface. Say the payments team adds a required version field to an event format: OpenWiki can use Git changes and existing Claims to find the pages to reread. Reviewers still have to confirm whether old events keep working and whether tests cover both formats.
 
@@ -191,10 +205,10 @@ Before adopting it, I'd at least settle who carries these three costs:
 ### Limits and Poor Fits
 
 - **Small repos.** With only a few entry points, I'd read the source and tests directly and keep the rules in `AGENTS.md`. A wiki would mostly repeat them.
-- **Numbers that must not be wrong.** I'd put them in tests. When I changed the cooldown without touching the tests, 2 of 174 tests failed right away. Nothing failed over the 12 hours in the wiki.
+- **Numbers that must not be wrong.** I'd put them in tests. When I changed the cooldown without touching the tests, 2 of 174 tests failed right away. The 12 hours I submitted through the normal flow didn't trigger a single failure.
 - **Nobody to review.** I wouldn't turn on scheduled updates, because each run only adds another PR waiting for someone.
 
-This test has limits too. The project is small, I ran each case once, and I used only Claude Code with Opus 5.6. Don't expect the same times or token counts in your repo.
+This test has limits too. The project is small, I counted one run per case, and I used only Claude Code with Opus 5.6. Don't expect the same times or token counts in your repo.
 
 ### Files You Don't Want a Model to Read
 
@@ -230,7 +244,9 @@ claude
 ```
 {: .nolineno }
 
-Claude Code first asks whether you trust the folder, then whether to use the openwiki server in `.mcp.json`. The second question defaults to no, so pick `Use this MCP server`. You just installed that file yourself, but read the one in someone else's repo before you accept it; [what runs when you open an untrusted repo](/posts/claude-code-codex-untrusted-repo/) shows why.
+Claude Code first asks whether you trust the folder, then whether to use the openwiki server in `.mcp.json`. That settings file lists the outside tools this project wants Claude Code to connect to.
+
+The second question defaults to no, so pick `Use this MCP server`. You just installed that file yourself, but read the one in someone else's repo before you accept it; [what runs when you open an untrusted repo](/posts/claude-code-codex-untrusted-repo/) shows why.
 
 Then paste this sentence from the README to initialize:
 
@@ -254,7 +270,9 @@ Once you decide to keep it, the README's install command is `npm install -g open
 
 ## How Far to Automate? Turn On the Schedule Last
 
-The first draft was decent. I used a fixed random seed to pull 10 of the 59 Claims, had a separate AI agent compare each statement with its cited lines and tests, and it found none that were wrong. One cited only a document, with no code to back it up, and another left out a condition.
+The spot check came out fine. I drew 10 of the 59 Claims at random, using a fixed method that would pull the same 10 again.
+
+A separate AI agent, also Opus 5.6, compared each statement with its cited lines and tests, so this wasn't a human review. It found none that were wrong. One cited only a document, with no code to back it up, and another left out a condition.
 
 In [LangChain's own evaluation](https://www.langchain.com/blog/self-correcting-memory-openwiki) of `0.4.0`, 97.8% of 2,000 statements were supported by the code and 1.7% couldn't be verified. Neither set of numbers vouches for your repo, so I'd roll it out in stages and turn on the schedule last:
 
