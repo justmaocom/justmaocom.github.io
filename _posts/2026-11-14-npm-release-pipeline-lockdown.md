@@ -215,7 +215,7 @@ flowchart LR
 
 清單第 2 項逐筆檢查 publisher，就是為了關掉「仍可直接發布的 publisher」這條路。第 4 項的 Publishing access 設定只限制傳統 token。它不會停用 OIDC publisher，也不會替每一筆 publisher 自動改成 stage-only。
 
-2026-07-08 的 [npm 變更公告](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/)預告約從 2027 年 1 月起，進一步限制用 2FA-bypass granular token 直接發布。這只是預告的時程，我認為不必等到那時才收緊權限。
+能繞過 2FA 直接發布的 granular token，npm 的目標是在 2027 年 2 月 28 日讓它自動過期。[2026-07-08 預告](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/)和 [npm 文件](https://docs.npmjs.com/about-access-tokens)寫的都是 1 月，我以較新的 [2026-12-14 公告](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)為準。我認為不必等到那時才收緊權限：CI 若還靠這種 token，可以換成 trusted publishing，或用新 token 送暫存版本。
 
 ![CI 用 OIDC 提交暫存版本，維護者在 npm 審查與核准後才公開](stage-approve.webp){: w="1600" h="900" }
 _圖中的權限分工以 stage-only publisher 為前提；若還有直接發布的 publisher 或其他發布憑證，就不能保證每條路徑都會經過暫存。_

@@ -215,7 +215,7 @@ flowchart LR
 
 Checking every publisher in item 2 is what closes the direct-publish publisher route. The Publishing access setting in item 4 restricts only traditional tokens. It neither disables OIDC publishers nor makes each publisher stage-only automatically.
 
-The [July 8, 2026 npm announcement](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/) schedules further restrictions on direct publishing with 2FA-bypass granular tokens around January 2027. That date is only an announcement, and I see no reason to wait for it before tightening permissions.
+npm is targeting February 28, 2027, to automatically expire granular tokens that can bypass 2FA and publish directly. The [July 8, 2026 announcement](https://github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/) and the [npm docs](https://docs.npmjs.com/about-access-tokens) both say January, but I'm going by the newer [December 14 announcement](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/). I see no reason to wait until then to tighten permissions: if your CI still relies on such a token, you can switch to trusted publishing or stage releases with a new token.
 
 ![CI submits a staged version with OIDC; a maintainer reviews and approves publication on npm](stage-approve.en.webp){: w="1600" h="900" }
 _This division of permissions assumes a stage-only publisher. If direct-publish publishers or other publishing credentials remain, not every route necessarily goes through staging._

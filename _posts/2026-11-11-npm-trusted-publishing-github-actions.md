@@ -59,7 +59,7 @@ _概念圖：GitHub Actions 先出示身分證明，npm 核對設定後才換發
 
 **現在就換，是因為用 token 直接發布的能力快要移除了。** [npm 文件寫明](https://docs.npmjs.com/about-access-tokens)，舊式（legacy）token 已在 2025 年 11 月移除，現在只剩 granular access token。granular token 是細粒度 token，可以限定它能碰哪些套件、有哪些權限、何時到期。
 
-而用 granular token 直接發布新版本的能力，文件寫將於 2027 年 1 月移除。我的理解是，CI 若靠 token 直接發布，到時候就得換方法。npm 在 [CI/CD 說明](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow)裡也建議，從 CI 發布套件要用 trusted publishing，不要用 access token。
+能繞過 2FA（兩步驟驗證）直接發布的 granular token，npm 的目標是在 2027 年 2 月 28 日讓它自動過期。文件仍寫 1 月，我以較新的 [2026-12-14 公告](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)為準。我的理解是，CI 若靠這種 token 發布，到時候就得換成 [npm 建議](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow)的 trusted publishing，或用新 token 送暫存版本，由維護者用 2FA 核准。
 
 文件目前列出的支援平台有三種：
 
