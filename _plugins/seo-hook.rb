@@ -11,6 +11,8 @@
 # - tab 頁是 collection 文件，Jekyll 會拿建置時間當它的 date，
 #   seo-tag 因此把它當成文章輸出。這裡拿掉日期、改回一般頁面，並把標題換成該語系的 tab 名稱。
 #   sitemap 裡 tab 頁的 lastmod 也是建置時間，每次部署都會變，一併拿掉。
+# - 採購法題庫網站由另一個 repo 發布在同網域的 /gpa-question-webapp/，Jekyll 看不到它，在這裡加進 sitemap。
+#   它只有繁中，所以只加在預設語系那份。它的更新時間這邊無從得知，不寫 lastmod。
 # - 「關於」頁被 seo-tag 當成首頁輸出 WebSite，和真正的首頁重複，改成 ProfilePage。
 # - 每頁第一張封面圖是 LCP 元素，主題卻對所有圖片加 loading="lazy"，瀏覽器要等版面算完才開始下載。
 #   這裡改成立即載入並提高優先度。
@@ -182,6 +184,14 @@ module SeoHook
     end
   end
 
+  def list_gpa_site(sitemap)
+    site = sitemap.site
+    return unless site.active_lang == site.default_lang
+
+    entry = "<url>\n<loc>#{ site.config['url'] }/gpa-question-webapp/</loc>\n</url>\n"
+    sitemap.output = sitemap.output.sub('</urlset>') { "#{ entry }</urlset>" }
+  end
+
   # 與主題 head.html 取 <title> 的方式相同
   def tab_title(doc)
     doc.site.data.dig('locales', doc.site.config['lang'], 'tabs', doc.data['title'].to_s.downcase)
@@ -236,5 +246,8 @@ Jekyll::Hooks.register [:documents, :pages], :post_render do |doc|
 end
 
 Jekyll::Hooks.register :pages, :post_render do |page|
-  SeoHook.drop_tab_lastmod(page) if page.url == '/sitemap.xml'
+  next unless page.url == '/sitemap.xml'
+
+  SeoHook.drop_tab_lastmod(page)
+  SeoHook.list_gpa_site(page)
 end
