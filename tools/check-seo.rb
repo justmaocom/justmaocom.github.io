@@ -256,6 +256,12 @@ config['languages'].each do |lang|
          { 'tab 頁數' => [listed_tabs.size, 1..], '沒列出的 tab 頁' => [listed_tabs.reject { |tab| s.include?("/#{ tab }/</loc>") }, []],
            '有 lastmod 的 tab 頁' => [listed_tabs.select { |tab| s.match?(%r{/#{ tab }/</loc>\s*<lastmod>}) }, []] }
        }],
+      # 題庫網站在另一個 repo，只有繁中，由 seo-hook 加進預設語系的 sitemap
+      ['只有預設語系的 sitemap 列出題庫網站，不帶 lastmod', ["#{ root }/sitemap.xml"],
+       ->(page) {
+         entries = page.text.scan(%r{<url>.*?</url>}m).grep(%r{/gpa-question-webapp/</loc>}).map { |entry| entry.gsub(/\s+/, '') }
+         { '題庫網站' => [entries, lang == default_lang ? ["<url><loc>#{ config['url'] }/gpa-question-webapp/</loc></url>"] : []] }
+       }],
       # 主題的 feed.xml 直接輸出文章的 author，作者 ID 與名稱不同時會露出 ID
       ['feed 的作者名稱', ["#{ root }/feed.xml"], ->(page) { { '作者' => [page.text.scan(%r{<author>\s*<name>(.*?)</name>}m).flatten.uniq, [byline]] } }]
     ],
