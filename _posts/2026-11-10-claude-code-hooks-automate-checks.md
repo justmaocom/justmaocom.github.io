@@ -59,6 +59,8 @@ Matcher 決定這次要不要跑。在 PreToolUse 和 PostToolUse，它比對工
 chmod +x .claude/hooks/*.sh
 ```
 
+腳本裡如果用到 `sed`、`grep` 或 `date`，也要注意兩個系統的參數不一定相同，改法見 [Mac 和 Linux 指令差異](/posts/mac-linux-command-differences/)。
+
 ## 改完檔自動排版：PostToolUse
 
 把這段加進 `.claude/settings.json`。檔案裡已經有 `"hooks"` 的話，只在裡面加 `PostToolUse`，不要整份覆寫：
