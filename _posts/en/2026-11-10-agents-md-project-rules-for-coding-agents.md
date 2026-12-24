@@ -69,7 +69,7 @@ To block an action at a fixed point, use a hook (a command the tool runs automat
 
 Write instructions that are specific enough to check. The official contrast is clear: "Use 2-space indentation" works better than "format code nicely," and "Run `npm test` before opening a pull request" is clearer than "remember to test."
 
-My test is simple: if someone reading the sentence could not check whether it was followed, make it more specific.
+My test is simple: if someone reading the sentence could not check whether it was followed, make it more specific. For example, if the assistant keeps using Linux-style commands on your Mac, write "In scripts, don't use `grep -P`"; [Mac vs Linux Commands: What Still Breaks on macOS 27](/posts/mac-linux-command-differences/) has more rules like this.
 
 At a minimum, I recommend covering:
 

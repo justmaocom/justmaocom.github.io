@@ -59,6 +59,8 @@ The examples need [`jq`](https://jqlang.org/) to read fields from the JSON a hoo
 chmod +x .claude/hooks/*.sh
 ```
 
+Options for commands like `sed`, `grep`, and `date` can also differ between the two systems, so see [Mac vs Linux Commands: What Still Breaks on macOS 27](/posts/mac-linux-command-differences/) before you use them in a hook script.
+
 ## Auto-format after edits: PostToolUse
 
 Add this to `.claude/settings.json`. If the file already has a `"hooks"` object, add `PostToolUse` inside it instead of replacing the file:
