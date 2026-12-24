@@ -311,6 +311,7 @@ codex review --uncommitted
 ## 按使用情境找範例
 
 - [AGENTS.md 怎麼寫：讓 Coding Agent 讀懂你的專案規則](/posts/agents-md-project-rules-for-coding-agents/)｜讓 Codex 和 Claude Code 共用專案指示
+- [Codex 與 Claude Code 比較：同一個 bug 各修三次，差在哪](/posts/claude-code-vs-codex-hands-on-comparison/)｜決定手上的工作要交給 Codex 還是 Claude Code
 - [打開陌生 repo 之前：Claude Code 與 Codex 會自動執行哪些專案設定](/posts/claude-code-codex-untrusted-repo/)｜確認信任 repo 之後會載入什麼
 - [用 GitHub Actions 加 AI Agent 自動化審查：以本站 PR 為例](/posts/github-actions-ai-agent-pr-review/)｜讓 Codex 在 GitHub 上審 PR
 - [Codex Security 教學：用 cs scan 掃描自己的 repo](/posts/codex-security-cs-scan-repo/)｜掃描自己的程式碼

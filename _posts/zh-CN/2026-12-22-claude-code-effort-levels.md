@@ -239,6 +239,7 @@ jq '{total_cost_usd, duration_ms, result}' result.json
 - [Claude Code /eval-builder 实测：11 个旧 bug 抓到 10 个](/posts/claude-code-eval-builder/)：用项目的旧 bug 评测代码审查。
 - [Claude Code Code Mode 实测：没有变快，输入 token 少了 40% 到 59%](/posts/claude-code-code-mode/)：另一个会影响 token 用量的设置。
 - [Claude Code 子代理、Agent Teams、动态工作流怎么选](/posts/claude-code-subagents-agent-teams-workflows/)：ultracode 会用到的动态工作流。
+- [Codex 和 Claude Code 对比实测：修同一个 bug 的耗时和额度](/posts/claude-code-vs-codex-hands-on-comparison/)：同一个 bug 也交给 Codex 修，对比耗时、费用和写出来的测试。
 - [Claude Code 完整教程：hooks、沙箱、plugin、worktree](/posts/claude-code-complete-guide/)：其他功能的分篇导读。
 - [Claude Code 官方文档：Adjust effort level](https://code.claude.com/docs/en/model-config#adjust-effort-level)：各模型支持的等级与默认值。
 - [Using Claude Code: Spending your effort](https://claude.dev/blog/spending-your-effort/)：官方博客比较各等级的成绩与费用。

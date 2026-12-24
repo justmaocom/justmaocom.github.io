@@ -229,3 +229,4 @@ Datadog compares trusting a project to running its setup script. If I wouldn't r
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/)
 - [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/)
 - [Codex CLI Tutorial: Sandbox, Approvals, Rules, codex exec](/posts/codex-cli-complete-guide/)
+- [Codex vs Claude Code: Same Bug, Three Runs Each, Compared](/posts/claude-code-vs-codex-hands-on-comparison/)

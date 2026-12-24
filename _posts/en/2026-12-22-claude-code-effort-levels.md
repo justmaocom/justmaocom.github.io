@@ -239,6 +239,7 @@ No. Per the docs, ultracode is a separate Claude Code switch. When it is on, Cla
 - [Claude Code /eval-builder Hands-On: 10 of 11 Bugs Caught](/posts/claude-code-eval-builder/): evaluate code review with your project's old bugs.
 - [Claude Code Code Mode Tested: Not Faster, 40–59% Fewer Input Tokens](/posts/claude-code-code-mode/): another setting that affects token usage.
 - [Claude Code Agent Teams vs Subagents vs Dynamic Workflows](/posts/claude-code-subagents-agent-teams-workflows/): the dynamic workflows that ultracode uses.
+- [Codex vs Claude Code: Same Bug, Three Runs Each, Compared](/posts/claude-code-vs-codex-hands-on-comparison/): the same bug given to Codex too, compared on time, cost, and the tests each tool wrote.
 - [Claude Code Tutorial: Hooks, Sandbox, Plugins, Worktrees](/posts/claude-code-complete-guide/): a map of the other features.
 - [Claude Code docs: Adjust effort level](https://code.claude.com/docs/en/model-config#adjust-effort-level): supported levels and defaults for each model.
 - [Using Claude Code: Spending your effort](https://claude.dev/blog/spending-your-effort/): the official blog compares results and cost at each level.

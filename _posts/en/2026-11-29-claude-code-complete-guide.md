@@ -235,6 +235,7 @@ Each of the five features has its own post with the full setup:
 - [Claude Code Sandbox Setup: Keep SSH Keys and Tokens Out](/posts/claude-code-sandbox-setup/): you worry it can read SSH keys or tokens.
 - [Claude Code Plugins: What to Check Before You Install One](/posts/claude-code-plugin-safe-install/): you want to install someone else's plugin.
 - [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/): you want two AIs working separately in one repo.
+- [Codex vs Claude Code: Same Bug, Three Runs Each, Compared](/posts/claude-code-vs-codex-hands-on-comparison/): you can't decide which one to use and want to see test results first.
 
 To run several AIs at once, let one run unattended, or connect AI to the rest of your workflow, read these eight:
 
