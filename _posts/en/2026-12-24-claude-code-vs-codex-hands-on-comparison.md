@@ -111,7 +111,7 @@ I also tried another wrong fix that scrambles the order, and hono's existing tes
 
 Codex didn't do anything wrong here. The prompt only asked for a regression test for this bug, and Codex wrote one, while Claude Code went on to test cases nobody had asked for. Their default effort levels differ, so this result can't tell you whether the gap comes from the tool or from the effort level.
 
-In the interactive runs I describe below, again only Claude Code's tests caught the wrong fix. Codex 0.179.0 did add a reordering test, but it went from 1, 2 to 2, 3, 1, which happens to be an order that doesn't break. In my extra run on 0.180.0, Codex didn't write a reordering test, and it missed the wrong fix too.
+For the interactive runs I describe below, I only used the wrong fix whose code is shown above, and once again only Claude Code's tests caught it. Codex 0.179.0 did add a reordering test, but it went from 1, 2 to 2, 3, 1, which happens to be an order that doesn't break. In my extra run on 0.180.0, Codex didn't write a reordering test, and it missed that wrong fix too.
 
 ## How Much Time and Usage? Codex Took Less Than Half the Time
 
