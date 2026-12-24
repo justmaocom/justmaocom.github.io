@@ -57,9 +57,9 @@ _A concept illustration: GitHub Actions presents an identity, npm checks your se
 
 I think packages you publish automatically with GitHub Actions on GitHub-hosted runners are a good fit to switch now. Self-hosted runners are not supported yet.
 
-**Switch now, because publishing directly with a token is going away.** [npm's docs say](https://docs.npmjs.com/about-access-tokens) legacy tokens were removed in November 2025, leaving only granular access tokens. A granular token is one you can limit by package, permission, and expiry date.
+**Switch now, because tokens that can bypass two-factor authentication (2FA) will soon be unable to publish directly.** [npm's docs say](https://docs.npmjs.com/about-access-tokens) legacy tokens were removed in November 2025, leaving only granular access tokens. A granular token is one you can limit by package, permission, and expiry date.
 
-npm is targeting February 28, 2027, to automatically expire granular tokens that can bypass two-factor authentication (2FA) and publish directly. The docs still say January, but I'm going by the newer [December 14, 2026 announcement](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/). As I read it, CI that publishes with such a token must switch by then to trusted publishing, which [npm recommends](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow), or to a new token that stages releases for maintainer approval with 2FA.
+npm is targeting February 28, 2027, to automatically expire granular tokens that can bypass 2FA and publish directly. The docs still say January, but I'm going by the newer [December 14, 2026 announcement](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/). As I read it, CI that publishes with such a token must switch by then to trusted publishing, which [npm recommends](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow), or to a new token that stages releases for maintainer approval with 2FA.
 
 The docs currently list three supported platforms:
 
