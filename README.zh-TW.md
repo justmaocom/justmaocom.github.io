@@ -53,7 +53,7 @@ bash tools/test.sh --e2e
 ## 主要結構
 
 ```text
-_posts/          正式文章，簡體中文與英文譯文在 zh-CN/ 與 en/ 子目錄
+_posts/          正式文章，簡體中文版與英文版在 zh-CN/ 與 en/ 子目錄
 _drafts/         草稿，需要時再建立
 _tabs/           導覽與頁尾頁面
 _includes/       片段，來自 Chirpy 7.6.0 或本站自己寫的
@@ -71,7 +71,7 @@ _config.yml      網站與主題設定
 index.html       首頁入口（文章列表在 blog/index.html）
 ```
 
-文章檔名使用 `YYYY-MM-DD-title.md`，放在 `_posts/`。簡體中文與英文譯文使用相同檔名，分別放在 `_posts/zh-CN/` 與 `_posts/en/`。Chirpy front matter、圖片、程式碼區塊與草稿規則請見[文章撰寫指南](docs/chirpy-post-authoring.md)。撰寫或修改文章內文前，先讀[文章寫法](docs/post-writing-style.md)。系列文請見[系列教學規則](docs/series-playbook.md)。譯文的用詞與分類對照請見[三語翻譯規則](docs/translation-guide.md)。畫封面或插圖的規則與流程寫在 [`post-images` skill](.claude/skills/post-images/SKILL.md)。多語系與 SEO 的實作說明寫在 `_plugins/` 各檔案開頭的註解。
+文章檔名使用 `YYYY-MM-DD-title.md`，放在 `_posts/`。簡體中文版與英文版使用相同檔名，分別放在 `_posts/zh-CN/` 與 `_posts/en/`。Chirpy front matter、圖片、程式碼區塊與草稿規則請見[文章撰寫指南](docs/chirpy-post-authoring.md)。撰寫或修改文章內文前，先讀[文章寫法](docs/post-writing-style.md)。系列文請見[系列教學規則](docs/series-playbook.md)。三個語系的寫法、用詞與分類對照請見[三語翻譯規則](docs/translation-guide.md)。畫封面或插圖的規則與流程寫在 [`post-images` skill](.claude/skills/post-images/SKILL.md)。多語系與 SEO 的實作說明寫在 `_plugins/` 各檔案開頭的註解。
 
 ## 部署
 

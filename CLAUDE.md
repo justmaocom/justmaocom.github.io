@@ -84,7 +84,7 @@ SEO 執行方案和 `/seo-autopilot`、`/seo-roast` 的狀態都放在 Notion �
 
 - 撰寫或修改文章內文前，先讀 [`docs/post-writing-style.md`](docs/post-writing-style.md)，交稿前再逐條對照一次。`tools/check-post-rewrite.mjs` 只檢查句長、段長等數字規則，開頭與結尾的句數、H2 是否說出重點、有沒有重複、術語有沒有解釋，要靠閱讀確認。
 - 新增或修改 `_posts`、`_drafts` 與文章媒體前，讀 [`docs/chirpy-post-authoring.md`](docs/chirpy-post-authoring.md)。它涵蓋 front matter 範本、標題與描述的長度上限、分類與標籤的選法、作者、單篇開關、圖片與 WebP 轉檔參數、影音 embed、提示框、程式碼區塊、Liquid `raw` 與草稿流程，以 Chirpy v7.6.0 tag 為準。
-- 每篇文章都要有繁中、簡中、英文三個版本。檔案位置、簡中用詞、`tags` 與 `categories` 對照表、站內連結與系列導覽，照 [`docs/translation-guide.md`](docs/translation-guide.md)。新分類補在那份的對照表上。
+- 每篇文章都要有繁中、簡中、英文三個版本，分開寫，不互相翻譯。寫法、檔案位置、簡中用詞、`tags` 與 `categories` 對照表、站內連結與系列導覽，照 [`docs/translation-guide.md`](docs/translation-guide.md)。新分類補在那份的對照表上。
 - 寫系列文、或替系列新增一篇前，讀 [`docs/series-playbook.md`](docs/series-playbook.md)（何時寫成系列、slug、標題格式、三語導覽範本、導讀結構）。
 - 畫封面或插圖時（新文章配圖、重畫舊封面），使用 `post-images` skill（[`.claude/skills/post-images/SKILL.md`](.claude/skills/post-images/SKILL.md)）。風格規則、範本與腳本都在 skill 的資料夾。
 

@@ -53,7 +53,7 @@ The script checks posts, tabs, and locale keys across all three languages, and r
 ## Repository layout
 
 ```text
-_posts/          Posts, with Simplified Chinese and English translations in zh-CN/ and en/
+_posts/          Posts, with Simplified Chinese and English versions in zh-CN/ and en/
 _drafts/         Drafts, created when needed
 _tabs/           Navigation and footer pages
 _includes/       Partials, from Chirpy 7.6.0 or written for this site
@@ -71,7 +71,7 @@ _config.yml      Site and theme settings
 index.html       Home page entry (the post list is blog/index.html)
 ```
 
-Post file names use the `YYYY-MM-DD-title.md` format and go in `_posts/`. The Simplified Chinese and English translations use the same file name and go in `_posts/zh-CN/` and `_posts/en/`. For Chirpy front matter, images, code blocks, and drafts, see the [post authoring guide](docs/chirpy-post-authoring.md). Before you write or edit post text, read the [writing style guide](docs/post-writing-style.md). For posts in a series, see the [series guide](docs/series-playbook.md). For translation wording and category mappings, see the [translation guide](docs/translation-guide.md). The rules and steps for drawing post covers and illustrations are in the [`post-images` skill](.claude/skills/post-images/SKILL.md). The comments at the top of each file in `_plugins/` explain how the multilingual output and the SEO fixes work.
+Post file names use the `YYYY-MM-DD-title.md` format and go in `_posts/`. The Simplified Chinese and English versions use the same file name and go in `_posts/zh-CN/` and `_posts/en/`. For Chirpy front matter, images, code blocks, and drafts, see the [post authoring guide](docs/chirpy-post-authoring.md). Before you write or edit post text, read the [writing style guide](docs/post-writing-style.md). For posts in a series, see the [series guide](docs/series-playbook.md). For how to write each language version, and for wording and category mappings, see the [translation guide](docs/translation-guide.md). The rules and steps for drawing post covers and illustrations are in the [`post-images` skill](.claude/skills/post-images/SKILL.md). The comments at the top of each file in `_plugins/` explain how the multilingual output and the SEO fixes work.
 
 ## Deployment
 
