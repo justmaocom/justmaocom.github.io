@@ -149,7 +149,7 @@ function saveStats(stats) {
 
 ## 我怎麼改：先加入靜態版，再移除後端
 
-我做這個網站，是因為[老婆報名了採購法證照考試](/posts/gpa-question-webapp-study-loop/)。她考過之後，我就想把網站關掉，舊站也在 2026 年 10 月關了。後來想到其他還在努力的考生也需要它，所以又重新開放。
+我做這個網站，是因為[家人報名了採購法證照考試](/posts/gpa-question-webapp-study-loop/)。家人考過之後，我就想把網站關掉，舊站也在 2026 年 10 月關了。後來想到其他還在努力的考生也需要它，所以又重新開放。
 
 現在線上的是靜態版，主要改動在 12 月 4 日的兩個 commit 裡。[`311c0ee`](https://github.com/justmaocom/gpa-question-webapp/commit/311c0ee6173dc2f9973c4d0c6769677cb5099362) 先在 `docs/` 加入靜態網站和匯出指令，`5ece02a` 再移除 API、樣板、資料模型、資料庫遷移和 Docker 設定。
 
