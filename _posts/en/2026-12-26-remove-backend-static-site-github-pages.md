@@ -133,7 +133,9 @@ After 20 questions on the new version, this is what my browser held: how many ro
 
 ## How I did it: add the static site, then remove the backend
 
-Two commits on December 4, 2026 did most of the work. [`311c0ee`](https://github.com/justmaocom/gpa-question-webapp/commit/311c0ee6173dc2f9973c4d0c6769677cb5099362) added the static site under `docs/` and an export command. `5ece02a` then removed the API, templates, data models, database migrations, and Docker setup.
+I built this site because [my wife signed up for the Government Procurement Act certification exam](/posts/gpa-question-webapp-study-loop/). Once she passed, I wanted to shut it down, and the old site closed in October 2026. Later I realized that other people still working toward the exam needed it too, so I opened it again.
+
+What's online now is the static version, and two commits on December 4 did most of the work. [`311c0ee`](https://github.com/justmaocom/gpa-question-webapp/commit/311c0ee6173dc2f9973c4d0c6769677cb5099362) added the static site under `docs/` and an export command. `5ece02a` then removed the API, templates, data models, database migrations, and Docker setup.
 
 ![In the old version, questions and answers went through FastAPI and PostgreSQL. In the new one, PDFs are exported to questions.json before publishing, and the browser picks questions, grades answers, and stores totals](before-after.en.webp){: w="800" h="450" }
 

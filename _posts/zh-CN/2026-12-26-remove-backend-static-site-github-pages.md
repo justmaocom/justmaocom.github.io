@@ -133,7 +133,9 @@ function saveStats(stats) {
 
 ## 我怎么改：先加入静态版，再移除后端
 
-2026 年 12 月 4 日的两个 commit 完成了主要改动。[`311c0ee`](https://github.com/justmaocom/gpa-question-webapp/commit/311c0ee6173dc2f9973c4d0c6769677cb5099362) 先在 `docs/` 加入静态网站和导出命令，`5ece02a` 再移除 API、模板、数据模型、数据库迁移和 Docker 配置。
+我做这个网站，是因为[老婆报名了采购法资格考试](/posts/gpa-question-webapp-study-loop/)。她考过之后，我就想把网站关掉，旧站也在 2026 年 10 月关了。后来想到还有别的考生在努力备考，他们也需要它，就又重新开放了。
+
+现在线上的是静态版，主要改动都在 12 月 4 日的两个 commit 里。[`311c0ee`](https://github.com/justmaocom/gpa-question-webapp/commit/311c0ee6173dc2f9973c4d0c6769677cb5099362) 先在 `docs/` 加入静态网站和导出命令，`5ece02a` 再移除 API、模板、数据模型、数据库迁移和 Docker 配置。
 
 ![旧版的题目和作答都要经过 FastAPI 和 PostgreSQL，新版在发布前把 PDF 导出成 questions.json，再由浏览器抽题、对答案和存统计](before-after.zh-CN.webp){: w="800" h="450" }
 
