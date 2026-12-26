@@ -22,6 +22,7 @@
 
 - 文章檔名含日期與副檔名都要相同。同一語系內，即使日期不同，也不能重複使用 slug。
 - 每篇文章要有內文、標題、摘要、日期、分類、標籤和封面。`date`、`tags`、`pin` 要一致，省略 `pin` 等同 `false`。標題、摘要、分類和圖片說明依語系翻譯。
+- 新文章的標題與英文描述不能超過[長度上限](chirpy-post-authoring.md#標題與描述的長度)。
 - `media_subpath` 填 `/assets/img/posts/<slug>/`。封面 `image.path` 通常依序是 `cover.webp`、`cover.zh-CN.webp`、`cover.en.webp`，也接受共用封面和舊文的連字號命名。`image.alt` 各自填寫。
 - 有內文的分頁要有同名譯文，`order`、`sidebar`、`footer` 要一致。只有 layout 的分頁可共用。每個分頁在各語系都要有 `tabs.<檔名>`。
 - 各語系 locale 的共用鍵都要有值。英文量詞分單複數，另有 `df.archives.strftime`。電子報的 `newsletter.altcha.waitAlert` 可以保留空字串。

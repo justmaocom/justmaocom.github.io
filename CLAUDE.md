@@ -21,7 +21,7 @@ bash tools/test.sh --e2e      # 推送前執行，等同 CI 的驗證流程
 npm run test:e2e              # 只對現有的 production _site 跑瀏覽器測試，-- -g <標題> 篩選
 ```
 
-`tools/test.sh` 先跑 `tools/check-content.rb`（三語來源）、`tools/check-scripts.rb`（`assets/js/` 的語系排除與 `versioned` 引用）與 `tools/check-doc-links.rb`（文件連結），再清掉 `_site`、從 `_config.yml` 讀 `baseurl`、以 `JEKYLL_ENV=production bundle exec jekyll b` 建置，再依序跑 `tools/check-i18n.rb`（非預設語系成品中的網址）、`tools/check-seo.rb`（SEO 輸出）、`tools/indexnow.rb --check`（IndexNow 金鑰檔與 sitemap，不連網）、`tools/check-asset-version.rb`（CSS、JS 版本）與 html-proofer（`--disable-external`）。帶 `--e2e` 時最後再跑 `tools/e2e/` 的 Playwright 瀏覽器測試；不帶時不需要 Node。CI 的 build job 跑的也是這支腳本，以 `--baseurl` 傳入 Pages 的 `base_path` 並帶 `--e2e`，所以新增或調整檢查只改 `tools/test.sh`。要拆開跑或縮小檢查範圍：
+`tools/test.sh` 先跑 `tools/check-content.rb`（三語來源、新文章的標題與英文描述長度）、`tools/check-scripts.rb`（`assets/js/` 的語系排除與 `versioned` 引用）與 `tools/check-doc-links.rb`（文件連結），再清掉 `_site`、從 `_config.yml` 讀 `baseurl`、以 `JEKYLL_ENV=production bundle exec jekyll b` 建置，再依序跑 `tools/check-i18n.rb`（非預設語系成品中的網址）、`tools/check-seo.rb`（SEO 輸出）、`tools/indexnow.rb --check`（IndexNow 金鑰檔與 sitemap，不連網）、`tools/check-asset-version.rb`（CSS、JS 版本）與 html-proofer（`--disable-external`）。帶 `--e2e` 時最後再跑 `tools/e2e/` 的 Playwright 瀏覽器測試；不帶時不需要 Node。CI 的 build job 跑的也是這支腳本，以 `--baseurl` 傳入 Pages 的 `base_path` 並帶 `--e2e`，所以新增或調整檢查只改 `tools/test.sh`。要拆開跑或縮小檢查範圍：
 
 ```bash
 JEKYLL_ENV=production bundle exec jekyll b -d _site
@@ -83,7 +83,7 @@ SEO 執行方案和 `/seo-autopilot`、`/seo-roast` 的狀態都放在 Notion �
 動手前先讀對應的文件：
 
 - 撰寫或修改文章內文前，先讀 [`docs/post-writing-style.md`](docs/post-writing-style.md)，交稿前再逐條對照一次。`tools/check-post-rewrite.mjs` 只檢查句長、段長等數字規則，開頭與結尾的句數、H2 是否說出重點、有沒有重複、術語有沒有解釋，要靠閱讀確認。
-- 新增或修改 `_posts`、`_drafts` 與文章媒體前，讀 [`docs/chirpy-post-authoring.md`](docs/chirpy-post-authoring.md)。它涵蓋 front matter 範本、分類與標籤的選法、作者、單篇開關、圖片與 WebP 轉檔參數、影音 embed、提示框、程式碼區塊、Liquid `raw` 與草稿流程，以 Chirpy v7.6.0 tag 為準。
+- 新增或修改 `_posts`、`_drafts` 與文章媒體前，讀 [`docs/chirpy-post-authoring.md`](docs/chirpy-post-authoring.md)。它涵蓋 front matter 範本、標題與描述的長度上限、分類與標籤的選法、作者、單篇開關、圖片與 WebP 轉檔參數、影音 embed、提示框、程式碼區塊、Liquid `raw` 與草稿流程，以 Chirpy v7.6.0 tag 為準。
 - 每篇文章都要有繁中、簡中、英文三個版本。檔案位置、簡中用詞、`tags` 與 `categories` 對照表、站內連結與系列導覽，照 [`docs/translation-guide.md`](docs/translation-guide.md)。新分類補在那份的對照表上。
 - 寫系列文、或替系列新增一篇前，讀 [`docs/series-playbook.md`](docs/series-playbook.md)（何時寫成系列、slug、標題格式、三語導覽範本、導讀結構）。
 - 畫封面或插圖時（新文章配圖、重畫舊封面），使用 `post-images` skill（[`.claude/skills/post-images/SKILL.md`](.claude/skills/post-images/SKILL.md)）。風格規則、範本與腳本都在 skill 的資料夾。

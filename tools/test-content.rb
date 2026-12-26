@@ -46,6 +46,27 @@ Dir.mktmpdir do |root|
     File.write('_tabs/archives.md', "---\nlayout: archives\norder: 2\n---\n")
     check
 
+    # 中文描述固定 200 字，只有英文描述有上限。
+    FileUtils.cp_r('assets/img/posts/example', 'assets/img/posts/length')
+    write = lambda do |date, title, description|
+      Dir['_posts/**/*-length.md'].each { |path| File.delete(path) }
+      ['', 'zh-CN/', 'en/'].map do |folder|
+        text = folder == 'en/' ? description : '長' * 200
+        post = File.read("_posts/#{folder}#{name}").gsub('example', 'length').sub('2026-01-01', date)
+                   .sub(/^title: .*/, "title: \"#{title}\"").sub(/^description: .*/, "description: \"#{text}\"")
+        "_posts/#{folder}#{date}-length.md".tap { |path| File.write(path, post) }
+      end
+    end
+    # “ ” – 各算 1，其餘 27 字各算 2，合計 57。
+    title = "“#{'全' * 23}，한あ✅”–"
+    write.call('2026-12-24', "#{title}a", 'a' * 161)
+    check
+    original, chinese, english = write.call('2026-12-25', "#{title}a", 'a' * 161)
+    check("[zh-TW] #{original}: title 字寬 58，上限 57", "[zh-CN] #{chinese}: title 字寬 58，上限 57",
+          "[en] #{english}: title 字寬 58，上限 57", "[en] #{english}: description 長度 161，上限 160")
+    write.call('2026-12-25', title, 'a' * 160)
+    check
+
     file = "_posts/en/#{name}"
     post = File.read(file)
     File.delete(file)

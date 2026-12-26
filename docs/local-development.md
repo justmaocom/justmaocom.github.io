@@ -105,7 +105,7 @@ bash tools/test.sh
 
 CI 的 build job 執行同一支腳本，以 `--baseurl` 傳入 GitHub Pages 的路徑，並帶 `--e2e` 跑[瀏覽器測試](#瀏覽器測試)。本機不帶 `--baseurl` 時，腳本讀 `_config.yml` 的 `baseurl`。兩者必須相同。要新增或調整檢查，只改 `tools/test.sh`，CI 會一起執行。
 
-開發伺服器（`bash tools/run.sh`）啟動前與這支測試腳本建置前，都會執行 `ruby tools/check-content.rb`。也可以單獨執行這個指令，依錯誤訊息中的語系和檔案路徑補齊[三語來源](translation-guide.md#建置前檢查)。直接執行 Jekyll 或 LiveReload 重新建置時不會跑這項檢查。
+開發伺服器（`bash tools/run.sh`）啟動前與這支測試腳本建置前，都會執行 `ruby tools/check-content.rb`。也可以單獨執行這個指令，依錯誤訊息中的語系和檔案路徑補齊[三語來源](translation-guide.md#建置前檢查)，或縮短新文章[過長的標題與英文描述](chirpy-post-authoring.md#標題與描述的長度)。有錯誤時，開發伺服器不會啟動。直接執行 Jekyll 或 LiveReload 重新建置時不會跑這項檢查。
 
 測試腳本接著執行 `ruby tools/check-scripts.rb`，檢查[本站腳本](theme.md#本站的-js)（`assets/js/*.js`）都列在 `_config.yml` 的 `exclude_from_localization`，樣板也都以 `versioned` 濾鏡引用。錯誤訊息會指出腳本，以及要改的設定或樣板行號。修改這支腳本後，執行 `ruby tools/test-scripts.rb`，用暫存資料確認它會回報錯誤。
 

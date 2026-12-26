@@ -4,6 +4,11 @@
 require 'date'
 require 'yaml'
 
+# 檔名日期從這天起的文章才檢查長度，規則見 docs/chirpy-post-authoring.md。
+LENGTH_SINCE = '2026-12-25'
+# East Asian Width 是 W 或 F 的字元。Ruby 沒有內建這個屬性，這裡只列標題會用到的中日韓文字、全形標點與 emoji。
+WIDE = /[\p{Emoji_Presentation}\u2E80-\u303E\u3041-\u3247\u3250-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE6B\uFF01-\uFF60\uFFE0-\uFFE6\u{20000}-\u{3FFFD}&&[^\u{1F1E6}-\u{1F1FF}]]/
+
 def text?(value)
   value.is_a?(String) && !value.strip.empty?
 end
@@ -26,7 +31,7 @@ rescue Psych::Exception, ArgumentError => e
   nil
 end
 
-def check_post(file, name, data, slugs, errors)
+def check_post(file, lang, name, data, slugs, errors)
   match = name.match(/\A(\d{4}-\d{2}-\d{2})-(.+)\.(?:md|markdown)\z/)
   unless match && Date.valid_date?(*match[1].split('-').map(&:to_i))
     errors << "#{file}: 檔名應為 YYYY-MM-DD-<slug>.md 或 .markdown"
@@ -42,6 +47,12 @@ def check_post(file, name, data, slugs, errors)
 
   %w[title description].each do |key|
     errors << "#{file}: #{key} 必須是非空字串" unless text?(data[key])
+  end
+  if match[1] >= LENGTH_SINCE
+    title, description = data.values_at('title', 'description').map(&:to_s)
+    width = title.size + title.scan(WIDE).size
+    errors << "#{file}: title 字寬 #{width}，上限 57" if width > 57
+    errors << "#{file}: description 長度 #{description.size}，上限 160" if lang == 'en' && description.size > 160
   end
   %w[categories tags].each do |key|
     errors << "#{file}: #{key} 必須是非空字串陣列" unless strings?(data[key])
@@ -110,7 +121,7 @@ def check_pages(dir, languages, default, errors)
     next unless data
 
     errors << "#{file}: lang 與目錄不符" unless data.fetch('lang', lang) == lang
-    check_post(file, name, data, slugs[lang], errors) if dir == '_posts'
+    check_post(file, lang, name, data, slugs[lang], errors) if dir == '_posts'
   end
 
   pages.each do |name, versions|
