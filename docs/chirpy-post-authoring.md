@@ -22,6 +22,14 @@ tags: [標籤一, 標籤二]
 
 本站 `_config.yml` 已替 posts 設定 `layout: post`、`toc: true` 與 `permalink: /posts/:title/`，文章通常不必重複填寫。Chirpy 的 7.6 設定基準可對照 [v7.6.0 的 `_config.yml`](https://github.com/cotes2020/jekyll-theme-chirpy/blob/v7.6.0/_config.yml)；Starter 的專案形態可對照 [chirpy-starter](https://github.com/cotes2020/chirpy-starter)。
 
+## 標題與描述的長度
+
+- 標題：三個語系都在 57 個半形字寬內。Unicode 的 East Asian Width 是 W 或 F 的字元（中文字、全形標點、emoji）算 2，其餘算 1，所以簡中的 “ ” 和英文的 – 都算 1。
+- 描述：英文在 160 字元內，中文不限。
+- 外層的引號是 YAML 語法，不計入長度。
+
+`tools/check-content.rb` 檢查檔名日期在 2026-12-25（含）以後的文章，超過上限時列出實際長度與上限，CI 不會通過，本機的 `tools/test.sh` 與 `tools/run.sh` 也會停下來。更早的文章不檢查。
+
 ## 檔名與日期
 
 - 正式文章放在 `_posts/`，檔名使用 `YYYY-MM-DD-title.md` 或 `.markdown`。日期部分決定 Jekyll 的文章日期，除非 front matter 的 `date` 另行覆寫。規則見 [Jekyll Posts](https://jekyllrb.com/docs/posts/#creating-post-files)。
