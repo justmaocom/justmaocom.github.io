@@ -238,7 +238,7 @@ curl -sS -H 'Accept-Encoding: gzip' -o /dev/null -w '%{size_download}\n' https:/
 
 It prints how many bytes were downloaded. On December 26, I got `216088`, or about 216 KB.
 
-If you only have time for one, I'd pick the third. Personal records that still show up in another browser are where your users actually rely on the data on your server. On my old site, the weak-area records were gone in another browser, but the results page still opened from its original link.
+If you only have time for one, I'd pick the third. Personal records that still show up in another browser are where your users actually rely on the data on your server. When I tested the old version, the weak-area records were gone in another browser, but the results page still opened from its original link.
 
 ## FAQ
 
