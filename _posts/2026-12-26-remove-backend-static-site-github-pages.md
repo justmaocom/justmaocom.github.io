@@ -185,7 +185,7 @@ function saveStats(stats) {
 
 舊版的資料庫留著每一題的作答，新版只留每個類別的總數。以後想加「只練答錯的題目」，就得先改儲存的方式。
 
-放在 localStorage 的紀錄，也可能被瀏覽器清掉。以 Safari 來說，[依 MDN 的說明](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)，開啟防止跨網站追蹤後，如果最近七天（只算有用瀏覽器的日子）都沒有在這個網站上點擊或操作，資料就會被刪掉。刪的是網站的程式存下的資料，localStorage 也包括在內。舊版的識別碼也放在 localStorage，會遇到同樣的問題。
+放在 localStorage 的紀錄，也可能被瀏覽器清掉。以 Safari 來說，[依 MDN 的說明](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)，開啟防止跨網站追蹤後，如果最近七天（只算有用瀏覽器的日子）都沒有在這個網站上點擊或操作，資料就會被刪掉。刪的是網站的程式存下的資料，localStorage 也包括在內。舊版的識別碼也放在這裡，會遇到同樣的問題。
 
 就我查到的，舊的紀錄也沒有跟過來。專案裡沒有看到搬移舊紀錄的程式，新版也不會讀舊版的識別碼。
 
@@ -240,7 +240,7 @@ curl -sS -H 'Accept-Encoding: gzip' -o /dev/null -w '%{size_download}\n' https:/
 
 它會印出實際下載了幾個 bytes。我在 12 月 26 日量到的是 `216088`，約 216 KB。
 
-只有時間做一項的話，我建議做第三項，換個瀏覽器打開網站看看。如果還看得到個人紀錄，就表示使用者真的有用到伺服器上的資料，拿掉後端之前要先想好怎麼辦。我的舊版換了瀏覽器，弱項紀錄就沒了，成績頁卻還能用原本的網址打開。換成新版之後，打不開的正是成績頁。
+只有時間做一項的話，我建議做第三項，換個瀏覽器打開網站看看。如果還看得到個人紀錄，就表示使用者真的有用到伺服器上的資料，拿掉後端之前要先想好怎麼辦。我的舊版換了瀏覽器，弱項紀錄就看不到了，成績頁卻還能用原本的網址打開。換成新版之後，打不開的正是成績頁。
 
 ## 常見問題
 
