@@ -1,129 +1,135 @@
 ---
 title: "Do You Need a Backend? I Removed FastAPI and PostgreSQL"
-description: "Does a small site need a backend? I listed the 12 jobs mine did, moved 9 to the browser or a pre-publish step, dropped 3, and tested what broke."
+description: "Not sure your small site needs a backend? I removed mine and tested the site before and after. Here's how to decide, what you'd lose, and when to keep it."
 date: 2026-12-26 12:00:00 +0800
 categories: [Software Development, Web Applications]
 tags: [github-pages, static-site, fastapi, postgresql, software-architecture, side-project]
 media_subpath: /assets/img/posts/remove-backend-static-site-github-pages/
 image:
   path: cover.en.webp
-  alt: "Of the backend's 12 jobs, 6 moved to the browser, 3 now run before publishing, and 3 are gone, and the quiz site still works."
+  alt: "My quiz site works without its backend: the browser does 6 of the 12 old jobs, I do 3 before publishing, and 3 are no longer needed."
 mermaid: true
 faq:
   - question: "Can GitHub Pages run FastAPI or PostgreSQL?"
-    answer: "No. GitHub Pages is a static site host that publishes files such as HTML, CSS, and JavaScript. If you need server code or a database, you have to run it somewhere else."
-  - question: "Can a site without a backend remember its users?"
-    answer: "Yes, by storing data in the browser's localStorage, which is still there after the browser closes. But the data stays in that one browser. You won't see it on another device, and clearing the site data deletes it."
-  - question: "Can users see the answers on a fully static quiz site?"
-    answer: "Yes. The correct answers to all 3,592 questions are in questions.json, and anyone can open that file. The official question bank already publishes its answers, so I can live with that, but I wouldn't do it for a real exam."
+    answer: "No. GitHub Pages only publishes finished files such as HTML, CSS, and JavaScript. A FastAPI program or a PostgreSQL database has to run somewhere else."
+  - question: "Can a site remember its visitors without a backend?"
+    answer: "Yes, but only in the browser they used. The site can save data in the browser's localStorage, which is still there after the browser closes. That data won't show up on another device, and it can be deleted, either by the visitor or by the browser itself."
+  - question: "Can users see the answers on a quiz site with no backend?"
+    answer: "On mine, yes. The correct answers to all 3,592 questions are in questions.json, and anyone can open that file. The official question bank already publishes its answers, so I'm fine with that, but I wouldn't do it for a real exam."
   - question: "Did the old practice records move to the new version?"
-    answer: "I found no migration code in the repo, and the new version never reads the ID the old one used. If your users care about their old records, export them before you shut down the old site."
+    answer: "As far as I can tell, no. I found no code in the project that moves them, and the new version never reads the ID they were saved under. If your users care about their old records, export them before you shut down the old site."
   - question: "How do you update the questions without a database?"
-    answer: "I export questions.json again on my own computer, commit it, and push it to GitHub, which updates the site. A weekly check also opens an issue when the official question bank changes."
+    answer: "I export questions.json again on my own computer and send it to GitHub, which updates the site. A weekly check also leaves me a to-do item on GitHub when the official question bank changes."
 ---
 
-Finishing a 20-question round on my procurement law quiz site used to take 23 calls to the backend's API. Now it takes none. The backend is the code and the database that run on a server, and the API is how the browser asks it for data or sends data back.
+In December 2026, I took the backend out of my quiz site for Taiwan's procurement law exam. Visitors can still practice, have each answer graded, and see which topics they're weak in. A 20-question round used to make 23 calls to the backend. Now it makes none. I also don't have a server or a database to look after anymore.
 
-To decide whether your site needs a backend, check whether the browser can do each of its jobs, or whether you can do them before you publish. If every job fits one or the other, the backend can go. What's left is a static site: a set of files made in advance.
+A backend is the part of a site that runs on a server instead of in the visitor's browser. Mine was a Python program, built with a tool called FastAPI, and a PostgreSQL database. Each call, or API call, was the browser asking that program for something or sending something back.
 
-I removed FastAPI (a tool for writing backends in Python) and PostgreSQL (the database), deleting 3,881 lines. The site still picks questions, grades answers, and tracks weak areas. The price is that the answers are public, and a results link no longer opens in another browser.
+If you're wondering whether your own site needs a backend, go through what your backend does, one job at a time. Some jobs can be done by the visitor's browser. Others can be done once, by you, before you publish. If that takes care of everything, you can drop the backend and publish a static site, which is just a set of finished files.
 
-> This is my own project, [gpa-question-webapp](https://github.com/justmaocom/gpa-question-webapp). The old version is commit `b29fe3f` (a commit is one saved change to the code), and the new one is `074c1ce`. I checked both on December 26, 2026 (Taipei time).
+There's a catch. On my site, anyone can now look up the answers, and a link to a results page no longer opens in another browser, or even in a new tab.
+
+> This is my own project, and [the code is on GitHub](https://github.com/justmaocom/gpa-question-webapp). On December 26, 2026 (Taipei time), I ran the old and new versions on my Mac and did a practice round on each in Chromium, the browser that Chrome is built on.
 >
-> I ran them locally on macOS, the old one in Docker 29.8.2, which packages a program with everything it needs to run. Then I did a practice round on each in Chromium, using Playwright 1.66.0, a tool that controls a browser with code.
+> If you write code and want to repeat the test, the old version is `b29fe3f` in the project's history and the new one is `074c1ce`. I ran the old one in Docker 29.8.2 and controlled the browser with Playwright 1.66.0. For questions, I gave the old one the 56 in category 1 of the new question bank, converted to its format.
 {: .prompt-info }
 
-## The short answer: keep a backend for synced, shared, secret, or tamper-proof data
+## The Short Answer: Keep a Backend to Share, Hide, or Protect Data
 
-Cloud functions and managed databases count as a backend too, even if you never touch the server yourself.
+Find the rows that match your site. A single Yes means you need a backend, at least for that part.
 
-| You need | Backend | Source |
+| What you need | Backend? | Based on |
 | :- | :- | :- |
-| Same content for all | No | [GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) |
-| Data in one browser | No | My test |
-| Data on all devices | Yes | My test |
-| Shared, changing data | Yes | My view |
-| Hidden answers | Yes | My test |
-| Secret API keys | Yes | [Stripe](https://docs.stripe.com/keys) |
-| Tamper-proof data | Yes | [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) |
+| Same pages<br>for everyone | No | [GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) |
+| Data kept in<br>one browser | No | My test |
+| Data on all of a<br>visitor's devices | Yes | My test |
+| Data people<br>share and edit | Yes | My view |
+| Answers users<br>can't look up | Yes | My test |
+| Keys that must<br>stay secret | Yes | [Stripe](https://docs.stripe.com/keys) |
+| Scores users<br>can't change | Yes | [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) |
 
-Three of these rows need a note on where the answer comes from:
+Cloud services count too. If another company runs your code or stores your data for you, that's still a backend, even if you never touch a server.
 
-- **Data on all devices**: in my test, I switched to another browser on the same computer. I didn't switch to a second device.
-- **Secret API keys**: the docs from Stripe, a payments company, describe two kinds of keys. A publishable key can go in the browser, and a secret key can't.
-- **Tamper-proof data**: this means scores or permissions that users must not be able to change. The row is my own judgment, based on a principle from OWASP, a web security nonprofit. Its page is about input validation: whatever the browser checks, the server has to check again.
+Three of the rows need some explanation:
 
-My quiz site only needs the first two rows, so the backend could go. To be sure of that, I first had to list everything it did.
+- **Data on all of a visitor's devices**: I tested this by switching to another browser on the same computer, not to a second device.
+- **Keys that must stay secret**: a key is like a password that your code uses to sign in to another service. Stripe, a payments company, has two kinds. Its docs say a publishable key can go in the browser and a secret key can't.
+- **Scores users can't change**: this covers permissions too. OWASP, a nonprofit that works on web security, says that when people enter something into a site, the server has to check it even if the browser already has. Applying that to scores and permissions is my own judgment.
 
-## The backend did 12 jobs, and the browser took 6
+My quiz site only needs the first two rows, so the backend could go. To check that, I listed everything it used to do.
 
-I went through the routes (which URL runs which code) and database tables in `b29fe3f`, listed every job, and matched each one to whatever does it now. The left column links to the old code and the right column to the new code.
+## The Browser Took Over 6 of the Backend's 12 Jobs
 
-| Old job | Done by |
+I went through the old version's code and database and wrote down every job the backend did. Then I checked what handles each one now. The browser does 6, I do 3 before publishing, and 3 are no longer needed.
+
+The left column links to the old code, and the right column links to the new code.
+
+| Backend's old job | Now |
 | :- | :- |
-| [Pick questions](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L32-L97) | [Browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/index.html#L298-L338) |
-| [Grade answers](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L100-L170) | [Browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/practice.html#L178-L192) |
-| [Block repeat answers](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L119-L128) | [Browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/practice.html#L139-L169) |
-| [Score the round](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L228-L280) | [Browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/results.html#L79-L138) |
-| [Find weak areas](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L173-L225) | [Browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/weakness.html#L79-L153) |
-| [Store answers](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/models/database.py#L93-L133) | [Browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/app.js#L4-L10) |
-| [Serve four pages](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/main.py#L14-L40) | [Pre-publish](https://github.com/justmaocom/gpa-question-webapp/tree/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs) |
-| [List categories](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/categories.py#L11-L42) | [Pre-publish](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/src/ingestion/home_page.py#L11-L32) |
-| [Import questions](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/ingestion/base.py#L28-L100) | [Pre-publish](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/src/ingestion/cli.py#L28-L102) |
-| [Second random API](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/questions.py#L12-L47) | Gone, never called |
-| [Health check](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/health.py#L6-L8) | Gone, no server |
-| [Database migrations](https://github.com/justmaocom/gpa-question-webapp/tree/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/alembic/versions) | Gone, no database |
+| [Pick the questions](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L32-L97) | [In the browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/index.html#L298-L338) |
+| [Grade each answer](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L100-L170) | [In the browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/practice.html#L178-L192) |
+| [Block repeat answers](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L119-L128) | [In the browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/practice.html#L139-L169) |
+| [Add up the score](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L228-L280) | [In the browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/results.html#L79-L138) |
+| [Find weak areas](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/sessions.py#L173-L225) | [In the browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/weakness.html#L79-L153) |
+| [Save practice records](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/models/database.py#L93-L133) | [In the browser](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs/app.js#L4-L10) |
+| [Build all four pages](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/main.py#L14-L40) | [Before publishing](https://github.com/justmaocom/gpa-question-webapp/tree/074c1ce74a44ec01b6626210f19dede7c8c23a52/docs) |
+| [List the categories](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/categories.py#L11-L42) | [Before publishing](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/src/ingestion/home_page.py#L11-L32) |
+| [Import the questions](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/ingestion/base.py#L28-L100) | [Before publishing](https://github.com/justmaocom/gpa-question-webapp/blob/074c1ce74a44ec01b6626210f19dede7c8c23a52/src/ingestion/cli.py#L28-L102) |
+| [Extra question picker](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/questions.py#L12-L47) | Gone, no<br>page used it |
+| [Report server status](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/api/routes/health.py#L6-L8) | Gone, no server |
+| [Update the<br>database structure](https://github.com/justmaocom/gpa-question-webapp/tree/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/alembic/versions) | Gone, no database |
 
-"Pre-publish" means I run an export command on my own computer and commit the files it writes to the repo, where the code and its history are kept. GitHub Pages, GitHub's hosting service for static sites, only has to serve them.
+"Before publishing" means the work is finished before anything goes online. I run an export command on my own computer, and it writes the files the site needs. Then I send those files to GitHub, and GitHub Pages, its hosting service for static sites, hands them to visitors.
 
-The "migrations" in the last row are scripts that update the database when its structure has to change.
-
-For your own site, you can put each job through these questions in order.
+To sort the jobs on your own site, take them one at a time through the questions below. "Shared" means the data has to reach another device or another person. "Off-limits" means users must not see it or must not change it.
 
 ```mermaid
 flowchart TD
-  A[One backend job] --> B{Still used?}
+  A[One backend job] --> B{Is it still used?}
   B -->|No| X[Delete it]
-  B -->|Yes| C{Synced or shared?}
+  B -->|Yes| C{Is user data shared?}
   C -->|Yes| K[Keep the backend]
-  C -->|No| E{Secret or tamper-proof?}
+  C -->|No| E{Off-limits to users?}
   E -->|Yes| K
-  E -->|No| D{Same for everyone?}
-  D -->|Yes| P[Do it pre-publish]
-  D -->|No| W[Let browser do it]
+  E -->|No| D{Same result for everyone?}
+  D -->|Yes| P[Do it before publishing]
+  D -->|No| W[The browser does it]
 ```
 
-In the table above, "List categories" is the easiest row to misread. Whether the home page's content is written into its HTML (the page file itself) is a separate question from whether you have a backend.
+One row in the table is easy to misread: "List the categories." Having a backend didn't mean the list was part of my home page. The old page showed a loading message until JavaScript, the code that runs in the browser, got the list from the backend.
 
-FastAPI served the old home page, so you'd expect the content to be in the HTML. But the category area held only a loading message until JavaScript called the API and filled in the list. A crawler, the kind of program a search engine uses to read pages, never saw the list if it didn't run JavaScript.
+That matters for search engines, which read pages with programs called crawlers. A crawler that didn't run JavaScript never saw the list.
 
-Removing the backend didn't fix that either. The categories and counts only made it into the home page HTML on December 24, in [`1a9c85a`](https://github.com/justmaocom/gpa-question-webapp/commit/1a9c85a07d6431100e1f0a2d51aecd4472b9f71b), when the pre-publish export started writing them there.
+Removing the backend didn't fix that, either. The categories and their question counts only became part of the page itself on December 24, when [the export command started writing them there](https://github.com/justmaocom/gpa-question-webapp/commit/1a9c85a07d6431100e1f0a2d51aecd4472b9f71b). Whether your content is in the page and whether you have a backend are two separate questions.
 
-## Why it could go: the old records already belonged to one browser
+## Why I Could Remove It: Each Browser Already Had Its Own Records
 
-Of the 12 jobs, I think storing records deserves the most thought, because it looks like the whole reason to have a database. [`5ece02a`](https://github.com/justmaocom/gpa-question-webapp/commit/5ece02ae6083db792cff7bab5aaca3eaa3275bc6) is the commit that removed the backend, and its message gives this reason: the weak-area data was already separate for each browser, so the backend had nothing left to do.
+Of the 12 jobs, I think saving practice records deserves the most thought, because it looks like the whole reason to have a database.
 
-The old version had no login and recognized people by a random ID called a UUID. [The browser created it](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/templates/index.html#L58-L65) on the first practice round and kept it in localStorage, where a browser stores data for each site. The answers went into PostgreSQL on the server, and only that UUID could find them.
+I removed the backend in [`5ece02a`](https://github.com/justmaocom/gpa-question-webapp/commit/5ece02ae6083db792cff7bab5aaca3eaa3275bc6). That's a commit, a saved set of changes with a message explaining them. The message gives this reason: the static site could pick questions, grade answers, and track weak areas, and the weak-area data was already separate for each browser. That left the backend with nothing to do.
 
-So a different browser has a different UUID and can't find your records. I tested that.
+The data was separate because the old version had no accounts. The first time someone practiced, [their browser made up a random ID](https://github.com/justmaocom/gpa-question-webapp/blob/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb/src/templates/index.html#L58-L65) and kept it in localStorage, a storage area that browsers set aside for each site. Their answers went into the database on the server, but the site could only find them with that ID.
 
-For questions, I took the 56 in category 1 of the new version's bank, converted them to the old format, and imported them. Then I opened the old version in two isolated browser environments on the same computer. I finished 20 questions in A and looked at the weak-area page in B.
+So a different browser has a different ID and can't find those records. To test that, I opened the old site in two browser windows on the same computer. I set them up to share no data, so each one acted like a separate browser. I finished 20 questions in browser A, then opened the weak-areas page in browser B.
 
-![The weak-area page in the old version: browser A on the left shows 60% accuracy with 12 correct, and browser B on the right shows no practice records](old-two-browsers.webp){: w="1114" h="712" }
-_The same old site, with its interface in Traditional Chinese. On the left, A shows 60% overall accuracy after 20 questions. On the right, B hasn't practiced yet and says there are no practice records_
+![The old site's weak-areas page in two browsers: A, on the left, shows 60% accuracy with 12 correct, and B, on the right, shows no practice records](old-two-browsers.webp){: w="1114" h="712" }
+_The old site, which is in Traditional Chinese. Left: browser A shows 60% accuracy after 20 questions. Right: browser B, where I hadn't practiced, says there are no practice records_
 
-I tried several situations on both versions.
+I tried four situations on both versions. In the last one, I refreshed the page after answering 3 questions.
 
-| Situation | Old | New |
+| What I checked | Old site | New site |
 | :- | :- | :- |
-| Weak areas, new browser | Empty | Empty |
-| Weak areas, data cleared | Empty | Empty |
-| Results, new browser | Opens | Fails |
-| Progress after a reload | Lost | Kept |
+| Weak areas in<br>another browser | No records | No records |
+| Weak areas after<br>clearing site data | No records | No records |
+| Results page in<br>another browser | Opens | Won't open |
+| Progress after<br>a page refresh | Resets | Stays |
 
-For weak areas, users can't tell the two versions apart. After I cleared the site data, the old records were still in PostgreSQL, and putting the same UUID back into the browser brought the numbers back. But the site has nowhere to enter a UUID, and most people would never write theirs down.
+The new version did better on the refresh and worse on the results page. For weak areas, a visitor can't tell the two apart.
 
-Since only the same browser can use these records, the new version simply keeps the totals in localStorage.
+On the old site, clearing the browser's data didn't delete the records on the server. I got the numbers back by putting the same ID into the browser's storage myself. But the site gave visitors nowhere to enter an ID, and most people would never write theirs down.
+
+Since only that one browser could use the records anyway, the new version just keeps the totals there, in localStorage. This is the code that loads and saves them:
 
 ```javascript
 function loadStats() {
@@ -136,7 +142,7 @@ function saveStats(stats) {
 ```
 {: file="docs/app.js" }
 
-After 20 questions on the new version, this is what my browser held: how many rounds I'd done, and how many questions I'd answered and got right in each category. The Chinese text after `name` is the name of category 1.
+After a 20-question round on the new site, this is what my browser had saved: 1 round finished, 20 questions answered in category 1, and 14 of them right. The Chinese text is the category's name.
 
 ```json
 {
@@ -147,126 +153,126 @@ After 20 questions on the new version, this is what my browser held: how many ro
 }
 ```
 
-## How I did it: add the static site, then remove the backend
+## How I Did It: Add the Static Site, Then Remove the Backend
 
-I built this site because [a family member signed up for the Government Procurement Act certification exam](/posts/gpa-question-webapp-study-loop/). Once they passed, I wanted to shut it down, and the old site closed in October 2026. Later I realized that other people still working toward the exam needed it too, so I opened it again.
+I built this site because [a family member signed up for the Government Procurement Act certification exam](/posts/gpa-question-webapp-study-loop/). After they passed, I wanted to shut it down, and the old site closed in October 2026. Later I realized that other people preparing for the exam needed it too, so I opened it again.
 
-What's online now is the static version, and two commits on December 4 did most of the work. [`311c0ee`](https://github.com/justmaocom/gpa-question-webapp/commit/311c0ee6173dc2f9973c4d0c6769677cb5099362) added the static site under `docs/` and an export command. `5ece02a` then removed the API, templates, data models, database migrations, and Docker setup.
+The site online today is the static version, and most of the change happened in two commits on December 4. [`311c0ee`](https://github.com/justmaocom/gpa-question-webapp/commit/311c0ee6173dc2f9973c4d0c6769677cb5099362) added the static site and the export command. Then the removal commit, `5ece02a`, took out the FastAPI program, its page templates, the database code, and the setup files for Docker, the tool that ran it all.
 
-![In the old version, questions and answers went through FastAPI and PostgreSQL. In the new one, PDFs are exported to questions.json before publishing, and the browser picks questions, grades answers, and stores totals](before-after.en.webp){: w="800" h="450" }
+![Before: the browser, FastAPI, and PostgreSQL pass questions and answers back and forth, with 23 API calls in a 20-question round. After: an export command writes questions.json before publishing, and the browser picks questions, grades answers, and stores totals, with 0 API calls](before-after.en.webp){: w="800" h="450" }
 
-The removal touched 41 files, adding 107 lines and deleting 3,881. Of the deleted lines, 882 came from `uv.lock`, a lockfile that records which version of each package to install. The Python packages the project uses directly went from 11 to 2, and both of those parse the question bank files.
+The removal touched 41 files, adding 107 lines and deleting 3,881. Of the deleted lines, 882 came from `uv.lock`, a file that only records which version of each add-on package to install. The number of Python packages the project uses directly went from 11 to 2, and both of those are for reading the official question files.
 
-With two commits, you can undo the deletion on its own if you change your mind, but that option expires. On December 26, I tried reverting `5ece02a` on top of `074c1ce`, the latest commit at the time, and 5 files already conflicted. Each conflict means choosing by hand which version to keep.
+Because the removal is a commit of its own, I can undo it without undoing anything else. But that gets harder as the code moves on. On December 26, I tried undoing it on top of the newest version, `074c1ce`, and 5 files had conflicts. For each conflict, I'd have to choose by hand which version of the code to keep.
 
-Only 78 seconds separate the two commits, and the question file arrived 41 minutes after that, so don't take this as an example of trying the static site live before deleting. I'd suggest leaving a gap: put the static version online, walk through the same steps on it, and then delete the backend. I only noticed the results page difference because I ran both versions side by side.
+Don't copy my timing, though. I removed the backend 78 seconds after adding the static site, and I didn't add the question file until 41 minutes after that. So this isn't an example of trying the new site live before deleting the old code.
 
-Move your tests as well. `5ece02a` deleted 21 API tests, including the ones for grading and for sorting weak areas. All 26 tests in the repo pass today, but they cover parsing, exporting, and the pages, not the scoring in the browser. I think that's a gap this project still has.
+I'd suggest you do try it first. Put the static version online, go through the same steps you'd take on the old site, and only then delete the backend. I only noticed the problem with the results page because I ran both versions side by side.
 
-## What you give up
+If your site has automated tests, meaning code that checks whether the site works, they have to move too. Removing the backend deleted 21 tests of the old API, including the ones for grading and for sorting weak areas. All 26 of the current tests pass, but they cover reading the question files, exporting, and the pages. None of them covers the scoring in the browser, and I think that's a gap this project still has.
 
-### The answers are public
+## What You Give Up
 
-The old version sent questions without the correct answers, and the server told you only after you answered. The new one hands the browser the whole bank. All 3,592 questions in [`questions.json`](https://justmao.com/gpa-question-webapp/questions.json) come with their answers, and anyone can open the file.
+### Anyone Can See the Answers
 
-Taiwan's [Public Construction Commission](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion) already publishes these questions and answers, so I can live with that. For a real exam, I couldn't.
+The old version sent out each question without the correct answer, and the server gave the answer only after the visitor had picked one. The new version gives the browser the whole question bank. All 3,592 questions in [`questions.json`](https://justmao.com/gpa-question-webapp/questions.json) come with their answers, and anyone can open that file.
 
-### The results page works only in its original tab
+Taiwan's [Public Construction Commission](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion) already publishes these questions with the answers, so I'm fine with that. For a real exam, I wouldn't be.
 
-The commit message on `5ece02a` says the static site does everything the server did. My test found one exception.
+### The Results Page Only Works in the Original Tab
 
-The old results URL contained the round's ID, so when I opened A's link in B, I saw the score, 12 / 20.
+The message on the removal commit says the static site does everything the server did. My test found one exception.
 
-The new version keeps the round in sessionStorage, the browser's temporary storage. [Per MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage), it belongs to a single tab and is cleared when that tab closes. So even a new tab in the same browser shows only an error saying the results can't be loaded.
+On the old site, the address of a results page included an ID for that round. When I opened browser A's link in browser B, I saw the score, 12 out of 20.
 
-### Records hold less and have no backup
+The new version keeps the round in sessionStorage, the browser's temporary storage. According to [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage), a reference site for web developers, that storage belongs to a single tab and is cleared when the tab closes. So even a new tab in the same browser shows only an error saying the results can't be loaded.
 
-The old database kept every answer. The new version keeps only totals for each category, so a feature like "practice the ones I missed" would need a new storage format first.
+### Practice Records Are Less Detailed and Have No Backup
 
-The browser may also delete what's in localStorage. [Per MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria), when Safari's cross-site tracking prevention is on, it deletes whatever a site's scripts have saved, localStorage included, after seven days of browser use without a click or tap on that site. The old UUID was in localStorage too, so it had the same problem.
+The old database kept every answer a visitor gave. The new version keeps only the totals for each category. If I wanted to add something like "practice the ones I missed," I'd first have to change what gets saved.
 
-The old records didn't come along either. I found no migration code in the repo, and the new version never reads the old UUID.
+The browser may also delete those totals. Safari has a setting that prevents cross-site tracking. [According to MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria), when it's on and someone uses Safari for seven days without a click or tap on a site, Safari deletes what that site's code has saved, including localStorage. The old version kept its ID in localStorage, so it had the same problem.
 
-### New questions need a new release
+The old records didn't come along, either. I found no code in the project that moves them, and the new version never reads the old ID.
 
-Importing questions into the database used to update the site right away. Now I export `questions.json` again on my own computer, commit it, and push it to GitHub.
+### Changing the Questions Means Publishing Again
 
-To find out when the official bank changes, [`de3d2f9`](https://github.com/justmaocom/gpa-question-webapp/commit/de3d2f97521dc6c90774e63896646a71d4fa4222) on December 6 added a scheduled check that runs once a week. It uses GitHub Actions, GitHub's service for running tasks automatically, and opens an issue (a to-do item on GitHub) when there's a new version.
+On the old site, importing new questions into the database updated the site right away. Now I have to export `questions.json` again on my own computer and send it to GitHub.
 
-You can't fully forget about the schedule, though. It's set for 9:00 on Monday mornings, and its three automatic runs up to December 26 started at 17:31, 23:20, and 14:57. The [GitHub docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) say that scheduled runs can be delayed under high load, and that a public repo's schedules are disabled after 60 days without activity.
+I also need to know when the official question bank changes. On December 6, I [added a weekly check](https://github.com/justmaocom/gpa-question-webapp/commit/de3d2f97521dc6c90774e63896646a71d4fa4222) that runs on GitHub Actions, GitHub's service for automated tasks. When there's a new version, it opens an issue, which works like a to-do item on GitHub.
 
-### The first visit downloads the whole bank
+The timing isn't exact, though. The check is set for Mondays at 9:00 a.m. Taipei time, but its three automatic runs up to December 26 started at 5:31 p.m., 11:20 p.m., and 2:57 p.m. [GitHub's docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) say scheduled runs can be delayed when the service is busy, and that a public project's schedules are turned off after 60 days without activity.
 
-The old version sent only the questions for that round. The new home page downloads all of `questions.json`, which is about 1.1 MB (1,143,338 bytes). With gzip, a compression format widely used on the web, that shrinks to about 216 KB (216,088 bytes).
+### The First Visit Downloads Every Question
 
-I think a couple of hundred KB is fine for this site. If the bank grew tenfold, I'd split it into one file per category first.
+The old version sent only the questions for that round. The new home page downloads all of `questions.json`, which is about 1.1 MB (1,143,338 bytes). With gzip, a common way to compress files sent over the web, that shrinks to about 216 KB (216,088 bytes).
 
-## When to keep a backend
+I think that's fine for this site. If the question bank grew to ten times its size, the first thing I'd do is split it into one file per category.
 
-I'd bring the backend back if the quiz site ever needed to do any of these.
+## When to Keep a Backend
 
-- **Sign in and continue on another device**: the records have to live somewhere both devices can reach, and localStorage can't do that.
-- **Let a teacher see the whole class**: many people's data has to sit in one place, with rules about who can see whose.
-- **Run a real exam**: answers can't reach the browser early, and scores can't be computed there, because users can edit their own localStorage. The OWASP principle above applies here too: validate on the server even when the browser has already checked.
-- **Explain answers with AI**: calling an AI service takes a secret key, and putting it in a web page makes it public. The Stripe docs also say never to use a secret key in code that runs in the browser.
-- **Charge money**: this one takes a new host as well as a backend. The [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) say you can't use it as a free web host to run an online business, and that it shouldn't be used to send passwords or credit card numbers.
+I'd bring the backend back if the quiz site ever had to do any of these:
 
-GitHub Pages only publishes files such as HTML, CSS, and JavaScript. So if you do need a backend, FastAPI and PostgreSQL have to run somewhere else.
+- **Let people sign in and continue on another device**: their records would have to live somewhere both devices can reach, and localStorage can't do that.
+- **Let a teacher see the whole class**: everyone's data has to be in one place, with rules about who can see whose.
+- **Give a real exam**: the answers have to stay out of the browser until they're needed, and the score has to be calculated on the server, because users can edit their own localStorage. The OWASP rule applies here too: even if the browser has checked something, check it again on the server.
+- **Explain answers with AI**: calling an AI service takes a secret key, and putting that key in a web page makes it public. Stripe's docs also say never to use a secret key in code that runs in the browser.
+- **Charge money**: I'd need a different host as well as a backend. The [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) say you can't use it as free hosting to run an online business, and that it shouldn't be used to send passwords or credit card numbers.
 
-Needing one of these doesn't mean keeping the whole backend, though. I'd write one small service for that job and leave every other page static.
+GitHub Pages only publishes finished files, so if you do need a backend like FastAPI and PostgreSQL, it has to run somewhere else. That doesn't mean everything has to move with it. I'd write one small service for the job that needs it and leave every other page static.
 
-## Check these before you start
+## Check These Before You Start
 
 Copy this list and work through it in order.
 
-- [ ] List every route, every table, and every scheduled job
-- [ ] Mark each one: browser, pre-publish, not needed, or keep
+- [ ] List everything your backend does: every URL it responds to, every database table, and every scheduled job
+- [ ] Mark each job: browser, before publishing, not needed, or keep
 - [ ] Open your current site in another browser and note what you can still see
 - [ ] Open the files you're about to publish and look for answers, secret keys, and personal data
 - [ ] Check how big your data file is after compression
 - [ ] Decide whether to move old records, and export them before the old site shuts down
 - [ ] Move the tests for grading and scoring to the new version
-- [ ] Put the static version online and walk through the same steps
-- [ ] Redirect the old URL to the new one
+- [ ] Put the static version online and go through the same steps as on the old site
+- [ ] Redirect the old address to the new one
 - [ ] Delete the backend last, in a commit of its own
 
-This command measures the compressed size. Replace the URL with your own file's.
+For the file size, run this command in a terminal, with your own file's address in place of mine:
 
 ```bash
 curl -sS -H 'Accept-Encoding: gzip' -o /dev/null -w '%{size_download}\n' https://justmao.com/gpa-question-webapp/questions.json
 ```
 
-It prints how many bytes were downloaded. On December 26, I got `216088`, or about 216 KB.
+It prints the number of bytes downloaded. On December 26, I got `216088`, or about 216 KB.
 
-If you only have time for one, I'd pick the third. Personal records that still show up in another browser are where your users actually rely on the data on your server. When I tested the old version, the weak-area records were gone in another browser, but the results page still opened from its original link.
+If you only have time for one item, I'd pick the third. Any personal records you can still see in another browser are coming from your server, and that's what your users would lose. When I tried it on my old site, the weak-areas page was empty, but the results link still opened. On the new site, that link is what stopped working.
 
 ## FAQ
 
 **Can GitHub Pages run FastAPI or PostgreSQL?**
 
-No. GitHub Pages is a static site host that publishes files such as HTML, CSS, and JavaScript. If you need server code or a database, you have to run it somewhere else.
+No. GitHub Pages only publishes finished files such as HTML, CSS, and JavaScript. A FastAPI program or a PostgreSQL database has to run somewhere else.
 
-**Can a site without a backend remember its users?**
+**Can a site remember its visitors without a backend?**
 
-Yes, by storing data in the browser's localStorage, which is still there after the browser closes. But the data stays in that one browser. You won't see it on another device, and clearing the site data deletes it.
+Yes, but only in the browser they used. The site can save data in the browser's localStorage, which is still there after the browser closes. That data won't show up on another device, and it can be deleted, either by the visitor or by the browser itself.
 
-**Can users see the answers on a fully static quiz site?**
+**Can users see the answers on a quiz site with no backend?**
 
-Yes. The correct answers to all 3,592 questions are in questions.json, and anyone can open that file. The official question bank already publishes its answers, so I can live with that, but I wouldn't do it for a real exam.
+On mine, yes. The correct answers to all 3,592 questions are in questions.json, and anyone can open that file. The official question bank already publishes its answers, so I'm fine with that, but I wouldn't do it for a real exam.
 
 **Did the old practice records move to the new version?**
 
-I found no migration code in the repo, and the new version never reads the ID the old one used. If your users care about their old records, export them before you shut down the old site.
+As far as I can tell, no. I found no code in the project that moves them, and the new version never reads the ID they were saved under. If your users care about their old records, export them before you shut down the old site.
 
 **How do you update the questions without a database?**
 
-I export questions.json again on my own computer, commit it, and push it to GitHub, which updates the site. A weekly check also opens an issue when the official question bank changes.
+I export questions.json again on my own computer and send it to GitHub, which updates the site. A weekly check also leaves me a to-do item on GitHub when the official question bank changes.
 
-## Further reading
+## Further Reading
 
-- [A Shuffled Procurement Exam Quiz So You Can't Just Memorize the Order](/posts/gpa-question-webapp-study-loop/): how the old version parsed PDFs, picked questions, and found weak areas.
+- [A Shuffled Procurement Exam Quiz So You Can't Just Memorize the Order](/posts/gpa-question-webapp-study-loop/): how the old version read the official PDFs, picked questions, and found weak areas.
 - [Multilingual Jekyll Blog With Polyglot and hreflang](/posts/jekyll-blog-three-languages/): another static site on GitHub Pages, with all three languages built before publishing.
-- [Cloudflare AI Search Setup: Semantic Search for Your Site](/posts/cloudflare-ai-search-site-search/): a static site that hands just one job, search, to an outside service.
-- [agent-browser Tutorial: Let AI Test Its Own Web Pages](/posts/agent-browser-ai-test-web-pages/): have an AI walk through both versions before you delete the backend.
-- [MDN: Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage): when the data stays and when it's cleared.
-- [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits): site size, bandwidth, and prohibited uses.
+- [Cloudflare AI Search Setup: Semantic Search for Your Site](/posts/cloudflare-ai-search-site-search/): a static site that hands one job, search, to an outside service.
+- [agent-browser Tutorial: Let AI Test Its Own Web Pages](/posts/agent-browser-ai-test-web-pages/): how to have an AI go through both versions before you delete the backend.
+- [MDN: Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage): when saved data stays and when it's cleared.
+- [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits): site size, bandwidth, and what you can't use it for.
