@@ -152,6 +152,7 @@ uv run pytest -q
 
 ## 延伸閱讀
 
+- [網站要不要留後端？我把 FastAPI 題庫站改成純靜態](/posts/remove-backend-static-site-github-pages/)：這個題庫網站在 2026 年 12 月拿掉了後端，本文寫的是之前還有 FastAPI 和 PostgreSQL 的版本。
 - [gpa-question-webapp 原始碼](https://github.com/justmaocom/gpa-question-webapp/tree/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb)：對照本文提到的匯入、作答與弱項統計實作。
 - [公共工程委員會採購專業人員題庫](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion)：這個專案處理的官方題庫來源。
 - [FastAPI 官方文件](https://fastapi.tiangolo.com/)：路由、回應模型與相依注入。
