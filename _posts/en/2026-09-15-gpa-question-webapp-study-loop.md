@@ -152,6 +152,7 @@ A fixed PDF gives you only questions and answers, while the website turns every 
 
 ## Further reading
 
+- [Do You Need a Backend? I Removed FastAPI and PostgreSQL](/posts/remove-backend-static-site-github-pages/): the quiz site dropped its backend in December 2026, and the post you just read covers the version that still had FastAPI and PostgreSQL.
 - [gpa-question-webapp source code](https://github.com/justmaocom/gpa-question-webapp/tree/b29fe3fc0ccd9ba8b534a974d4c7921a78e007bb): the import, answering, and weak-area stats code discussed here.
 - [Public Construction Commission procurement professional question bank](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion): the official source this project processes.
 - [FastAPI documentation](https://fastapi.tiangolo.com/): routing, response models, and dependency injection.
