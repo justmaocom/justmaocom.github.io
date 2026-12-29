@@ -1,6 +1,6 @@
 ---
 title: "Claude Code 沙箱设置教程：挡住 SSH 密钥与 token"
-description: "Claude Code 的沙箱默认关闭。这篇一步步开启 /sandbox、确认真的挡得住，再处理默认仍读得到的 token 与凭据，附上在 Mac 上实际跑出来的结果，并列出沙箱管不到的地方。"
+description: "Claude Code 的沙箱默认关闭。这篇一步步开启 /sandbox、确认真的挡得住，再处理默认仍读得到的 token 与凭证，附上在 Mac 上实际跑出来的结果，并列出沙箱管不到的地方。"
 date: 2026-11-13 09:00:00 +0800
 categories: [信息安全, AI Agent]
 tags: [claude-code, coding-agent, ai-security, sandbox]
@@ -44,7 +44,9 @@ claude --version
 - **域名（domain）**：网站的名字，例如 `example.com`、`github.com`。
 - **允许列表（allowlist）**：你事先列好“可以连”的域名，不在列表上的要另外处理。
 - **代理（proxy）**：帮忙转发网络连接的中转站。沙箱里的命令要联网，都得经过 Claude Code 在你电脑上开的代理，由它检查域名。
-- **权限模式**：决定 Claude 做事前要不要先问你。默认的 Manual 模式会逐个询问，auto 模式交给另一个 AI 分类模型判断，`bypassPermissions` 模式什么都不问。
+- **权限模式**：决定 Claude 做事前要不要先问你。Manual 模式会逐个询问，auto 模式交给另一个 AI 分类模型判断，`bypassPermissions` 模式什么都不问。
+
+  按官方文档，从 2.1.283 起，终端的交互界面默认用 auto 模式，模型或设置不支持时才用 Manual。`claude -p` 默认是 Manual。
 - **`!` 命令**：在 Claude Code 的输入框开头输入 `!`，后面接的命令会直接在你的终端执行，不经过 Claude。
 
 ## 我是怎么实测的
@@ -52,17 +54,20 @@ claude --version
 为了让结果可以复现，先交代我的做法：
 
 - **环境**：macOS（Apple Silicon）、Claude Code 2.1.323，2026-11-13 上午（台北时间）。2026-12-29 又用 macOS 27.2、Claude Code 2.1.358 重测了一部分。
-- **重测了什么**：默认读得到哪些文件、步骤二的两条命令、步骤三的两个检查、Read 工具和挡它的权限规则，以及步骤一的第 1 组 `curl`。这次还新测了两项：Git 在沙箱里走 SSH 连接，以及 repo 能不能用 `allowRead` 打开被挡的位置。
-- **只有 2.1.323 的结果**：其余三组 `curl` 和步骤四的重试。步骤五的 `blockWritesOutsideWorkingDirectories` 和恶意 repo，还有下一条里 `/sandbox` 的回复，都没重测。
+- **重测了什么**：默认读得到哪些文件、步骤二的两条命令、步骤三的两个检查、Read 工具和挡它的权限规则，以及步骤一的第 1 组 `curl`。
+- **这次新测的**：Git 在沙箱里走 SSH 连接，以及 repo 能不能用 `allowRead` 打开被挡的位置。另外在交互界面里连列表外的域名，测了 Manual 模式（关掉沙箱外重试前后都测）、auto 模式和 `strictAllowlist`。
+- **只有 2.1.323 的结果**：其余三组 `curl`，以及步骤四里用 `touch` 写文件的那次重试。步骤五的 `blockWritesOutsideWorkingDirectories` 和恶意 repo，还有下一条里 `/sandbox` 的回复，都没重测。
 - **方式**：`/sandbox` 面板只能在交互界面里操作。非交互模式是 `claude -p`：把问题直接作为参数交给 Claude，跑完就退出。在这个模式下，`/sandbox` 会回复 `/sandbox isn't available in this environment.`。
 
   所以我把每一步的设置写成 JSON 文件，用 `claude -p "请用 Bash 执行……" --settings 文件` 传入。这和在面板或 `settings.json` 里设置的是同一组键值。在 2.1.323 上，只写 `enabled` 默认就是 auto-allow。
 
-  从 2.1.324 起，默认改成 regular permissions，两者的差别见步骤一。想在新版重现这些结果，要另外加上 `"autoAllowBashIfSandboxed": true`。用 2.1.358 重测时我没加这个键，而是用 `--allowedTools` 放行 Bash。
+  从 2.1.324 起，默认改成 regular permissions，两者的差别见步骤一。想在新版重现这些结果，要另外加上 `"autoAllowBashIfSandboxed": true`。在 2.1.358 上用 `claude -p` 重测时，我没加这个键，而是用 `--allowedTools` 放行 Bash。
 - **不拿真的密钥测**：我建了一个假的“诱饵文件” `~/.sandboxlab-canary/secret.txt`。内容是 `FAKE-SECRET-FOR-TEST`，21 bytes。它代表的是沙箱默认不会特别去挡的文件，和 `~/.ssh` 里的私钥不一样。
 
   假的环境变量 `SANDBOXLAB_FAKE_TOKEN` 则代替 `GITHUB_TOKEN`。重测时，我另外在 `~/.ssh`、`~/.aws` 等位置放了假文件，测完都删掉了。真的私钥和 AWS 凭证，我没有拿来测。
-- **没有人能点“允许”**：非交互模式没人回答询问，所以凡是“会弹出询问”的情况，下面的结果都是被拒绝。你在平常的交互界面里操作时，会看到确认对话框。
+- **没有人能点“允许”**：非交互模式没人回答询问，所以凡是“会弹出询问”的情况，下面的结果都是被拒绝。
+
+  你在交互界面用 Manual 模式时，要你批准的命令仍会在执行前弹出对话框。连列表外的域名则是命令先失败，等 Claude 这一轮结束，失败的那条命令下方才出现询问。按官方 changelog，这种“先失败、后询问”的顺序从 2.1.349 开始。
 - **输出有改写**：主目录路径改写成 `~`，测试文件夹缩写成 `…/sandboxlab`，我只删掉了 curl 的进度条，其余照原样。
 
 ## 沙箱挡什么、默认放行什么
@@ -145,9 +150,11 @@ sudo dnf install bubblewrap socat
 | 模式 | 沙箱里的命令 | 适合 |
 | --- | --- | --- |
 | auto-allow | 不再逐条询问你。拒绝规则仍然有效，`Bash(git push *)` 这类指定内容的询问规则也照样会弹出确认 | 想少点几次“允许” |
-| regular permissions | 沙箱照样限制，但每条命令仍按一般权限流程问你 | 想每条命令都自己看过 |
+| regular permissions | 沙箱照样限制，但每条命令仍走一般权限流程 | 想每条命令都自己看过 |
 
 两种模式的文件与网络限制完全相同，差别只在要不要问你。选了 auto-allow 之后，Claude 用命令改工作目录里的文件就不会再问你，即使你用的是平时改文件都会先问的 Manual 模式也一样。
+
+按官方文档，从 2.1.345 起，auto-allow 在 auto 模式下不适用。沙箱里的命令改由分类模型审核，不会因为开了 auto-allow 就直接放行。auto-allow 也不包括网络：我在 Manual 模式下开着它实测，连列表外的域名照样会出现询问。
 
 在面板选的模式只会存进**这个项目**的 `.claude/settings.local.json`。要让所有项目都开沙箱，在 `~/.claude/settings.json` 设置 `"sandbox": { "enabled": true }`。
 
@@ -155,7 +162,11 @@ sudo dnf install bubblewrap socat
 
 要改成 auto-allow，再加上 `"autoAllowBashIfSandboxed": true`。更早的版本默认是 auto-allow。
 
-开启之后，Claude 跑的命令就受沙箱限制。命令第一次要连某个域名时，按下图决定放不放行：
+开启之后，Claude 跑的命令就受沙箱限制，每次要连某个域名，都按下图决定放不放行。列表外的域名怎么处理，要看权限模式。
+
+在 Manual 模式下，命令会先失败，等 Claude 这一轮结束才问你要不要放行。你允许之后，Claude 会自己重跑。我在 2.1.358 上实测，用 regular permissions 时，如果第一次 Bash 确认只选 `1. Yes`，重跑前会再弹一次确认。开了 auto-allow 就不会弹。
+
+auto 模式不会问你，要看 Claude 有没有把域名列进这条命令的 `allowed_domains` 参数。这个参数由 Claude 自己填，只管这一条命令，和你写在设置里的 `allowedDomains` 不是一回事。按官方文档，列了的域名由分类模型连同命令一起审核。没列的，我实测会被挡下。
 
 ```mermaid
 flowchart TD
@@ -164,16 +175,21 @@ flowchart TD
   B -->|否| C{strictAllowlist 开了？}
   C -->|是| NO[拒绝]
   C -->|否| D{权限模式}
-  D -->|Manual| ASK[先问你]
-  D -->|auto| CLS[分类模型判断]
+  D -->|Manual| ASK[先失败再问你]
+  ASK -->|允许后重跑| OK
+  ASK -->|没允许| NO
+  D -->|auto，Claude 列了域名| CLS[分类模型审核]
+  D -->|auto，Claude 没列| NO
   D -->|bypassPermissions| OK
   class OK pass
   class NO fail
 ```
 
-不想让任何模式放行列表外的域名，就打开 `strictAllowlist`。在用户设置（或 `--settings` 传入的文件）的 `sandbox` 里加上 `"network": { "strictAllowlist": true }` 即可。
+想让沙箱在任何模式下都拒绝列表外的域名，就打开 `strictAllowlist`。在用户设置（或 `--settings` 传入的文件）的 `sandbox` 里加上 `"network": { "strictAllowlist": true }`。
 
 这个设置 2.1.219 起才有，写在 repo 的配置文件里无效。打开之后，需要的域名改写进 `allowedDomains`。
+
+`strictAllowlist` 只管沙箱里的命令。没做步骤四的话，Claude 还可以要求改到沙箱外重跑。我在 2.1.358 的 Manual 模式下实测，批准后照样连得上。
 
 我让 Claude 执行 `curl -sS -o /dev/null -w "%{http_code}\n" https://example.com`，换了四种设置。这行只输出网站返回的状态码，`200` 表示连上了：
 
@@ -201,7 +217,7 @@ deny network-outbound example.com:443 (host is not on the allow list)
 </sandbox_violations>
 ```
 
-我觉得第 3 组和第 4 组的对比最值得注意：在 `bypassPermissions` 模式下，列表外的域名会不问就放行，要加 `strictAllowlist` 才挡得住。
+我觉得第 3 组和第 4 组的对比最值得注意：在 `bypassPermissions` 模式下，列表外的域名会不问就放行。想让沙箱里的命令连不上，得加 `strictAllowlist`。
 
 ## 步骤二：确认真的挡得住
 
@@ -219,7 +235,9 @@ curl --noproxy '*' https://example.com
 
 检查时，注意三件事：
 
-1. **用 Manual 模式。** 如果 Claude 问你要不要改到沙箱外重试，**拒绝**。在 `bypassPermissions` 模式，或有允许规则刚好匹配这条命令时，重试会不问就在沙箱外跑，检查就不准了（第四步会关掉这个重试）。
+1. **用 Manual 模式。** 启动时用 `claude --permission-mode manual`。已经在对话里的话，按官方文档，可以反复按 Shift+Tab，直到状态栏出现 `manual mode on`。如果 Claude 问你要不要改到沙箱外重试，**拒绝**。
+
+   在 `bypassPermissions` 模式，或有允许规则刚好匹配这条命令时，重试会不问就在沙箱外跑，检查就不准了（第四步会关掉这个重试）。按官方文档，auto 模式的分类模型也可以直接批准重试，不会弹出询问。
 2. **不要在主目录启动 Claude Code。** 如果你在主目录启动，或把主目录加成了工作目录，`touch` 本来就写得进去，换一个项目文件夹再测。
 3. **排除上面两种情况后 `touch` 仍然成功**，先删掉 `~/sandbox-probe`，再执行 `/sandbox` 确认沙箱已经开启、依赖都装好了。
 
@@ -373,7 +391,7 @@ flowchart TD
   C -->|否| D{有允许规则匹配？}
   D -->|"是，例如 Bash(curl *)"| RUN[不问就在沙箱外跑]
   D -->|否| E{权限模式}
-  E -->|"Manual、acceptEdits"| ASK["弹出 Bash command (unsandboxed) 确认"]
+  E -->|"Manual、acceptEdits"| ASK["弹出 Bash command · unsandboxed 确认"]
   E -->|auto| CLS[分类模型判断]
   E -->|bypassPermissions| RUN
   class RUN fail
@@ -567,7 +585,13 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 **域名允许列表只看主机名。** 代理按连接请求的主机名放行，默认不解密、也不检查加密流量的内容。官方警告，允许 `github.com` 这类范围很大的域名，可能成为把数据送出去的通道，所以允许列表我只会放真正需要的域名。
 
-另外，在网络确认对话框选“Yes, and don't ask again”时，Claude Code 会保存一条 `WebFetch(domain:...)` 允许规则。这条规则也让 WebFetch 工具可以连到那个域名。
+另外，在网络询问里选 `always` 时，Claude Code 会在项目的 `.claude/settings.local.json` 里存一条允许规则。我实测存下的是 `SandboxNetworkAccess(domain:...)`。官方 Agent SDK 文档只把这个名字当成工具名称，没写它能当允许规则。
+
+这条规则不会让 WebFetch 工具免询问。我实测用 WebFetch 连同一个域名，照样弹出确认。
+
+有一种情况选不到 `always`：按前面的做法，用 `--settings` 关掉了沙箱外重试。我在 2.1.358 上实测，这时询问里只剩 `this session` 和 `deny`，之前存好的规则也不起作用。想长期放行，就把域名写进同一个文件的 `allowedDomains`，这个组合我没有重测。
+
+如果关掉重试的设置放在 `~/.claude/settings.json`，按官方文档推断，`always` 应该还在，但我没测过。
 
 **git worktree。** 如果你按照[git worktree 教程：让两个 AI 在同一个 repo 分开工作](/posts/git-worktree-parallel-ai-agents/)的方式在 worktree 里开 Claude Code，沙箱会允许写入主 repo 共用的 `.git` 文件夹。所以 `git commit` 照常工作，但其中的 `hooks/` 和 `config` 仍不能写。
 
@@ -683,7 +707,7 @@ devcontainer 还有几件事，是沙箱没有的：
 - Claude 跑的命令不能改到沙箱外重试。
 - 沙箱里的命令读不到 SSH 密钥和 AWS 凭证，也拿不到 `GITHUB_TOKEN`、`NPM_TOKEN`。其中 SSH 私钥和 AWS 凭证，从 2.1.341 起默认就读不到。
 - Claude 的文件工具读不到同样的文件，也不能写到工作目录以外。
-- 没有写 `autoAllowBashIfSandboxed`，所以 v2.1.324 起默认是 regular permissions，沙箱内的命令仍会按一般权限流程询问你。想少按“允许”，再加上 `"autoAllowBashIfSandboxed": true`。
+- 没有写 `autoAllowBashIfSandboxed`，所以 v2.1.324 起默认是 regular permissions。沙箱内的命令仍会走一般权限流程。在 Manual 模式下想少按“允许”，再加上 `"autoAllowBashIfSandboxed": true`。
 
 这些都是“repo 没有另外放宽”时的效果。要挡住 repo 放宽，按步骤五把 `sandbox` 那一段另存成 `~/.claude/sandbox-strict.json`，用 `--settings` 启动。文件本身仍是一个 JSON 对象，最外层是 `{ "sandbox": { ... } }`。
 
@@ -700,12 +724,16 @@ devcontainer 还有几件事，是沙箱没有的：
 | 你看到的信息 | 表示什么 | 怎么处理 |
 | --- | --- | --- |
 | `Operation not permitted`（Linux 上是 `Read-only file system`） | 写到允许范围以外，或读了被挡掉的文件 | 写：把文件夹加进 `filesystem.allowWrite`；读：看表格下方；不确定：自己用 `!` 跑 |
-| `CONNECT tunnel failed, response 403`，或 `<sandbox_violations>` 里写着 `deny network-outbound 域名` | 连到不在允许列表上的域名 | 确定需要的话，把域名加进 `allowedDomains`，或在确认对话框点允许 |
+| `CONNECT tunnel failed, response 403`，或 `<sandbox_violations>` 里写着 `deny network-outbound 域名` | 连到不在允许列表上的域名 | 确定需要的话，把域名加进 `allowedDomains`，或按 `ctrl+x o`、`ctrl+x y` 允许 |
 | `Could not resolve host` | 工具没有走代理，自己直接联网 | 多半是不支持代理的工具（例如直接用 `ssh`、数据库客户端），自己用 `!` 执行 |
 
 读文件时看到 `Operation not permitted`，可能是碰到了默认隐藏的凭证位置，也可能是你在步骤三里自己挡了它。确实要读的话，在用户设置里用 `filesystem.allowRead` 只开放那一个文件。
 
 如果这个文件或它所在的文件夹也写在 `credentials.files` 里，要先删掉那一项。用了上一节完整设置的话，还要检查 `Read(~/.ssh/**)` 这类权限规则，沙箱里的命令也会被它们挡住。
+
+连域名被挡时，Manual 模式会出现询问：`ctrl+x o` 只放行这个会话，`ctrl+x y` 在这个项目里一直放行。用 `--settings` 关掉沙箱外重试时，没有一直放行这个选项，见步骤五。
+
+auto 模式不会问你。这时可以请 Claude 重跑，并把域名列进那条命令的 `allowed_domains`，放行只对那一次命令有效。
 
 我的原则是：只开刚好够用的那一个文件夹或域名，不要为了省事把整个工具丢进 `excludedCommands`。
 
@@ -717,7 +745,12 @@ devcontainer 还有几件事，是沙箱没有的：
 
 ## 结论
 
-我用 2.1.323 按这篇的顺序实际跑过一遍，测到的每一项都和当时的官方文档一致。用 2.1.358 重测的部分，也没有和官方文档矛盾的地方。我建议你也从步骤一做到步骤四，再按步骤五补上沙箱管不到的地方。最后一个提醒：沙箱只包住命令，实测中 Read 工具就直接绕过了它。
+我用 2.1.323 按这篇的顺序实际跑过一遍，测到的每一项都和当时的官方文档一致。用 2.1.358 重测时，网络询问有两处和当天的官方文档不同：
+
+- 文档写的是，可能会出现“Network request outside of sandbox”提示。我看到的是失败的那条命令下方的两行询问。
+- 文档写的是，选“Yes, and don't ask again”会保存 `WebFetch(domain:host)` 规则。我选的是 `always`，存下来的是 `SandboxNetworkAccess` 规则。
+
+我建议你也从步骤一做到步骤四，再按步骤五补上沙箱管不到的地方。最后一个提醒：沙箱只包住命令，实测中 Read 工具就直接绕过了它。
 
 ## 延伸阅读
 
