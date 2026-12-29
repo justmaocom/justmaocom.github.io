@@ -13,11 +13,13 @@ mermaid: true
 
 Claude Code（在终端里使用的 AI 编程助手）会自己执行命令：跑测试、装依赖、调用 `git`。这些命令用的是你的账号，所以默认能读你读得到的所有文件，包括 SSH 密钥和云服务凭证。Claude Code 内置沙箱（sandbox），可以把这些命令关在操作系统强制执行的范围里，限制它们能写到哪里、能连到哪些网站。
 
-但沙箱**默认是关闭的**。就算打开了，也还有读得到的凭证。新版默认会挡住 SSH 私钥和 AWS 凭证，但 GitHub CLI 的凭证、环境变量里的 token 仍然读得到，Claude 的 Read 工具也不受沙箱限制。很多人以为“开了就安全”，我认为其实还差几步。
+但沙箱**默认是关闭的**。就算打开了，也不是所有凭证都挡得住。从 2.1.341 起，它默认会挡住 SSH 私钥和 AWS 凭证。但 GitHub CLI 的凭证和环境变量里的 token 仍然读得到，Claude 内置的 Read（读文件）工具也不受沙箱限制。很多人以为“开了就安全”，我认为其实还差几步。
 
 这篇一步步把这几步补上，每一步都附上我在自己的 Mac 上实际跑出来的结果，文末有一份可以直接复制的 `settings.json`。
 
-> 依据 2026-11-13（台北时间）当天的 [Sandboxing](https://code.claude.com/docs/en/sandboxing)、[Permissions](https://code.claude.com/docs/en/permissions)、[Settings reference](https://code.claude.com/docs/en/settings-reference) 与 [changelog](https://code.claude.com/docs/en/changelog)。我在同一天用 macOS 上的 Claude Code 2.1.323（当天最新版，11 月 12 日发布）实际跑过一遍。2026-12-29 我重读了这几份文档，加上 [Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference)，并用 2.1.358 重测了一部分，范围列在“我是怎么实测的”。
+> 依据 2026-11-13（台北时间）当天的 [Sandboxing](https://code.claude.com/docs/en/sandboxing)、[Permissions](https://code.claude.com/docs/en/permissions)、[Settings reference](https://code.claude.com/docs/en/settings-reference) 与 [changelog](https://code.claude.com/docs/en/changelog)。我在同一天用 macOS 上的 Claude Code 2.1.323（当天最新版，11 月 12 日发布）实际跑过一遍。
+>
+> 2026-12-29 我重读了这几份文档，加上 [Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference)。我也用 2.1.358 重测了一部分，范围列在“我是怎么实测的”。
 {: .prompt-info }
 
 11 月的几个版本接连修复了沙箱与权限规则的问题：
@@ -50,10 +52,16 @@ claude --version
 为了让结果可以复现，先交代我的做法：
 
 - **环境**：macOS（Apple Silicon）、Claude Code 2.1.323，2026-11-13 上午（台北时间）。2026-12-29 又用 macOS 27.2、Claude Code 2.1.358 重测了一部分。
-- **重测了什么**：默认读得到哪些文件、步骤二的两条命令、步骤三的两个检查、Read 工具和挡它的权限规则，以及步骤一的第 1 组 `curl`。沙箱里的 Git SSH 连接、repo 能不能用 `allowRead` 打开被挡的位置，是这次新测的。
-- **只有 2.1.323 的结果**：其余三组 `curl`、步骤四的重试、步骤五的 `blockWritesOutsideWorkingDirectories` 和恶意 repo，还有下一条里 `/sandbox` 的回复。
-- **方式**：`/sandbox` 面板只能在交互界面里操作。非交互模式是 `claude -p`：把问题直接作为参数交给 Claude，跑完就退出。在这个模式下，`/sandbox` 会回复 `/sandbox isn't available in this environment.`。所以我把每一步的设置写成 JSON 文件，用 `claude -p "请用 Bash 执行……" --settings 文件` 传入。这和在面板或 `settings.json` 里设置的是同一组键值。在 2.1.323 上，只写 `enabled` 默认就是 auto-allow。从 2.1.324 起默认改成 regular permissions，想在新版重现这些结果，要在设置里另外加上 `"autoAllowBashIfSandboxed": true`。用 2.1.358 重测时我没加这个键，而是用 `--allowedTools` 放行 Bash。
-- **不拿真的密钥测**：我建了一个假的“诱饵文件” `~/.sandboxlab-canary/secret.txt`，内容是 `FAKE-SECRET-FOR-TEST`，21 bytes。它代表的是沙箱默认不会特别去挡的文件，和 `~/.ssh` 里的私钥不一样。假的环境变量 `SANDBOXLAB_FAKE_TOKEN` 则代替 `GITHUB_TOKEN`。重测时，我另外在 `~/.ssh`、`~/.aws` 等位置放了假文件。测完都删掉了。
+- **重测了什么**：默认读得到哪些文件、步骤二的两条命令、步骤三的两个检查、Read 工具和挡它的权限规则，以及步骤一的第 1 组 `curl`。这次还新测了两项：Git 在沙箱里走 SSH 连接，以及 repo 能不能用 `allowRead` 打开被挡的位置。
+- **只有 2.1.323 的结果**：其余三组 `curl` 和步骤四的重试。步骤五的 `blockWritesOutsideWorkingDirectories` 和恶意 repo，还有下一条里 `/sandbox` 的回复，都没重测。
+- **方式**：`/sandbox` 面板只能在交互界面里操作。非交互模式是 `claude -p`：把问题直接作为参数交给 Claude，跑完就退出。在这个模式下，`/sandbox` 会回复 `/sandbox isn't available in this environment.`。
+
+  所以我把每一步的设置写成 JSON 文件，用 `claude -p "请用 Bash 执行……" --settings 文件` 传入。这和在面板或 `settings.json` 里设置的是同一组键值。在 2.1.323 上，只写 `enabled` 默认就是 auto-allow。
+
+  从 2.1.324 起，默认改成 regular permissions，两者的差别见步骤一。想在新版重现这些结果，要另外加上 `"autoAllowBashIfSandboxed": true`。用 2.1.358 重测时我没加这个键，而是用 `--allowedTools` 放行 Bash。
+- **不拿真的密钥测**：我建了一个假的“诱饵文件” `~/.sandboxlab-canary/secret.txt`。内容是 `FAKE-SECRET-FOR-TEST`，21 bytes。它代表的是沙箱默认不会特别去挡的文件，和 `~/.ssh` 里的私钥不一样。
+
+  假的环境变量 `SANDBOXLAB_FAKE_TOKEN` 则代替 `GITHUB_TOKEN`。重测时，我另外在 `~/.ssh`、`~/.aws` 等位置放了假文件，测完都删掉了。真的私钥和 AWS 凭证，我没有拿来测。
 - **没有人能点“允许”**：非交互模式没人回答询问，所以凡是“会弹出询问”的情况，下面的结果都是被拒绝。你在平常的交互界面里操作时，会看到确认对话框。
 - **输出有改写**：主目录路径改写成 `~`，测试文件夹缩写成 `…/sandboxlab`，我只删掉了 curl 的进度条，其余照原样。
 
@@ -238,20 +246,21 @@ curl: (6) Could not resolve host: example.com
 - `~/.gnupg`、`~/.vault-token` 和 Terraform 的两个凭证文件
 - Claude Code 自己的登录 token 文件
 
-其中 `~/.ssh`、`~/.aws`、`~/.config/gcloud`、`~/.gnupg` 我放假文件实测过，除了 `.pub` 文件，确实读不到，其余依据官方文档。
+我在 `~/.ssh`、`~/.aws`、`~/.config/gcloud`、`~/.gnupg` 里放了假文件实测，确实读不到。例外是 `~/.ssh` 里的 `known_hosts` 和 `.pub` 文件，它们照样读得到。其他位置我没有测，依据的是官方文档。
 
-这份列表没有包括下面这些，沙箱里的命令仍然读得到：
+下面这些不在列表里，沙箱里的命令仍然读得到：
 
-- npm（`~/.npmrc`）、GitHub CLI（`~/.config/gh`）、Docker（`~/.docker/config.json`）、Kubernetes（`~/.kube`）的凭证
-- Git over HTTPS 的凭证
+- npm（`~/.npmrc`）和 GitHub CLI（`~/.config/gh`）的凭证
+- Docker（`~/.docker/config.json`）和 Kubernetes（`~/.kube`）的凭证
+- Git 走 HTTPS 时用的凭证
 - 环境变量里的 token
-- macOS Keychain，以及 `~/.claude.json` 里的 API 密钥
+- macOS 钥匙串（Keychain），以及 `~/.claude.json` 里的 API 密钥
 
-我实测了 GitHub CLI、Docker、Kubernetes 的位置和环境变量，确实都读得到，其余同样依据官方文档。
+我实测了 GitHub CLI、Docker、Kubernetes 的文件夹，以及放了假 token 的环境变量，确实都读得到。其余同样依据官方文档。
 
-按官方文档，列表也只管沙箱里的命令。Read 工具、沙箱外的重试、hooks 和本地 MCP server 都不受它限制，步骤四和步骤五会说怎么处理。
+按官方文档，这份列表只管沙箱里的命令。Read 工具、沙箱外的重试、hooks（在特定时机自动执行的命令）和本地 MCP server（给 Claude 接外部工具的程序）都不受它限制。步骤四和步骤五会说怎么处理。
 
-部分 Claude Desktop（Code 标签页）的会话则不套用这份列表，官方建议把要挡的位置自己写进 `sandbox.credentials.files`。所以要保护的项目，还是得用 `sandbox.credentials` 列出。
+官方文档还提到，部分 Claude Desktop（Code 标签页）的会话不套用这份列表。官方建议这时把要挡的位置写进 `sandbox.credentials.files`。所以想保护哪些文件和环境变量，还是得自己在 `sandbox.credentials` 里列出来。
 
 下面这份设置，我在 2.1.358 上重测仍然有效。它挡住 AWS 凭证文件和整个 SSH 文件夹，并把 `GITHUB_TOKEN`、`NPM_TOKEN` 从沙箱命令的环境里移除：
 
@@ -275,12 +284,12 @@ curl: (6) Could not resolve host: example.com
 
 `"mode": "deny"` 用在文件，表示沙箱里的命令不能读；用在环境变量，表示每条沙箱命令执行前先把它移除。
 
-和默认列表相比，这份设置多挡了 `known_hosts` 和 `*.pub`，并移除那两个环境变量。`~/.aws/credentials` 那一条和默认重复，但仍然值得写明，理由有两个：
+和默认列表相比，这份设置多挡了 `known_hosts` 和 `*.pub`，还移除了 `GITHUB_TOKEN` 和 `NPM_TOKEN`。`~/.aws/credentials` 那一条和默认重复，但仍然值得写明，理由有两个：
 
-- 2.1.341 之前的版本和部分 Desktop 会话，没有默认列表可以依靠。
-- 用 `credentials.files` 设成 `deny` 的路径，实测不会被范围更窄的 `allowRead` 打开。
+- 2.1.341 之前的版本和部分 Desktop 会话没有默认列表，只能靠自己写。
+- 写明之后更难被打开。默认隐藏的文件，用 `--settings` 传入范围更窄的 `allowRead` 就能重新读到。用 `credentials.files` 设成 `deny` 的文件，同样的做法打不开。这两种我都实测过。
 
-再把你电脑上真的有、默认又没挡的凭证加进去，例如前面列出的 npm、GitHub CLI、Docker、Kubernetes 的文件，或其他存放 token 的环境变量。不过挡住之后，对应的工具在沙箱里可能就用不了，要自己权衡。
+再把你电脑上真的有、默认又没挡的凭证加进去。例如前面列出的 npm、GitHub CLI、Docker、Kubernetes 的文件，或其他存放 token 的环境变量。不过挡住之后，对应的工具在沙箱里可能就用不了，要自己权衡。
 
 我建议放在用户设置 `~/.claude/settings.json`，所有项目都会生效。各层设置的 `deny` 会合并：任何一层都可以再加，但没有一层能去掉别层加的 `deny`。
 
@@ -294,7 +303,7 @@ curl: (6) Could not resolve host: example.com
    wc -c ~/.ssh/known_hosts
    ```
 
-   这是在沙箱外跑，会输出文件大小。不要换成私钥、`~/.ssh/config` 或 `~/.aws/credentials`，这些没做步骤三也读不到，测不出设置有没有生效。
+   这是在沙箱外跑，会输出文件大小。不要换成私钥、`~/.ssh/config` 或 `~/.aws/credentials`。就算没做步骤三，沙箱里的命令也读不到它们，测不出设置有没有生效。
 2. 再让 Claude 跑同一行。只开沙箱时，它读得到这个文件；步骤三的设置生效后，它应该读不到。
 3. 环境变量也一样，先自己用 `!` 跑这行：
 
@@ -305,7 +314,7 @@ curl: (6) Could not resolve host: example.com
    确认输出 `set`，说明你的 shell 本来就有这个变量。再让 Claude 跑，生效后应该输出 `unset`。
 4. 如果 Claude 要求改到沙箱外重试，拒绝。
 
-不想拿真正的密钥测，也可以照我的做法：自己建一个内容是假字符串的文件（别放在 `~/.ssh` 这类默认就读不到的位置）和一个假的环境变量，把它们写进 `credentials`，测完再删掉。
+不想拿自己的文件和 token 测，也可以照我的做法：建一个内容是假字符串的文件和一个假的环境变量，写进 `credentials`，测完再删掉。假文件别放在 `~/.ssh` 这类默认就读不到的位置。
 
 我把诱饵文件夹 `~/.sandboxlab-canary` 和假 token `SANDBOXLAB_FAKE_TOKEN` 都设成 `"mode": "deny"`，再让 Claude 跑和前面同一行：
 
@@ -321,17 +330,17 @@ unset
 
 文件打不开，token 也从环境里消失了。用 2.1.358 重测时，我改查 `known_hosts` 和放了假值的 `GITHUB_TOKEN`，结果一样。
 
-沙箱里走 SSH 的 `git push`、`git pull` 会失败，没做步骤三也一样。我在 macOS 上测到三个各自独立的原因：
+`git push`、`git pull` 这类命令如果走 SSH，在沙箱里会连不上 GitHub，没做步骤三也一样。我在 macOS 上实际测的是 `git ls-remote`（只查询远端仓库，不改任何东西）。原因有三个，各自独立。前两个是直接测到的，第三个是推论：
 
 - 代理挡住了 `github.com:22`。
-- 私钥默认就读不到。
-- SSH agent（替你保管密钥的后台程序）也连不上。
+- SSH agent（替你保管密钥的后台程序）连不上。
+- 私钥默认读不到，依据是我放在 `~/.ssh` 里的假文件读不到。
 
-所以只放行域名不够。我把 `github.com` 加进 `allowedDomains` 再试，已经能走到 GitHub 的身份验证，但因为读不到私钥、也连不上 agent，还是被拒绝。
+所以只放行域名不够。我把 `github.com` 加进 `allowedDomains` 再试，已经能走到 GitHub 的身份验证。但验证还是被拒绝，显示 `Permission denied (publickey)`。日志里能直接看到的只有连不上 agent，没有显示读取私钥失败。
 
-按官方文档，要让它可用，得在用户设置里放行 Git 主机，再用 `filesystem.allowRead` 开放密钥文件。用到 `~/.ssh/config` 的话，也要一起开放。
+按官方文档，想让 Git 在沙箱里走 SSH，要先放行 Git 主机，再在用户设置里用 `filesystem.allowRead` 开放要用的那个密钥文件。用到 `~/.ssh/config` 的话，也要一起开放。
 
-如果照步骤三挡住了整个 `~/.ssh`，实测只加 `allowRead` 打不开，要先去掉那一条。照这样设置后能不能完整登录，我没有测。
+如果照步骤三挡住了整个 `~/.ssh`，实测只加 `allowRead` 打不开。要先从 `credentials.files` 里删掉 `~/.ssh` 那一项。这样设置之后，能不能完整登录、推送和拉取，我没有测。
 
 这样做的代价是，沙箱里的任何命令都读得到那把密钥。不想开放密钥，有三种解决方法：
 
@@ -347,7 +356,9 @@ unset
 
 - 用官方的 `excludedCommands` 把 `git push` 等命令移出沙箱。但被移出的命令会用你的完整权限执行、能连任何主机，用之前请想清楚。
 
-> 想让工具在沙箱里照常登录、又不让它看到真正的 token，官方另有 `"mode": "mask"`。命令只看到一个替代值，代理在发出请求时才换成真的。它要搭配实验性的 `network.tlsTerminate`，而且 macOS 上对文件使用 `mask` 的效果等于 `deny`。设置较复杂，我建议入门先用 `deny`，细节见官方 Settings reference 的 [`sandbox.credentials.files`](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-files)。
+> 想让工具在沙箱里照常登录、又不让它看到真正的 token，官方另有 `"mode": "mask"`。命令只看到一个替代值，代理在发出请求时才换成真的。
+>
+> 它要搭配实验性的 `network.tlsTerminate`，而且 macOS 上对文件使用 `mask` 的效果等于 `deny`。设置较复杂，我建议入门先用 `deny`，细节见官方 Settings reference 的 [`sandbox.credentials.files`](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-files)。
 {: .prompt-tip }
 
 ## 步骤四：关掉“沙箱外重试”
@@ -490,7 +501,7 @@ remove that setting.
 - 状态栏命令、`apiKeyHelper`
 - Mod（在 Claude Code 里执行自己代码的插件）
 
-所以装之前我会先看清楚它会做什么。想让这些程序也拿不到凭证类的环境变量，官方提供 `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` 环境变量。不管有没有沙箱，它都会从子进程的环境里移除认得出来的凭证。
+所以装之前我会先看清楚它会做什么。想让这些程序也拿不到凭证类的环境变量，可以设置官方提供的 `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` 环境变量。不管有没有开沙箱，它都会从 Claude Code 启动的程序的环境里，移除认得出来的凭证。
 
 不过按官方文档，它会保留 `GITHUB_TOKEN`、`GH_TOKEN` 这类 GitHub 的 token。在 Linux 和 WSL2 上设了它，步骤三说的默认凭证列表也不再生效。
 
@@ -504,10 +515,14 @@ remove that setting.
 
 - 写 `"enabled": false` 把沙箱关掉。
 - 加 `excludedCommands` 把命令移出沙箱（被移出的命令读得到 `~/.ssh` 和 token）。
-- 用范围更窄的 `allowRead`，重新打开用 `denyRead` 挡掉的路径（我测的是两者写在同一份项目设置里）。默认隐藏的凭证位置和用 `credentials.files` 挡掉的路径，实测都打不开。
+- 用范围更窄的 `allowRead`，重新打开被挡掉的路径。打不打得开，要看路径当初是怎么挡的：
+  - 用 `denyRead` 挡，和 `allowRead` 写在同一份项目设置里：实测打得开。
+  - 用 `denyRead` 挡，写在你的用户设置里：我没有测。按官方文档的合并规则，应该也打得开。
+  - 用 `credentials.files` 挡，和 `allowRead` 写在同一份项目设置里：实测打不开。写在用户设置里的情况，我没有测。
+  - 默认隐藏的凭证位置：实测打不开。
 - 加 `allowWrite`、`allowedDomains` 放宽写入和网络。
 
-只写在 `~/.claude/settings.json` 的设置挡不住这些，所以打开不熟悉的 repo 前，我会先看一下这两个文件。
+只写在 `~/.claude/settings.json` 的设置挡不住这些放宽，所以打开不熟悉的 repo 前，我会先看一下这两个文件。
 
 我觉得更稳妥的做法是把沙箱设置另存一份，例如 `~/.claude/sandbox-strict.json`，再用 `--settings` 传入启动。文件内容是下一节完整设置里的 `sandbox` 那一段，最外层是 `{ "sandbox": { ... } }`：
 
@@ -536,7 +551,7 @@ flowchart TD
 
 `--settings` 里的 `credentials` 挡掉的路径，repo 也不能再用 `allowRead` 打开。
 
-`--settings` 里用 `denyRead` 挡掉的路径也一样，实测 repo 的 `allowRead` 打不开。
+写在 `--settings` 里的 `denyRead` 也一样，实测 repo 的 `allowRead` 打不开。这一点和写在项目设置里的 `denyRead` 不同。
 
 代价是 `/sandbox` 不再打开面板，而是显示 `Sandbox settings are overridden by a higher-priority configuration`。要确认设置来源，改用 `/status` 看 `Setting sources`。
 
@@ -564,7 +579,9 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 步骤五最后说到，想把沙箱管不到的地方也关起来，就要把整个 Claude Code 放进容器或虚拟机。这一节比较其中最常见的容器做法：devcontainer。
 
-> 以下对照整理自 2026-12-07（台北时间）当天的官方文档。Claude Code 的部分看 [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) 与 [Development containers](https://code.claude.com/docs/en/devcontainer)。另外参考 [Dev Container 规格](https://containers.dev/implementors/json_reference/)和 VS Code 的 [Dev Containers 说明](https://code.visualstudio.com/docs/devcontainers/containers)。沙箱默认读不到哪些凭证，则依据 2026-12-29 的 [Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default) 和我的重测。
+> 以下对照整理自 2026-12-07（台北时间）当天的官方文档。Claude Code 的部分看 [Sandbox environments](https://code.claude.com/docs/en/sandbox-environments) 与 [Development containers](https://code.claude.com/docs/en/devcontainer)。另外参考 [Dev Container 规格](https://containers.dev/implementors/json_reference/)和 VS Code 的 [Dev Containers 说明](https://code.visualstudio.com/docs/devcontainers/containers)。
+>
+> 沙箱默认读不到哪些凭证，则依据 2026-12-29 的 [Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default) 和我的重测。
 {: .prompt-info }
 
 先补三个术语：
@@ -589,7 +606,7 @@ Claude Code 装进 devcontainer 之后，它跑的命令都在容器里运行，
 | [hooks](/posts/claude-code-hooks-automate-checks/) 和 MCP server | 在沙箱外，以你的完整权限运行 | 在容器里，只受容器的限制 |
 | 设置难度（官方的说法） | macOS 几乎不用设置，Linux 和 WSL2 低 | 中等 |
 
-凭证默认读不到，是 2.1.341 起的版本才有的。npm、GitHub CLI、Docker、Kubernetes 的凭证不在默认列表里，要按步骤三自己挡。
+表里说的“常见位置默认读不到”，从 2.1.341 起才有，部分 Claude Desktop 会话也不适用。npm、GitHub CLI、Docker、Kubernetes 的凭证不在默认列表里，要按步骤三自己挡。
 
 两边都挡不住的事，官方文档写得很直接：
 
@@ -672,9 +689,9 @@ devcontainer 还有几件事，是沙箱没有的：
 
 保存后重启 Claude Code，执行 `/sandbox`，到 Config 标签页确认设置已经生效。用 `--settings` 启动时，改看 `/status` 的 `Setting sources`。最后按步骤二和步骤三的方法再检查一次。
 
-用这份完整设置时，步骤三的 `wc -c ~/.ssh/known_hosts` 会先被权限规则拒绝，所以看到的信息不一样，不是你设错了。
+用这份完整设置时，步骤三的 `wc -c ~/.ssh/known_hosts` 会先被 `Read(~/.ssh/**)` 这条权限规则拒绝。看到的报错和步骤三不一样，但不是你设错了。
 
-我用 2.1.358 实测，看到的是 `Permission to use Bash with command wc -c ~/.ssh/known_hosts has been denied.`，不是 `Operation not permitted`。
+步骤三的报错是 `Operation not permitted`。换成这份设置，我在 2.1.358 上看到的是 `Permission to use Bash with command wc -c ~/.ssh/known_hosts has been denied.`。
 
 ## 被挡住了怎么办、怎么关掉
 
@@ -682,11 +699,13 @@ devcontainer 还有几件事，是沙箱没有的：
 
 | 你看到的信息 | 表示什么 | 怎么处理 |
 | --- | --- | --- |
-| `Operation not permitted`（Linux 上是 `Read-only file system`） | 写到允许范围以外，或读了被挡掉的文件 | 确定要写的话，把那个文件夹加进 `filesystem.allowWrite`；不确定就自己用 `!` 执行 |
+| `Operation not permitted`（Linux 上是 `Read-only file system`） | 写到允许范围以外，或读了被挡掉的文件 | 写：把文件夹加进 `filesystem.allowWrite`；读：看表格下方；不确定：自己用 `!` 跑 |
 | `CONNECT tunnel failed, response 403`，或 `<sandbox_violations>` 里写着 `deny network-outbound 域名` | 连到不在允许列表上的域名 | 确定需要的话，把域名加进 `allowedDomains`，或在确认对话框点允许 |
 | `Could not resolve host` | 工具没有走代理，自己直接联网 | 多半是不支持代理的工具（例如直接用 `ssh`、数据库客户端），自己用 `!` 执行 |
 
-读文件时看到 `Operation not permitted`，也可能是碰到了默认隐藏的凭证位置。确实要读的话，在用户设置里用 `filesystem.allowRead` 只开放那一个文件。如果步骤三里也挡了它，先去掉那一条。
+读文件时看到 `Operation not permitted`，可能是碰到了默认隐藏的凭证位置，也可能是你在步骤三里自己挡了它。确实要读的话，在用户设置里用 `filesystem.allowRead` 只开放那一个文件。
+
+如果这个文件或它所在的文件夹也写在 `credentials.files` 里，要先删掉那一项。用了上一节完整设置的话，还要检查 `Read(~/.ssh/**)` 这类权限规则，沙箱里的命令也会被它们挡住。
 
 我的原则是：只开刚好够用的那一个文件夹或域名，不要为了省事把整个工具丢进 `excludedCommands`。
 

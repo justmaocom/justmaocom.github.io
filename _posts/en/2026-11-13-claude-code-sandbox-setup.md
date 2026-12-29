@@ -13,7 +13,7 @@ mermaid: true
 
 Claude Code, an AI coding assistant you use in the terminal, runs commands on its own, such as running tests, installing packages, and calling `git`. These commands run under your account, so by default they can read any file you can read, including SSH keys and cloud credentials. Claude Code has a built-in sandbox that keeps these commands inside limits the operating system enforces, restricting where they can write and which sites they can connect to.
 
-But the sandbox is **off by default**, and turning it on still leaves gaps. Since version 2.1.341 it hides common credential locations such as `~/.ssh` from the commands Claude runs, but Claude's built-in Read tool can still open them, and tokens in environment variables stay readable. Many people assume "it's on, so it's safe," but I think a few steps are still missing.
+But the sandbox is **off by default**, and turning it on still leaves gaps. Since version 2.1.341 it hides common credential locations such as `~/.ssh` from the commands Claude runs. Claude's built-in Read tool can still open files there, though, and commands can still read tokens in environment variables. Many people assume "it's on, so it's safe," but I think a few steps are still missing.
 
 This post walks through those steps one by one. Each step includes the results I actually got on my own Mac, and at the end there is a `settings.json` you can copy as is.
 
@@ -50,13 +50,13 @@ This post is the hands-on follow-up to [OWASP Agentic Top 10 Checklist: Audit Yo
 So you can reproduce the results, here is how I did it:
 
 - **Setup**: macOS (Apple Silicon), Claude Code 2.1.323, the morning of 2026-11-13 (Taipei time). The output blocks in this post come from that run.
-- **Retest**: on 2026-12-29 I ran the checks below with Claude Code 2.1.358 on macOS 27.2. All but the last repeat the first run. New results from this run name that version. The other tests, such as the retry in Step 4 and the test repo in Step 5, ran only on 2.1.323.
+- **Retest**: on 2026-12-29 I ran the checks below with Claude Code 2.1.358 on macOS 27.2. The last one is new, and the others repeat the first run. Where the retest showed something new, the text says 2.1.358. The other tests, such as the retry in Step 4 and the test repo in Step 5, ran only on 2.1.323.
   - the default read access
   - both commands in Step 2 and both checks in Step 3
   - the Read tool, and the permission rules that block it
   - `curl` in Manual mode with an empty allowlist
-  - new in this run: Git over SSH with `github.com` allowed, and whether `allowRead` can reopen a blocked path
-- **Method**: the `/sandbox` panel only works in the interactive screen. Non-interactive mode is `claude -p`, which passes your request as an argument and exits when done. In that mode, `/sandbox` replies `/sandbox isn't available in this environment.` So I wrote the settings for each step into a JSON file and passed it with `claude -p "Use Bash to run ..." --settings file`. These are the same keys the panel or `settings.json` sets. I ran these on 2.1.323, where setting only `enabled` meant auto-allow. From 2.1.324 the default is regular permissions, so to reproduce these results on a newer version, also add `"autoAllowBashIfSandboxed": true`. In the retest I allowed Bash with `--allowedTools` instead.
+  - new in this run: Git over SSH, with and without `github.com` allowed, and whether `allowRead` can reopen a blocked path
+- **Method**: the `/sandbox` panel only works in the interactive screen. Non-interactive mode is `claude -p`, which passes your request as an argument and exits when done. In that mode, `/sandbox` replies `/sandbox isn't available in this environment.` So I wrote the settings for each step into a JSON file and passed it with `claude -p "Use Bash to run ..." --settings file`. These are the same keys the panel or `settings.json` sets. The first run was on 2.1.323, where setting only `enabled` meant auto-allow. From 2.1.324 the default is regular permissions, so to reproduce these results on a newer version, also add `"autoAllowBashIfSandboxed": true`. In the retest I allowed Bash with `--allowedTools` instead.
 - **No real keys**: I created a fake "canary" file, `~/.sandboxlab-canary/secret.txt`. It represents any file outside the credential locations that the sandbox now hides by default. Its content is `FAKE-SECRET-FOR-TEST`, 21 bytes. A fake environment variable, `SANDBOXLAB_FAKE_TOKEN`, stood in for `GITHUB_TOKEN`. For the retest I also put fake files in `~/.ssh`, `~/.aws`, and similar locations. I deleted all of them afterward.
 - **Nobody can press "allow"**: in non-interactive mode nobody answers prompts, so wherever a prompt would appear, the results below show a denial. In the normal interactive screen, you get a confirmation prompt instead.
 - **Edited output**: home directory paths are rewritten as `~` and the test folder is shortened to `…/sandboxlab`. I removed curl's progress meter; everything else is as it appeared.
@@ -97,7 +97,7 @@ set
 
 `21` means the file was readable, and `set` means the token was there. Step 3 fills that gap.
 
-Don't expect the same result for `~/.ssh`, though. On 2.1.358, with only the sandbox on, a command that tried to read a fake file there standing in for a private key got `Operation not permitted`.
+`~/.ssh` is different, because it's one of the locations hidden by default. On 2.1.358, with only the sandbox on, I put a fake file there to stand in for a private key. A command that tried to read it got `Operation not permitted`.
 
 ## When to Turn It On
 
@@ -239,20 +239,20 @@ If both commands fail, the write and network limits are working.
 
 Since 2.1.341 (December 9, 2026), sandboxed commands can't read [common credential locations](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default) by default. The docs list these:
 
-- SSH: `~/.ssh`, except `known_hosts`, `allowed_signers`, and up to 100 `*.pub` files
+- SSH: `~/.ssh`, except `known_hosts` (servers you've connected to), `allowed_signers`, and up to 100 public key files (`*.pub`)
 - Cloud services: `~/.aws`, `~/.config/gcloud`, and `~/.azure`
 - Other tools: `~/.gnupg`, `~/.okta`, `~/.vault-token`, and Terraform's two credential files
 - Claude Code: its own sign-in token files
 
-On 2.1.358, I put fake files in `~/.ssh`, `~/.aws`, `~/.config/gcloud`, and `~/.gnupg`. Sandboxed commands couldn't read any of them except the `.pub` file in `~/.ssh`.
+On 2.1.358, with only the sandbox on, I put fake files in `~/.ssh`, `~/.aws`, `~/.config/gcloud`, and `~/.gnupg`. Sandboxed commands couldn't read any of them except the `.pub` file in `~/.ssh`. I didn't test real private keys or a real `~/.aws/credentials`.
 
 **The default list still leaves gaps**:
 
-- According to the docs, credentials for npm, the GitHub CLI, Git over HTTPS, Docker, and Kubernetes stay readable, because everyday commands use them. My test on 2.1.358 matched for the GitHub CLI, Docker, and Kubernetes.
-- The docs also leave the macOS Keychain and API keys saved in `~/.claude.json` off the list.
+- According to the docs, credentials for npm, the GitHub CLI, Git over HTTPS, Docker, and Kubernetes stay readable, because everyday commands use them. On 2.1.358, I confirmed this for the GitHub CLI, Docker, and Kubernetes folders. I didn't test the other two.
+- The docs say the list doesn't cover the macOS Keychain or API keys saved in `~/.claude.json` either.
 - Tokens in environment variables stay readable.
 - The list covers only sandboxed commands. In my test on 2.1.358, the Read tool still opened a fake file in `~/.ssh`. According to the docs, hooks and local MCP servers can read these locations too. Step 5 covers all three.
-- Some Claude Desktop sessions (the Code tab) don't apply the list. For those, the docs tell you to list the locations you want blocked yourself.
+- Some Claude Desktop sessions (in the Code tab) don't apply the list. For those, the docs tell you to add the locations to `sandbox.credentials.files` yourself, as in the example below.
 
 Use `sandbox.credentials` to add your own entries. The example below, which I tested on 2.1.358, blocks the AWS credentials file and the whole SSH folder, including `known_hosts` and `*.pub` files. It also removes `GITHUB_TOKEN` and `NPM_TOKEN` from the environment of sandboxed commands:
 
@@ -279,9 +279,9 @@ For a file, `"mode": "deny"` means commands in the sandbox can't read it. For an
 On 2.1.341 and later, the `~/.aws/credentials` entry repeats the default. There are still two reasons to write out both file entries:
 
 - Versions before 2.1.341 and some Desktop sessions don't have the default list.
-- A `deny` here is harder to undo. On 2.1.358, a narrower `allowRead` reopened a file that was hidden by default, but not one blocked with `credentials.files`.
+- A `deny` here is harder to undo. On 2.1.358, I tried a narrower `allowRead` (an entry that opens a specific path for reading) in a file passed with `--settings`. It reopened a file hidden by default, but not one blocked with `credentials.files`.
 
-To cover the gaps, add the credentials on your computer that the default list leaves out, such as those for npm, the GitHub CLI, Docker, and Kubernetes, or other environment variables that hold tokens. The current [official example](https://code.claude.com/docs/en/sandbox-setup#protect-credentials), for instance, blocks `~/.npmrc` and `~/.kube`. Once a tool's credentials are blocked, that tool may stop working in the sandbox.
+To cover the gaps, add the credentials on your computer that the default list leaves out, such as those for npm, the GitHub CLI, Docker, and Kubernetes. Do the same for other environment variables that hold tokens. The current [official example](https://code.claude.com/docs/en/sandbox-setup#protect-credentials), for instance, blocks `~/.npmrc` and `~/.kube`. Once a tool's credentials are blocked, that tool may stop working in the sandbox.
 
 I recommend putting this in your user settings, `~/.claude/settings.json`, so it applies to every project. The `deny` entries from every settings layer are merged: any layer can add more, but no layer can remove a `deny` entry another layer added.
 
@@ -296,9 +296,9 @@ Here is how to check. Both checks print only a file size or whether a variable i
    ```
 
    This runs outside the sandbox, so it prints the file size.
-2. Ask Claude to run the same command. Once the setting takes effect, it should no longer be able to read the file. With only the sandbox on, `known_hosts` is still readable, so this failure shows that your setting works.
+2. Ask Claude to run the same command. Once the setting takes effect, the command should no longer be able to read the file. On 2.1.358, `known_hosts` and `.pub` files were still readable with only the sandbox on, so a failure here shows that your setting works.
 
-   Don't swap in a private key, `~/.ssh/config`, or `~/.aws/credentials`. Current versions block those even without this setting, so they prove nothing.
+   Don't swap in a private key, `~/.ssh/config`, or `~/.aws/credentials`. Current versions block those even without this setting, so a failure there proves nothing.
 3. Do the same for environment variables. First run this yourself with `!`:
 
    ```bash
@@ -308,7 +308,7 @@ Here is how to check. Both checks print only a file size or whether a variable i
    Confirm it prints `set`, which means your shell had this variable to begin with. Then ask Claude to run it. Once the setting takes effect, it should print `unset`.
 4. If Claude asks to retry outside the sandbox, say no.
 
-If you'd rather not test with real keys, do what I did: create a file containing a fake string and a fake environment variable, list them in `credentials`, and delete them when you're done. Put the file outside the locations hidden by default, or the check proves nothing.
+If you'd rather not test with your real files and tokens, use fakes, as I did. Create a fake environment variable and a file containing a fake string, list them in `credentials`, and delete them when you're done. Put the file outside the locations hidden by default, or the check proves nothing.
 
 I set the canary folder `~/.sandboxlab-canary` and the fake token `SANDBOXLAB_FAKE_TOKEN` to `"mode": "deny"`, then asked Claude to run the same command as before:
 
@@ -324,17 +324,17 @@ unset
 
 The file couldn't be opened, and the token was gone from the environment.
 
-The cost of blocking `~/.ssh` is that `git push` and `git pull` over SSH fail in the sandbox. In fact, on macOS, SSH remotes can't connect from inside it even without these settings. My test on 2.1.358 showed three separate causes:
+The cost of blocking `~/.ssh` is that `git push` and `git pull` over SSH won't work in the sandbox. On macOS, though, Git over SSH already fails there even without these settings. I tested this on 2.1.358 with `git ls-remote`, which connects the same way but changes nothing. Three things get in the way:
 
-- The proxy blocks `github.com:22`.
-- Your private key is hidden by default.
+- The proxy refuses `github.com:22`, the address Git uses for SSH.
 - The SSH agent, a background program that holds your keys, is out of reach.
+- Your private key is hidden by default. I'm inferring this one from the fake file in `~/.ssh` that was blocked.
 
-When I allowed `github.com`, the connection got as far as GitHub's authentication. It was then refused, because neither the private key nor the agent was available.
+When I allowed `github.com`, the connection got as far as GitHub's authentication and was refused with `Permission denied (publickey)`. The log shows directly that the agent couldn't be reached. It doesn't show a failed read of a private key, so the hidden key is a likely cause, not one I observed.
 
-According to the docs, making it work takes two settings: add the Git host to `allowedDomains`, and open your key file with `filesystem.allowRead` in your user settings (plus `~/.ssh/config` if you use one). The catch is that any sandboxed command can then read that key.
+According to the docs, making SSH work takes two settings. Add the Git host to `allowedDomains`, and open your key file with `filesystem.allowRead` in your user settings (plus `~/.ssh/config` if you use one). The catch is that any sandboxed command can then read that key.
 
-If `credentials.files` blocks all of `~/.ssh`, as in this step, remove that entry first, because `allowRead` alone doesn't open it. I haven't tested a full sign-in with that setup.
+If `credentials.files` blocks all of `~/.ssh`, as in this step, remove that entry first, because `allowRead` alone doesn't open it. I haven't tested a full sign-in, `git push`, or `git pull` with that setup.
 
 If you'd rather keep the key out of the sandbox, you have three options:
 
@@ -437,7 +437,7 @@ So even if the sandbox blocks `cat ~/.ssh/id_ed25519`, Claude can still read the
 1	FAKE-SECRET-FOR-TEST
 ```
 
-The file that `wc` couldn't open in the sandbox, the Read tool read in full. On 2.1.358, it also read a fake file in `~/.ssh`, with or without the Step 3 settings.
+The Read tool read the whole file that `wc` couldn't open in the sandbox. On 2.1.358, it also read a fake file in `~/.ssh`, with or without the Step 3 settings.
 
 There was also a twist. The first time I asked, Claude refused to use Read on its own, saying it would respect the sandbox settings. But once I explained that this was an authorized test with a fake file, it read it. So I don't count on the AI's self-restraint as a defense: text hidden in a web page or repo can talk it into things too.
 
@@ -493,9 +493,9 @@ remove that setting.
 - Status line commands and `apiKeyHelper`
 - Mods, which are plugins that run their own code inside Claude Code
 
-So I'd check what one does before installing it. To keep credential environment variables away from these programs too, the official docs offer the `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` environment variable. With or without the sandbox, it removes variables that look like credentials from the environments of the subprocesses Claude Code starts.
+So I'd check what each of these does before installing it. To keep credentials in environment variables away from these programs too, you can set `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`, another environment variable described in the official docs. With or without the sandbox, it removes credentials it recognizes from the environments of the programs Claude Code starts.
 
-It doesn't remove every credential, though. According to the docs, it leaves GitHub tokens (`GITHUB_TOKEN`, `GH_TOKEN`) in place. On Linux and WSL2, setting it also means the default list of hidden credential locations doesn't apply.
+It doesn't remove every credential, though. According to the docs, it leaves GitHub tokens (such as `GITHUB_TOKEN` and `GH_TOKEN`) in place. On Linux and WSL2, setting it also turns off the default list of hidden credential locations.
 
 **Commands you type yourself with `!`.** In most cases these run outside the sandbox, even with Strict sandbox mode on. Step 3 relies on this when you run `git push` yourself; the flip side is that the sandbox doesn't protect you from commands you type here.
 
@@ -507,12 +507,14 @@ The official docs recommend that when a tool only needs to write to one more fol
 
 - Turn the sandbox off with `"enabled": false`.
 - Add `excludedCommands` to move commands out of the sandbox (excluded commands can read `~/.ssh` and tokens).
-- Reopen paths you blocked with `denyRead`, using a narrower `allowRead` (I tested this with both in the same project settings file).
+- Reopen paths you blocked with `denyRead`, using a narrower `allowRead`. I tested this only with both entries in the same project settings file. I haven't tested a `denyRead` in your user settings, `~/.claude/settings.json`. The docs say entries from different settings files are merged, so I expect a repo can reopen those paths too.
 - Add `allowWrite` and `allowedDomains` to loosen writes and network access.
 
 Settings that live only in `~/.claude/settings.json` can't stop any of this, so before opening an unfamiliar repo, I'd look at these two files.
 
-A repo's `allowRead` has limits, though. On 2.1.358, it couldn't reopen paths blocked with `credentials.files` or the credential locations hidden by default, and the docs say the same about the default ones. A `denyRead` passed with `--settings` also held.
+A repo's `allowRead` has limits, though. On 2.1.358, it couldn't reopen the credential locations hidden by default, which matches the docs. Paths blocked by a `denyRead` passed with `--settings` also stayed blocked.
+
+Paths blocked with `credentials.files` stayed blocked too, whether the entry was in the same project settings file or passed with `--settings`. I haven't tested an entry in your user settings.
 
 I think a safer approach is to save your sandbox settings to a separate file, such as `~/.claude/sandbox-strict.json`, and pass it with `--settings` when you start Claude Code. The file holds the `sandbox` section of the complete settings in the next section, with `{ "sandbox": { ... } }` as the outermost level:
 
@@ -592,7 +594,7 @@ This table puts the two side by side. The sandbox column summarizes the steps ab
 | [Hooks](/posts/claude-code-hooks-automate-checks/) and MCP servers | Outside the sandbox, with your full permissions | Inside the container, limited only by the container |
 | Setup effort (the docs' rating) | Minimal on macOS, low on Linux and WSL2 | Medium |
 
-The sandbox hides those credentials only from 2.1.341 on. The ones for npm, the GitHub CLI, Docker, and Kubernetes aren't included, so block them yourself as in Step 3.
+One note on the `~/.ssh` and cloud credentials row: the sandbox hides those locations by default only from version 2.1.341 on. That default doesn't cover credentials for npm, the GitHub CLI, Docker, or Kubernetes, so block those yourself as in Step 3.
 
 The official docs are blunt about what neither one blocks:
 
@@ -683,11 +685,11 @@ With the sandbox on, normal work occasionally gets blocked too. Start by reading
 
 | What you see | What it means | What to do |
 | --- | --- | --- |
-| `Operation not permitted` (`Read-only file system` on Linux) | The command tried to write outside the allowed area or read a blocked file | If it really needs that folder, add it to `filesystem.allowWrite`. If you're not sure, run the command yourself with `!` |
+| `Operation not permitted` (`Read-only file system` on Linux) | The command tried to write outside the allowed area or read a blocked file | If it needs that folder, add it to `filesystem.allowWrite`. For reads, see below. If unsure, run it yourself with `!` |
 | `CONNECT tunnel failed, response 403`, or `deny network-outbound <domain>` inside `<sandbox_violations>` | It tried to reach a domain that isn't on the allowlist | If it really needs that domain, add it to `allowedDomains`, or allow it in the prompt |
 | `Could not resolve host` | The tool didn't use the proxy and tried to connect directly | Usually a tool that doesn't support proxies, such as plain `ssh` or a database client. Run it yourself with `!` |
 
-If the command was trying to read a file, it may have hit a credential location that's hidden by default. When it really needs that file, open it with `filesystem.allowRead` in your user settings. If you also blocked it in Step 3, remove that entry first.
+If you see `Operation not permitted` when a command reads a file, the command may have hit a credential location that's hidden by default. When it really needs that file, open it with `filesystem.allowRead` in your user settings. If you also blocked the file in Step 3, first remove its entry from `credentials.files`. If you use the complete settings above, check the `Read(...)` rules under `permissions.deny` as well, because they also stop sandboxed commands.
 
 My rule of thumb: open only the one folder or domain that's actually needed, and don't drop a whole tool into `excludedCommands` just to save effort.
 
