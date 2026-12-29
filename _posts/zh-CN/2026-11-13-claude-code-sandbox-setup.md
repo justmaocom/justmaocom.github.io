@@ -1,6 +1,6 @@
 ---
 title: "Claude Code 沙箱设置教程：挡住 SSH 密钥与 token"
-description: "Claude Code 的沙箱默认关闭。这篇一步步开启 /sandbox、确认真的挡得住，再处理默认仍读得到的 token 与凭据，附上在 Mac 上实际跑出来的结果，并列出沙箱管不到的地方。"
+description: "Claude Code 的沙箱默认关闭。这篇一步步开启 /sandbox、确认真的挡得住，再处理默认仍读得到的 token 与凭证，附上在 Mac 上实际跑出来的结果，并列出沙箱管不到的地方。"
 date: 2026-11-13 09:00:00 +0800
 categories: [信息安全, AI Agent]
 tags: [claude-code, coding-agent, ai-security, sandbox]
