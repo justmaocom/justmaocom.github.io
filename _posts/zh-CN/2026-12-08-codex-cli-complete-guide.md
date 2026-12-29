@@ -140,7 +140,9 @@ codex --sandbox read-only --ask-for-approval on-request
 
 如果已经按上一节设置了 `default_permissions`，启动时要去掉这里的 `--sandbox`，profile 里的 `deny` 才会生效。进入交互会话后，也可以用 `/permissions` 切换权限。
 
-按官方文档，设置 `approvals_reviewer = "auto_review"` 后，原本要停下来问你的审批请求，会先交给另一个 agent 审核。要到沙箱外运行的命令就属于这类，已经能直接运行的操作则不经过它。沙箱范围不变，但会多消耗一些额度。
+按官方文档，设置 `approvals_reviewer = "auto_review"` 后，原本要停下来问你的审批请求，会先交给另一个 agent 审核。要到沙箱外运行的命令就属于这类，已经能直接运行的操作则不经过它。沙箱范围不变。
+
+额度方面，[官方文档](https://learn.chatgpt.com/docs/sandboxing/auto-review)写明，使用 ChatGPT 套餐时，符合条件的 Auto-review 审核不计入 Codex 的用量限制（2026-12-29 查证）。
 
 `--dangerously-bypass-approvals-and-sandbox`（别名 `--yolo`）会同时关闭沙箱和审批。官方仅建议在已经隔离的环境中使用，比如容器或隔离的 CI 运行环境。
 

@@ -140,7 +140,7 @@ codex --sandbox read-only --ask-for-approval on-request
 
 If you've set `default_permissions` as in the previous section, leave out `--sandbox` so your profile's `deny` entries still apply.
 
-During an interactive session, you can also switch permissions with `/permissions`. According to the docs, with `approvals_reviewer = "auto_review"`, another agent first reviews the approval requests that would otherwise stop and wait for you, such as a command that needs to run outside the sandbox. Actions that can already run skip the review, and the sandbox boundary stays the same, but the extra review can count toward your usage.
+During an interactive session, you can also switch permissions with `/permissions`. According to the docs, with `approvals_reviewer = "auto_review"`, another agent first reviews the approval requests that would otherwise stop and wait for you, such as a command that needs to run outside the sandbox. Actions that can already run skip the review, and the sandbox boundary stays the same. As of 2026-12-29, the [Auto-review docs](https://learn.chatgpt.com/docs/sandboxing/auto-review) say that ChatGPT plans exclude eligible Auto-review checks from Codex usage limits.
 
 `--dangerously-bypass-approvals-and-sandbox` (also `--yolo`) turns off the sandbox and approvals. The docs recommend using it only in an already isolated environment, such as a container or an isolated CI runner.
 
