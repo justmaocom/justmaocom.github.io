@@ -256,7 +256,7 @@ OWASP 举过两个例子：
   - 不要用 root（系统最高权限账号）运行。
   - 能隔离就放进沙箱或容器。容器是和主机隔开的独立运行环境。
   - 文件系统尽量只开一个专用工作目录。想把两个任务彻底分开，可以参考[git worktree 教程：让两个 AI 在同一个 repo 分开工作](/posts/git-worktree-parallel-ai-agents/)。
-- Claude Code：先用 `/sandbox` 或设置里的 `sandbox.enabled` 确认沙箱有没有开。开了之后，到 [sandboxing 文档](https://code.claude.com/docs/en/sandboxing)的默认值表确认三件事：
+- Claude Code：先用 `/sandbox` 或设置里的 `sandbox.enabled` 确认沙箱有没有开。开了之后，到 [sandboxing 文档](https://code.claude.com/docs/en/sandbox-reference)的默认值表确认三件事：
   - 能读哪些地方，特别是 `~/.ssh`、`~/.aws/credentials` 这类凭证文件。
   - 能连哪些网站。
   - 会继承哪些环境变量。
@@ -497,7 +497,7 @@ _概念图：十道是／否自我检查。这十题是本站按官方十项整�
 
 ## 常见误解
 
-- “开了沙箱就读不到 SSH key。”不能这样假设。Claude Code 的 [sandboxing 文档](https://code.claude.com/docs/en/sandboxing)把“能读哪里”单独列出，要用 `filesystem.denyRead` 等设置收紧。开了沙箱之后，请对照文档确认 `~/.ssh`、`~/.aws/credentials` 还读不读得到。
+- “开了沙箱就读不到 SSH key。”不能这样假设。Claude Code 从 2.1.341 起，沙箱里的命令[默认读不到 SSH 私钥](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default)（2026-12-29 查证），但 Claude 的 Read 工具照样读得到。更早的版本和部分 Claude Desktop 会话，也没有这个默认。要挡 Read 工具，得在权限设置里加 `deny` 规则，例如 `Read(~/.ssh/**)`，`filesystem.denyRead` 管不到它。
 - “有工作目录的边界，它就写不到外面。”Claude Code 的 [security 文档](https://code.claude.com/docs/en/security)说明，这个边界是一道权限提示。你批准过的 Bash 命令（在终端里跑的命令），仍然能写到你账号能写的任何地方。
 - “Auto mode 或 Auto-review 分类器，等于有人审过。”Claude Code 的 auto mode，是由另一个分类器模型代替你审查动作，挡下它判断不安全的。Cursor 的 [Agent Security](https://cursor.com/docs/agent/security) 也写明，Run Modes 是 best-effort guardrails（尽力而为的护栏），不是硬性的安全边界。你当前在哪个模式，请对照 [permission modes](https://code.claude.com/docs/en/permission-modes) 文档确认，不要假定分类器已经替你负责。
 - “ASI01 是最危险的。”编号不是严重程度排名，OWASP 没有为这十项打分数。

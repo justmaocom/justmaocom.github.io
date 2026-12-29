@@ -256,7 +256,7 @@ Keep its commands in an isolated environment where they cannot reach production 
   - Never run it as root, the all-powerful system account.
   - Isolate it in a sandbox or container when you can. A container is an execution environment separated from your machine.
   - Limit the filesystem to a dedicated working directory where possible. If you want two tasks fully separated, see [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/).
-- Claude Code: first use `/sandbox` or the `sandbox.enabled` setting to confirm whether the sandbox is on. Once it is on, check three things in the defaults table in the [sandboxing docs](https://code.claude.com/docs/en/sandboxing):
+- Claude Code: first use `/sandbox` or the `sandbox.enabled` setting to confirm whether the sandbox is on. Once it is on, check three things in the defaults table in the [sandboxing docs](https://code.claude.com/docs/en/sandbox-reference):
   - What it can read, especially credential files such as `~/.ssh` and `~/.aws/credentials`.
   - Which sites it can reach.
   - Which environment variables it inherits.
@@ -497,7 +497,7 @@ If you find one, here is the order I'd follow:
 
 ## Common Misunderstandings
 
-- "If the sandbox is on, it cannot read my SSH keys." Do not assume that. Claude Code's [sandboxing docs](https://code.claude.com/docs/en/sandboxing) list what the sandbox can read as a separate item, which you narrow with settings such as `filesystem.denyRead`. After you turn the sandbox on, check against the docs whether `~/.ssh` and `~/.aws/credentials` are still readable.
+- "If the sandbox is on, it cannot read my SSH keys." Do not assume that. Current versions of Claude Code [hide private keys from sandboxed commands by default](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default), but its Read tool can still read them. Versions before 2.1.341 and some Claude Desktop sessions do not have that default. To block the Read tool, add a permission deny rule such as `Read(~/.ssh/**)`; `filesystem.denyRead` has no effect on it.
 - "The working-directory boundary keeps it from writing anywhere else." Claude Code's [security docs](https://code.claude.com/docs/en/security) explain that the boundary is a permission prompt. A Bash command (a command run in the terminal) that you approve can still write anywhere your user account can.
 - "Auto mode or an Auto-review classifier counts as a human review." In Claude Code's auto mode, a separate classifier model reviews actions instead of you and blocks the ones it judges unsafe. Cursor's [Agent Security](https://cursor.com/docs/agent/security) page says Run Modes are best-effort guardrails, not a hard security boundary. Check which mode you are in against the [permission modes](https://code.claude.com/docs/en/permission-modes) docs, and do not assume a classifier has taken responsibility for you.
 - "ASI01 is the most dangerous." The numbers are not a severity ranking, and OWASP does not score these ten items.
