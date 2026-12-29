@@ -19,7 +19,7 @@ Claude Code（在終端機裡使用的 AI 程式助理）會自己下指令：�
 
 > 依據 2026-11-13（台北時間）當天的 [Sandboxing](https://code.claude.com/docs/en/sandboxing)、[Permissions](https://code.claude.com/docs/en/permissions)、[Settings reference](https://code.claude.com/docs/en/settings-reference) 與 [changelog](https://code.claude.com/docs/en/changelog)。我在同一天用 macOS 上的 Claude Code 2.1.323（當天最新版，11 月 12 日發布）實際跑過一次。
 >
-> 2026-12-29 我重讀了當天的官方文件，包括 [Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference)，並用 2.1.358 重測了一部分。重測的是預設的讀取範圍、步驟二和步驟三的檢查，以及 Read 工具和擋它的權限規則。另外在互動畫面新測了指令連清單外網域時的反應。沒有重測的項目列在〈我怎麼實測〉。
+> 2026-12-29 我重讀了當天的官方文件，包括 [Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference)，並用 2.1.358 重測了一部分。重測的是預設的讀取範圍、步驟二和步驟三的檢查，以及 Read 工具和擋它的權限規則。另外在互動畫面新測了指令連允許清單外的網域時的反應。沒有重測的項目列在〈我怎麼實測〉。
 {: .prompt-info }
 
 11 月的幾個版本連續修了沙箱與權限規則的問題：
@@ -44,7 +44,7 @@ claude --version
 - **網域（domain）**：網站的名字，例如 `example.com`、`github.com`。
 - **允許清單（allowlist）**：你事先列好「可以連」的網域，不在清單上的就要另外處理。
 - **代理（proxy）**：幫忙轉送網路連線的中間站。沙箱裡的指令要連外，都得經過 Claude Code 在你電腦上開的代理，由它檢查網域。
-- **權限模式**：決定 Claude 做事前要不要先問你。Manual 模式會逐一詢問，auto 模式交給另一個 AI 分類模型判斷，`bypassPermissions` 模式什麼都不問。依官方文件，2.1.283 起，終端機的互動畫面預設用 auto 模式，模型或設定不支援時才用 Manual。`claude -p` 預設是 Manual。
+- **權限模式**：決定 Claude 做事前要不要先問你。Manual 會逐一詢問，auto 交給 AI 分類模型判斷，`bypassPermissions` 什麼都不問。依官方文件，2.1.283 起終端機互動畫面預設用 auto，模型或設定不支援才用 Manual；`claude -p` 預設用 Manual。
 - **`!` 指令**：在 Claude Code 的輸入框開頭打 `!`，後面接的指令會直接在你的終端機執行，不經過 Claude。
 
 ## 我怎麼實測
@@ -60,7 +60,9 @@ claude --version
   - 「誘餌檔」`~/.sandboxlab-canary/secret.txt`，內容是 `FAKE-SECRET-FOR-TEST`，21 bytes。新版沙箱預設不會擋這個位置，所以它代表的是你得自己列出來才會擋的檔案。
   - 假的環境變數 `SANDBOXLAB_FAKE_TOKEN`，代替 `GITHUB_TOKEN`。
   - 重測時，另外放在 `~/.ssh`、`~/.aws` 等位置的假檔案。
-- **沒有人能按「允許」**：非互動模式沒人回答詢問，所以凡是「會跳出詢問」的情況，下面的結果都是被拒絕。你在互動畫面用 Manual 模式操作時，核准指令仍會先跳出確認視窗。連清單外的網域則是指令先失敗，那一回合結束後，才在被擋的那次呼叫下方出現詢問。依官方更新紀錄，這個順序從 2.1.349 開始。
+- **沒有人能按「允許」**：非互動模式沒人回答詢問，所以凡是「會跳出詢問」的情況，下面的結果都是被拒絕。
+
+  在互動畫面用 Manual 模式時，需要你核准的指令仍會在執行前跳出確認視窗。連清單外的網域則是指令先失敗，等 Claude 這一輪回覆結束，被擋的指令下方才出現詢問。依官方 changelog，這個順序從 2.1.349 起。
 - **輸出有改寫**：家目錄路徑改寫成 `~`，測試資料夾縮寫成 `…/sandboxlab`，我只刪掉了 curl 的進度列，其餘照原樣。程式碼區塊裡的輸出都是 2.1.323 那次的。有重測的項目，2.1.358 的結果也一致，只是重測時用的是別的假檔案。
 - **用 2.1.358 重測或新測的**：
   - 沙箱預設讀得到哪些檔案和環境變數。
@@ -68,7 +70,7 @@ claude --version
   - Read 工具讀檔，以及用權限規則擋 Read 工具。
   - 允許清單空白時，在 Manual 模式跑的 `curl`。
   - 新測的兩項：走 SSH 的 Git 連線（放行 `github.com` 前後都測），以及 `allowRead` 能不能打開被擋的路徑。
-  - 在互動畫面新測的三項：Manual 模式的網路詢問、auto 模式連清單外的網域，以及 Manual 模式下開 `strictAllowlist`。
+  - 在互動畫面新測的三項：Manual 模式的網路詢問（沙箱外重試開、關都測）、auto 模式連清單外的網域，以及 Manual 模式下開 `strictAllowlist`。
 - **只有 2.1.323 結果的**：
   - 其餘的 `curl` 組合。
   - 步驟四的沙箱外重試。
@@ -170,7 +172,12 @@ auto-allow 有兩個管不到的地方：
 
 要改成 auto-allow，再加上 `"autoAllowBashIfSandboxed": true`。更早的版本預設是 auto-allow。
 
-開啟之後，Claude 跑的指令就受沙箱限制，要連某個網域時依下圖決定放不放行，還沒允許的每次都會重走一遍。Manual 模式等那一回合結束才問你，允許後 Claude 會自己重跑。auto 模式看 Claude 有沒有在那次指令的 `allowed_domains` 列出網域，有列就由分類模型連同指令一起審：
+開啟之後，Claude 跑的指令就受沙箱限制。每次要連還沒允許的網域，會發生什麼事都要看權限模式：
+
+- Manual 模式：指令先失敗，等 Claude 這一輪回覆結束才問你。你允許後，Claude 會自己重跑。
+- auto 模式：不會問你，要看 Claude 有沒有在那次指令的 `allowed_domains` 參數列出網域。依官方文件，有列的由分類模型連同指令一起審查。沒列的，我實測會被擋下。
+
+`allowed_domains` 和設定檔裡的 `allowedDomains` 不同：它由 Claude 填，你不用改，而且只對那次指令有效。完整的判斷順序如下圖：
 
 ```mermaid
 flowchart TD
@@ -182,8 +189,8 @@ flowchart TD
   D -->|Manual| ASK[先失敗再問你]
   ASK -->|允許後重跑| OK
   ASK -->|沒允許| NO
-  D -->|auto，有列網域| CLS[分類模型審查]
-  D -->|auto，沒列| NO
+  D -->|auto，Claude 有列網域| CLS[分類模型審查]
+  D -->|auto，Claude 沒列網域| NO
   D -->|bypassPermissions| OK
   class OK pass
   class NO fail
@@ -592,10 +599,14 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 另外，Manual 模式的網路詢問有兩種允許可以選：
 
-- `this session`（`ctrl+x o`）：只放行這個工作階段。
-- `always`（`ctrl+x y`）：在專案的 `.claude/settings.local.json` 存一條允許規則，之後同一個專案不再問。規則長這樣：`SandboxNetworkAccess(domain:example.com)`。
+- `this session`（`ctrl+x o`）：只在這個工作階段放行。
+- `always`（`ctrl+x y`）：在專案的 `.claude/settings.local.json` 存一條允許規則，之後同一個專案不再問。我選了之後，檔案裡多出的規則是 `SandboxNetworkAccess(domain:example.com)`。
 
-這條規則不會讓 WebFetch 工具免詢問。我實測用它連同一個網域，照樣會跳出確認。
+這條規則不會讓 WebFetch 工具免詢問。存了規則之後，我實測用 WebFetch 連同一個網域，照樣會跳出確認。
+
+`always` 有一個例外：照前面的做法，用 `--settings` 關掉沙箱外重試。我用 2.1.358 實測，這時詢問只剩 `this session` 和 `deny`，先前存好的規則也不生效。想長期放行，就把網域寫進同一份檔案的 `allowedDomains`，這個組合我沒有重測。
+
+如果關掉重試的設定放在 `~/.claude/settings.json`，照官方文件推論，`always` 應該還在，但我沒有測。
 
 **git worktree。** 如果你照〈[git worktree 教學：讓兩個 AI 在同一個 repo 分開工作](/posts/git-worktree-parallel-ai-agents/)〉的方式在 worktree 裡開 Claude Code，沙箱會允許寫入主 repo 共用的 `.git` 資料夾。所以 `git commit` 照常運作，但其中的 `hooks/` 和 `config` 仍不能寫。
 
@@ -711,7 +722,7 @@ devcontainer 還有幾件事，是沙箱沒有的：
 - Claude 跑的指令不能改到沙箱外重試。
 - 沙箱裡的指令讀不到 AWS 憑證檔和 `~/.ssh` 裡的任何檔案，也拿不到 `GITHUB_TOKEN`、`NPM_TOKEN`。其中 SSH 私鑰和 AWS 憑證，從 2.1.341 起就算沒有這份設定，預設也讀不到。
 - Claude 的檔案工具讀不到同樣的檔案，也不能寫到工作目錄以外。
-- 沒有寫 `autoAllowBashIfSandboxed`，所以 v2.1.324 起預設是 regular permissions，沙箱內的指令仍會走一般權限流程。在 Manual 模式想少按「允許」，再加上 `"autoAllowBashIfSandboxed": true`。
+- 沒有寫 `autoAllowBashIfSandboxed`，所以 v2.1.324 起預設是 regular permissions。沙箱內的指令仍會走一般權限流程。在 Manual 模式想少按「允許」，再加上 `"autoAllowBashIfSandboxed": true`。
 
 這些都是「repo 沒有另外放寬」時的效果。要擋住 repo 放寬，照步驟五把 `sandbox` 那一段另存成 `~/.claude/sandbox-strict.json`，用 `--settings` 啟動。檔案本身仍是一個 JSON 物件，最外層是 `{ "sandbox": { ... } }`。
 
@@ -735,7 +746,7 @@ devcontainer 還有幾件事，是沙箱沒有的：
 
 如果步驟三的 `credentials.files` 也擋了這個檔案，要先拿掉那一項。用了上一節的完整設定，還要檢查 `permissions.deny` 裡的 `Read(...)` 規則，因為它們也會擋住沙箱裡的指令。
 
-網路被擋時，`ctrl+x o` 和 `ctrl+x y` 的差別見步驟五。auto 模式不會出現這個詢問，要請 Claude 把網域列進指令的 `allowed_domains` 再跑一次。
+表格裡的 `ctrl+x o` 和 `ctrl+x y`，是 Manual 模式出現網路詢問時用的按鍵，差別和限制見步驟五。auto 模式不會出現這個詢問，要請 Claude 把網域列進指令的 `allowed_domains` 再跑一次。
 
 我的原則是：只開剛好夠用的那一個資料夾或網域，不要為了省事把整個工具丟進 `excludedCommands`。
 
@@ -749,10 +760,10 @@ devcontainer 還有幾件事，是沙箱沒有的：
 
 我在 2026-11-13 用 2.1.323 照這篇的順序實際跑過一次，實測到的每一項都和當天的官方文件一致。
 
-2026-12-29 用 2.1.358 測的部分，網路詢問有兩處和當天的官方文件不同，步驟五寫的是我看到的結果：
+2026-12-29 用 2.1.358 測的部分，Manual 模式的網路詢問有兩處和當天的官方文件不同：
 
-- [Set up Bash sandboxing](https://code.claude.com/docs/en/sandbox-setup) 還寫著會出現「Network request outside of sandbox」和 Yes 選項。
-- [Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference) 還寫著選「Yes, and don't ask again」會存 `WebFetch(domain:host)` 規則。
+- [Set up Bash sandboxing](https://code.claude.com/docs/en/sandbox-setup) 說，可能會出現「Network request outside of sandbox」詢問，裡面有 Yes 選項。我看到的詢問只有兩行，選項是 `always`、`this session` 和 `deny`。
+- [Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference) 說，選「Yes, and don't ask again」會存 `WebFetch(domain:host)` 規則。我選的是 `always`，存下的是 `SandboxNetworkAccess(domain:example.com)`。
 
 我建議你也從步驟一做到步驟四，再依步驟五補上沙箱管不到的地方。最後一個提醒：沙箱只包住指令，實測中 Read 工具就直接繞過了它。
 

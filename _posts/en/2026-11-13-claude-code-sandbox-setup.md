@@ -42,7 +42,7 @@ This post is the hands-on follow-up to [OWASP Agentic Top 10 Checklist: Audit Yo
 - **Domain**: a website's name, such as `example.com` or `github.com`.
 - **Allowlist**: the domains you list in advance as OK to connect to. Anything not on it needs a separate decision.
 - **Proxy**: a relay that forwards network connections. Every connection a sandboxed command makes goes through a proxy that Claude Code runs on your computer, and the proxy checks the domain.
-- **Permission mode**: decides whether Claude asks you before acting. Manual mode asks each time. Auto mode leaves it to a separate AI classifier model. `bypassPermissions` mode asks nothing. According to the docs, interactive terminal sessions start in auto mode by default since 2.1.283, or in Manual mode if your model or settings don't support auto mode. `claude -p` starts in Manual mode.
+- **Permission mode**: decides whether Claude asks you before acting. Manual mode asks each time. Auto mode leaves it to a separate AI classifier model. `bypassPermissions` mode asks nothing. According to the docs, since 2.1.283 interactive terminal sessions start in auto mode by default, or in Manual mode if your model or settings don't support auto mode. The docs also say `claude -p` starts in Manual mode by default. I haven't tested these defaults.
 - **`!` commands**: if you start your input in Claude Code with `!`, the command after it runs directly in your terminal without going through Claude.
 
 ## How I Tested
@@ -56,10 +56,10 @@ So you can reproduce the results, here is how I did it:
   - the Read tool, and the permission rules that block it
   - `curl` in Manual mode with an empty allowlist
   - new in this run: Git over SSH, with and without `github.com` allowed, and whether `allowRead` can reopen a blocked path
-  - also new, in the interactive screen: the network prompt in Manual mode (with and without auto-allow), domains off the allowlist in auto mode, and `strictAllowlist` in Manual mode
+  - also new, in the interactive screen: the network prompt in Manual mode (with and without auto-allow, and with the Step 4 retry off), domains off the allowlist in auto mode, and `strictAllowlist` in Manual mode
 - **Method**: the `/sandbox` panel only works in the interactive screen. Non-interactive mode is `claude -p`, which passes your request as an argument and exits when done. In that mode, `/sandbox` replies `/sandbox isn't available in this environment.` So I wrote the settings for each step into a JSON file and passed it with `claude -p "Use Bash to run ..." --settings file`. These are the same keys the panel or `settings.json` sets. The first run was on 2.1.323, where setting only `enabled` meant auto-allow. From 2.1.324 the default is regular permissions, so to reproduce these results on a newer version, also add `"autoAllowBashIfSandboxed": true`. For the retest's `claude -p` runs, I allowed Bash with `--allowedTools` instead.
 - **No real keys**: I created a fake "canary" file, `~/.sandboxlab-canary/secret.txt`. It represents any file outside the credential locations that the sandbox now hides by default. Its content is `FAKE-SECRET-FOR-TEST`, 21 bytes. A fake environment variable, `SANDBOXLAB_FAKE_TOKEN`, stood in for `GITHUB_TOKEN`. For the retest I also put fake files in `~/.ssh`, `~/.aws`, and similar locations. I deleted all of them afterward.
-- **Nobody can press "allow"**: in non-interactive mode nobody answers prompts, so wherever a prompt would appear, the results below show a denial. In the interactive screen in Manual mode, the prompt to approve a command still appears before it runs. The network prompt comes later: a command that tries to reach a domain off the allowlist fails first, and you're asked once Claude's turn ends. According to the official changelog, that order started in 2.1.349. On 2.1.358, the prompt is two lines under the failed command, not a dialog.
+- **Nobody can press "allow"**: in non-interactive mode nobody answers prompts, so wherever a prompt would appear, the results below show a denial. In the interactive screen in Manual mode, if a command needs your approval, that prompt still appears before the command runs. The network prompt comes later: a command that tries to reach a domain off the allowlist fails first, and you're asked after Claude's turn ends. According to the official changelog, that order started in 2.1.349. On 2.1.358, the network prompt is two lines under the failed command, not a dialog.
 - **Edited output**: home directory paths are rewritten as `~` and the test folder is shortened to `…/sandboxlab`. I removed curl's progress meter; everything else is as it appeared.
 
 ## What the Sandbox Blocks and What It Allows by Default
@@ -148,7 +148,7 @@ On the Mode tab, pick one of two options:
 
 Both modes have exactly the same file and network limits. The only difference is whether you get asked. With auto-allow, Claude no longer asks before it uses commands to change files in the working directory, even in Manual mode, which normally asks before every file edit.
 
-Auto-allow doesn't apply in auto mode, though. According to the docs, since 2.1.345 the classifier reviews sandboxed commands there instead. Auto-allow doesn't cover the network either: in my test on 2.1.358 in Manual mode, a domain off the allowlist still brought up the network prompt.
+According to the docs, though, auto-allow doesn't apply when your permission mode is auto mode: since 2.1.345, the classifier reviews sandboxed commands there instead. Auto-allow doesn't cover the network either: in my test on 2.1.358 in Manual mode, a domain off the allowlist still brought up the network prompt.
 
 Claude Code saves the mode you pick in the panel only to `.claude/settings.local.json` in **this project**. To turn on the sandbox for every project, set `"sandbox": { "enabled": true }` in `~/.claude/settings.json`.
 
@@ -156,7 +156,13 @@ From v2.1.324, with only `enabled` set, the mode defaults to regular permissions
 
 To switch to auto-allow, also add `"autoAllowBashIfSandboxed": true`. Earlier versions defaulted to auto-allow.
 
-From now on, the sandbox limits the commands Claude runs, and until a domain is allowed, every attempt to reach it goes through the checks below. In Manual mode, you're asked once Claude's turn ends, and Claude reruns the command if you allow it. In auto mode, "listed" means Claude named the domain in that command's `allowed_domains` parameter, so the classifier reviews the two together:
+From now on, the sandbox limits the commands Claude runs. Until a domain is allowed, every attempt to reach it goes through the checks in the diagram below.
+
+In Manual mode, the command fails first, and the network prompt appears after Claude's turn ends. If you allow the domain, Claude reruns the command by itself.
+
+In auto mode, the network prompt never appeared in my test on 2.1.358. Instead, Claude can name the domain in `allowed_domains`, a parameter it fills in for that one command. You don't edit it, and it's separate from the `allowedDomains` setting.
+
+According to the docs, the classifier reviews a named domain together with the command. In my test, a domain Claude didn't name was blocked.
 
 ```mermaid
 flowchart TD
@@ -168,8 +174,8 @@ flowchart TD
   D -->|Manual| ASK[Fails, then asks]
   ASK -->|"If allowed, reruns"| OK
   ASK -->|If not| NO
-  D -->|"auto, listed"| CLS[Classifier reviews it]
-  D -->|"auto, not listed"| NO
+  D -->|"auto, named by Claude"| CLS[Classifier reviews it]
+  D -->|"auto, not named"| NO
   D -->|bypassPermissions| OK
   class OK pass
   class NO fail
@@ -563,7 +569,11 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 **The domain allowlist checks only hostnames.** The proxy allows a connection based on the hostname it requests, and by default it doesn't decrypt or inspect encrypted traffic. The official docs warn that allowing a broad domain such as `github.com` can become a channel for sending data out, so I'd put only the domains that are really needed on the allowlist.
 
-Also, when you choose `always` in the network prompt, Claude Code saves a `SandboxNetworkAccess(domain:...)` allow rule in the project's `.claude/settings.local.json`. That rule doesn't carry over to the WebFetch tool: on 2.1.358, WebFetch still asked before reaching the same domain.
+Also, when you choose `always` in the network prompt, Claude Code saves an allow rule in the project's `.claude/settings.local.json`. The file from my test on 2.1.358 contained `SandboxNetworkAccess(domain:...)`, a rule the docs don't mention. That rule doesn't carry over to the WebFetch tool, which still asked before reaching the same domain.
+
+`always` isn't available if you turn off the retry outside the sandbox through `--settings`, as I suggest above. In my test on 2.1.358, the prompt then offered only `this session` and `deny`, and a rule saved earlier had no effect. To allow a domain for good in that setup, add it to `allowedDomains` in the same file. I haven't retested that combination.
+
+If you turn off the retry in `~/.claude/settings.json` instead, the docs suggest `always` should still be there, but I haven't tested it.
 
 **git worktree.** If you open Claude Code in a worktree, as in [git worktree for AI Agents: Run Two Agents in One Repo](/posts/git-worktree-parallel-ai-agents/), the sandbox allows writes to the main repo's shared `.git` folder. So `git commit` works as usual, but the `hooks/` and `config` inside it are still not writable.
 
@@ -695,7 +705,9 @@ With the sandbox on, normal work occasionally gets blocked too. Start by reading
 | `CONNECT tunnel failed, response 403`, or `deny network-outbound <domain>` inside `<sandbox_violations>` | It tried to reach a domain that isn't on the allowlist | If it's really needed, add it to `allowedDomains`, or press `ctrl+x y` (always) or `ctrl+x o` (this session) |
 | `Could not resolve host` | The tool didn't use the proxy and tried to connect directly | Usually a tool that doesn't support proxies, such as plain `ssh` or a database client. Run it yourself with `!` |
 
-Those shortcuts answer the network prompt, which auto mode doesn't show. There, ask Claude to rerun the command with the domain in `allowed_domains`.
+Those shortcuts answer the network prompt. If you turned off the retry through `--settings`, the prompt doesn't offer `ctrl+x y` (see Step 5).
+
+Auto mode doesn't show the prompt at all. There, ask Claude to rerun the command and name the domain in `allowed_domains`, the parameter from Step 1 that Claude fills in.
 
 If you see `Operation not permitted` when a command reads a file, the command may have hit a credential location that's hidden by default. When it really needs that file, open it with `filesystem.allowRead` in your user settings. If you also blocked the file in Step 3, first remove its entry from `credentials.files`. If you use the complete settings above, check the `Read(...)` rules under `permissions.deny` as well, because they also stop sandboxed commands.
 
@@ -709,7 +721,9 @@ To turn the sandbox off, temporarily or for good, go to the settings file where 
 
 ## Conclusion
 
-I ran through this post in order on 2.1.323 and repeated part of it on 2.1.358. My results matched the official docs except for the network prompt. The docs still describe a version with a "Yes" option, and say "Yes, and don't ask again" saves a `WebFetch(domain:host)` rule.
+I ran through this post in order on 2.1.323 and repeated part of it on 2.1.358. My results matched the official docs except for two details of the network prompt.
+
+The docs describe a prompt whose "Yes" option allows the domain for the session, but I saw three choices: always, this session, and deny. The docs also say "Yes, and don't ask again" saves a `WebFetch(domain:host)` rule, but choosing `always` in my test saved a `SandboxNetworkAccess(domain:...)` rule.
 
 I suggest working through Steps 1 to 4 yourself, then using Step 5 to cover what the sandbox doesn't. One last reminder: the sandbox covers only commands, and in my test the Read tool went straight past it.
 
