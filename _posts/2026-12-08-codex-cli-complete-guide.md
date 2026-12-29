@@ -142,7 +142,7 @@ codex --sandbox read-only --ask-for-approval on-request
 
 依官方說明，設定 `approvals_reviewer = "auto_review"` 後，本來要停下來問你的核准請求，會先交給另一個 agent 審查。要到沙箱外執行的指令就屬於這類，已經能直接執行的動作則不經過它。
 
-沙箱範圍不變，用 ChatGPT 方案時，符合條件的審查也不計入 Codex 的用量上限（[官方說明](https://learn.chatgpt.com/docs/sandboxing/auto-review)，2026-12-29 查證）。
+沙箱的範圍不會因此改變。用 ChatGPT 方案時，符合條件的審查不計入 Codex 的用量上限（[官方說明](https://learn.chatgpt.com/docs/sandboxing/auto-review)，2026-12-29 查證）。
 
 `--dangerously-bypass-approvals-and-sandbox`（別名 `--yolo`）會關掉沙箱和核准。官方只建議在已經隔離的環境使用，例如容器或隔離的 CI 執行環境。
 
