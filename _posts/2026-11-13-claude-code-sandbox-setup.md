@@ -44,7 +44,7 @@ claude --version
 - **網域（domain）**：網站的名字，例如 `example.com`、`github.com`。
 - **允許清單（allowlist）**：你事先列好「可以連」的網域，不在清單上的就要另外處理。
 - **代理（proxy）**：幫忙轉送網路連線的中間站。沙箱裡的指令要連外，都得經過 Claude Code 在你電腦上開的代理，由它檢查網域。
-- **權限模式**：決定 Claude 做事前要不要先問你。Manual 模式會逐一詢問，auto 模式交給另一個 AI 分類模型判斷，`bypassPermissions` 模式什麼都不問。依官方文件，從 2.1.283 起，終端機的互動畫面預設從 auto 模式開始，模型或設定不支援時才從 Manual 開始。`claude -p` 則預設是 Manual。
+- **權限模式**：決定 Claude 做事前要不要先問你。Manual 模式會逐一詢問，auto 模式交給另一個 AI 分類模型判斷，`bypassPermissions` 模式什麼都不問。依官方文件，2.1.283 起，終端機的互動畫面預設用 auto 模式，模型或設定不支援時才用 Manual。`claude -p` 預設是 Manual。
 - **`!` 指令**：在 Claude Code 的輸入框開頭打 `!`，後面接的指令會直接在你的終端機執行，不經過 Claude。
 
 ## 我怎麼實測
@@ -60,7 +60,7 @@ claude --version
   - 「誘餌檔」`~/.sandboxlab-canary/secret.txt`，內容是 `FAKE-SECRET-FOR-TEST`，21 bytes。新版沙箱預設不會擋這個位置，所以它代表的是你得自己列出來才會擋的檔案。
   - 假的環境變數 `SANDBOXLAB_FAKE_TOKEN`，代替 `GITHUB_TOKEN`。
   - 重測時，另外放在 `~/.ssh`、`~/.aws` 等位置的假檔案。
-- **沒有人能按「允許」**：非互動模式沒人回答詢問，所以凡是「會跳出詢問」的情況，下面的結果都是被拒絕。你在互動畫面用 Manual 模式操作時，核准指令仍會先跳出確認視窗。連清單外的網域則是指令先失敗，那一回合結束後，才在被擋的那次呼叫下方出現詢問。它不是視窗，輸入框照常可以打字。依官方更新紀錄，這個順序從 2.1.349 開始。
+- **沒有人能按「允許」**：非互動模式沒人回答詢問，所以凡是「會跳出詢問」的情況，下面的結果都是被拒絕。你在互動畫面用 Manual 模式操作時，核准指令仍會先跳出確認視窗。連清單外的網域則是指令先失敗，那一回合結束後，才在被擋的那次呼叫下方出現詢問。依官方更新紀錄，這個順序從 2.1.349 開始。
 - **輸出有改寫**：家目錄路徑改寫成 `~`，測試資料夾縮寫成 `…/sandboxlab`，我只刪掉了 curl 的進度列，其餘照原樣。程式碼區塊裡的輸出都是 2.1.323 那次的。有重測的項目，2.1.358 的結果也一致，只是重測時用的是別的假檔案。
 - **用 2.1.358 重測或新測的**：
   - 沙箱預設讀得到哪些檔案和環境變數。
@@ -162,7 +162,7 @@ sudo dnf install bubblewrap socat
 auto-allow 有兩個管不到的地方：
 
 - 網路：在 Manual 模式連清單外的網域，照樣會出現詢問（實測）。
-- auto 模式：依官方文件，從 2.1.345 起，沙箱裡的指令在 auto 模式一律交給分類模型審查，不會因為開了 auto-allow 就直接放行。
+- auto 模式：依官方文件，從 2.1.345 起，沙箱裡的指令在 auto 模式改由分類模型審查，不會因為開了 auto-allow 就直接放行。
 
 在面板選的模式只會存進**這個專案**的 `.claude/settings.local.json`。要讓所有專案都開沙箱，在 `~/.claude/settings.json` 設 `"sandbox": { "enabled": true }`。
 
@@ -170,7 +170,7 @@ auto-allow 有兩個管不到的地方：
 
 要改成 auto-allow，再加上 `"autoAllowBashIfSandboxed": true`。更早的版本預設是 auto-allow。
 
-開啟之後，Claude 跑的指令就受沙箱限制。指令要連某個網域時，依下圖決定放不放行。只要還沒允許，每次連都會重新走一遍：
+開啟之後，Claude 跑的指令就受沙箱限制，要連某個網域時依下圖決定放不放行，還沒允許的每次都會重走一遍。Manual 模式等那一回合結束才問你，允許後 Claude 會自己重跑。auto 模式看 Claude 有沒有在那次指令的 `allowed_domains` 列出網域，有列就由分類模型連同指令一起審：
 
 ```mermaid
 flowchart TD
@@ -179,11 +179,11 @@ flowchart TD
   B -->|否| C{strictAllowlist 開了？}
   C -->|是| NO[拒絕]
   C -->|否| D{權限模式}
-  D -->|Manual| ASK[指令先失敗，回合結束後問你]
-  ASK -->|允許，Claude 重跑| OK
+  D -->|Manual| ASK[先失敗再問你]
+  ASK -->|允許後重跑| OK
   ASK -->|沒允許| NO
-  D -->|auto，指令有列出網域| CLS[分類模型連同指令一起審]
-  D -->|auto，沒列出| NO
+  D -->|auto，有列網域| CLS[分類模型審查]
+  D -->|auto，沒列| NO
   D -->|bypassPermissions| OK
   class OK pass
   class NO fail
@@ -590,7 +590,10 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 **網域允許清單只看主機名稱。** 代理依連線要求的主機名稱放行，預設不解開、也不檢查加密流量的內容。官方警告，允許 `github.com` 這類範圍很大的網域，可能成為把資料送出去的管道，所以允許清單我只會放真正需要的網域。
 
-另外，Manual 模式的網路詢問有兩種允許可以選。`this session`（`ctrl+x o`）只放行這個工作階段。`always`（`ctrl+x y`）會在專案的 `.claude/settings.local.json` 存一條 `SandboxNetworkAccess(domain:example.com)` 這樣的允許規則，之後在同一個專案不再問。
+另外，Manual 模式的網路詢問有兩種允許可以選：
+
+- `this session`（`ctrl+x o`）：只放行這個工作階段。
+- `always`（`ctrl+x y`）：在專案的 `.claude/settings.local.json` 存一條允許規則，之後同一個專案不再問。規則長這樣：`SandboxNetworkAccess(domain:example.com)`。
 
 這條規則不會讓 WebFetch 工具免詢問。我實測用它連同一個網域，照樣會跳出確認。
 
@@ -746,7 +749,10 @@ devcontainer 還有幾件事，是沙箱沒有的：
 
 我在 2026-11-13 用 2.1.323 照這篇的順序實際跑過一次，實測到的每一項都和當天的官方文件一致。
 
-2026-12-29 用 2.1.358 測的部分，網路詢問有兩處和當天的官方文件不同，步驟五寫的是我看到的結果。[Set up Bash sandboxing](https://code.claude.com/docs/en/sandbox-setup) 還寫著會出現「Network request outside of sandbox」和 Yes 選項，[Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference) 還寫著選「Yes, and don't ask again」會存 `WebFetch(domain:host)` 規則。
+2026-12-29 用 2.1.358 測的部分，網路詢問有兩處和當天的官方文件不同，步驟五寫的是我看到的結果：
+
+- [Set up Bash sandboxing](https://code.claude.com/docs/en/sandbox-setup) 還寫著會出現「Network request outside of sandbox」和 Yes 選項。
+- [Bash sandboxing reference](https://code.claude.com/docs/en/sandbox-reference) 還寫著選「Yes, and don't ask again」會存 `WebFetch(domain:host)` 規則。
 
 我建議你也從步驟一做到步驟四，再依步驟五補上沙箱管不到的地方。最後一個提醒：沙箱只包住指令，實測中 Read 工具就直接繞過了它。
 

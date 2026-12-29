@@ -59,7 +59,7 @@ So you can reproduce the results, here is how I did it:
   - also new, in the interactive screen: the network prompt in Manual mode (with and without auto-allow), domains off the allowlist in auto mode, and `strictAllowlist` in Manual mode
 - **Method**: the `/sandbox` panel only works in the interactive screen. Non-interactive mode is `claude -p`, which passes your request as an argument and exits when done. In that mode, `/sandbox` replies `/sandbox isn't available in this environment.` So I wrote the settings for each step into a JSON file and passed it with `claude -p "Use Bash to run ..." --settings file`. These are the same keys the panel or `settings.json` sets. The first run was on 2.1.323, where setting only `enabled` meant auto-allow. From 2.1.324 the default is regular permissions, so to reproduce these results on a newer version, also add `"autoAllowBashIfSandboxed": true`. For the retest's `claude -p` runs, I allowed Bash with `--allowedTools` instead.
 - **No real keys**: I created a fake "canary" file, `~/.sandboxlab-canary/secret.txt`. It represents any file outside the credential locations that the sandbox now hides by default. Its content is `FAKE-SECRET-FOR-TEST`, 21 bytes. A fake environment variable, `SANDBOXLAB_FAKE_TOKEN`, stood in for `GITHUB_TOKEN`. For the retest I also put fake files in `~/.ssh`, `~/.aws`, and similar locations. I deleted all of them afterward.
-- **Nobody can press "allow"**: in non-interactive mode nobody answers prompts, so wherever a prompt would appear, the results below show a denial. In the normal interactive screen, you get a prompt to approve a command before it runs. The network prompt comes later: since 2.1.349, a command that tries to reach a domain off the allowlist fails first, and you're asked about the domain once Claude's turn ends. On 2.1.358, the question is two lines under the failed command, not a dialog.
+- **Nobody can press "allow"**: in non-interactive mode nobody answers prompts, so wherever a prompt would appear, the results below show a denial. In the interactive screen in Manual mode, the prompt to approve a command still appears before it runs. The network prompt comes later: a command that tries to reach a domain off the allowlist fails first, and you're asked once Claude's turn ends. According to the official changelog, that order started in 2.1.349. On 2.1.358, the prompt is two lines under the failed command, not a dialog.
 - **Edited output**: home directory paths are rewritten as `~` and the test folder is shortened to `…/sandboxlab`. I removed curl's progress meter; everything else is as it appeared.
 
 ## What the Sandbox Blocks and What It Allows by Default
@@ -156,7 +156,7 @@ From v2.1.324, with only `enabled` set, the mode defaults to regular permissions
 
 To switch to auto-allow, also add `"autoAllowBashIfSandboxed": true`. Earlier versions defaulted to auto-allow.
 
-From now on, the commands Claude runs are limited by the sandbox. Until a domain is allowed, every attempt to reach it goes through the checks below. In auto mode, "listed" means Claude named the domain in that command's `allowed_domains` parameter:
+From now on, the sandbox limits the commands Claude runs, and until a domain is allowed, every attempt to reach it goes through the checks below. In Manual mode, you're asked once Claude's turn ends, and Claude reruns the command if you allow it. In auto mode, "listed" means Claude named the domain in that command's `allowed_domains` parameter, so the classifier reviews the two together:
 
 ```mermaid
 flowchart TD
@@ -165,10 +165,10 @@ flowchart TD
   B -->|No| C{strictAllowlist on?}
   C -->|Yes| NO[Denied]
   C -->|No| D{Permission mode}
-  D -->|Manual| ASK[Fails, asks after turn]
-  ASK -->|"Allowed, Claude reruns it"| OK
-  ASK -->|Not allowed| NO
-  D -->|"auto, domain listed"| CLS[Classifier reviews domain and command]
+  D -->|Manual| ASK[Fails, then asks]
+  ASK -->|"If allowed, reruns"| OK
+  ASK -->|If not| NO
+  D -->|"auto, listed"| CLS[Classifier reviews it]
   D -->|"auto, not listed"| NO
   D -->|bypassPermissions| OK
   class OK pass
@@ -695,7 +695,7 @@ With the sandbox on, normal work occasionally gets blocked too. Start by reading
 | `CONNECT tunnel failed, response 403`, or `deny network-outbound <domain>` inside `<sandbox_violations>` | It tried to reach a domain that isn't on the allowlist | If it's really needed, add it to `allowedDomains`, or press `ctrl+x y` (always) or `ctrl+x o` (this session) |
 | `Could not resolve host` | The tool didn't use the proxy and tried to connect directly | Usually a tool that doesn't support proxies, such as plain `ssh` or a database client. Run it yourself with `!` |
 
-Those shortcuts answer the network prompt, which auto mode never shows. There, ask Claude to rerun the command with the domain in `allowed_domains`.
+Those shortcuts answer the network prompt, which auto mode doesn't show. There, ask Claude to rerun the command with the domain in `allowed_domains`.
 
 If you see `Operation not permitted` when a command reads a file, the command may have hit a credential location that's hidden by default. When it really needs that file, open it with `filesystem.allowRead` in your user settings. If you also blocked the file in Step 3, first remove its entry from `credentials.files`. If you use the complete settings above, check the `Read(...)` rules under `permissions.deny` as well, because they also stop sandboxed commands.
 
