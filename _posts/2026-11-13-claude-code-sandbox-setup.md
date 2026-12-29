@@ -73,7 +73,7 @@ claude --version
   - 在互動畫面新測的三項：Manual 模式的網路詢問（沙箱外重試開、關都測）、auto 模式連清單外的網域，以及 Manual 模式下開 `strictAllowlist`。
 - **只有 2.1.323 結果的**：
   - 其餘的 `curl` 組合。
-  - 步驟四的沙箱外重試。
+  - 步驟四的沙箱外重試（用 `touch` 寫檔的那次）。
   - 步驟五的 `blockWritesOutsideWorkingDirectories` 和「不懷好意」的測試 repo。
   - 上面提到的 `/sandbox` 在非互動模式的回覆。
 
@@ -174,7 +174,7 @@ auto-allow 有兩個管不到的地方：
 
 開啟之後，Claude 跑的指令就受沙箱限制。每次要連還沒允許的網域，會發生什麼事都要看權限模式：
 
-- Manual 模式：指令先失敗，等 Claude 這一輪回覆結束才問你。你允許後，Claude 會自己重跑。
+- Manual 模式：指令先失敗，等 Claude 這一輪回覆結束才問你。你允許後，Claude 會自己重跑。用 regular permissions 時，如果第一次的 Bash 確認只選了 `1. Yes`，重跑前還會再跳一次 Bash 確認，開了 auto-allow 就不會（2.1.358 實測）。
 - auto 模式：不會問你，要看 Claude 有沒有在那次指令的 `allowed_domains` 參數列出網域。依官方文件，有列的由分類模型連同指令一起審查。沒列的，我實測會被擋下。
 
 `allowed_domains` 和設定檔裡的 `allowedDomains` 不同：它由 Claude 填，你不用改，而且只對那次指令有效。完整的判斷順序如下圖：
@@ -196,9 +196,11 @@ flowchart TD
   class NO fail
 ```
 
-不想讓任何模式放行清單外的網域，就打開 `strictAllowlist`。在使用者設定（或 `--settings` 帶入的檔案）的 `sandbox` 裡加上 `"network": { "strictAllowlist": true }` 即可。
+想讓沙箱在任何模式都拒絕清單外的網域，就打開 `strictAllowlist`。在使用者設定（或 `--settings` 帶入的檔案）的 `sandbox` 裡加上 `"network": { "strictAllowlist": true }`。
 
 這個設定 2.1.219 起才有，寫在 repo 的設定檔裡無效。打開之後，需要的網域改寫進 `allowedDomains`。
+
+不過 `strictAllowlist` 只管沙箱裡的指令。沒做步驟四時，Claude 可以要求改到沙箱外重跑，你核准後照樣連得上（2.1.358 在 Manual 模式實測）。要連這條路一起擋，就照步驟四關掉沙箱外重試。
 
 我請 Claude 執行 `curl -sS -o /dev/null -w "%{http_code}\n" https://example.com`，換了四種設定。這行只印出網站回應的狀態碼，`200` 代表連上了：
 
@@ -226,7 +228,7 @@ deny network-outbound example.com:443 (host is not on the allow list)
 </sandbox_violations>
 ```
 
-我覺得第 3 和第 4 組的對比最值得注意：在 `bypassPermissions` 模式下，清單外的網域會不問就放行，要加 `strictAllowlist` 才擋得住。
+我覺得第 3 和第 4 組的對比最值得注意：在 `bypassPermissions` 模式下，清單外的網域會不問就放行，要加 `strictAllowlist` 才擋得住沙箱裡的指令。
 
 ## 步驟二：確認真的有擋
 
@@ -244,7 +246,9 @@ curl --noproxy '*' https://example.com
 
 檢查時，注意三件事：
 
-1. **用 Manual 模式。** 如果 Claude 問你要不要改到沙箱外重試，**拒絕**。在 `bypassPermissions` 模式，或有允許規則剛好符合這個指令時，重試會不問就在沙箱外跑，檢查就不準了（第四步會關掉這個重試）。
+1. **用 Manual 模式。** 依官方文件，在對話裡按 Shift+Tab，直到狀態列顯示 `manual mode on`，或用 `claude --permission-mode manual` 啟動。如果 Claude 問你要不要改到沙箱外重試，**拒絕**。
+
+   在 `bypassPermissions` 模式，或有允許規則剛好符合這個指令時，重試會不問就在沙箱外跑，檢查就不準了（第四步會關掉這個重試）。auto 模式也可能這樣：依官方文件，分類模型可以直接核准重試，不會跳出詢問。
 2. **不要在家目錄啟動 Claude Code。** 如果你在家目錄啟動，或把家目錄加成了工作目錄，`touch` 本來就寫得進去，換一個專案資料夾再測。
 3. **排除上面兩種情況後 `touch` 仍然成功**，先刪掉 `~/sandbox-probe`，再執行 `/sandbox` 確認沙箱有開、相依套件都裝好了。
 

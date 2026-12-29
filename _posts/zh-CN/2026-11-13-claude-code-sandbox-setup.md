@@ -56,7 +56,7 @@ claude --version
 - **环境**：macOS（Apple Silicon）、Claude Code 2.1.323，2026-11-13 上午（台北时间）。2026-12-29 又用 macOS 27.2、Claude Code 2.1.358 重测了一部分。
 - **重测了什么**：默认读得到哪些文件、步骤二的两条命令、步骤三的两个检查、Read 工具和挡它的权限规则，以及步骤一的第 1 组 `curl`。
 - **这次新测的**：Git 在沙箱里走 SSH 连接，以及 repo 能不能用 `allowRead` 打开被挡的位置。另外在交互界面里连列表外的域名，测了 Manual 模式（关掉沙箱外重试前后都测）、auto 模式和 `strictAllowlist`。
-- **只有 2.1.323 的结果**：其余三组 `curl` 和步骤四的重试。步骤五的 `blockWritesOutsideWorkingDirectories` 和恶意 repo，还有下一条里 `/sandbox` 的回复，都没重测。
+- **只有 2.1.323 的结果**：其余三组 `curl`，以及步骤四里用 `touch` 写文件的那次重试。步骤五的 `blockWritesOutsideWorkingDirectories` 和恶意 repo，还有下一条里 `/sandbox` 的回复，都没重测。
 - **方式**：`/sandbox` 面板只能在交互界面里操作。非交互模式是 `claude -p`：把问题直接作为参数交给 Claude，跑完就退出。在这个模式下，`/sandbox` 会回复 `/sandbox isn't available in this environment.`。
 
   所以我把每一步的设置写成 JSON 文件，用 `claude -p "请用 Bash 执行……" --settings 文件` 传入。这和在面板或 `settings.json` 里设置的是同一组键值。在 2.1.323 上，只写 `enabled` 默认就是 auto-allow。
@@ -164,7 +164,7 @@ sudo dnf install bubblewrap socat
 
 开启之后，Claude 跑的命令就受沙箱限制，每次要连某个域名，都按下图决定放不放行。列表外的域名怎么处理，要看权限模式。
 
-在 Manual 模式下，命令会先失败，等 Claude 这一轮结束才问你要不要放行。你允许之后，Claude 会自己重跑。
+在 Manual 模式下，命令会先失败，等 Claude 这一轮结束才问你要不要放行。你允许之后，Claude 会自己重跑，但重跑前可能还会再弹一次普通的 Bash 确认。我在 2.1.358 上实测，用 regular permissions、第一次确认时只选了 `1. Yes`，就会再弹一次；开了 auto-allow 就不会弹。
 
 auto 模式不会问你，要看 Claude 有没有把域名列进这条命令的 `allowed_domains` 参数。这个参数由 Claude 自己填，只管这一条命令，和你写在设置里的 `allowedDomains` 不是一回事。按官方文档，列了的域名由分类模型连同命令一起审核。没列的，我实测会被挡下。
 
@@ -185,9 +185,11 @@ flowchart TD
   class NO fail
 ```
 
-不想让任何模式放行列表外的域名，就打开 `strictAllowlist`。在用户设置（或 `--settings` 传入的文件）的 `sandbox` 里加上 `"network": { "strictAllowlist": true }` 即可。
+想让沙箱在任何模式下都拒绝列表外的域名，就打开 `strictAllowlist`。在用户设置（或 `--settings` 传入的文件）的 `sandbox` 里加上 `"network": { "strictAllowlist": true }`。
 
 这个设置 2.1.219 起才有，写在 repo 的配置文件里无效。打开之后，需要的域名改写进 `allowedDomains`。
+
+`strictAllowlist` 只管沙箱里的命令。没做步骤四的话，Claude 还可以要求改到沙箱外重跑。我在 2.1.358 的 Manual 模式下实测，批准后照样连得上。
 
 我让 Claude 执行 `curl -sS -o /dev/null -w "%{http_code}\n" https://example.com`，换了四种设置。这行只输出网站返回的状态码，`200` 表示连上了：
 
@@ -215,7 +217,7 @@ deny network-outbound example.com:443 (host is not on the allow list)
 </sandbox_violations>
 ```
 
-我觉得第 3 组和第 4 组的对比最值得注意：在 `bypassPermissions` 模式下，列表外的域名会不问就放行，要加 `strictAllowlist` 才挡得住。
+我觉得第 3 组和第 4 组的对比最值得注意：在 `bypassPermissions` 模式下，列表外的域名会不问就放行，要加 `strictAllowlist` 才挡得住沙箱里的命令。
 
 ## 步骤二：确认真的挡得住
 
@@ -233,7 +235,9 @@ curl --noproxy '*' https://example.com
 
 检查时，注意三件事：
 
-1. **用 Manual 模式。** 如果 Claude 问你要不要改到沙箱外重试，**拒绝**。在 `bypassPermissions` 模式，或有允许规则刚好匹配这条命令时，重试会不问就在沙箱外跑，检查就不准了（第四步会关掉这个重试）。
+1. **用 Manual 模式。** 在对话里反复按 Shift+Tab，直到状态栏出现 `manual mode on`，或用 `claude --permission-mode manual` 启动。如果 Claude 问你要不要改到沙箱外重试，**拒绝**。
+
+   在 `bypassPermissions` 模式，或有允许规则刚好匹配这条命令时，重试会不问就在沙箱外跑，检查就不准了（第四步会关掉这个重试）。按官方文档，auto 模式的分类模型也可以直接批准重试，不会弹出询问。
 2. **不要在主目录启动 Claude Code。** 如果你在主目录启动，或把主目录加成了工作目录，`touch` 本来就写得进去，换一个项目文件夹再测。
 3. **排除上面两种情况后 `touch` 仍然成功**，先删掉 `~/sandbox-probe`，再执行 `/sandbox` 确认沙箱已经开启、依赖都装好了。
 
@@ -581,7 +585,7 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 **域名允许列表只看主机名。** 代理按连接请求的主机名放行，默认不解密、也不检查加密流量的内容。官方警告，允许 `github.com` 这类范围很大的域名，可能成为把数据送出去的通道，所以允许列表我只会放真正需要的域名。
 
-另外，在网络询问里选 `always` 时，Claude Code 会保存一条 `SandboxNetworkAccess(domain:...)` 允许规则。规则存在项目的 `.claude/settings.local.json` 里。它的名字是我测试时在这个文件里看到的，官方文档没有提到。
+另外，在网络询问里选 `always` 时，Claude Code 会保存一条 `SandboxNetworkAccess(domain:...)` 允许规则。规则存在项目的 `.claude/settings.local.json` 里。这种写法是我测试时在这个文件里看到的，官方的 Agent SDK 文档只把 `SandboxNetworkAccess` 当成工具名称，没写它可以用作允许规则。
 
 这条规则不会让 WebFetch 工具免询问。我实测用 WebFetch 连同一个域名，照样弹出确认。
 

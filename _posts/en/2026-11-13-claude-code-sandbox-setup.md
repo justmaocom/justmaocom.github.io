@@ -50,7 +50,7 @@ This post is the hands-on follow-up to [OWASP Agentic Top 10 Checklist: Audit Yo
 So you can reproduce the results, here is how I did it:
 
 - **Setup**: macOS (Apple Silicon), Claude Code 2.1.323, the morning of 2026-11-13 (Taipei time). The output blocks in this post come from that run.
-- **Retest**: on 2026-12-29 I ran the checks below with Claude Code 2.1.358 on macOS 27.2. The first four repeat the first run, and the last two are new. Where the retest showed something new, the text says 2.1.358. The other tests, such as the retry in Step 4 and the test repo in Step 5, ran only on 2.1.323.
+- **Retest**: on 2026-12-29 I ran the checks below with Claude Code 2.1.358 on macOS 27.2. The first four repeat the first run, and the last two are new. Where the retest showed something new, the text says 2.1.358. The other tests, such as the Step 4 retry that writes a file with `touch` and the test repo in Step 5, ran only on 2.1.323.
   - the default read access
   - both commands in Step 2 and both checks in Step 3
   - the Read tool, and the permission rules that block it
@@ -158,7 +158,7 @@ To switch to auto-allow, also add `"autoAllowBashIfSandboxed": true`. Earlier ve
 
 From now on, the sandbox limits the commands Claude runs. Until a domain is allowed, every attempt to reach it goes through the checks in the diagram below.
 
-In Manual mode, the command fails first, and the network prompt appears after Claude's turn ends. If you allow the domain, Claude reruns the command by itself.
+In Manual mode, the command fails first, and the network prompt appears after Claude's turn ends. If you allow the domain, Claude reruns the command by itself, but you may have to approve the command again. In my tests on 2.1.358 with regular permissions, the ordinary Bash prompt came back before the rerun when I had chosen only `1. Yes` the first time; with auto-allow on, it didn't.
 
 In auto mode, the network prompt never appeared in my test on 2.1.358. Instead, Claude can name the domain in `allowed_domains`, a parameter it fills in for that one command. You don't edit it, and it's separate from the `allowedDomains` setting.
 
@@ -181,9 +181,11 @@ flowchart TD
   class NO fail
 ```
 
-To stop every mode from allowing domains outside the list, turn on `strictAllowlist`. Add `"network": { "strictAllowlist": true }` to `sandbox` in your user settings, or in a file you pass with `--settings`.
+To keep sandboxed commands from reaching domains outside the list in any mode, turn on `strictAllowlist`. Add `"network": { "strictAllowlist": true }` to `sandbox` in your user settings, or in a file you pass with `--settings`.
 
 This setting exists since 2.1.219, and it has no effect in a repo's settings files. Once it's on, add the domains you need to `allowedDomains`.
+
+`strictAllowlist` doesn't stop a rerun outside the sandbox, though. In my test on 2.1.358 in Manual mode, Claude asked to rerun the blocked command there, and it connected once I approved. Step 4 shows how to turn that retry off.
 
 I asked Claude to run `curl -sS -o /dev/null -w "%{http_code}\n" https://example.com` under four settings. It prints only the site's status code, and `200` means it connected:
 
@@ -211,7 +213,7 @@ deny network-outbound example.com:443 (host is not on the allow list)
 </sandbox_violations>
 ```
 
-I think the most important comparison is 3 versus 4: in `bypassPermissions` mode, domains outside the list go through without a prompt, and only `strictAllowlist` stops them.
+I think the most important comparison is 3 versus 4: in `bypassPermissions` mode, domains outside the list go through without a prompt, and only `strictAllowlist` keeps sandboxed commands from reaching them.
 
 ## Step 2: Confirm It Actually Blocks
 
@@ -229,7 +231,9 @@ curl --noproxy '*' https://example.com
 
 During the check, keep three things in mind:
 
-1. **Use Manual mode.** If Claude asks whether to retry outside the sandbox, **say no**. In `bypassPermissions` mode, or when an allow rule happens to match the command, the retry runs outside the sandbox without asking, and the check no longer tells you anything (Step 4 turns this retry off).
+1. **Use Manual mode.** During a session, press `Shift+Tab` until the status bar shows `manual mode on`, or start with `claude --permission-mode manual`. If Claude asks whether to retry outside the sandbox, **say no**.
+
+   In `bypassPermissions` mode, or when an allow rule happens to match the command, the retry runs outside the sandbox without asking. According to the docs, auto mode's classifier can also approve it with no prompt. In any of these cases, the check no longer tells you anything (Step 4 turns this retry off).
 2. **Don't start Claude Code in your home directory.** If you started it there, or added your home directory as a working directory, `touch` can write there anyway, so test again from a project folder.
 3. **If `touch` still succeeds once you rule out both cases**, delete `~/sandbox-probe` first, then run `/sandbox` to confirm the sandbox is on and all dependencies are installed.
 
@@ -569,7 +573,7 @@ touch: ../outside/probe-T15b.txt: Operation not permitted
 
 **The domain allowlist checks only hostnames.** The proxy allows a connection based on the hostname it requests, and by default it doesn't decrypt or inspect encrypted traffic. The official docs warn that allowing a broad domain such as `github.com` can become a channel for sending data out, so I'd put only the domains that are really needed on the allowlist.
 
-Also, when you choose `always` in the network prompt, Claude Code saves an allow rule in the project's `.claude/settings.local.json`. The file from my test on 2.1.358 contained `SandboxNetworkAccess(domain:...)`, a rule the docs don't mention. That rule doesn't carry over to the WebFetch tool, which still asked before reaching the same domain.
+Also, when you choose `always` in the network prompt, Claude Code saves an allow rule in the project's `.claude/settings.local.json`. The file from my test on 2.1.358 contained `SandboxNetworkAccess(domain:...)`, a name the docs use for a tool in the Agent SDK but don't cover as an allow rule. That rule doesn't carry over to the WebFetch tool, which still asked before reaching the same domain.
 
 `always` isn't available if you turn off the retry outside the sandbox through `--settings`, as I suggest above. In my test on 2.1.358, the prompt then offered only `this session` and `deny`, and a rule saved earlier had no effect. To allow a domain for good in that setup, add it to `allowedDomains` in the same file. I haven't retested that combination.
 
