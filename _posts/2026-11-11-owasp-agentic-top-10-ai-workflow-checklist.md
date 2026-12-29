@@ -497,7 +497,9 @@ _概念圖：十題是／否自我檢查。這十題是本站依官方十項整�
 
 ## 常見誤解
 
-- 「開了沙箱就讀不到 SSH key。」不能這樣假設。依 Claude Code 的 [sandboxing 文件](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default)，從 2.1.341 起，沙箱裡的指令預設讀不到 `~/.ssh` 裡的私鑰，但 Claude 內建的 Read 工具照樣讀得到。舊版和部分 Claude Desktop 工作階段也沒有這個預設。擋 Read 工具要用權限的 deny 規則，例如 `Read(~/.ssh/**)`，`filesystem.denyRead` 擋不了它。
+- 「開了沙箱就讀不到 SSH key。」不能這樣假設。依 Claude Code 的 [sandboxing 文件](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default)（2026-12-29 查證），從 2.1.341 起，沙箱裡的指令預設讀不到 `~/.ssh` 裡的私鑰。但沙箱只管指令，Claude 內建的 Read 工具仍讀得到。舊版和部分 Claude Desktop 工作階段也沒有這個預設。
+
+  要擋 Read 工具，得用權限的 deny 規則，例如 `Read(~/.ssh/**)`。沙箱的 `filesystem.denyRead` 擋不了它。
 - 「有工作目錄的邊界，它就寫不到外面。」Claude Code 的 [security 文件](https://code.claude.com/docs/en/security)說明，這個邊界是一道權限提示。你核准過的 Bash 指令（在終端機跑的指令），仍然能寫到你帳號能寫的任何地方。
 - 「Auto mode 或 Auto-review 分類器，等於有人審過。」Claude Code 的 auto mode，是由另一個分類器模型代替你審查動作，擋下它判斷不安全的。Cursor 的 [Agent Security](https://cursor.com/docs/agent/security) 也寫明，Run Modes 是 best-effort guardrails（盡力而為的護欄），不是硬性的安全邊界。你目前在哪個模式，請對照 [permission modes](https://code.claude.com/docs/en/permission-modes) 文件確認，不要假定分類器已經替你負責。
 - 「ASI01 是最危險的。」編號不是嚴重度排名，OWASP 沒有為這十項打分數。
