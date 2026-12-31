@@ -23,7 +23,7 @@ codex --version
 codex-cli 0.174.0
 ```
 
-> 我在 macOS 上用 Codex CLI 0.174.0 實測，官方文件的查證日期是 2026-12-08（台北時間）。文末連到的文章各自標有查證版本。
+> 我在 macOS 上用 Codex CLI 0.174.0 實測，官方文件的查證日期是 2026-12-08（台北時間）。內文標明 0.180.0 的測試，是 2026-12-31 在 macOS 上補做的。文末連到的文章各自標有查證版本。
 >
 > [Sandbox](https://learn.chatgpt.com/docs/sandboxing) · [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security) · [Permissions](https://learn.chatgpt.com/docs/permissions) · [Rules](https://learn.chatgpt.com/docs/agent-configuration/rules) · [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) · [Hooks](https://learn.chatgpt.com/docs/hooks)
 {: .prompt-info }
@@ -38,7 +38,7 @@ codex-cli 0.174.0
 - **rules** 可以針對指定的指令放行、要求核准或擋下。
 - **hook** 是 Codex 在指定時機自動執行的程式，**MCP server** 則提供 Codex 可呼叫的工具。兩者的程式都在指令沙箱之外執行，所以沙箱擋不住它們。
 
-其中沙箱、核准和 rules 會一起決定指令怎麼執行。依官方說明，Codex 要執行 shell 指令時會先比對 rules，下圖以可以互動核准的工作階段為例。
+其中沙箱、核准和 rules 會一起決定指令怎麼執行。依官方說明，Codex 要執行 shell 指令時會先比對 rules。下圖畫的是能互動核准，也沒有用 `deny` 禁止讀取檔案的情況。
 
 ```mermaid
 flowchart TD
@@ -55,7 +55,7 @@ flowchart TD
 
 ## 預設沙箱限制寫入和連網，仍可讀取檔案
 
-依官方說明，在有版本控制的資料夾啟動 `codex` 時，預設會採用 `workspace-write`：可以寫入工作區，也讀得到工作區外的檔案。另一個常用的 `read-only` 只能讀取。
+依官方說明，在有版本控制的資料夾啟動 `codex` 時，預設會採用 `workspace-write`：可以寫入工作區，也讀得到工作區外的檔案。另一個常用的 `read-only` 只能讀取。如果還沒信任這個資料夾，Codex 可能會先以唯讀模式啟動（[官方說明](https://learn.chatgpt.com/docs/agent-approvals-security)，2026-12-31 查證）。
 
 沙箱也能改用 permission profile 設定，這兩個模式分別對應內建的 profile `:workspace` 和 `:read-only`。
 
@@ -114,6 +114,10 @@ head: /Users/me/.codex/auth.json: Operation not permitted
 
 套用 `guarded` 後，repo 內仍可寫入，`~/.codex/config.toml` 也讀得到。我再用 `codex exec` 實際跑了一次，`ls ~/.ssh` 同樣被擋下。
 
+在 0.180.0 設了 `deny` 之後，指令就算獲得放行，也不會完全離開沙箱。依這一版的原始碼，核准[只會放寬寫入範圍](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244)，rules 的 `allow` 則[什麼都不放寬](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/sandboxing.rs#L261-L275)，`deny` 和網路設定都照舊。
+
+這部分我只實測了連線：放行後，連自己的電腦都連不上（見後面的 rules 一節）。放行後能不能讀到設了 `deny` 的檔案，我沒有測到。
+
 依官方說明，只要載入的設定檔裡有舊的 `sandbox_mode`，或啟動時指定了 `--sandbox`，Codex 就會改用舊式沙箱設定。這時 `guarded` 裡的 `deny` 就不會生效。
 
 要確認自己有沒有中招，在 repo 根目錄執行下面這行，找個人和專案的設定檔裡有沒有 `sandbox_mode`。
@@ -156,9 +160,40 @@ codex --sandbox read-only --ask-for-approval on-request
 
 ## 用 rules 為常用指令設定例外
 
-`gh`、`git push` 這類指令要連網，在沙箱裡會失敗。如果你想讓 Codex 直接用 `gh pr view` 查 PR，`git push` 則要先經過核准，就可以用 rules。`allow` 會讓符合的指令在沙箱外執行，`prompt` 要求核准，`forbidden` 則直接擋下。
+`gh`、`git push` 這類指令要連網，在沙箱裡會失敗。如果你想讓 Codex 直接用 `gh pr view` 查 PR，`git push` 則要先經過核准，就可以用 rules。`allow` 會讓符合的指令在沙箱外執行（沒有設 `deny` 的話），`prompt` 要求核准，`forbidden` 則直接擋下。
 
-依官方說明，rules 仍是實驗功能。規則檔放在設定目錄的 `rules/` 裡，用 Starlark 撰寫，語法和 Python 很像。
+如果照前面設了 `guarded`，在 0.180.0 只加 `allow` 還是連不上網。要連網的指令，我建議你自己在終端機執行，`guarded` 就不用改。代價是 Codex 不能自己查 PR。
+
+下表是我在 2026-12-31 用 0.180.0 的 `codex exec` 跑 6 次的結果，核准由預設的自動審核決定。每次都請 Codex 執行同一支腳本，腳本只會向我自己的電腦（本機，`127.0.0.1`）送一個請求。有 `deny` 的跑 4 次，沒有的跑 2 次，兩邊的其他設定相同。
+
+| 放行方式 | 有 `deny` | 沒有 `deny` |
+| --- | --- | --- |
+| `allow` 規則 | 2 次都連不上 | 1 次，連上 |
+| 自動審核 | 3 次都連不上 | 1 次，連上 |
+
+表格裡的次數加起來是 7，實際只跑了 6 次。多出來的 1 次，是因為其中一次兩種放行方式都用到，兩列各算了一次。那次設了 `deny`，先由規則放行，連不上後 Codex 又申請審核，獲准後還是連不上。
+
+這 6 次都只試連本機，沒有測外網，也沒有用真的 `gh` 或 `git push` 測。測試用的 `guarded` 擋的是一個假的金鑰檔，不是真的 `~/.ssh`。這個 profile 用啟動參數 `-c` 帶入，規則放在測試專案裡，兩者都沒有寫進 `~/.codex/`。
+
+`prompt` 規則和由人核准的情況，我也沒有測。不過依 0.180.0 的[原始碼](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244)，只要設了 `deny`，核准後一樣不會開網路。
+
+從表格看，拿掉 `deny` 就連得上，但我不建議為了連網這麼做。拿掉之後，沙箱裡的指令又能讀到金鑰，放行的指令也不再受沙箱限制。
+
+如果一定要讓 Codex 自己連網，可以在 `guarded` 裡開網路。把下面這段加進 `~/.codex/config.toml`，放在 `guarded` 原本的設定後面。
+
+```toml
+[permissions.guarded.network]
+enabled = true
+```
+{: file="~/.codex/config.toml" }
+
+代價是沙箱裡的指令都能直接連網，不用先經過核准，所以沒被 `deny` 擋住、讀得到的檔案，都可能被傳出去。依官方 [Permissions](https://learn.chatgpt.com/docs/permissions) 文件（2026-12-31 查證），網路代理可以限制能連到哪些網站，但要另外啟用。沒有啟用時，連線不受限制。
+
+我另外用 0.180.0 的 `codex sandbox` 試過這個設定（同樣用 `-c` 帶入），連得上本機，設了 `deny` 的檔案還是讀不到。
+
+照這樣看，走 SSH 的 `git push` 讀不到 `~/.ssh` 的金鑰，開了網路可能還是會失敗。這是我的推測，沒有實測。`gh` 在沙箱裡能不能拿到登入資料，我也沒測過。
+
+依官方說明，rules 仍是實驗功能。規則檔放在設定目錄的 `rules/` 裡，用 Starlark 撰寫，語法和 Python 很像。下面範例裡的 `gh pr view` 和 `git push` 兩條，適用於沒有設 `deny` 的情況。
 
 ```python
 # 推送前先問我
@@ -337,7 +372,9 @@ codex review --uncommitted
 
 ## 改完設定後，在實際工作的 repo 再測一次
 
-Codex 的沙箱擋得住寫入和連網，擋不住讀取，也管不到 hook 和 MCP server。所以我會先用 permission profile 擋住 `~/.ssh` 和 `auth.json`。設好後，到平常工作的 repo 重跑讀取測試，確認實際載入的設定真的擋住了這兩個路徑。
+Codex 的沙箱擋得住寫入和連網，擋不住讀取，也管不到 hook 和 MCP server。所以我會先用 permission profile 擋住 `~/.ssh` 和 `auth.json`。擋住之後，要連網的指令，我建議你自己在終端機執行（原因見 rules 一節）。
+
+設好後，到平常工作的 repo 重跑讀取測試，確認實際載入的設定真的擋住了這兩個路徑。
 
 ## 延伸閱讀
 
