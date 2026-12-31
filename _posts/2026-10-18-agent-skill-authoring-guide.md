@@ -178,8 +178,10 @@ description 上限是 1024 字元，但實際能用的空間通常更小，因�
 
 | 工具 | 清單預算 | 超出時 |
 | --- | --- | --- |
-| Claude Code | 整份清單佔 context window 的 1%；每個 skill 的 `description` 加 `when_to_use` 在清單裡截在 1,536 字元（[文件](https://code.claude.com/docs/en/skills)） | 從最少用到的 skill 開始拿掉 description |
+| Claude Code | 整份清單佔 context window 的 1%；每個 skill 的 `description` 加 `when_to_use` 在清單裡截在 1,536 字元（[文件](https://code.claude.com/docs/en/skills)） | 可能縮短或拿掉 description |
 | Codex | 初始清單最多佔 context window 的 2%，不知道 context window 大小時是 8,000 字元（[文件](https://learn.chatgpt.com/docs/build-skills)） | 先縮短 description；skill 很多時可能整個略過，並顯示警告 |
+
+依官方[文件](https://code.claude.com/docs/en/skills)（2026-12-31 查證），清單超出預算時，Claude Code 會從最少用到的 skill 開始拿掉 description。我同一天在本機用 2.1.358 測，超出預算的清單裡，73 個 skill 有 5 個的 description 被截到約 680 字元、結尾是「…」，其他都完整，沒有整段拿掉的。
 
 兩家都建議**把關鍵用途放在最前面**，被截斷時還留得住最重要的那幾個字。A 的 description 是 444 字元，B 是 464 字元，三句的順序我都是照這個原則排的。
 

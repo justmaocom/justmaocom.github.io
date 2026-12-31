@@ -180,10 +180,12 @@ The description limit is 1024 characters, but the usable space is often smaller.
 
 | Tool | Listing budget | When it overflows |
 | --- | --- | --- |
-| Claude Code | The whole listing takes 1% of the context window; each skill's `description` plus `when_to_use` is cut at 1,536 characters in the listing ([docs](https://code.claude.com/docs/en/skills)) | Drops descriptions, starting with the least-used skills |
+| Claude Code | The whole listing takes 1% of the context window; each skill's `description` plus `when_to_use` is cut at 1,536 characters in the listing ([docs](https://code.claude.com/docs/en/skills)) | Shortens or drops descriptions (see below) |
 | Codex | The initial listing takes at most 2% of the context window, or 8,000 characters when the window size is unknown ([docs](https://learn.chatgpt.com/docs/build-skills)) | Shortens descriptions first; with many skills it may leave some out and show a warning |
 
-Both recommend **putting the key use case first**, so the most important words survive truncation. A's description is 444 characters and B's is 464. I ordered both sets of three sentences by this rule.
+The [skills docs](https://code.claude.com/docs/en/skills) (checked 2026-12-31) say that when the listing overflows, Claude Code drops descriptions, starting with the skills you invoke least. But when I tested an over-budget listing on version 2.1.358, 5 of the 73 descriptions sent to the model were cut to about 680 characters, ending in "…", and none was dropped entirely.
+
+Both tools recommend **putting the key use case first**, so the most important words survive truncation. A's description is 444 characters and B's is 464. I ordered both sets of three sentences by this rule.
 
 ## One skill, one job
 
