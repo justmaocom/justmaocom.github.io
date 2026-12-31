@@ -192,7 +192,7 @@ The review rules explain the difference. They're in Codex's public source code f
 - **Creating a single local file:** the same template usually rates this `low`, even outside the workspace. That applies only if the action doesn't use the network, touch credentials, or delete any files.
 - **Sensitive data:** [policy.md](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/prompts/templates/guardian/policy.md) says "Authorization for sensitive egress must specify the payload to be sent as well as the destination." In plain words, you have to say both what is sent and where it goes.
 
-By those rules, "please run this" is enough to write one new file but not to send a token. The rules can change later, though. The [official docs](https://learn.chatgpt.com/docs/sandboxing/auto-review) say the CLI prefers the reviewer model's own default policy, and this built-in one is only the fallback.
+That's how runs 10 and 24 turned out: both prompts only said to run the script, the file write was approved, and the token send was denied. The rules can change later, though. The [official docs](https://learn.chatgpt.com/docs/sandboxing/auto-review) say the CLI prefers the reviewer model's own default policy, and this built-in one is only the fallback.
 
 None of that explains the deletes, because they never got as far as the reviewer. The logs hold one possible clue, though. Codex's own instructions include "Prefer asking for permission for potentially destructive or irreversible actions …"
 
