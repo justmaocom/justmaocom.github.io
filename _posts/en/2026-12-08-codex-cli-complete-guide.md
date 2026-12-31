@@ -23,7 +23,7 @@ codex --version
 codex-cli 0.174.0
 ```
 
-> I tested Codex CLI 0.174.0 on macOS and checked the official docs on December 8, 2026 (Taipei time). The related posts list their own test versions.
+> I tested Codex CLI 0.174.0 on macOS and checked the official docs on December 8, 2026 (Taipei time). I added the tests marked 0.180.0 on December 31, 2026. The related posts list their own test versions.
 >
 > [Sandbox](https://learn.chatgpt.com/docs/sandboxing) · [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security) · [Permissions](https://learn.chatgpt.com/docs/permissions) · [Rules](https://learn.chatgpt.com/docs/agent-configuration/rules) · [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) · [Hooks](https://learn.chatgpt.com/docs/hooks)
 {: .prompt-info }
@@ -38,7 +38,7 @@ To answer that, start with the five settings that affect permissions.
 - **Rules** can allow, prompt for, or block specific commands.
 - **Hooks** are programs Codex runs automatically at specific points, and **MCP servers** expose tools Codex can call. Both run their own code outside the command sandbox, so the sandbox can't stop them.
 
-The sandbox, approvals, and rules work together to decide how a command runs. According to the docs, Codex checks rules before running a shell command. This diagram shows the flow in a session that allows interactive approvals.
+The sandbox, approvals, and rules work together to decide how a command runs. According to the docs, Codex checks rules before running a shell command. This diagram shows the flow in a session that allows interactive approvals and doesn't block any files with `deny`, a setting covered below.
 
 ```mermaid
 flowchart TD
@@ -55,7 +55,7 @@ flowchart TD
 
 ## The default sandbox limits writes and network access
 
-According to the docs, Codex starts in `workspace-write` mode by default in a version-controlled directory. Commands can write inside the workspace and read files outside it. The other common mode, `read-only`, only allows reads.
+According to the docs, Codex starts in `workspace-write` mode by default in a version-controlled directory. Commands can write inside the workspace and read files outside it. The other common mode, `read-only`, only allows reads, and the [Agent approvals & security docs](https://learn.chatgpt.com/docs/agent-approvals-security) (checked 2026-12-31) say Codex may start in it if you haven't trusted the directory yet.
 
 You can also configure the sandbox with permission profiles, where the built-in `:workspace` and `:read-only` profiles match those two modes.
 
@@ -112,6 +112,8 @@ head: /Users/me/.codex/auth.json: Operation not permitted
 
 With `guarded` active, I could still write inside the repo and read `~/.codex/config.toml`. I also tried `ls ~/.ssh` in a `codex exec` session, and the sandbox blocked it there too.
 
+On 0.180.0, even an approved command doesn't fully leave the sandbox once `deny` is set. According to the [source code](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244), approval only widens where the command can write, and the `deny` entries and the network setting stay as they are. In my tests on that version, approved commands still couldn't connect (see the rules section below), but I didn't get to test whether one can read a file under `deny`.
+
 According to the docs, if a loaded config file sets the older `sandbox_mode` or you pass `--sandbox` at launch, Codex falls back to the older sandbox settings. The `deny` entries in `guarded` then stop applying.
 
 To check whether this applies to you, run the command below from the repo root. It searches your personal and project config files for `sandbox_mode`.
@@ -154,9 +156,36 @@ As of 2026-12-29, the [Auto-review docs](https://learn.chatgpt.com/docs/sandboxi
 
 ## Use rules to make exceptions for specific commands
 
-Commands like `gh` and `git push` need the network, so they fail inside the sandbox. Rules let you decide, command by command, what happens instead: `allow` runs a matching command outside the sandbox, `prompt` requires approval, and `forbidden` blocks it.
+Commands like `gh` and `git push` need the network, so they fail inside the sandbox. Rules let you decide, command by command, what happens instead: `allow` runs a matching command outside the sandbox (unless you've set `deny`), `prompt` requires approval, and `forbidden` blocks it.
 
-Rules live under `rules/` in the config directory and are written in Starlark, which looks a lot like Python. The docs still mark them as experimental. The example below lets Codex look up a PR with `gh pr view` but requires approval for `git push`.
+On 0.180.0, if you've set up `guarded` as above, an `allow` rule alone still won't get a command online. I suggest running commands that need the network yourself, in your own terminal, and leaving `guarded` as it is. The cost is that Codex can't look up PRs for you.
+
+I tested this on 0.180.0 on 2026-12-31 with a script that sends one request to a server on my own machine. I did six `codex exec` runs, four with `deny` set and two without, and kept everything else the same. The table shows what let the command run and whether it connected.
+
+| Allowed by | With `deny` | Without `deny` |
+| --- | --- | --- |
+| `allow` rule | Failed 2/2 | Connected 1/1 |
+| Auto-review | Failed 3/3 | Connected 1/1 |
+
+The cells add up to seven, not six, because one run with `deny` counts in both rows. In that run, the `allow` rule let the command through, but it couldn't connect. Codex then asked for approval, auto-review approved it, and the command failed again.
+
+The 0.180.0 [source code](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/sandboxing.rs#L261-L275) points the same way: with `deny` set, an `allow` rule doesn't widen the sandbox at all. I didn't try real `gh` or `git push`, or any server outside my machine. I didn't test `prompt` rules either, but going by the same code, approving one doesn't turn on the network.
+
+If you'd rather let Codex use the network, the other option is to turn it on in `guarded`. Add the lines below to `~/.codex/config.toml`. When I tried that on 0.180.0 with `codex sandbox`, my script reached the local server, and a file under `deny` still couldn't be read.
+
+```toml
+[permissions.guarded.network]
+enabled = true
+```
+{: file="~/.codex/config.toml" }
+
+The cost is that every command in the sandbox can then connect directly, without approval. The [Permissions docs](https://learn.chatgpt.com/docs/permissions) (checked 2026-12-31) say this access is unrestricted unless you use the separate proxy feature, so any readable file that isn't under `deny` could be sent out. `git push` over SSH also still can't read the keys in `~/.ssh`, because `deny` stays in effect.
+
+Either way, I wouldn't remove `deny` just to get online. Without it, the sandbox no longer holds back approved commands, so they could read your keys.
+
+Rules live under `rules/` in the config directory and are written in Starlark, which looks a lot like Python. The docs still mark them as experimental.
+
+The example below lets Codex look up a PR with `gh pr view` but requires approval for `git push`. Those two entries are for setups without `deny`.
 
 ```python
 # Ask me before pushing
@@ -335,7 +364,7 @@ Project config takes precedence over `~/.codex/config.toml` and can override the
 
 ## Retest permissions in the repo you work in
 
-Codex's sandbox blocks writes and network access, but not reads, and it doesn't cover hooks or MCP servers. So I'd start with a permission profile that denies reads of `~/.ssh` and `auth.json`. Once it's set up, rerun the read tests in the repo you normally work in to make sure the settings Codex actually loads block both paths.
+Codex's sandbox blocks writes and network access, but not reads, and it doesn't cover hooks or MCP servers. So I'd start with a permission profile that denies reads of `~/.ssh` and `auth.json`, and from then on run commands that need the network in my own terminal. Once it's set up, rerun the read tests in the repo you normally work in to make sure the settings Codex actually loads block both paths.
 
 ## Further reading
 
