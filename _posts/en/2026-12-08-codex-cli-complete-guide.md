@@ -81,7 +81,7 @@ codex sandbox -P :workspace -C . -- touch ~/probe.txt
 
 According to the docs, `:workspace` allows writes to the working directory, `/tmp`, and `$TMPDIR` by default. It keeps `.git`, `.codex`, `.agents`, and `.aws` read-only within the workspace. That's why Codex can edit the code but, under the default settings, needs permission to run `git commit` outside the sandbox.
 
-Since 0.180.0, that permission may not come from you. In eligible `workspace-write` sessions, the default reviewer is auto-review, a second AI that allows or denies approval requests in your place.
+Since 0.180.0, that permission may not come from you. According to the [0.180.0 release notes](https://github.com/openai/codex/releases/tag/rust-v0.180.0), eligible `workspace-write` sessions now use auto-review by default. That's a second AI that allows or denies approval requests in your place. The approval policy section further down gives examples of what makes a session eligible.
 
 ## Protect keys and credentials with a permission profile
 
@@ -142,9 +142,11 @@ codex --sandbox read-only --ask-for-approval on-request
 
 If you've set `default_permissions` as in the previous section, leave out `--sandbox` so your profile's `deny` entries still apply.
 
-During an interactive session, you can also switch permissions with `/permissions`. According to the docs, with `approvals_reviewer = "auto_review"`, another agent first reviews the approval requests that would otherwise stop and wait for you, such as a command that needs to run outside the sandbox. Actions that can already run skip the review, and the sandbox boundary stays the same.
+During an interactive session, you can also switch permissions with `/permissions`. According to the docs, with `approvals_reviewer = "auto_review"`, a second AI allows or denies the approval requests that would otherwise stop and wait for you. A command that needs to run outside the sandbox is one example. Actions that can already run skip the review, and the sandbox boundary stays the same.
 
-Since 0.180.0, you can get auto-review without that setting: it's the default in eligible `workspace-write` sessions, which can include ones you start with the first command above. If you'd rather review requests yourself, the setting is `approvals_reviewer = "user"`, and [Codex Auto-Review Tested: Does It Stop Deletes or Leaks?](/posts/codex-auto-review-tested/) covers how to apply it and which sessions are eligible.
+Since 0.180.0, you can get auto-review without that setting. The release notes say it's now the default in eligible `workspace-write` sessions, and that can include ones you start with the first command above. Two of the conditions, for example, are that you haven't set a reviewer yourself and that you're using OpenAI's own endpoint (the address Codex sends its requests to).
+
+For the full list, see [Codex Auto-Review Tested: Does It Stop Deletes or Leaks?](/posts/codex-auto-review-tested/). If you'd rather review requests yourself, the setting is `approvals_reviewer = "user"`, and that post also covers how to apply it.
 
 As of 2026-12-29, the [Auto-review docs](https://learn.chatgpt.com/docs/sandboxing/auto-review) say that on ChatGPT plans, eligible Auto-review checks don't count toward Codex usage limits.
 
@@ -180,7 +182,9 @@ prefix_rule(
 ```
 {: file="~/.codex/rules/default.rules" }
 
-The [Auto-review docs](https://learn.chatgpt.com/docs/sandboxing/auto-review) (checked 2026-12-31) say a command matching a `prompt` rule can go to auto-review, so since 0.180.0, in an [eligible session](/posts/codex-auto-review-tested/), a second AI may decide on `git push` instead of you. To confirm these commands yourself, set `approvals_reviewer = "user"` at the top level of `~/.codex/config.toml`, before any heading such as `[permissions.guarded]`.
+The [Auto-review docs](https://learn.chatgpt.com/docs/sandboxing/auto-review) (checked 2026-12-31) say a command matching a `prompt` rule can go to auto-review. So since 0.180.0, in an [eligible session](/posts/codex-auto-review-tested/), a second AI may decide on `git push` instead of you.
+
+To confirm these commands yourself, set `approvals_reviewer = "user"` in `~/.codex/config.toml`. Put it at the top level, before any heading such as `[permissions.guarded]`, or Codex will read it as part of that section.
 
 `pattern` matches the start of a command, and the list `["view", "list"]` accepts either word in that position. `match` lists examples that Codex checks against the rule when it loads the file. Restart Codex after changing the rules.
 
@@ -262,7 +266,7 @@ sandbox: workspace-write [workdir, /tmp, $TMPDIR]
 
 This time, `hello.txt` appeared. The output confirmed that the working directory and the two temporary paths, `/tmp` and `$TMPDIR`, were writable.
 
-Since 0.180.0, in an eligible run with this flag, an action that needs approval goes to auto-review by default instead of failing like the request in my 0.174.0 test above. If it's approved, it can reach outside the sandbox.
+The failed request above came from my read-only run on 0.174.0. Since 0.180.0, a `codex exec` action that needs approval may no longer simply fail. Going by the [release notes](https://github.com/openai/codex/releases/tag/rust-v0.180.0), an eligible run with `--sandbox workspace-write` sends the request to auto-review by default. If the request is approved, the action can reach outside the sandbox.
 
 Also, `codex exec` only loads project config for trusted repos, and passing `--trust` saves that decision for future sessions. The untrusted repo post linked above shows what gets loaded once you trust a repo.
 

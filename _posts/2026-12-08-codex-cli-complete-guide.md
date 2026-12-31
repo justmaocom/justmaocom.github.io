@@ -81,7 +81,9 @@ codex sandbox -P :workspace -C . -- touch ~/probe.txt
 
 依官方說明，`:workspace` 預設允許寫入目前目錄、`/tmp` 和 `$TMPDIR`。工作區裡的 `.git`、`.codex`、`.agents` 和 `.aws` 仍受唯讀保護。
 
-在預設的核准設定下，`git commit` 要到沙箱外寫入 `.git`，所以得先取得核准。依官方發布說明，0.180.0 起，符合條件時，這類請求預設由自動審核決定（另一個 AI 代替你審），不一定會先問你。
+在預設的核准設定下，`git commit` 要到沙箱外寫入 `.git`，所以得先取得核准。
+
+依官方[發布說明](https://github.com/openai/codex/releases/tag/rust-v0.180.0)，0.180.0 起，符合條件時，這類請求預設由自動審核（Auto-review）決定。審的是另一個 AI，所以 Codex 不一定會先問你。要符合哪些條件，見後面的核准設定一節。
 
 ## 用 permission profile 保護金鑰和登入憑證
 
@@ -126,7 +128,7 @@ grep -sn sandbox_mode ~/.codex/config.toml .codex/config.toml
 
 ## 核准設定決定 Codex 能不能先問你
 
-在 0.174.0，核准設定（approval policy）的啟動參數 `--ask-for-approval` 只接受兩個值。`on-request` 讓 Codex 需要到沙箱外執行時能提出核准請求，但不一定由你審；`never` 不會跳出核准提示，需要核准的動作直接失敗。
+在 0.174.0，核准設定（approval policy）的啟動參數 `--ask-for-approval` 只接受兩個值。`on-request` 讓 Codex 需要到沙箱外執行時能提出核准請求，但不一定由你審。`never` 不會跳出核准提示，需要核准的動作直接失敗。
 
 依官方說明，舊的 `untrusted` 核准設定已停用，留在設定檔裡可能讓 Codex 無法啟動。0.174.0 也已移除 `--full-auto`，傳入這個參數會收到 `unexpected argument`。
 
@@ -142,11 +144,13 @@ codex --sandbox read-only --ask-for-approval on-request
 
 如果已經照前一節設了 `default_permissions`，啟動時要拿掉這裡的 `--sandbox`，profile 裡的 `deny` 才會生效。工作階段開始後，也能輸入 `/permissions` 切換權限。
 
-依官方說明，設定 `approvals_reviewer = "auto_review"` 後，本來要停下來問你的核准請求，會先交給另一個 agent 審查。要到沙箱外執行的指令就屬於這類，已經能直接執行的動作則不經過它。
+依官方說明，設定 `approvals_reviewer = "auto_review"` 後，本來要停下來問你的核准請求，改由另一個 AI 決定放行或拒絕。要到沙箱外執行的指令就屬於這類，已經能直接執行的動作則不經過它。
 
 沙箱的範圍不會因此改變。用 ChatGPT 方案時，符合條件的審查不計入 Codex 的用量上限（[官方說明](https://learn.chatgpt.com/docs/sandboxing/auto-review)，2026-12-29 查證）。
 
-0.180.0 起，像前面第一種組合這樣的 `workspace-write` 工作階段，符合條件時預設就是自動審核，不必自己設定。想改回自己審，設定值是 `approvals_reviewer = "user"`，條件和做法見〈[Codex 自動審核擋得住刪檔和外傳嗎？四種動作實測](/posts/codex-auto-review-tested/)〉。
+依官方發布說明，0.180.0 起，像前面第一種組合這樣的 `workspace-write` 工作階段，符合條件時預設就是自動審核，不必自己設定。條件有好幾項，例如沒有自己指定過審核者、連的是 OpenAI 官方端點（服務的連線位址）。
+
+想改回自己審，設定值是 `approvals_reviewer = "user"`。完整條件和做法見〈[Codex 自動審核擋得住刪檔和外傳嗎？四種動作實測](/posts/codex-auto-review-tested/)〉。
 
 `--dangerously-bypass-approvals-and-sandbox`（別名 `--yolo`）會關掉沙箱和核准。官方只建議在已經隔離的環境使用，例如容器或隔離的 CI 執行環境。
 
@@ -180,7 +184,9 @@ prefix_rule(
 ```
 {: file="~/.codex/rules/default.rules" }
 
-0.180.0 起，符合條件時（見上一節），設成 `prompt` 的指令會交給自動審核，由另一個 AI 代替你審（[官方說明](https://learn.chatgpt.com/docs/sandboxing/auto-review)，2026-12-31 查證）。所以範例裡的 `git push` 不一定會問你。想改回自己審，就在 `~/.codex/config.toml` 最前面加一行 `approvals_reviewer = "user"`。
+0.180.0 起，符合條件時（見上一節），設成 `prompt` 的指令可能會交給自動審核（[官方說明](https://learn.chatgpt.com/docs/sandboxing/auto-review)，2026-12-31 查證）。所以範例裡的 `git push`，可能是由另一個 AI 代替你審，不一定會問你。
+
+想改回自己審，就在 `~/.codex/config.toml` 加一行 `approvals_reviewer = "user"`。這一行要放在檔案最前面，在 `[permissions.guarded]` 這類中括號開頭的行之前。寫在後面，就會被當成那一段的設定。
 
 `pattern` 比對指令開頭，`["view", "list"]` 表示這個位置兩個值都接受。`match` 是測試案例，Codex 載入規則時會檢查它是否符合。改完要重新啟動 Codex。
 
@@ -262,7 +268,7 @@ sandbox: workspace-write [workdir, /tmp, $TMPDIR]
 
 這次 `hello.txt` 建立成功。輸出也列出了可寫入的位置，包括工作目錄、`/tmp` 和 `$TMPDIR`。
 
-0.180.0 起，符合條件時，加了 `--sandbox workspace-write` 的 `codex exec` 預設會把核准請求交給自動審核，不會像前面那樣直接被拒。放行後，指令會在沙箱外執行，所以可能動到這些位置以外的檔案。
+依官方發布說明，0.180.0 起，加了 `--sandbox workspace-write` 的 `codex exec`，符合條件時預設會把核准請求交給自動審核。前面那次唯讀測試是用 0.174.0 跑的，核准請求直接被拒。自動審核放行後，指令會在沙箱外執行，所以可能動到剛才列出的位置以外的檔案。
 
 另外，`codex exec` 只會載入已信任專案的設定；加上 `--trust` 會保存信任決定，之後的工作階段也會沿用。信任後會載入哪些設定，見前面連到的陌生 repo 實測。
 

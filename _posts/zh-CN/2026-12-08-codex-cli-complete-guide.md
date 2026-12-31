@@ -81,7 +81,9 @@ codex sandbox -P :workspace -C . -- touch ~/probe.txt
 
 按官方文档，`:workspace` 默认允许写入当前目录、`/tmp` 和 `$TMPDIR`。工作区里的 `.git`、`.codex`、`.agents` 和 `.aws` 仍然是只读的。
 
-默认设置下，即使 Codex 能改代码，`git commit` 也需要先获批才能在沙箱外写入 `.git`。按官方发布说明，0.180.0 起，符合条件时，这类请求默认交给自动审批（Auto-review，也叫自动审核），由另一个 AI 代你审。
+默认设置下，即使 Codex 能改代码，`git commit` 也需要先获批，才能在沙箱外写入 `.git`。
+
+按[官方发布说明](https://github.com/openai/codex/releases/tag/rust-v0.180.0)，0.180.0 起，符合条件时，这类请求默认交给自动审批（Auto-review，也叫自动审核）。自动审批就是由另一个 AI 代你审，条件见后面讲审批设置的那一节。
 
 ## 用 permission profile 保护密钥和登录凭据
 
@@ -126,7 +128,7 @@ grep -sn sandbox_mode ~/.codex/config.toml .codex/config.toml
 
 ## 审批设置决定 Codex 能不能征求你的同意
 
-在 0.174.0 中，审批策略（approval policy）的启动参数 `--ask-for-approval` 只接受两个值。`on-request` 允许 Codex 在需要到沙箱外运行时提出审批请求，但不决定由谁来审；`never` 不会发起审批，需要获批的操作直接失败。
+在 0.174.0 中，审批策略（approval policy）的启动参数 `--ask-for-approval` 只接受两个值。`on-request` 允许 Codex 在需要到沙箱外运行时提出审批请求，但不决定由谁来审。`never` 不会发起审批，需要获批的操作直接失败。
 
 官方文档说明，旧的 `untrusted` 审批选项已经停用，留在配置文件里可能导致 Codex 无法启动。0.174.0 也移除了 `--full-auto`，传入这个参数会报 `unexpected argument`。
 
@@ -142,9 +144,11 @@ codex --sandbox read-only --ask-for-approval on-request
 
 如果已经按上一节设置了 `default_permissions`，启动时要去掉这里的 `--sandbox`，profile 里的 `deny` 才会生效。进入交互会话后，也可以用 `/permissions` 切换权限。
 
-按官方文档，设置 `approvals_reviewer = "auto_review"` 后，原本要停下来问你的请求会改走自动审批，由审批者（另一个 AI）放行或拒绝。要到沙箱外运行的命令就属于这类，已经能直接运行的操作则不经过它。沙箱范围不变。
+按官方文档，设置 `approvals_reviewer = "auto_review"` 后，原本要停下来问你的请求会改走自动审批。审批者是另一个 AI，由它放行或拒绝。要到沙箱外运行的命令就属于这类请求，已经能直接运行的操作不经过它，沙箱范围也不变。
 
-0.180.0 起，不用设置这一项，符合条件的 `workspace-write` 会话默认就是自动审批，例如用上面第一种组合启动的会话。想自己审的话，设置值是 `approvals_reviewer = "user"`，具体条件和改法见《[Codex 自动审批能拦住删文件和外传吗？四种操作实测](/posts/codex-auto-review-tested/)》。
+按官方发布说明，0.180.0 起，符合条件的 `workspace-write` 会话不用设置这一项，默认就走自动审批。上面第一种组合启动的就是 `workspace-write` 会话。条件一共五项，例如没有自己指定过审批者、连的是 OpenAI 官方端点（接口地址）。
+
+想自己审的话，就设置 `approvals_reviewer = "user"`。完整的条件和改法见《[Codex 自动审批能拦住删文件和外传吗？四种操作实测](/posts/codex-auto-review-tested/)》。
 
 额度方面，[官方文档](https://learn.chatgpt.com/docs/sandboxing/auto-review)写明，使用 ChatGPT 套餐时，符合条件的自动审核（Auto-review）不计入 Codex 的用量限制（2026-12-29 查证）。
 
@@ -180,7 +184,9 @@ prefix_rule(
 ```
 {: file="~/.codex/rules/default.rules" }
 
-按[官方文档](https://learn.chatgpt.com/docs/sandboxing/auto-review)，`prompt` 也会触发自动审批（2026-12-31 查证）。所以 0.180.0 起，上面的 `git push` 在符合条件时（见上一节）会由另一个 AI 审，不一定问你。想自己确认，就在 `~/.codex/config.toml` 最上层设置 `approvals_reviewer = "user"`。
+按[官方文档](https://learn.chatgpt.com/docs/sandboxing/auto-review)，匹配到 `prompt` 的命令也可能触发自动审批（2026-12-31 查证）。所以 0.180.0 起，符合条件时（见上一节），上面的 `git push` 可能由另一个 AI 来审，不一定会问你。
+
+想自己确认，就在 `~/.codex/config.toml` 里设置 `approvals_reviewer = "user"`。这一行要放在文件最前面，在 `[permissions.guarded]` 这类方括号开头的行之前，否则会被当成那一段的设置。
 
 `pattern` 匹配命令的开头，`["view", "list"]` 表示这个位置的两个值都可以匹配。`match` 里放的是测试用例，Codex 会在加载规则时检查用例是否匹配。改完后重启 Codex。
 
@@ -262,7 +268,7 @@ sandbox: workspace-write [workdir, /tmp, $TMPDIR]
 
 这次成功创建了 `hello.txt`。输出里也列出了可写的位置，包括工作目录、`/tmp` 和 `$TMPDIR`。
 
-0.180.0 起，符合条件的 `codex exec --sandbox workspace-write` 遇到要审批的操作，默认交给自动审批，不会像只读那次一样直接被拒。一旦放行，命令就在沙箱外运行，可能改到上面这些位置以外的文件。
+前面的只读测试是用 0.174.0 跑的，审批请求直接被拒。按官方发布说明，0.180.0 起，`codex exec` 加了 `--sandbox workspace-write`，符合条件时，审批请求默认交给自动审批。一旦放行，命令就在沙箱外运行，可能改到上面这些位置以外的文件。
 
 另外，`codex exec` 只加载已信任项目的配置；加上 `--trust` 会保存这次的信任决定，之后的会话也会沿用。信任后会加载哪些配置，见前面链接的陌生仓库实测。
 
