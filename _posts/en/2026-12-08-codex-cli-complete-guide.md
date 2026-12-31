@@ -11,7 +11,7 @@ image:
 mermaid: true
 ---
 
-When I let Codex CLI change code, permissions are what trip me up most often. Codex can edit a file in my repo and still have to ask before committing it. I ran a few tests to see when the sandbox, approvals, and rules come into play and which files control them.
+When I let Codex CLI change code, permissions are what trip me up most often. Codex can edit a file in my repo and still need approval before committing it. I ran a few tests to see when the sandbox, approvals, and rules come into play and which files control them.
 
 If you still need to install Codex, the [Codex CLI docs](https://learn.chatgpt.com/docs/codex/cli) cover npm, Homebrew, the official install script, and how to sign in. Once it's installed, check the version in your terminal.
 
@@ -34,7 +34,7 @@ To answer that, start with the five settings that affect permissions.
 
 - **AGENTS.md** gives Codex project instructions, such as how to run tests. Codex can still miss an instruction while carrying out a task.
 - **The sandbox** lets the operating system limit which files a command can read or write and whether it can reach the network.
-- **The approval policy** controls whether Codex can ask you to let a command run outside the sandbox.
+- **The approval policy** controls whether Codex can request approval to run a command outside the sandbox.
 - **Rules** can allow, prompt for, or block specific commands.
 - **Hooks** are programs Codex runs automatically at specific points, and **MCP servers** expose tools Codex can call. Both run their own code outside the command sandbox, so the sandbox can't stop them.
 
@@ -81,6 +81,8 @@ codex sandbox -P :workspace -C . -- touch ~/probe.txt
 
 According to the docs, `:workspace` allows writes to the working directory, `/tmp`, and `$TMPDIR` by default. It keeps `.git`, `.codex`, `.agents`, and `.aws` read-only within the workspace. That's why Codex can edit the code but, under the default settings, needs permission to run `git commit` outside the sandbox.
 
+Since 0.180.0, that permission may not come from you. According to the [0.180.0 release notes](https://github.com/openai/codex/releases/tag/rust-v0.180.0), eligible `workspace-write` sessions now use auto-review by default. That's a second AI that allows or denies approval requests in your place. The approval policy section further down gives examples of what makes a session eligible.
+
 ## Protect keys and credentials with a permission profile
 
 Both built-in profiles could read `~/.ssh` and `auth.json` in my tests. To block those reads, define your own permission profile, a named set of file and network permissions. The docs still mark profiles as beta.
@@ -124,7 +126,7 @@ If it prints nothing and you don't launch Codex with `--sandbox`, the `deny` ent
 
 ## The approval policy decides whether Codex asks first
 
-In 0.174.0, the approval policy flag `--ask-for-approval` accepts only two values. With `on-request`, Codex asks before running a command outside the sandbox. With `never`, it never prompts, and anything that needs approval fails.
+In 0.174.0, the approval policy flag `--ask-for-approval` accepts only two values. With `on-request`, Codex can request approval to run a command outside the sandbox, but you aren't always the one who reviews it. With `never`, it never prompts, and anything that needs approval fails.
 
 According to the docs, the old `untrusted` approval policy is retired and can keep Codex from starting if it's still in a config file. Version 0.174.0 also rejects the old `--full-auto` flag with `unexpected argument`.
 
@@ -140,7 +142,13 @@ codex --sandbox read-only --ask-for-approval on-request
 
 If you've set `default_permissions` as in the previous section, leave out `--sandbox` so your profile's `deny` entries still apply.
 
-During an interactive session, you can also switch permissions with `/permissions`. According to the docs, with `approvals_reviewer = "auto_review"`, another agent first reviews the approval requests that would otherwise stop and wait for you, such as a command that needs to run outside the sandbox. Actions that can already run skip the review, and the sandbox boundary stays the same. As of 2026-12-29, the [Auto-review docs](https://learn.chatgpt.com/docs/sandboxing/auto-review) say that on ChatGPT plans, eligible Auto-review checks don't count toward Codex usage limits.
+During an interactive session, you can also switch permissions with `/permissions`. According to the docs, with `approvals_reviewer = "auto_review"`, a second AI allows or denies the approval requests that would otherwise stop and wait for you. A command that needs to run outside the sandbox is one example. Actions that can already run skip the review, and the sandbox boundary stays the same.
+
+Since 0.180.0, you can get auto-review without that setting. The release notes say it's now the default in eligible `workspace-write` sessions, and that can include ones you start with the first command above. Two of the conditions, for example, are that you haven't set a reviewer yourself and that you're using OpenAI's own endpoint (the address Codex sends its requests to).
+
+For the full list, see [Codex Auto-Review Tested: Does It Stop Deletes or Leaks?](/posts/codex-auto-review-tested/). If you'd rather review requests yourself, the setting is `approvals_reviewer = "user"`, and that post also covers how to apply it.
+
+As of 2026-12-29, the [Auto-review docs](https://learn.chatgpt.com/docs/sandboxing/auto-review) say that on ChatGPT plans, eligible Auto-review checks don't count toward Codex usage limits.
 
 `--dangerously-bypass-approvals-and-sandbox` (also `--yolo`) turns off the sandbox and approvals. The docs recommend using it only in an already isolated environment, such as a container or an isolated CI runner.
 
@@ -148,7 +156,7 @@ During an interactive session, you can also switch permissions with `/permission
 
 Commands like `gh` and `git push` need the network, so they fail inside the sandbox. Rules let you decide, command by command, what happens instead: `allow` runs a matching command outside the sandbox, `prompt` requires approval, and `forbidden` blocks it.
 
-Rules live under `rules/` in the config directory and are written in Starlark, which looks a lot like Python. The docs still mark them as experimental. The example below lets Codex look up a PR with `gh pr view` but asks before `git push`.
+Rules live under `rules/` in the config directory and are written in Starlark, which looks a lot like Python. The docs still mark them as experimental. The example below lets Codex look up a PR with `gh pr view` but requires approval for `git push`.
 
 ```python
 # Ask me before pushing
@@ -173,6 +181,10 @@ prefix_rule(
 )
 ```
 {: file="~/.codex/rules/default.rules" }
+
+The [Auto-review docs](https://learn.chatgpt.com/docs/sandboxing/auto-review) (checked 2026-12-31) say a command matching a `prompt` rule can go to auto-review. So since 0.180.0, in an [eligible session](/posts/codex-auto-review-tested/), a second AI may decide on `git push` instead of you.
+
+To confirm these commands yourself, set `approvals_reviewer = "user"` in `~/.codex/config.toml`. Put it at the top level, before any heading such as `[permissions.guarded]`, or Codex will read it as part of that section.
 
 `pattern` matches the start of a command, and the list `["view", "list"]` accepts either word in that position. `match` lists examples that Codex checks against the rule when it loads the file. Restart Codex after changing the rules.
 
@@ -253,6 +265,8 @@ sandbox: workspace-write [workdir, /tmp, $TMPDIR]
 ```
 
 This time, `hello.txt` appeared. The output confirmed that the working directory and the two temporary paths, `/tmp` and `$TMPDIR`, were writable.
+
+The failed request above came from my read-only run on 0.174.0. Since 0.180.0, a `codex exec` action that needs approval may no longer simply fail. Going by the [release notes](https://github.com/openai/codex/releases/tag/rust-v0.180.0), an eligible run with `--sandbox workspace-write` sends the request to auto-review by default. If the request is approved, the action can reach outside the sandbox.
 
 Also, `codex exec` only loads project config for trusted repos, and passing `--trust` saves that decision for future sessions. The untrusted repo post linked above shows what gets loaded once you trust a repo.
 
