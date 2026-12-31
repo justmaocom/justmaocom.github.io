@@ -181,7 +181,7 @@ description 上限是 1024 个字符，但实际能用的空间通常更小，�
 | Claude Code | 整份列表占 context window 的 1%；每个 skill 的 `description` 加 `when_to_use` 在列表里截断在 1,536 个字符（[文档](https://code.claude.com/docs/en/skills)） | 截短或去掉部分 description |
 | Codex | 初始列表最多占 context window 的 2%，不知道 context window 大小时是 8,000 个字符（[文档](https://learn.chatgpt.com/docs/build-skills)） | 先缩短 description；skill 很多时可能整个略过，并显示警告 |
 
-Claude Code 的[文档](https://code.claude.com/docs/en/skills)说，列表超出预算时，会从最少用到的 skill 开始去掉 description（2026-12-31 查证）。我当天在自己的电脑上用 2.1.358 看了一份超出预算、实际发给模型的列表，73 个 skill 的 description 都还在，只有 5 个被截到约 680 个字符，结尾是“…”。
+Claude Code 的[文档](https://code.claude.com/docs/en/skills)说，列表超出预算时，会从最少用到的 skill 开始去掉 description（2026-12-31 查证）。我当天在自己的电脑上用 2.1.358 看了一份超出预算、实际发给模型的列表。73 个 skill 的 description 都还在，只有 5 个被截到约 680 个字符，结尾是“…”。
 
 两家都建议**把关键用途放在最前面**，被截断时还能保住最重要的那几个字。A 的 description 是 444 个字符，B 是 464 个字符，三句的顺序我都是按这个原则排的。
 
