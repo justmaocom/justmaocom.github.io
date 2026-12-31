@@ -23,7 +23,7 @@ codex --version
 codex-cli 0.174.0
 ```
 
-> 我用 macOS 上的 Codex CLI 0.174.0 做了测试，查阅官方文档的日期是 2026-12-08（台北时间）。正文里标明 0.180.0 的测试，是 2026-12-31 补上的。文末链接的文章各自标明了验证版本。
+> 我用 macOS 上的 Codex CLI 0.174.0 做了测试，查阅官方文档的日期是 2026-12-08（台北时间）。正文里标明 0.180.0 的测试，是 2026-12-31 在 macOS 上补做的。文末链接的文章各自标明了验证版本。
 >
 > [Sandbox](https://learn.chatgpt.com/docs/sandboxing) · [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security) · [Permissions](https://learn.chatgpt.com/docs/permissions) · [Rules](https://learn.chatgpt.com/docs/agent-configuration/rules) · [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) · [Hooks](https://learn.chatgpt.com/docs/hooks)
 {: .prompt-info }
@@ -189,7 +189,7 @@ enabled = true
 
 所以就算打开了网络，走 SSH 的 `git push` 仍可能失败，因为它读不到 `~/.ssh` 里的密钥。这种 `git push` 我没有实测，也没测过 `gh` 在沙箱里能不能拿到登录信息。
 
-我不建议为了联网去掉 `deny`。去掉之后，放行的命令就不再受沙箱限制，也读得到密钥。
+我不建议为了联网去掉 `deny`。去掉之后，沙箱里的命令又能读到密钥，放行的命令也不再受沙箱限制。
 
 官方文档仍将 rules 标为实验功能。规则文件放在配置目录的 `rules/` 下，用 Starlark 编写，语法类似 Python。下面示例里的 `gh pr view` 和 `git push` 两条，适用于没有设 `deny` 的情况。
 

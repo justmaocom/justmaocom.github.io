@@ -23,7 +23,7 @@ codex --version
 codex-cli 0.174.0
 ```
 
-> I tested Codex CLI 0.174.0 on macOS and checked the official docs on December 8, 2026 (Taipei time). I added the tests marked 0.180.0 on December 31, 2026. The related posts list their own test versions.
+> I tested Codex CLI 0.174.0 on macOS and checked the official docs on December 8, 2026 (Taipei time). I added the tests marked 0.180.0 on December 31, 2026, also on macOS. The related posts list their own test versions.
 >
 > [Sandbox](https://learn.chatgpt.com/docs/sandboxing) · [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security) · [Permissions](https://learn.chatgpt.com/docs/permissions) · [Rules](https://learn.chatgpt.com/docs/agent-configuration/rules) · [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) · [Hooks](https://learn.chatgpt.com/docs/hooks)
 {: .prompt-info }
@@ -191,7 +191,7 @@ The cost of turning on the network is that every command in the sandbox can conn
 
 Even with the network on, `git push` over SSH may still fail, because `deny` keeps it from reading the keys in `~/.ssh`. I haven't tested that, or whether `gh` can get its login credentials inside the sandbox.
 
-Either way, I wouldn't remove `deny` just to get online. Without it, the sandbox no longer holds back approved commands, so they could read your keys.
+Either way, I wouldn't remove `deny` just to get online. Without it, commands in the sandbox could read your keys again, and approved commands would run outside the sandbox entirely.
 
 Rules live under `rules/` in the config directory and are written in Starlark, which looks a lot like Python. The docs still mark them as experimental.
 

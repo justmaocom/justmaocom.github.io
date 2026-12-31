@@ -23,7 +23,7 @@ codex --version
 codex-cli 0.174.0
 ```
 
-> 我在 macOS 上用 Codex CLI 0.174.0 實測，官方文件的查證日期是 2026-12-08（台北時間）。內文標明 0.180.0 的測試，是 2026-12-31 補做的。文末連到的文章各自標有查證版本。
+> 我在 macOS 上用 Codex CLI 0.174.0 實測，官方文件的查證日期是 2026-12-08（台北時間）。內文標明 0.180.0 的測試，是 2026-12-31 在 macOS 上補做的。文末連到的文章各自標有查證版本。
 >
 > [Sandbox](https://learn.chatgpt.com/docs/sandboxing) · [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security) · [Permissions](https://learn.chatgpt.com/docs/permissions) · [Rules](https://learn.chatgpt.com/docs/agent-configuration/rules) · [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) · [Hooks](https://learn.chatgpt.com/docs/hooks)
 {: .prompt-info }
@@ -177,7 +177,7 @@ codex --sandbox read-only --ask-for-approval on-request
 
 `prompt` 規則和由人核准的情況，我也沒有測。不過依 0.180.0 的[原始碼](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244)，只要設了 `deny`，核准後一樣不會開網路。
 
-從表格看，拿掉 `deny` 就連得上，但我不建議為了連網這麼做。拿掉之後，放行的指令就不再受沙箱限制，也讀得到金鑰。
+從表格看，拿掉 `deny` 就連得上，但我不建議為了連網這麼做。拿掉之後，沙箱裡的指令又能讀到金鑰，放行的指令也不再受沙箱限制。
 
 如果一定要讓 Codex 自己連網，可以在 `guarded` 裡開網路。把下面這段加進 `~/.codex/config.toml`，放在 `guarded` 原本的設定後面。
 
