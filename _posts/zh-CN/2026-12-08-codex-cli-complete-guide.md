@@ -38,7 +38,7 @@ codex-cli 0.174.0
 - **rules** 可以对匹配的命令单独放行、要求审批或拦截。
 - **hook** 是 Codex 在指定时机自动运行的程序，**MCP server** 则提供 Codex 能调用的工具。两者的程序都在命令沙箱之外运行，所以沙箱拦不住它们。
 
-其中沙箱、审批和 rules 会一起决定命令怎么执行。按官方文档，Codex 运行 shell 命令前会先匹配 rules。下图展示的是允许交互式审批，而且没有设 `deny`（禁止读写指定文件，后面会讲）时的流程。
+其中沙箱、审批和 rules 会一起决定命令怎么执行。按官方文档，Codex 运行 shell 命令前会先匹配 rules。下图展示的是允许交互式审批、也没有设 `deny` 时的流程（`deny` 用来禁止读写指定文件，后面会讲）。
 
 ```mermaid
 flowchart TD
@@ -55,7 +55,7 @@ flowchart TD
 
 ## 默认沙箱限制写入和联网，仍能读取文件
 
-按官方文档，在有版本控制的目录启动 `codex`，默认使用 `workspace-write`：命令可以写入工作区，也能读取工作区之外的文件。[官方文档](https://learn.chatgpt.com/docs/agent-approvals-security)还提到，如果还没信任这个文件夹，Codex 可能会先以只读模式启动（2026-12-31 查证）。另一种常用的 `read-only` 模式只允许读取。
+按官方文档，在有版本控制的目录启动 `codex`，默认使用 `workspace-write`：命令可以写入工作区，也能读取工作区之外的文件。另一种常用的 `read-only` 模式只允许读取。[官方文档](https://learn.chatgpt.com/docs/agent-approvals-security)还提到，如果你还没信任这个文件夹，Codex 可能会先以只读模式启动（2026-12-31 查证）。
 
 沙箱也可以改用 permission profile 配置，这两种模式分别对应内置的 profile `:workspace` 和 `:read-only`。
 
@@ -114,7 +114,7 @@ head: /Users/me/.codex/auth.json: Operation not permitted
 
 用上 `guarded` 后，仓库内仍能写入，`~/.codex/config.toml` 也可以读取。我又用 `codex exec` 跑了一次，`ls ~/.ssh` 同样被拦下。
 
-在 0.180.0 中，设了 `deny` 之后，命令即使获批或被 rules 放行，也不会完全离开沙箱。其中放行后连不上网是我实测过的，结果和做法见后面讲 rules 的那一节。按这一版的[源码](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244)，审批通过只会放宽写入范围，`deny` 和网络设置都照旧，不过我没有测放行后能不能读到 `deny` 的文件。
+在 0.180.0 中，设了 `deny` 之后，命令即使获批或被 rules 放行，也不会完全离开沙箱。按这一版的[源码](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244)，审批通过后只会放宽能写入的范围，`deny` 和网络设置都照旧。我实测时，放行后的命令连本机都连不上（见后面讲 rules 的那一节），但没有测它能不能读到设了 `deny` 的文件。
 
 按官方文档，只要加载的配置文件里有旧的 `sandbox_mode`，或者启动时传入了 `--sandbox`，Codex 就会改用旧式沙箱配置。这时 `guarded` 里的 `deny` 就不会生效。
 
@@ -160,20 +160,22 @@ codex --sandbox read-only --ask-for-approval on-request
 
 `gh`、`git push` 这类命令需要联网，在沙箱里会失败。如果你想让 Codex 直接用 `gh pr view` 查看 PR，但 `git push` 必须先获批，可以用 rules。对匹配的命令，`allow` 允许在沙箱外运行（前提是没有设 `deny`），`prompt` 要求审批，`forbidden` 直接拦截。
 
-在 0.180.0 中，如果按前面设了 `guarded`，只加 `allow` 还是连不上网，获批的命令也一样。所以要联网的命令，我建议自己在终端里运行，`guarded` 不用改。代价是 Codex 不能自己查 PR。
+按前面的做法设了 `guarded` 之后，在 0.180.0 中只加 `allow` 规则，命令还是连不上网，审批通过了也一样。所以要联网的命令，我建议你自己在终端里运行，`guarded` 不用改。代价是 Codex 不能自己查 PR。
 
-这是我在 2026-12-31 用 `codex exec` 测出来的，审批由默认的自动审批处理。我让 Codex 运行一个脚本，它只向本机 127.0.0.1 发一个请求。有 `deny` 的跑了 4 次，没有 `deny` 的跑了 2 次，其他配置相同，结果如下。
+设了 `deny`，放行后还是连不上，这是我在 2026-12-31 用 0.180.0 的 `codex exec` 测出来的，审批请求由默认的自动审批处理。我让 Codex 每次都运行同一个脚本，脚本只向本机（127.0.0.1）发一个请求。有 `deny` 的跑了 4 次，没有 `deny` 的跑了 2 次，其他配置相同，结果如下。
 
 | 放行方式 | 有 `deny` | 没有 `deny` |
 | --- | --- | --- |
 | `allow` 规则 | 2 次都连不上 | 1 次，连上 |
 | 自动审批 | 3 次都连不上 | 1 次，连上 |
 
-表里的次数加起来是 7，比实际跑的多 1 次，因为有一次两条路都走了。那次规则先放行，没连上，Codex 又申请审批，获批后还是连不上，所以两行各算一次。
+表里的次数加起来是 7，实际只跑了 6 次，因为有 1 次在两行里各算了一次。那次设了 `deny`，`allow` 规则放行后没连上，Codex 又申请审批，获批后还是连不上。
 
-按 0.180.0 的[源码](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/sandboxing.rs#L261-L275)，有 `deny` 时，`allow` 规则不会放宽任何权限，`prompt` 规则获批后也不会打开网络。`prompt` 这条我没有测，也没有用真正的 `gh` 或 `git push` 连过外网。
+按 0.180.0 的[源码](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/sandboxing.rs#L261-L275)，有 `deny` 时，`allow` 规则不会放宽任何权限。再看[处理审批的那段源码](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244)，只要设了 `deny`，`prompt` 规则获批后也不会打开网络。不过 `prompt` 规则和由人来审批的情况，我都没有实测。
 
-如果想让 Codex 自己联网，另一个选择是在 `guarded` 里打开网络，把下面这段加到 `~/.codex/config.toml`。按[官方文档](https://learn.chatgpt.com/docs/permissions)（2026-12-31 查证），打开后命令就能联网，没有另外启用代理时，连接不受限制。
+这 6 次都只连本机，没有连过外网，也没有跑真正的 `gh` 或 `git push`。测试用的 `guarded` 拦的是一个假的密钥文件，不是真的 `~/.ssh`。这份配置用启动参数 `-c` 传入，规则放在测试项目里，都没有写进 `~/.codex/`。
+
+如果还是想让 Codex 自己联网，另一个办法是在 `guarded` 里打开网络，把下面这段加到 `~/.codex/config.toml`。按[官方文档](https://learn.chatgpt.com/docs/permissions)（2026-12-31 查证），打开后命令就能联网；如果没有另外启用 Codex 的网络代理功能，连接不受限制。
 
 ```toml
 [permissions.guarded.network]
@@ -181,7 +183,11 @@ enabled = true
 ```
 {: file="~/.codex/config.toml" }
 
-代价是沙箱里的命令都能直接联网，不用先经过审批，其他读得到的文件可能被传出去。走 SSH 的 `git push` 还是读不到 `~/.ssh` 里的密钥。我用 0.180.0 的 `codex sandbox` 试过这个配置，能连上本机，设了 `deny` 的文件还是读不到。
+代价是沙箱里的命令都能直接联网，不用先经过审批。`deny` 以外、命令读得到的文件，都可能被传出去。
+
+我另外用 0.180.0 的 `codex sandbox` 试过这个配置（同样用 `-c` 传入），能连上本机，设了 `deny` 的文件还是读不到，外网没有测。
+
+所以就算打开了网络，走 SSH 的 `git push` 仍可能失败，因为它读不到 `~/.ssh` 里的密钥。这种 `git push` 我没有实测，也没测过 `gh` 在沙箱里能不能拿到登录信息。
 
 我不建议为了联网去掉 `deny`。去掉之后，放行的命令就不再受沙箱限制，也读得到密钥。
 
@@ -364,9 +370,9 @@ codex review --uncommitted
 
 ## 改完配置，在实际工作的仓库里再测一次
 
-Codex 的沙箱拦得住写入和联网，拦不住读取，也管不到 hook 和 MCP server。所以我会先用 permission profile 禁止读取 `~/.ssh` 和 `auth.json`。设了之后，`gh` 这类要联网的命令就自己在终端里运行，原因见讲 rules 的那一节。
+Codex 的沙箱拦得住写入和联网，拦不住读取，也管不到 hook 和 MCP server。所以我会先用 permission profile 禁止读取 `~/.ssh` 和 `auth.json`。设了之后，`gh` 这类要联网的命令，我建议你自己在终端里运行，原因见讲 rules 的那一节。
 
-配置好后，在平时工作的仓库里重跑读取测试，确认实际加载的配置拦住了这两个路径。
+配置好后，在平时工作的仓库里重跑读取测试，确认实际加载的配置拦住了 `~/.ssh` 和 `auth.json`。
 
 ## 延伸阅读
 

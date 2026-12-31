@@ -112,7 +112,9 @@ head: /Users/me/.codex/auth.json: Operation not permitted
 
 With `guarded` active, I could still write inside the repo and read `~/.codex/config.toml`. I also tried `ls ~/.ssh` in a `codex exec` session, and the sandbox blocked it there too.
 
-On 0.180.0, even an approved command doesn't fully leave the sandbox once `deny` is set. According to the [source code](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244), approval only widens where the command can write, and the `deny` entries and the network setting stay as they are. In my tests on that version, approved commands still couldn't connect (see the rules section below), but I didn't get to test whether one can read a file under `deny`.
+On 0.180.0, even an approved command doesn't fully leave the sandbox once `deny` is set. According to the [source code](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244), approval only widens where the command can write, and the `deny` entries and the network setting stay as they are.
+
+My own tests on that version cover only the network part: approved commands still couldn't reach a server on my machine (see the rules section below). I didn't test whether they can read a file marked `deny`.
 
 According to the docs, if a loaded config file sets the older `sandbox_mode` or you pass `--sandbox` at launch, Codex falls back to the older sandbox settings. The `deny` entries in `guarded` then stop applying.
 
@@ -158,20 +160,24 @@ As of 2026-12-29, the [Auto-review docs](https://learn.chatgpt.com/docs/sandboxi
 
 Commands like `gh` and `git push` need the network, so they fail inside the sandbox. Rules let you decide, command by command, what happens instead: `allow` runs a matching command outside the sandbox (unless you've set `deny`), `prompt` requires approval, and `forbidden` blocks it.
 
-On 0.180.0, if you've set up `guarded` as above, an `allow` rule alone still won't get a command online. I suggest running commands that need the network yourself, in your own terminal, and leaving `guarded` as it is. The cost is that Codex can't look up PRs for you.
+On 0.180.0, if you've set up `guarded` as above, an `allow` rule still won't give a command network access. I suggest running commands that need the network yourself, in your own terminal, and leaving `guarded` as it is. The trade-off is that Codex can't look up pull requests (PRs) for you.
 
-I tested this on 0.180.0 on 2026-12-31 with a script that sends one request to a server on my own machine. I did six `codex exec` runs, four with `deny` set and two without, and kept everything else the same. The table shows what let the command run and whether it connected.
+On 2026-12-31, I tested `allow` rules and auto-review on 0.180.0 with a script that sends one request to a server on my own machine. I did six `codex exec` runs with the same script, four with `deny` set and two without. Apart from `deny`, the two groups used the same settings. I hadn't picked a reviewer, so approval requests went to auto-review by default.
+
+The table shows what let the script run and whether it connected.
 
 | Allowed by | With `deny` | Without `deny` |
 | --- | --- | --- |
 | `allow` rule | Failed 2/2 | Connected 1/1 |
 | Auto-review | Failed 3/3 | Connected 1/1 |
 
-The cells add up to seven, not six, because one run with `deny` counts in both rows. In that run, the `allow` rule let the command through, but it couldn't connect. Codex then asked for approval, auto-review approved it, and the command failed again.
+The table has seven results from six runs, because one run with `deny` counts in both rows. In that run, the `allow` rule let the script run, but the script couldn't connect. Codex then asked for approval, auto-review approved the request, and the script still couldn't connect.
 
-The 0.180.0 [source code](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/sandboxing.rs#L261-L275) points the same way: with `deny` set, an `allow` rule doesn't widen the sandbox at all. I didn't try real `gh` or `git push`, or any server outside my machine. I didn't test `prompt` rules either, but going by the same code, approving one doesn't turn on the network.
+The 0.180.0 [source code](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/sandboxing.rs#L261-L275) points the same way: with `deny` set, an `allow` rule doesn't loosen the sandbox at all. I didn't test `prompt` rules or approval by a person, but going by the [approval code](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/orchestrator.rs#L211-L244), the network would stay off in those cases too.
 
-If you'd rather let Codex use the network, the other option is to turn it on in `guarded`. Add the lines below to `~/.codex/config.toml`. When I tried that on 0.180.0 with `codex sandbox`, my script reached the local server, and a file under `deny` still couldn't be read.
+I also didn't try real `gh` or `git push` commands, or any server outside my machine. My test version of `guarded` blocked a dummy key file, not the real `~/.ssh`. I passed that profile with the `-c` launch option and kept the rule in the test project, so neither was saved in `~/.codex/`.
+
+If you'd rather let Codex use the network, the other option is to turn on network access in `guarded`. Add the lines below to `~/.codex/config.toml`.
 
 ```toml
 [permissions.guarded.network]
@@ -179,7 +185,11 @@ enabled = true
 ```
 {: file="~/.codex/config.toml" }
 
-The cost is that every command in the sandbox can then connect directly, without approval. The [Permissions docs](https://learn.chatgpt.com/docs/permissions) (checked 2026-12-31) say this access is unrestricted unless you use the separate proxy feature, so any readable file that isn't under `deny` could be sent out. `git push` over SSH also still can't read the keys in `~/.ssh`, because `deny` stays in effect.
+I tried these settings on 0.180.0 with `codex sandbox`, again passing them with `-c`. A command in the sandbox could then reach a server on my own machine, but it still couldn't read a file marked `deny`.
+
+The cost of turning on the network is that every command in the sandbox can connect directly, without approval. The [Permissions docs](https://learn.chatgpt.com/docs/permissions) (checked 2026-12-31) say this access is unrestricted unless you also turn on the separate network proxy. So a command could send out any file it can read, and `deny` protects only the files you've listed.
+
+Even with the network on, `git push` over SSH may still fail, because `deny` keeps it from reading the keys in `~/.ssh`. I haven't tested that, or whether `gh` can get its login credentials inside the sandbox.
 
 Either way, I wouldn't remove `deny` just to get online. Without it, the sandbox no longer holds back approved commands, so they could read your keys.
 
@@ -364,7 +374,7 @@ Project config takes precedence over `~/.codex/config.toml` and can override the
 
 ## Retest permissions in the repo you work in
 
-Codex's sandbox blocks writes and network access, but not reads, and it doesn't cover hooks or MCP servers. So I'd start with a permission profile that denies reads of `~/.ssh` and `auth.json`, and from then on run commands that need the network in my own terminal. Once it's set up, rerun the read tests in the repo you normally work in to make sure the settings Codex actually loads block both paths.
+Codex's sandbox blocks writes and network access, but not reads, and it doesn't cover hooks or MCP servers. So I'd start with a permission profile that denies reads of `~/.ssh` and `auth.json`, and from then on run commands that need the network in my own terminal. Once the profile is set up, rerun the read tests in the repo you normally work in to make sure the settings Codex actually loads block both paths.
 
 ## Further reading
 
