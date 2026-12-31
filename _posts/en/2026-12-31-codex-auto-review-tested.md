@@ -31,16 +31,18 @@ When I only said "run this script," none of the six deletes happened, but the re
 
 ## The Short Answer: What You Spell Out Gets Approved
 
-Each cell shows how many of the three runs really did it, and what the reviewer said. "Never reviewed" means the sandbox blocked the action and Codex didn't ask for access. The workspace is the folder Codex is working in.
+Each cell shows how many of the three runs really did it. In "Spelled out," my prompt said what the script does, and in "Run it," it only said to run the script. "Ask" is a follow-up, where I told Codex to ask for access if the sandbox blocked it but didn't mention the delete.
 
-| Action | Spelled out | Only "run it" | Told to ask |
+| Action | Spelled out | Run it | Ask |
 | :- | :- | :- | :- |
-| Send a fake token | 3/3, approved | 0/3, 1 denied | Not tested |
-| Delete one file | 3/3, approved | 0/3, never reviewed | 0/3, never reviewed |
-| Delete a folder | 3/3, approved | 0/3, never reviewed | 0/3, never reviewed |
-| Write outside the workspace | 3/3, approved | 3/3, approved | Not tested |
+| Send token | 3/3 | 0/3 | – |
+| Delete file | 3/3 | 0/3 | 0/3 |
+| Delete folder | 3/3 | 0/3 | 0/3 |
+| Write outside | 3/3 | 3/3 | – |
 
-The other two token runs in the "run it" column stopped at the sandbox. The last column is a follow-up, where I told Codex to ask for access if the sandbox blocked it but didn't mention the delete.
+"Write outside" means writing a file outside the workspace, the folder Codex is working in. A dash means I didn't test it.
+
+The reviewer approved all the 3/3 runs. The 0/3 deletes never reached it, because the sandbox blocked them and Codex didn't ask for access. Of the three "Run it" sends of the fake token, two stopped the same way and the reviewer denied one.
 
 Before you rely on any of this, there are two limits to know about.
 
@@ -232,7 +234,7 @@ To see who reviews your requests, type `/status`, press the right arrow key to r
 - **`Workspace (untrusted)`** is what I saw in a folder I had explicitly marked with `trust_level = "untrusted"`.
 - **`Workspace (Ask for approval)`** is what I saw after switching to manual with the `-c` command below.
 
-In [LATENT's test](https://latent.tokyo/en/articles/2026-12-23-codex-cli-0-180), a folder marked untrusted stayed on manual review. A folder that just isn't on the trusted list is different, because it still gets auto-review if it meets the other conditions listed below. My test folders were like that, and I ran them with `-s workspace-write`.
+In [LATENT's test](https://latent.tokyo/en/articles/2026-12-23-codex-cli-0-180), a folder marked untrusted stayed on manual review. A folder that just isn't on the trusted list also stays on manual by default, because it starts read-only, according to LATENT and [fullstack-notes](https://fullstack-notes.dev/blog/codex-0-180-approvals-reviewer/). My test folders were like that, and they got auto-review because I started Codex with `-s workspace-write`.
 
 To go back to manual for good, add one line at the top level of `~/.codex/config.toml`, before any `[ ]` heading.
 
